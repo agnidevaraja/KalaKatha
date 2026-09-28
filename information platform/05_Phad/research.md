@@ -88,53 +88,65 @@ Founded by Shree Lal Joshi in Bhilwara — the primary school for teaching Phad 
 
 ## 5. Artwork Cards — Corrected Titles, Descriptions & Image Sources
 
-### Card 1: Pabuji Court Assembly (Durbar)
-- **Title:** The Royal Court of Pabuji — Durbar Assembly
-- **Description:** Grand durbar assembly depicting the Rajput folk-hero Pabuji enthroned at centre, surrounded by courtiers, musicians, and loyal followers. Hierarchical composition with the hero elevated above his retinue. Painted in the traditional panna method — outlined first in yellow, then red-brown, then black.
-- **Style:** Traditional Phad scroll narrative
-- **Medium:** Stone-ground mineral pigments (kesariya, ramraj, geru, peori) with gum arabic on starch-treated khaddar cloth
-- **Motifs Present:** Durbar scene, Pabuji enthroned, courtiers, musicians, architectural borders
-- **Image Source:** Wikimedia Commons — search "Pabuji ki phad" — [File:Pabuji_ka_phad_02.JPG](https://commons.wikimedia.org/wiki/File:Pabuji_ka_phad_02.JPG) (CC BY-SA 3.0)
+### Card 1: Pabuji Court Assembly & Epic Narrative Registers
+- **Title:** The Epic Saga of Pabuji — Narrative Registers & Royal Durbar
+- **Description:** Multi-tiered Phad narrative composition depicting the heroic saga of Pabuji: arched palace pavilions with royal ladies at the top, Pabuji riding proudly under the imperial parasol (chhatri) flanked by royal trumpeters and drummers, courtiers in scalloped jharokha balconies holding flowers, the holy woman Deval Charani mounted on a camel, women on swings in the royal garden, and noblemen with hookahs. Framed by the traditional black-and-white floral creeper border with vibrant red outer framing.
+- **Style:** Traditional Phad scroll narrative (Bhilwara Joshi school)
+- **Medium:** Natural stone mineral pigments (kesariya, peori, geru, ramraj, kajal) on starch-treated cotton cloth
+- **Motifs Present:** Pabuji on horseback with royal umbrella (chhatri), arched pavilions (jharokhas), royal musicians (shehnai & drums), Deval Charani on camel, tree swings, hookah, floral vine border
+- **Local Image:** `../05_Phad/images/durbar.jpg`
+- **Color Palette:** Colors: #E02000 (Vermillion Red), #A08020 (Mustard Ochre), #606040 (Olive Green), #111111 (Kajal Black)
+- **Image Source:** Authentic Traditional Rajasthani Phad Painting (User-Contributed Masterwork)
 
 ### Card 2: The Battle of Pabuji
 - **Title:** The Great Battle — Pabuji vs. Jindrav Khinchi
-- **Description:** Dynamic battle scene depicting Pabuji's epic clash with the villain Jindrav Khinchi to protect the sacred cattle of his people. Armies clash with horses, camels, swords, and shields in dramatic diagonal compositions. Represents the hero's eternal struggle against adharma.
+- **Description:** Dynamic, high-action epic battle scene depicting Pabuji mounted on his black steed charging with a raised lance against the villain Jindrav Khinchi. Surrounded by charging camel cavalry, foot warriors clashing with curved talwars and dhal shields, battle drums, flying saffron standards, and divine celestial witnesses in the clouds above. Framed in the canonical Phad floral border.
 - **Style:** Traditional Phad scroll narrative
-- **Medium:** Mineral pigments on starch-treated cotton scroll
-- **Motifs Present:** Battle scene, horses, camels, warriors, weapons, dynamic diagonals
-- **Image Source:** Wikimedia Commons — sections of "Pabuji ki phad" scroll
+- **Medium:** Natural mineral stone pigments on hand-woven khaddar cloth
+- **Motifs Present:** Pabuji with lance, Jindrav Khinchi with sword & shield, camel cavalry, battle standards, celestial deities, floral creeper border
+- **Local Image:** `../05_Phad/images/battle.jpg`
+- **Color Palette:** Colors: #404020 (Olive Green), #604020 (Ochre Brown), #804020 (Earth Red), #111111 (Lampblack)
+- **Image Source:** Traditional Bhilwara Joshi Lineage Phad Composition (KalaKatha Archival Master)
 
 ### Card 3: Kesar Kalmi — The Black Mare in Battle
-- **Title:** Kesar Kalmi — The Legendary Black Mare
-- **Description:** Pabuji's legendary black mare Kesar Kalmi shown galloping with flaring mane, carrying the hero into battle. Symbol of loyalty, speed, the warrior spirit, and the sacred covenant between Pabuji and his people. Gifted by the holy woman Deval Charani.
+- **Title:** Kesar Kalmi — The Legendary Black Mare in Royal Retinue
+- **Description:** The iconic black mare Kesar Kalmi galloping with flaring mane, bearing the folk-hero Pabuji in royal finery holding twin pennants and lance. Surrounded by his loyal equestrian retinue, musicians with dhols, and camel scouts under decorative scalloped archways. Framed by traditional floral and creeper borders.
 - **Style:** Traditional Phad scroll detail
 - **Medium:** Mineral pigments on khaddar cloth
-- **Motifs Present:** Kesar Kalmi (black mare), Pabuji mounted, galloping motion, mane detail
-- **Image Source:** Detail from Pabuji scroll — Wikimedia Commons or Art Gallery of NSW digital archive
+- **Motifs Present:** Kesar Kalmi (black mare), Pabuji mounted with lance, royal pennants, musicians, camel riders, scalloped arches, floral border
+- **Local Image:** `../05_Phad/images/mare.jpg`
+- **Color Palette:** Colors: #804020 (Ochre), #A02020 (Deep Red), #806020 (Gold), #111111 (Lampblack)
+- **Image Source:** Traditional Bhilwara Joshi Lineage Phad Composition (KalaKatha Archival Master)
 
-### Card 4: Deval Charani — The Sacred Vow
-- **Title:** Deval Charani & The Vow of Protection
-- **Description:** The holy woman Deval Charani who gifted the she-camels to Pabuji, setting the epic narrative in motion. Represents wisdom, the power of moral choice, and the sacred obligation that drives the hero's quest. A pivotal moral figure in the Pabuji narrative.
-- **Style:** Traditional Phad scroll detail
-- **Medium:** Mineral pigments on starch-treated cotton
-- **Motifs Present:** Deval Charani figure, camels, landscape, narrative borders
-- **Image Source:** Detail from Pabuji scroll — Wikimedia Commons
+### Card 4: Royal Procession — Elephant & Red Stallion
+- **Title:** Royal Procession — The Ceremonial Elephant & Red Stallion (Sawari)
+- **Description:** Vibrant ceremonial Phad composition depicting a grand royal sawari (procession): a magnificent caparisoned ceremonial elephant carrying two noble dignitaries in an ornate gold-embroidered howdah, escorted by an equestrian warrior in royal jama riding a galloping red stallion, and an attendant holding a decorative flywhisk (chaur). Enclosed in an exquisite floral creeper border with bold red framing.
+- **Style:** Traditional Phad scroll detail (Bhilwara Joshi school)
+- **Medium:** Natural stone mineral pigments with gum arabic on starch-treated cotton
+- **Motifs Present:** Royal elephant with howdah, equestrian warrior on red stallion, attendant with flywhisk, ceremonial textiles, black-and-white floral border
+- **Local Image:** `../05_Phad/images/charani.jpg`
+- **Color Palette:** Colors: #800000 (Crimson Red), #600000 (Dark Maroon), #E0E0E0 (Chalk White), #C0C0C0 (Silver Grey), #111111 (Lampblack)
+- **Image Source:** Authentic Traditional Rajasthani Phad Painting (User-Contributed Masterwork)
 
-### Card 5: Devnarayan & The Five Brothers
-- **Title:** Devnarayan — The Divine Warrior on Lotus
-- **Description:** The folk deity Devnarayan, considered a reincarnation of Vishnu, depicted with his five brothers (the Bagrawats). The scroll emphasises his role as divine warrior and protector of the Gurjar community. Often shown on a lotus or with symbolic divine attributes.
-- **Style:** Devnarayan Phad tradition (larger format, up to 30 feet)
+### Card 5: Devnarayan Ki Phad — The Sacred Lotus Throne
+- **Title:** Devnarayan Ki Phad — Enthroned on Cosmic Lotus
+- **Description:** Devnarayan, revered incarnation of Lord Vishnu and guardian deity of the Gurjar community, seated in meditation upon a blooming pink cosmic lotus flower under the protective canopy of the multi-headed serpent Leela. Flanked by his five Bagrawat warrior brothers holding swords, holy Kamadhenu cows with calves, and celestial sun and moon markers.
+- **Style:** Devnarayan Phad tradition (sacred Gurjar lineage)
 - **Medium:** Mineral pigments on hand-woven khaddar
-- **Motifs Present:** Devnarayan, five Bagrawat brothers, lotus, divine attributes, processional borders
-- **Image Source:** Wikimedia Commons — search "Devnarayan phad"
+- **Motifs Present:** Devnarayan, cosmic lotus, five-headed serpent canopy, five Bagrawat brothers, sacred cows, sun & moon, floral border
+- **Local Image:** `../05_Phad/images/devnarayan.jpg`
+- **Color Palette:** Colors: #804020 (Earth Red), #806020 (Ochre Yellow), #604020 (Foliage Green), #111111 (Lampblack)
+- **Image Source:** Traditional Devnarayan Phad Masterwork (KalaKatha Archival Master)
 
-### Card 6: The Bhopa Performance Scene
-- **Title:** The Bhopa Night Performance — Scroll Unfurled
-- **Description:** Documentation of the traditional phad performance: the Bhopa priest-singer unfurls the scroll at night, illuminating specific sections with an oil lamp (diya) while narrating the epic through song, dance, and dramatic gestures. The scroll becomes a living, portable temple.
-- **Style:** Performance documentation / contextual
-- **Medium:** N/A (performance context)
-- **Motifs Present:** Bhopa singer, phad scroll unfurled, oil lamp illumination, audience
-- **Image Source:** Wikimedia Commons — search "Bhopa" or "Phad performance"
+### Card 6: The Living Portable Temple — Unfurled Pabuji Scroll
+- **Title:** The Living Portable Temple — Unfurled Pabuji Scroll
+- **Description:** Complete panoramic view of the 15-foot sacred painted cloth scroll (*phad*), unfurled in its ritual entirety. Serving as a consecrated portable temple for itinerant Bhopa priest-singers, the scroll maps the complete cosmic and martial journey of folk-hero deity Pabuji, from sacred origins at Pushkar to royal durbars, camel herds, and the ultimate battle to protect the community's cattle.
+- **Style:** Traditional Phad scroll masterwork
+- **Medium:** Stone-ground mineral pigments (kesariya, ramraj, geru, peori) with gum arabic on starch-treated hand-woven khaddar cloth
+- **Motifs Present:** Full narrative panorama, cosmic registers, royal durbar, equestrian retinues, battlefields, sacred borders
+- **Local Image:** `../05_Phad/images/bhopa.jpg`
+- **Color Palette:** Colors: #A0A080 (Khaddar Cloth Base), #A08060 (Geru Red), #808060 (Ramraj Green), #C0A080 (Peori Ochre)
+- **Image Source:** Tropenmuseum Collection (Amsterdam) — Historical 19th Century Pabuji Scroll (Full 7832px Panorama)
 
 ---
 

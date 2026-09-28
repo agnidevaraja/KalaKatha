@@ -76,6 +76,8 @@ The hallmark texture is the **"seed-stipple" or "fish-scale" hatching** — ever
 - **Style:** Pardhan Gond Sacred Forest Series / Jangarh Kalam
 - **Medium:** Acrylic and natural earth colors on canvas with fine seed-stippling
 - **Motifs Present:** Mahua tree, birds (parrot, hornbill), forest spirits, seed-stipple hatching
+- **Local Image:** `../04_Gond/images/mahua.jpg`
+- **Color Palette:** Colors: #228B22 (Green), #FF4500 (Orange), #000000 (Black Outlines), #FFFFFF (White Stippling)
 - **Image Source:** Wikimedia Commons — search "Gond painting tree" in Gond art categories; also Google Arts & Culture "Jangarh Singh Shyam" collection
 
 ### Card 2: Bara Dev — The Royal Tiger of the Forest
@@ -84,6 +86,8 @@ The hallmark texture is the **"seed-stipple" or "fish-scale" hatching** — ever
 - **Style:** Jangarh Kalam / Jangarh Singh Shyam School of Art
 - **Medium:** Natural mineral clays, soot, and gum on textured handmade sheet
 - **Motifs Present:** Tiger (Bara Dev), deer, forest spirits, seed-stipple hatching, trees
+- **Local Image:** `../04_Gond/images/baradev.jpg`
+- **Color Palette:** Colors: #FF8C00 (Tiger Orange), #000000 (Charcoal), #FFFFFF (White Stippling), #8B0000 (Deep Red)
 - **Image Source:** Wikimedia Commons — search "Gond painting tiger"; Saffronart and AstaGuru auction archives
 
 ### Card 3: Mayur — The Rain-Herald Peacock
@@ -92,6 +96,8 @@ The hallmark texture is the **"seed-stipple" or "fish-scale" hatching** — ever
 - **Style:** Pardhan Gond / Jangarh Kalam
 - **Medium:** Fine squirrel-hair brushwork with organic earth pigments on primed khadi sheet
 - **Motifs Present:** Peacock (Mayur), tail feathers with seed-stipple, rain clouds, flowering branches
+- **Local Image:** `../04_Gond/images/mayur.jpg`
+- **Color Palette:** Colors: #4169E1 (Royal Blue), #32CD32 (Lime Green), #000000 (Black), #FFFFFF (White)
 - **Image Source:** Wikimedia Commons — search "Gond painting peacock"
 
 ### Card 4: Sacred Banyan & Birds of Song
@@ -100,15 +106,19 @@ The hallmark texture is the **"seed-stipple" or "fish-scale" hatching** — ever
 - **Style:** Pardhan Gond Sacred Forest Series
 - **Medium:** Acrylic and natural earth colors on canvas
 - **Motifs Present:** Banyan tree, rooster, hornbill, parrot, seed-stipple hatching
+- **Local Image:** `../04_Gond/images/banyan.jpg`
+- **Color Palette:** Colors: #8B4513 (Tree Bark Brown), #228B22 (Green), #000000 (Black), #FFFFFF (White Dots)
 - **Image Source:** Wikimedia Commons — search "Gond art birds tree"
 
-### Card 5: Shesh Nag — The Primordial Serpent
-- **Title:** Shesh Nag — The Earth-Bearer Serpent
-- **Description:** The primordial serpent Shesh Nag coiling beneath the earth, supporting the cosmic order. Its body is filled with elaborate fish-scale hatching patterns. Guardian of underground water sources and the cyclic balance of creation and dissolution.
-- **Style:** Pardhan Gond
-- **Medium:** Ink and natural pigments on handmade paper
-- **Motifs Present:** Serpent (Shesh Nag), underground water, earth layers, hatching patterns
-- **Image Source:** Wikimedia Commons — search "Gond painting serpent" or "Gond Nag"
+### Card 5: Sacred Tree & Songbirds by Durgabai Vyam
+- **Title:** Sacred Tree & Songbirds — Masterwork by Durgabai Vyam
+- **Description:** Celebrated authentic composition by Padma Shri Durgabai Vyam depicting a vibrant sacred tree with emerald and earth-toned trunk, purple, golden-yellow, and orange floral rosettes, sheltering six black songbirds perched on the branches. Rendered with her signature delicate line-and-dot pattern filling every form.
+- **Style:** Contemporary Pardhan Gond / Durgabai Vyam School
+- **Medium:** Acrylic and organic mineral pigments on paper with fine line-dot hatching
+- **Motifs Present:** Sacred flowering tree, six songbirds, floral rosettes, signature Pardhan Gond stippling
+- **Local Image:** `../04_Gond/images/nag.jpg`
+- **Color Palette:** Colors: #806020 (Tree Bark Brown), #206020 (Foliage Green), #E08020 (Orange Blossoms), #111111 (Black Songbirds)
+- **Image Source:** Wikimedia Commons — [File:2015.2.24_Durga_Bai_Gond.jpg](https://commons.wikimedia.org/wiki/File:2015.2.24_Durga_Bai_Gond.jpg) by Durgabai Vyam
 
 ### Card 6: The Night Life of Trees (Collaborative Panel)
 - **Title:** The Night Life of Trees — Forest After Dark
@@ -116,6 +126,8 @@ The hallmark texture is the **"seed-stipple" or "fish-scale" hatching** — ever
 - **Style:** Contemporary Pardhan Gond / Book illustration tradition
 - **Medium:** Silk-screened or hand-painted ink on handmade paper
 - **Motifs Present:** Night trees, owls, serpents, fireflies, seed-stipple
+- **Local Image:** `../04_Gond/images/night.jpg`
+- **Color Palette:** Colors: #191970 (Midnight Blue), #FFFFFF (White Outlines), #FFFF00 (Yellow Highlights)
 - **Image Source:** Publisher archives (Tara Books); Google Arts & Culture
 
 ---

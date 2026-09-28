@@ -71,6 +71,8 @@ Warli painting is the tribal art of the **Warli (Varli) Adivasi** community of t
 - **Style:** Traditional Ritual Suvasini Wedding Fresco
 - **Medium:** Ground white rice paste with acacia tree resin on mud-ochre background
 - **Motifs Present:** Lagna Chawk, Palghat (Mother Goddess), harni (saw-tooth borders), celestial markers
+- **Local Image:** `../03_Warli/images/lagnachawk.jpg`
+- **Color Palette:** Colors: #8B4513 (Geru/Ochre Mud), #FFFFFF (Rice Paste White)
 - **Image Source:** Wikimedia Commons — [File:Warli_painting_in_Warli.JPG](https://commons.wikimedia.org/wiki/File:Warli_painting_in_Warli.JPG) shows traditional Devchauk/Lagnachauk
 
 ### Card 2: Tarpa Dance — The Eternal Spiral
@@ -79,6 +81,8 @@ Warli painting is the tribal art of the **Warli (Varli) Adivasi** community of t
 - **Style:** Traditional Warli mural tradition
 - **Medium:** White rice paste on red earth (geru) wall
 - **Motifs Present:** Tarpa dance spiral, Tarpa player, human chain, dual-triangle figures
+- **Local Image:** `../03_Warli/images/tarpa.jpg`
+- **Color Palette:** Colors: #8B4513 (Geru/Ochre Mud), #FFFFFF (Rice Paste White)
 - **Image Source:** Wikimedia Commons — search "Warli Tarpa dance" in [Category:Warli paintings](https://commons.wikimedia.org/wiki/Category:Warli_paintings)
 
 ### Card 3: Sahyadri Forest Fauna & Village Life
@@ -87,6 +91,8 @@ Warli painting is the tribal art of the **Warli (Varli) Adivasi** community of t
 - **Style:** Contemporary canvas adaptation
 - **Medium:** Natural white earth pigments and plant resin on rust-red ground
 - **Motifs Present:** Trees, deer, birds, hunters, fishers, festive processions, human chains
+- **Local Image:** `../03_Warli/images/forest.jpg`
+- **Color Palette:** Colors: #8B4513 (Geru/Ochre Mud), #FFFFFF (Rice Paste White)
 - **Image Source:** Wikimedia Commons — [File:Warli_art.jpg](https://commons.wikimedia.org/wiki/File:Warli_art.jpg)
 
 ### Card 4: The Great Grain Harvest & Winnowing
@@ -95,15 +101,19 @@ Warli painting is the tribal art of the **Warli (Varli) Adivasi** community of t
 - **Style:** Traditional Warli narrative
 - **Medium:** Rice flour suspension on clay-washed wall
 - **Motifs Present:** Farming cycle (sowing, harvesting, winnowing), bullock carts, paddy sheaves, human figures
+- **Local Image:** `../03_Warli/images/harvest.jpg`
+- **Color Palette:** Colors: #8B4513 (Geru/Ochre Mud), #FFFFFF (Rice Paste White)
 - **Image Source:** Wikimedia Commons — search "Warli farming" or "Warli harvest"
 
-### Card 5: Forest Homestead — Karvi Mud Mural
-- **Title:** Sacred Homestead & Forest Dwelling
-- **Description:** Authentic tribal home decorated with Warli murals depicting village chores, deer grazing at forest edge, and birds nesting in the sacred banyan tree. Painted directly on the cow-dung-plastered karvi reed wall in its natural architectural setting.
-- **Style:** In-situ tribal wall mural
-- **Medium:** Cowdung plaster, red soil ochre, and rice paste
-- **Motifs Present:** Trees, deer, birds, human activities, homestead architecture
-- **Image Source:** Wikimedia Commons — [File:Warli_art_on_a_house_wall_at_Sanjay_Gandhi_National_Park.jpg](https://commons.wikimedia.org/wiki/File:Warli_art_on_a_house_wall_at_Sanjay_Gandhi_National_Park.jpg)
+### Card 5: Sacred Homestead — Village Life & Sacred Banyan
+- **Title:** Sacred Homestead — Village Life & Domestic Sanctum
+- **Description:** Intricate composition depicting traditional Warli village homestead life: thatched huts, tribal women pounding grain in large wooden mortars, cooking over a clay chulha stove, feeding free-range poultry, cattle and goats resting in pens, children playing, and a sprawling sacred banyan tree with nesting birds and protective serpent. Rendered in traditional dual-triangle stick figures with white rice paste on rich reddish-brown terracotta ground.
+- **Style:** Traditional Warli domestic narrative
+- **Medium:** Rice flour paste on cow-dung and red ochre (geru) ground
+- **Motifs Present:** Thatched huts, grain pounding (mortar & pestle), clay chulha, poultry, cattle pen, sacred banyan tree, spiral sun
+- **Local Image:** `../03_Warli/images/homestead.jpg`
+- **Color Palette:** Colors: #8B4513 (Geru/Ochre Mud), #FFFFFF (Rice Paste White)
+- **Image Source:** Traditional Warli Homestead Folk Composition (KalaKatha Archival Master)
 
 ### Card 6: Sun, Moon & Celestial Cycle
 - **Title:** Celestial Calendar — Sun & Moon Above the Village
@@ -111,6 +121,8 @@ Warli painting is the tribal art of the **Warli (Varli) Adivasi** community of t
 - **Style:** Traditional Warli mural
 - **Medium:** White rice paste on mud-ochre wall
 - **Motifs Present:** Sun, moon, stars, seasonal indicators, village scenes
+- **Local Image:** `../03_Warli/images/celestial.jpg`
+- **Color Palette:** Colors: #8B4513 (Geru/Ochre Mud), #FFFFFF (Rice Paste White)
 - **Image Source:** Wikimedia Commons — search "Warli sun moon"
 
 ---
