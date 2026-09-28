@@ -85,6 +85,8 @@ Kalamkari uses a complex multi-step process:
 - **Style:** Coromandel Antique Palampore (18th–19th century trade textile tradition)
 - **Medium:** Alum mordant, iron acetate, and natural madder dyes on myrobalan-treated cotton
 - **Motifs Present:** Kalpavriksha, paired birds, pomegranate, lotus rosettes, floral scrollwork
+- **Local Image:** `../02_Kalamkari/images/kalpavriksha.jpg`
+- **Color Palette:** Colors: #8B0000 (Madder Root Red), #000080 (Indigo), #B8860B (Mustard), #000000 (Kasimi Black)
 - **Image Source:** Wikimedia Commons — [Category:Kalamkari](https://commons.wikimedia.org/wiki/Category:Kalamkari); also The Met and V&A digitized collections
 - **Recommended Image:** Search "Palampore Tree of Life" on Wikimedia Commons — multiple MET Open Access images available
 
@@ -94,6 +96,8 @@ Kalamkari uses a complex multi-step process:
 - **Style:** Srikalahasti Pen-Kalamkari (Epic Purana narrative style)
 - **Medium:** Hand-drawn organic pigments on unbleached kora cotton, using bamboo kalam and kasimi ink
 - **Motifs Present:** Ramayana scenes, chariot processions, deities, floral border friezes
+- **Local Image:** `../02_Kalamkari/images/ramayana.jpg`
+- **Color Palette:** Colors: #8B0000 (Madder Root Red), #000080 (Indigo), #B8860B (Mustard), #F5DEB3 (Cotton Base)
 - **Image Source:** Metropolitan Museum of Art — search "Kalamkari Ramayana" for open-access ceremonial textiles
 
 ### Card 3: Srikalahasti Temple Wall Hanging
@@ -102,6 +106,8 @@ Kalamkari uses a complex multi-step process:
 - **Style:** Srikalahasti Pen-Kalamkari (Andhra Pradesh Living Tradition)
 - **Medium:** Fermented kasimi black ink, harda astringent, and natural indigo on cotton
 - **Motifs Present:** Sacred birds (peacock, hamsa), deities, floral scrollwork, bel borders
+- **Local Image:** `../02_Kalamkari/images/srikalahasti.jpg`
+- **Color Palette:** Colors: #8B0000 (Madder Root Red), #000080 (Indigo), #DAA520 (Yellow), #000000 (Kasimi Black)
 - **Image Source:** Wikimedia Commons — search "Srikalahasti Kalamkari"
 
 ### Card 4: Paisley & Floral Scrollwork Panel
@@ -110,6 +116,8 @@ Kalamkari uses a complex multi-step process:
 - **Style:** Machilipatnam Block-Print
 - **Medium:** Carved teak blocks, natural dyes (chay root red, indigo blue, pomegranate yellow)
 - **Motifs Present:** Paisley, pomegranate, carnation, lotus chains, geometric borders
+- **Local Image:** `../02_Kalamkari/images/floral.jpg`
+- **Color Palette:** Colors: #8B0000 (Madder Root Red), #000080 (Indigo), #228B22 (Green), #F5DEB3 (Cotton)
 - **Image Source:** Wikimedia Commons or V&A Museum digitized collection — search "Indian chintz textile" or "Machilipatnam block print"
 
 ### Card 5: Sacred Birds Panel
@@ -118,6 +126,8 @@ Kalamkari uses a complex multi-step process:
 - **Style:** Srikalahasti Pen-Kalamkari
 - **Medium:** Bamboo kalam with kasimi ink, alum-mordanted chay root red
 - **Motifs Present:** Hamsa, peacock, parrot, flowering branches, vine borders
+- **Local Image:** `../02_Kalamkari/images/birds.jpg`
+- **Color Palette:** Colors: #8B0000 (Madder Red), #DAA520 (Mustard), #000080 (Indigo), #000000 (Kasimi)
 - **Image Source:** Google Arts & Culture — J. Niranjan Kalamkari works
 
 ### Card 6: Chariot Procession Border
@@ -126,6 +136,8 @@ Kalamkari uses a complex multi-step process:
 - **Style:** Srikalahasti Pen-Kalamkari
 - **Medium:** Hand-drawn on cotton using natural dyes
 - **Motifs Present:** Chariots, horses, elephants, deities, musicians, architectural borders
+- **Local Image:** `../02_Kalamkari/images/chariot.jpg`
+- **Color Palette:** Colors: #8B0000 (Madder Red), #B8860B (Mustard), #000080 (Indigo), #000000 (Kasimi)
 - **Image Source:** Wikimedia Commons — search "Kalamkari chariot" or "Kalamkari procession"
 
 ---
