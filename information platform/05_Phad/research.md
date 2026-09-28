@@ -124,7 +124,7 @@ Founded by Shree Lal Joshi in Bhilwara — the primary school for teaching Phad 
 - **Style:** Traditional Phad scroll detail (Bhilwara Joshi school)
 - **Medium:** Natural stone mineral pigments with gum arabic on starch-treated cotton
 - **Motifs Present:** Royal elephant with howdah, equestrian warrior on red stallion, attendant with flywhisk, ceremonial textiles, black-and-white floral border
-- **Local Image:** `../05_Phad/images/charani.jpg`
+- **Local Image:** `../05_Phad/images/elephant_sawari.jpg`
 - **Color Palette:** Colors: #800000 (Crimson Red), #600000 (Dark Maroon), #E0E0E0 (Chalk White), #C0C0C0 (Silver Grey), #111111 (Lampblack)
 - **Image Source:** Authentic Traditional Rajasthani Phad Painting (User-Contributed Masterwork)
 

@@ -116,7 +116,7 @@ The hallmark texture is the **"seed-stipple" or "fish-scale" hatching** — ever
 - **Style:** Contemporary Pardhan Gond / Durgabai Vyam School
 - **Medium:** Acrylic and organic mineral pigments on paper with fine line-dot hatching
 - **Motifs Present:** Sacred flowering tree, six songbirds, floral rosettes, signature Pardhan Gond stippling
-- **Local Image:** `../04_Gond/images/nag.jpg`
+- **Local Image:** `../04_Gond/images/songbirds.jpg`
 - **Color Palette:** Colors: #806020 (Tree Bark Brown), #206020 (Foliage Green), #E08020 (Orange Blossoms), #111111 (Black Songbirds)
 - **Image Source:** Wikimedia Commons — [File:2015.2.24_Durga_Bai_Gond.jpg](https://commons.wikimedia.org/wiki/File:2015.2.24_Durga_Bai_Gond.jpg) by Durgabai Vyam
 
