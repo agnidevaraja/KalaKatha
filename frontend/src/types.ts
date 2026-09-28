@@ -1,0 +1,83 @@
+export type TraditionKey = 'kalamkari' | 'warli' | 'madhubani' | 'gond' | 'phad';
+
+export interface GalleryItem {
+  id: string;
+  title: string;
+  periodOrStyle: string;
+  medium: string;
+  description: string;
+  imageUrl: string;
+  palette: string[];
+}
+
+export interface MotifHotspot {
+  id: string;
+  name: string;
+  pinX: number; // percentage 0-100
+  pinY: number; // percentage 0-100
+  title: string;
+  symbolism: string;
+  cosmology: string;
+}
+
+export interface TraditionQuizQuestion {
+  id: number;
+  question: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
+}
+
+export interface TraditionData {
+  key: TraditionKey;
+  route: string;
+  name: string;
+  zone: string;
+  state: string;
+  summary: string;
+  heroImage: string;
+  giStatus: string;
+  cooperativeName: string;
+  cooperativeUrl?: string;
+
+  // Context & Substrates
+  sacredPurpose: {
+    title: string;
+    description: string;
+    details: string;
+  };
+  oralHeritage: {
+    title: string;
+    instrument: string;
+    description: string;
+    recitationTradition: string;
+  };
+  materialCraft: {
+    title: string;
+    canvasSubstrate: string;
+    tools: string;
+    pigmentsAndBinders: string;
+  };
+
+  // Hotspots for Motif Explorer
+  hotspotArtworkImage: string;
+  hotspots: MotifHotspot[];
+
+  // Gallery Artworks (6-8 items)
+  gallery: GalleryItem[];
+
+  // 5-Question Quiz
+  quiz: TraditionQuizQuestion[];
+}
+
+export interface VerifiedCollection {
+  id: string;
+  traditionKey: TraditionKey;
+  name: string;
+  subtext: string;
+  giReg: string;
+  portalUrl: string;
+  location: string;
+  bannerImage: string;
+  description: string;
+}

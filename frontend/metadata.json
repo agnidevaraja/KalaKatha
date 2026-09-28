@@ -1,0 +1,7 @@
+{
+  "name": "KalāKathā — Indigenous Indian Art as Living Identity",
+  "description": "A museum-grade decolonial sanctuary and living archival atlas exploring five unsevered indigenous Indian art lineages: Phad, Warli, Madhubani, Gond, and Kalamkari.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
+
