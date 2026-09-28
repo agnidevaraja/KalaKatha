@@ -2,11 +2,11 @@
   "kalamkari": [
     {
       "filename": "kalamkari_art_1.jpg",
-      "url": "https://upload.wikimedia.org/wikipedia/commons/7/7d/Kalamkari_painting.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/d/d2/Antique_Palampore_Chintz_Indian_Textile.jpg",
       "title": "Tree of Life with Kalpavriksha Vines",
-      "periodOrStyle": "Srikalahasti Classical Sacred Scroll",
-      "medium": "Alum mordant, iron acetate and fermented jaggery on buffalo-milk handloom cotton",
-      "description": "Srikalahasti temple cloth portraying the Kalpavriksha wishing-tree with sprawling branches, natural madder-root dye registers, and mythic peacocks.",
+      "periodOrStyle": "Coromandel Antique Archival Palampore (18th–19th c.)",
+      "medium": "Alum mordant, iron acetate and natural madder dyes hand-penciled on organic cotton",
+      "description": "Masterwork Palampore portraying the sacred Kalpavriksha wishing-tree with sprawling branches, natural madder-root dye registers, and mythic peacocks sipping amrita.",
       "palette": [
         "#94291A",
         "#CBA035",
@@ -77,11 +77,11 @@
     },
     {
       "filename": "kalamkari_art_6.jpg",
-      "url": "https://upload.wikimedia.org/wikipedia/commons/b/b6/Kalamkari_painting_in_progress.jpg",
-      "title": "Artisan Kalam Reedwork in Progress",
-      "periodOrStyle": "Master Artisan Studio Study",
-      "medium": "Bamboo stylus with felted wool dye reservoir on prepared cotton canvas",
-      "description": "Close-up demonstration showing the master artisan executing precise double-ruled contours using the split bamboo stylus filled with fermented Kasimi.",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/f/ff/Kalamkari_painting_of_Lord_Vishnu_on_serpent_Ananta.jpg",
+      "title": "Lord Vishnu on Serpent Ananta Shesha",
+      "periodOrStyle": "British Museum Archival Folio (19th c.)",
+      "medium": "Natural mineral and vegetable dyes painted with split bamboo reed kalam",
+      "description": "Sacred temple register depicting Lord Vishnu reclining upon the multi-headed cosmic serpent Ananta Shesha, attended by celestial rishis in classical Srikalahasti style.",
       "palette": [
         "#7F5700",
         "#181513",
@@ -201,7 +201,7 @@
     },
     {
       "filename": "madhubani_art_2.jpg",
-      "url": "https://upload.wikimedia.org/wikipedia/commons/8/8b/Madhubani_Painting.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/7/7c/Little_world%2C_Aichi_prefecture_-_Main_exhibition_hall_-_Mithila_Painting%2C_India_-_Krishna_and_Radha.jpg",
       "title": "Radha Krishna Rasleela in Kadamba Grove",
       "periodOrStyle": "Bharni Style Mithila Fine Art",
       "medium": "Nib-drawn soot lines with filled natural pigment fields",
@@ -261,8 +261,8 @@
     },
     {
       "filename": "madhubani_art_6.jpg",
-      "url": "https://upload.wikimedia.org/wikipedia/commons/d/d8/Dilli_Haat_Madhubani_Mithila_Painting_Artist.jpg",
-      "title": "Mithila Master Artisan at Work",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/c/c8/Madhubani_paintings_or_Milithila_Painting-IMG_0103.jpg",
+      "title": "Tree of Life & Birds of Mithilanchal",
       "periodOrStyle": "Living Heritage Demonstration",
       "medium": "Raw cotton rag pulp paper, wooden nib pens and earthen pots",
       "description": "Master woman painter from Madhubani district demonstrating the inherited oral tradition of freehand drawing without preliminary sketching.",
@@ -308,8 +308,8 @@
     },
     {
       "filename": "gond_art_3.jpg",
-      "url": "https://upload.wikimedia.org/wikipedia/commons/b/b6/Gond_lady.jpg",
-      "title": "Tribal Mother & Cosmos of Life",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/e/e9/Gond_art_-peacock.jpg",
+      "title": "Mayur & The Flowering Mahua Canopy",
       "periodOrStyle": "Dindori Tribal Heritage",
       "medium": "Yellow clay (chuna), red iron oxide (geru) and charcoal wash",
       "description": "Gond woman carrying sacred offerings through a stylised forest landscape filled with deer, fish, and flowering boughs.",
@@ -323,8 +323,8 @@
     },
     {
       "filename": "gond_art_4.jpg",
-      "url": "https://upload.wikimedia.org/wikipedia/commons/4/4c/Gond_Ragamala.png",
-      "title": "Song of the Pardhan Bard (Bana Music)",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/1/11/Gond_art_of_a_tiger.jpg",
+      "title": "The Forest Lord (Bara Dev in Feline Form)",
       "periodOrStyle": "Oral Storytelling Folio",
       "medium": "Gouache on paper with delicate micro-linear stipples",
       "description": "Visual ballad celebrating the Gond bard playing the Bana fiddle to awaken the protective clan ancestors.",
@@ -338,8 +338,8 @@
     },
     {
       "filename": "gond_art_5.jpg",
-      "url": "https://upload.wikimedia.org/wikipedia/commons/6/6d/Gond_Raja_BakhtBuland_Shah.jpg",
-      "title": "Sovereign Clan History & Ancestral Fort",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/3/3f/Gond_art_of_an_elephant_with_tree.jpg",
+      "title": "Elephant & Tree of Life Metamorphosis",
       "periodOrStyle": "Gondwana Kingdom Archival Record",
       "medium": "Mineral gouache and gold powder accents",
       "description": "Commemorating the legacy of the Gondwana kings who ruled the forested plateaus of central India with wisdom and valour.",
@@ -353,8 +353,8 @@
     },
     {
       "filename": "gond_art_6.jpg",
-      "url": "https://upload.wikimedia.org/wikipedia/commons/d/d1/Old_fort%2C_Hindu_temple_and_museum%2C_Lanji%2C_Madhya_Pradesh_54.jpg",
-      "title": "Lanji Forest Guardians & Sacred Beasts",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/4/4c/Gond_Ragamala.png",
+      "title": "Song of the Pardhan Bard (Bana Ballad)",
       "periodOrStyle": "Madhya Pradesh Museum Heritage",
       "medium": "Traditional earth pigment and plant resin fresco",
       "description": "Ancient stone and mural iconography of composite guardian beasts from the historical Gond fort in Lanji, Balaghat.",
