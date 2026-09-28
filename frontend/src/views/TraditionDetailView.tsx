@@ -12,7 +12,8 @@ import {
   Music,
   Feather,
   Flame,
-  ZoomIn
+  ZoomIn,
+  X
 } from 'lucide-react';
 
 interface TraditionDetailViewProps {
@@ -36,6 +37,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
   const [currentQuestionIdx, setCurrentQuestionIdx] = useState<number>(0);
   const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({});
   const [quizCompleted, setQuizCompleted] = useState<boolean>(false);
+  const [showResults, setShowResults] = useState<boolean>(false);
 
   // Calculate Quiz Score
   const totalQuestions = tradition.quiz.length;
@@ -62,6 +64,12 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
     setQuizAnswers({});
     setCurrentQuestionIdx(0);
     setQuizCompleted(false);
+    setShowResults(false);
+  };
+
+  const handleEndQuiz = () => {
+    setQuizCompleted(true);
+    setShowResults(true);
   };
 
   return (
@@ -592,7 +600,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                 </div>
               </div>
 
-              <div className="flex items-center gap-3">
+              <div className="flex items-center flex-wrap gap-2.5">
                 <div
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 border ${
                     passedBenchmark
@@ -612,10 +620,38 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                   </span>
                 </div>
 
+                {answeredCount > 0 && !showResults && (
+                  <button
+                    onClick={handleEndQuiz}
+                    type="button"
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold uppercase tracking-wider border transition-colors cursor-pointer ${
+                      isDark
+                        ? 'bg-[#EBB146]/15 border-[#EBB146]/40 text-[#EBB146] hover:bg-[#EBB146]/25'
+                        : 'bg-[#B33925]/10 border-[#B33925]/30 text-[#B33925] hover:bg-[#B33925]/20'
+                    }`}
+                  >
+                    End Quiz & View Score
+                  </button>
+                )}
+
+                {showResults && (
+                  <button
+                    onClick={() => setShowResults(false)}
+                    type="button"
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold uppercase tracking-wider border transition-colors cursor-pointer ${
+                      isDark
+                        ? 'border-[#2C2621] text-[#EDE5D8] hover:bg-[#2C2621]'
+                        : 'border-[#E0D7C7] text-[#181513] hover:bg-[#EAE2D4]'
+                    }`}
+                  >
+                    Review Questions
+                  </button>
+                )}
+
                 <button
                   onClick={handleResetQuiz}
                   type="button"
-                  className={`p-2 rounded-lg border transition-colors ${
+                  className={`p-2 rounded-lg border transition-colors cursor-pointer ${
                     isDark
                       ? 'hover:bg-[#2C2621] border-[#2C2621] text-[#EDE5D8]'
                       : 'hover:bg-[#EAE2D4] border-[#E0D7C7] text-[#181513]'
@@ -628,148 +664,395 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
               </div>
             </div>
 
-            {/* Current Question */}
-            <div className="space-y-4">
-              <div className="flex items-center justify-between text-xs uppercase tracking-wider text-current/60 font-semibold">
-                <span>Question {currentQuestionIdx + 1} of {totalQuestions}</span>
-                <span className={isDark ? 'text-[#EBB146]' : 'text-[#B33925]'}>
-                  {tradition.name}
-                </span>
-              </div>
-
-              <h4 className="font-serif text-xl sm:text-2xl font-normal leading-snug">
-                {currentQ.question}
-              </h4>
-
-              {/* Options */}
-              <div className="space-y-3">
-                {currentQ.options.map((option, optIdx) => {
-                  const isSelected = quizAnswers[currentQuestionIdx] === optIdx;
-                  const isAnswered = quizAnswers[currentQuestionIdx] !== undefined;
-                  const isCorrect = optIdx === currentQ.correctIndex;
-
-                  let optClass = isDark
-                    ? 'bg-[#141210] border-[#2C2621] text-[#EDE5D8] hover:border-[#EBB146]/50'
-                    : 'bg-[#F4EFE5] border-[#E2DACD] text-[#181513] hover:border-[#B33925]/40';
-
-                  if (isAnswered) {
-                    if (isCorrect) {
-                      optClass = isDark
-                        ? 'bg-emerald-950/40 border-emerald-600 text-emerald-200'
-                        : 'bg-emerald-50 border-emerald-500 text-emerald-900 font-medium';
-                    } else if (isSelected && !isCorrect) {
-                      optClass = isDark
-                        ? 'bg-rose-950/40 border-rose-600 text-rose-200'
-                        : 'bg-rose-50 border-rose-400 text-rose-900';
-                    } else {
-                      optClass = isDark
-                        ? 'bg-[#141210]/40 border-[#2C2621]/40 text-current/40'
-                        : 'bg-[#F4EFE5]/40 border-[#E2DACD]/40 text-current/40';
-                    }
-                  }
-
-                  return (
-                    <button
-                      key={optIdx}
-                      onClick={() => handleSelectQuizOption(optIdx)}
-                      disabled={isAnswered}
-                      type="button"
-                      className={`w-full p-4 rounded-xl border text-left text-xs sm:text-sm transition-all flex items-start justify-between gap-3 ${optClass}`}
-                    >
-                      <div className="flex items-start gap-3">
-                        <span className="font-bold opacity-60">
-                          {String.fromCharCode(65 + optIdx)}.
-                        </span>
-                        <span>{option}</span>
-                      </div>
-                      {isAnswered && isCorrect && (
-                        <CheckCircle2 size={18} className="text-emerald-500 shrink-0 mt-0.5" />
-                      )}
-                      {isAnswered && isSelected && !isCorrect && (
-                        <XCircle size={18} className="text-rose-500 shrink-0 mt-0.5" />
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Instant Educational Feedback */}
-              {quizAnswers[currentQuestionIdx] !== undefined && (
+            {/* RESULTS VIEW */}
+            {showResults ? (
+              <div className="space-y-8 animate-fade-in">
+                {/* Visual Circular Score Card */}
                 <div
-                  className={`p-4 rounded-xl border text-xs leading-relaxed ${
-                    quizAnswers[currentQuestionIdx] === currentQ.correctIndex
-                      ? isDark
-                        ? 'bg-emerald-950/20 border-emerald-800 text-emerald-200'
-                        : 'bg-emerald-50/70 border-emerald-300 text-emerald-900'
-                      : isDark
-                      ? 'bg-amber-950/20 border-amber-800 text-amber-200'
-                      : 'bg-amber-50/70 border-amber-300 text-amber-900'
+                  className={`p-6 sm:p-8 rounded-xl border flex flex-col md:flex-row items-center gap-6 sm:gap-8 ${
+                    isDark ? 'bg-[#141210] border-[#2C2621]' : 'bg-[#F4EFE5] border-[#E2DACD]'
                   }`}
                 >
-                  <div className="font-semibold uppercase tracking-wider text-[11px] mb-1 flex items-center gap-1.5">
-                    <Sparkles size={14} />
-                    <span>
-                      {quizAnswers[currentQuestionIdx] === currentQ.correctIndex
-                        ? 'Accurate Lineage Knowledge'
-                        : 'Lineage Clarification'}
+                  {/* SVG Donut / Circle Chart */}
+                  <div className="relative w-36 h-36 flex items-center justify-center shrink-0">
+                    <svg className="w-full h-full -rotate-90 transform" viewBox="0 0 120 120">
+                      {/* Background Track Circle */}
+                      <circle
+                        cx="60"
+                        cy="60"
+                        r="50"
+                        stroke="currentColor"
+                        strokeWidth="10"
+                        fill="transparent"
+                        className={isDark ? 'text-[#2C2621]' : 'text-[#E2DACD]'}
+                      />
+                      {/* Foreground Progress Circle */}
+                      <circle
+                        cx="60"
+                        cy="60"
+                        r="50"
+                        stroke={
+                          scorePercent >= 80
+                            ? '#10B981'
+                            : scorePercent >= 60
+                            ? '#EBB146'
+                            : '#E05A47'
+                        }
+                        strokeWidth="10"
+                        strokeDasharray={314.16}
+                        strokeDashoffset={314.16 - (314.16 * scorePercent) / 100}
+                        strokeLinecap="round"
+                        fill="transparent"
+                        className="transition-all duration-1000 ease-out"
+                      />
+                    </svg>
+                    <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+                      <span className="text-3xl font-serif font-bold tracking-tight">{scorePercent}%</span>
+                      <span className="text-[10px] uppercase font-mono tracking-wider opacity-70">
+                        {correctCount}/{totalQuestions} Correct
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Summary Text & Benchmark Status */}
+                  <div className="space-y-3 flex-grow text-center md:text-left">
+                    <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
+                      <span
+                        className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider border ${
+                          passedBenchmark
+                            ? 'bg-emerald-500/15 text-emerald-500 border-emerald-500/30'
+                            : 'bg-amber-500/15 text-amber-500 border-amber-500/30'
+                        }`}
+                      >
+                        {passedBenchmark
+                          ? '80% Benchmark Achieved'
+                          : `Benchmark: 80% (${Math.max(0, Math.ceil(totalQuestions * 0.8) - correctCount)} more needed)`}
+                      </span>
+                      <span className="text-xs font-mono uppercase tracking-wider opacity-60">
+                        {correctCount} Correct • {totalQuestions - correctCount} Incorrect
+                      </span>
+                    </div>
+
+                    <h3 className="font-serif text-2xl sm:text-3xl font-normal">
+                      {scorePercent === 100
+                        ? `Master Scholar of ${tradition.name}!`
+                        : scorePercent >= 80
+                        ? `Certified Knowledge of ${tradition.name}`
+                        : scorePercent >= 60
+                        ? `Solid Foundations in ${tradition.name}`
+                        : `Apprentice Explorer of ${tradition.name}`}
+                    </h3>
+
+                    <p className="text-sm text-current/80 leading-relaxed max-w-xl">
+                      {scorePercent >= 80
+                        ? `Congratulations! You have demonstrated exceptional mastery over the material culture, cosmological symbolism, and master lineages of ${tradition.name}.`
+                        : `You have made an insightful start. Explore the motif decoder, masterworks, and material chemistry to master the complete cultural canon of ${tradition.name}.`}
+                    </p>
+
+                    <div className="flex flex-wrap items-center justify-center md:justify-start gap-3 pt-2">
+                      <button
+                        onClick={handleResetQuiz}
+                        type="button"
+                        className={`px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-all cursor-pointer ${
+                          isDark
+                            ? 'bg-[#EBB146] text-[#0D0C0B] hover:bg-[#EBB146]/90'
+                            : 'bg-[#B33925] text-[#FAF6EE] hover:bg-[#B33925]/90'
+                        }`}
+                      >
+                        <RotateCcw size={14} />
+                        <span>Retake Quiz</span>
+                      </button>
+
+                      <button
+                        onClick={() => setShowResults(false)}
+                        type="button"
+                        className={`px-4 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider border transition-colors cursor-pointer ${
+                          isDark
+                            ? 'border-[#2C2621] text-[#EDE5D8] hover:bg-[#2C2621]'
+                            : 'border-[#E0D7C7] text-[#181513] hover:bg-[#EAE2D4]'
+                        }`}
+                      >
+                        Review Interactively
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Detailed Question Diagnostic Breakdown */}
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between border-b pb-2 border-current/10">
+                    <h4 className="font-serif text-xl font-normal">
+                      Detailed Response Breakdown
+                    </h4>
+                    <span className="text-xs uppercase tracking-wider opacity-60">
+                      All {totalQuestions} Questions Evaluated
                     </span>
                   </div>
-                  <p>{currentQ.explanation}</p>
+
+                  <div className="space-y-4">
+                    {tradition.quiz.map((q, qIdx) => {
+                      const ans = quizAnswers[qIdx];
+                      const isAnswered = ans !== undefined;
+                      const isCorrect = ans === q.correctIndex;
+
+                      return (
+                        <div
+                          key={q.id}
+                          className={`p-5 rounded-xl border space-y-3 transition-all ${
+                            isCorrect
+                              ? isDark
+                                ? 'bg-emerald-950/20 border-emerald-800/60'
+                                : 'bg-emerald-50/50 border-emerald-300'
+                              : isAnswered
+                              ? isDark
+                                ? 'bg-rose-950/20 border-rose-800/60'
+                                : 'bg-rose-50/50 border-rose-300'
+                              : isDark
+                              ? 'bg-[#141210] border-[#2C2621]'
+                              : 'bg-[#F4EFE5] border-[#E2DACD]'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-3">
+                            <span className="text-xs font-semibold uppercase tracking-wider opacity-70">
+                              Question {qIdx + 1} of {totalQuestions}
+                            </span>
+                            {isCorrect ? (
+                              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">
+                                <CheckCircle2 size={15} />
+                                <span>Correct (+20%)</span>
+                              </span>
+                            ) : isAnswered ? (
+                              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-500/15 text-rose-500 border border-rose-500/30">
+                                <XCircle size={15} />
+                                <span>Incorrect</span>
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium opacity-50 bg-current/10 border border-current/20">
+                                Unanswered
+                              </span>
+                            )}
+                          </div>
+
+                          <h5 className="font-serif text-base sm:text-lg font-normal leading-snug">
+                            {q.question}
+                          </h5>
+
+                          {/* Options comparison */}
+                          <div className="space-y-2 text-xs sm:text-sm">
+                            {isAnswered && !isCorrect && (
+                              <div className="p-3 rounded-lg border bg-rose-500/10 border-rose-500/30 flex items-start gap-2.5">
+                                <XCircle size={16} className="text-rose-500 shrink-0 mt-0.5" />
+                                <div>
+                                  <span className="font-semibold block text-[11px] uppercase tracking-wider text-rose-500">
+                                    Your Answer:
+                                  </span>
+                                  <span>
+                                    {String.fromCharCode(65 + ans)}. {q.options[ans]}
+                                  </span>
+                                </div>
+                              </div>
+                            )}
+
+                            <div className="p-3 rounded-lg border bg-emerald-500/10 border-emerald-500/30 flex items-start gap-2.5">
+                              <CheckCircle2 size={16} className="text-emerald-500 shrink-0 mt-0.5" />
+                              <div>
+                                <span className="font-semibold block text-[11px] uppercase tracking-wider text-emerald-500">
+                                  {isCorrect ? 'Your Correct Answer:' : 'Authentic Traditional Canon:'}
+                                </span>
+                                <span>
+                                  {String.fromCharCode(65 + q.correctIndex)}. {q.options[q.correctIndex]}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Lineage Clarification */}
+                          <div
+                            className={`p-3.5 rounded-lg border text-xs leading-relaxed ${
+                              isDark
+                                ? 'bg-[#181614] border-[#2C2621] text-[#EDE5D8]/90'
+                                : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513]/90'
+                            }`}
+                          >
+                            <div className="font-semibold uppercase tracking-wider text-[11px] mb-1 flex items-center gap-1.5 text-amber-500">
+                              <Sparkles size={14} />
+                              <span>Lineage Clarification</span>
+                            </div>
+                            <p>{q.explanation}</p>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
-              )}
-
-              {/* Paging Footer */}
-              <div className="flex items-center justify-between pt-3 border-t border-current/10">
-                <button
-                  onClick={() => setCurrentQuestionIdx(Math.max(0, currentQuestionIdx - 1))}
-                  disabled={currentQuestionIdx === 0}
-                  type="button"
-                  className={`px-4 py-2 rounded text-xs font-semibold uppercase tracking-wider transition-opacity ${
-                    currentQuestionIdx === 0 ? 'opacity-30 cursor-not-allowed' : 'hover:bg-current/10'
-                  }`}
-                >
-                  &larr; Previous
-                </button>
-
-                <div className="flex items-center gap-1.5">
-                  {tradition.quiz.map((_, dotIdx) => (
-                    <button
-                      key={dotIdx}
-                      onClick={() => setCurrentQuestionIdx(dotIdx)}
-                      className={`w-2.5 h-2.5 rounded-full transition-all ${
-                        currentQuestionIdx === dotIdx
-                          ? isDark ? 'bg-[#EBB146] scale-125' : 'bg-[#B33925] scale-125'
-                          : quizAnswers[dotIdx] !== undefined
-                          ? quizAnswers[dotIdx] === tradition.quiz[dotIdx].correctIndex
-                            ? 'bg-emerald-500'
-                            : 'bg-rose-500'
-                          : isDark ? 'bg-[#2C2621]' : 'bg-[#D6CBB9]'
-                      }`}
-                      aria-label={`Jump to question ${dotIdx + 1}`}
-                    />
-                  ))}
-                </div>
-
-                <button
-                  onClick={() => {
-                    if (currentQuestionIdx < totalQuestions - 1) {
-                      setCurrentQuestionIdx(currentQuestionIdx + 1);
-                    }
-                  }}
-                  disabled={currentQuestionIdx === totalQuestions - 1}
-                  type="button"
-                  className={`px-4 py-2 rounded text-xs font-semibold uppercase tracking-wider transition-colors ${
-                    currentQuestionIdx === totalQuestions - 1
-                      ? 'opacity-40 cursor-not-allowed'
-                      : isDark
-                      ? 'bg-[#EBB146] text-[#0D0C0B] hover:bg-[#EBB146]/90'
-                      : 'bg-[#B33925] text-[#FAF6EE] hover:bg-[#B33925]/90'
-                  }`}
-                >
-                  Next &rarr;
-                </button>
               </div>
-            </div>
+            ) : (
+              /* QUESTION BY QUESTION INTERACTIVE VIEW */
+              <div className="space-y-4">
+                <div className="flex items-center justify-between text-xs uppercase tracking-wider text-current/60 font-semibold">
+                  <span>Question {currentQuestionIdx + 1} of {totalQuestions}</span>
+                  <span className={isDark ? 'text-[#EBB146]' : 'text-[#B33925]'}>
+                    {tradition.name}
+                  </span>
+                </div>
+
+                <h4 className="font-serif text-xl sm:text-2xl font-normal leading-snug">
+                  {currentQ.question}
+                </h4>
+
+                {/* Options */}
+                <div className="space-y-3">
+                  {currentQ.options.map((option, optIdx) => {
+                    const isSelected = quizAnswers[currentQuestionIdx] === optIdx;
+                    const isAnswered = quizAnswers[currentQuestionIdx] !== undefined;
+                    const isCorrect = optIdx === currentQ.correctIndex;
+
+                    let optClass = isDark
+                      ? 'bg-[#141210] border-[#2C2621] text-[#EDE5D8] hover:border-[#EBB146]/50'
+                      : 'bg-[#F4EFE5] border-[#E2DACD] text-[#181513] hover:border-[#B33925]/40';
+
+                    if (isAnswered) {
+                      if (isCorrect) {
+                        optClass = isDark
+                          ? 'bg-emerald-950/40 border-emerald-600 text-emerald-200'
+                          : 'bg-emerald-50 border-emerald-500 text-emerald-900 font-medium';
+                      } else if (isSelected && !isCorrect) {
+                        optClass = isDark
+                          ? 'bg-rose-950/40 border-rose-600 text-rose-200'
+                          : 'bg-rose-50 border-rose-400 text-rose-900';
+                      } else {
+                        optClass = isDark
+                          ? 'bg-[#141210]/40 border-[#2C2621]/40 text-current/40'
+                          : 'bg-[#F4EFE5]/40 border-[#E2DACD]/40 text-current/40';
+                      }
+                    }
+
+                    return (
+                      <button
+                        key={optIdx}
+                        onClick={() => handleSelectQuizOption(optIdx)}
+                        disabled={isAnswered}
+                        type="button"
+                        className={`w-full p-4 rounded-xl border text-left text-xs sm:text-sm transition-all flex items-start justify-between gap-3 cursor-pointer ${optClass}`}
+                      >
+                        <div className="flex items-start gap-3">
+                          <span className="font-bold opacity-60">
+                            {String.fromCharCode(65 + optIdx)}.
+                          </span>
+                          <span>{option}</span>
+                        </div>
+                        {isAnswered && isCorrect && (
+                          <CheckCircle2 size={18} className="text-emerald-500 shrink-0 mt-0.5" />
+                        )}
+                        {isAnswered && isSelected && !isCorrect && (
+                          <XCircle size={18} className="text-rose-500 shrink-0 mt-0.5" />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Instant Educational Feedback */}
+                {quizAnswers[currentQuestionIdx] !== undefined && (
+                  <div
+                    className={`p-4 rounded-xl border text-xs leading-relaxed ${
+                      quizAnswers[currentQuestionIdx] === currentQ.correctIndex
+                        ? isDark
+                          ? 'bg-emerald-950/20 border-emerald-800 text-emerald-200'
+                          : 'bg-emerald-50/70 border-emerald-300 text-emerald-900'
+                        : isDark
+                        ? 'bg-amber-950/20 border-amber-800 text-amber-200'
+                        : 'bg-amber-50/70 border-amber-300 text-amber-900'
+                    }`}
+                  >
+                    <div className="font-semibold uppercase tracking-wider text-[11px] mb-1 flex items-center gap-1.5">
+                      <Sparkles size={14} />
+                      <span>
+                        {quizAnswers[currentQuestionIdx] === currentQ.correctIndex
+                          ? 'Accurate Lineage Knowledge'
+                          : 'Lineage Clarification'}
+                      </span>
+                    </div>
+                    <p>{currentQ.explanation}</p>
+                  </div>
+                )}
+
+                {/* Paging Footer */}
+                <div className="flex items-center justify-between pt-3 border-t border-current/10">
+                  <button
+                    onClick={() => setCurrentQuestionIdx(Math.max(0, currentQuestionIdx - 1))}
+                    disabled={currentQuestionIdx === 0}
+                    type="button"
+                    className={`px-4 py-2 rounded text-xs font-semibold uppercase tracking-wider transition-opacity cursor-pointer ${
+                      currentQuestionIdx === 0 ? 'opacity-30 cursor-not-allowed' : 'hover:bg-current/10'
+                    }`}
+                  >
+                    &larr; Previous
+                  </button>
+
+                  <div className="flex items-center gap-1.5">
+                    {tradition.quiz.map((_, dotIdx) => (
+                      <button
+                        key={dotIdx}
+                        onClick={() => setCurrentQuestionIdx(dotIdx)}
+                        className={`w-2.5 h-2.5 rounded-full transition-all cursor-pointer ${
+                          currentQuestionIdx === dotIdx
+                            ? isDark ? 'bg-[#EBB146] scale-125' : 'bg-[#B33925] scale-125'
+                            : quizAnswers[dotIdx] !== undefined
+                            ? quizAnswers[dotIdx] === tradition.quiz[dotIdx].correctIndex
+                              ? 'bg-emerald-500'
+                              : 'bg-rose-500'
+                            : isDark ? 'bg-[#2C2621]' : 'bg-[#D6CBB9]'
+                        }`}
+                        aria-label={`Jump to question ${dotIdx + 1}`}
+                      />
+                    ))}
+                  </div>
+
+                  {currentQuestionIdx < totalQuestions - 1 ? (
+                    <div className="flex items-center gap-2">
+                      {answeredCount === totalQuestions && (
+                        <button
+                          onClick={handleEndQuiz}
+                          type="button"
+                          className={`px-3 py-2 rounded text-xs font-semibold uppercase tracking-wider border transition-colors cursor-pointer ${
+                            isDark
+                              ? 'border-[#EBB146]/50 text-[#EBB146] hover:bg-[#EBB146]/10'
+                              : 'border-[#B33925]/50 text-[#B33925] hover:bg-[#B33925]/10'
+                          }`}
+                        >
+                          View Score
+                        </button>
+                      )}
+                      <button
+                        onClick={() => setCurrentQuestionIdx(currentQuestionIdx + 1)}
+                        type="button"
+                        className={`px-4 py-2 rounded text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
+                          isDark
+                            ? 'bg-[#EBB146] text-[#0D0C0B] hover:bg-[#EBB146]/90'
+                            : 'bg-[#B33925] text-[#FAF6EE] hover:bg-[#B33925]/90'
+                        }`}
+                      >
+                        Next &rarr;
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      onClick={handleEndQuiz}
+                      type="button"
+                      className={`px-5 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all shadow-md flex items-center gap-1.5 cursor-pointer ${
+                        isDark
+                          ? 'bg-[#EBB146] text-[#0D0C0B] hover:bg-[#EBB146]/90 shadow-[#EBB146]/20'
+                          : 'bg-[#B33925] text-[#FAF6EE] hover:bg-[#B33925]/90 shadow-[#B33925]/20'
+                      }`}
+                    >
+                      <span>End Quiz & View Score</span>
+                      <span>&rarr;</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
         </section>
       </div>
@@ -777,27 +1060,42 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
       {/* Artwork Modal Inspection Viewer */}
       {selectedArtwork && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto bg-black/80 backdrop-blur-md animate-fade-in"
+          className="fixed inset-0 z-50 overflow-y-auto bg-black/85 backdrop-blur-md p-4 sm:p-6 sm:py-8 flex justify-center items-start animate-fade-in"
           onClick={() => setSelectedArtwork(null)}
         >
           <div
-            className={`relative w-full max-w-3xl rounded-2xl border shadow-2xl overflow-hidden ${
+            className={`relative my-4 sm:my-6 w-full max-w-3xl rounded-2xl border shadow-2xl overflow-hidden ${
               isDark
                 ? 'bg-[#141210] border-[#2C2621] text-[#EDE5D8]'
                 : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513]'
             }`}
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="relative w-full h-80 sm:h-96 overflow-hidden bg-black/10">
+            {/* Dedicated Top-Right Close Button */}
+            <button
+              onClick={() => setSelectedArtwork(null)}
+              type="button"
+              className={`absolute top-4 right-4 z-20 w-9 h-9 rounded-full flex items-center justify-center border shadow-lg transition-transform hover:scale-110 cursor-pointer ${
+                isDark
+                  ? 'bg-[#181614]/90 text-[#EDE5D8] border-[#2C2621] hover:bg-[#2C2621]'
+                  : 'bg-white/95 text-[#181513] border-[#E0D7C7] hover:bg-[#EAE2D4]'
+              }`}
+              aria-label="Close modal"
+            >
+              <X size={18} />
+            </button>
+
+            {/* Artwork Image Container - Fits comfortably within view and maintains aspect ratio */}
+            <div className="relative w-full max-h-[48vh] sm:max-h-[52vh] overflow-hidden bg-black/5 flex items-center justify-center p-3 sm:p-5">
               <img
                 src={selectedArtwork.imageUrl}
                 alt={selectedArtwork.title}
-                className="w-full h-full object-contain"
+                className="w-full h-auto max-h-[44vh] sm:max-h-[48vh] object-contain rounded-lg shadow-sm"
               />
             </div>
 
             <div className="p-6 sm:p-8 space-y-4">
-              <div className="flex items-center justify-between gap-2 border-b pb-2 border-current/10">
+              <div className="flex items-center justify-between gap-2 border-b pb-2 border-current/10 pr-10">
                 <span
                   className={`text-xs uppercase tracking-wider font-semibold ${
                     isDark ? 'text-[#E05A47]' : 'text-[#B33925]'
@@ -814,6 +1112,29 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
               <p className="text-sm text-current/80 leading-relaxed">
                 {selectedArtwork.description}
               </p>
+
+              {/* Canonical Motifs Identified */}
+              {selectedArtwork.motifs && selectedArtwork.motifs.length > 0 && (
+                <div className="pt-1">
+                  <span className="text-[11px] uppercase tracking-wider font-semibold opacity-70 block mb-1.5">
+                    Canonical Motifs Identified:
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {selectedArtwork.motifs.map((motif, i) => (
+                      <span
+                        key={i}
+                        className={`px-2.5 py-1 rounded-md text-[11px] font-medium border ${
+                          isDark
+                            ? 'bg-[#1C1916] border-[#2C2621] text-[#EBB146]'
+                            : 'bg-[#F2ECE1] border-[#E0D7C7] text-[#B33925]'
+                        }`}
+                      >
+                        {motif}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {/* Natural Pigment Palette Swatches */}
               <div className="pt-2">
@@ -837,7 +1158,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                 <button
                   onClick={() => setSelectedArtwork(null)}
                   type="button"
-                  className={`px-5 py-2.5 rounded-lg text-xs uppercase tracking-wider font-semibold ${
+                  className={`px-5 py-2.5 rounded-lg text-xs uppercase tracking-wider font-semibold cursor-pointer ${
                     isDark
                       ? 'bg-[#EBB146] text-[#0D0C0B] hover:bg-[#EBB146]/90'
                       : 'bg-[#B33925] text-[#FAF6EE] hover:bg-[#B33925]/90'

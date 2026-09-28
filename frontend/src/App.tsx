@@ -89,6 +89,7 @@ export default function App() {
       <main className="w-full flex-grow">
         {activeTradition ? (
           <TraditionDetailView
+            key={activeTradition.key}
             tradition={activeTradition}
             onNavigateHome={() => handleNavigate('/')}
             isDark={isDark}
