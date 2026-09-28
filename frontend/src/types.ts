@@ -8,6 +8,7 @@ export interface GalleryItem {
   description: string;
   imageUrl: string;
   palette: string[];
+  motifs?: string[];
 }
 
 export interface MotifHotspot {
