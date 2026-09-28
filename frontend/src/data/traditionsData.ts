@@ -84,9 +84,9 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
       {
         id: "k1",
         title: "Tree of Life with Kalpavriksha Vines",
-        periodOrStyle: "Srikalahasti Classical Sacred Scroll",
-        medium: "Alum mordant, iron acetate and fermented jaggery on buffalo-milk handloom cotton",
-        description: "Srikalahasti temple cloth portraying the Kalpavriksha wishing-tree with sprawling branches, natural madder-root dye registers, and mythic peacocks.",
+        periodOrStyle: "Coromandel Antique Archival Palampore (18th–19th c.)",
+        medium: "Alum mordant, iron acetate and natural madder dyes hand-penciled on organic cotton",
+        description: "Masterwork Palampore portraying the sacred Kalpavriksha wishing-tree with sprawling branches, natural madder-root dye registers, and mythic peacocks sipping amrita.",
         imageUrl: "/images/kalamkari/kalamkari_art_1.jpg",
         palette: ["#94291A", "#CBA035", "#1B3B6F", "#FAF6EE"]
       },
@@ -128,12 +128,12 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
       },
       {
         id: "k6",
-        title: "Classical Floral Mihrab & Palampore Hanging",
-        periodOrStyle: "Coromandel Coastal Archival Textile",
-        medium: "Resist-dyed and hand-penciled mordant cloth with wild chay-root alizarin",
-        description: "Historical Coromandel coastal hanging featuring central blossoming arbor, arching mihrab niche, and fine undulating botanical borders.",
+        title: "Lord Vishnu on Serpent Ananta Shesha",
+        periodOrStyle: "British Museum Archival Folio (19th c.)",
+        medium: "Natural mineral and vegetable dyes painted with split bamboo reed kalam",
+        description: "Sacred temple register depicting Lord Vishnu reclining upon the multi-headed cosmic serpent Ananta Shesha, attended by celestial rishis in classical Srikalahasti style.",
         imageUrl: "/images/kalamkari/kalamkari_art_6.jpg",
-        palette: ["#7F5700", "#181513", "#94291A", "#FAF6EE"]
+        palette: ["#1B3B6F", "#CBA035", "#94291A", "#FAF6EE"]
       }
     ],
 

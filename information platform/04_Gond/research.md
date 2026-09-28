@@ -1,0 +1,167 @@
+# Gond (Pardhan Gond) Tribal Art — Research & Artwork Documentation
+
+> **Zone:** Central India · **Region:** Madhya Pradesh (Dindori, Mandla, Patalkot), Chhattisgarh, Odisha, Andhra Pradesh
+> **Tradition:** Pardhan Gond bard-painter tradition, "Jangarh Kalam" school (modern form from 1981)
+> **Community:** Pardhan Gond — hereditary bards and musicians of the Gond tribe (~12 million people)
+
+---
+
+## 1. Historical & Geographic Context
+
+Gond art originates among the **Pardhan Gond** community of central India, primarily in Madhya Pradesh. The Gonds are one of India's largest tribal groups. Pardhan Gonds served as hereditary bards and musicians, encoding cosmological narratives in song and, later, in painting.
+
+### The Jangarh Revolution
+The modern painting tradition was catalysed by **Jangarh Singh Shyam (1962–2001)**, who was discovered by artist **J. Swaminathan** and brought to **Bharat Bhavan, Bhopal** in 1981. Jangarh's signature style — fine dot-and-dash hatching filling biomorphic forms — spawned a school now internationally exhibited.
+
+### Traditional Context
+- **Digna:** Traditional wall/floor art created during festivals and rituals
+- **Materials:** Charcoal, cow dung, plant sap, laterite soil, and leaf extracts on mud walls and floors
+- **Modern transition:** Acrylic, poster paint, and ink on paper and canvas
+- **The "Jangarh Kalam":** Named after Jangarh; the distinctive style using dense, rhythmic dots and lines inspired by traditional tattoos
+
+---
+
+## 2. Canonical Motifs & Symbolism
+
+| # | Motif | Symbolism & Context |
+|---|-------|---------------------|
+| 1 | **Sacred Trees (Mahua, Sal, Banyan, Neem)** | Cosmic shelter, source of food, toddy, and medicinal herbs; axis mundi linking realms. The Mahua tree is sacred — its flowers provide food and fermented drink, its shade hosts community gatherings. |
+| 2 | **Tiger / Bara Dev** | Forest deity in feline form; the supreme protector-spirit of the Gond cosmos. Represents the apex guardian of forest balance. |
+| 3 | **Peacock (Mayur)** | Rain-harbinger; its display signals the arrival of monsoon and fertility. Often depicted with elaborate tail feathers filled with intricate dot-dash patterns. |
+| 4 | **Birds (Rooster, Hornbill, Parrot)** | Messengers of dawn, seasonal markers, totemic ancestors. The rooster announces the new day; the hornbill represents wisdom. |
+| 5 | **Fish & River** | Water spirits; prosperity and the cyclic flow of life. |
+| 6 | **Shesh Nag / Serpent** | Primordial serpent supporting the earth; guardian of underground water. |
+| 7 | **Jangarh-style Hatching (Seed Stippling)** | Fine-line dot-and-dash (seed-stippling) pattern filling animal and plant forms; signature Pardhan aesthetic. Also called "fish-scale" hatching — every form is filled with rhythmic internal patterns. |
+
+---
+
+## 3. Material Culture
+
+### Traditional Materials
+| Element | Source | Notes |
+|---------|--------|-------|
+| **Black** | Charcoal | Burned wood |
+| **Brown/Red** | Laterite soil | Iron-rich earth |
+| **Green** | Leaf extracts | Various forest plants |
+| **White** | Cow dung ash | Mixed with water |
+| **Yellow** | Plant sap | Seasonal availability |
+
+### Modern Materials
+- **Paints:** Acrylic, poster paint, ink
+- **Substrate:** Paper, canvas, handmade sheets
+- **Brushes:** Manufactured fine-point brushes (modern); neem-twig sticks (traditional)
+
+### Signature Technique
+The hallmark texture is the **"seed-stipple" or "fish-scale" hatching** — every form is filled with rhythmic internal patterns of fine dots, dashes, and curved lines. This creates a sense of movement and life within each figure.
+
+---
+
+## 4. Master Practitioners
+
+| Artist | Period | Relation | Notable Works & Achievements |
+|--------|--------|----------|------------------------------|
+| **Jangarh Singh Shyam** | 1962–2001 | Founder | Pioneer of modern Pardhan Gond school; exhibited at Pompidou Centre (Paris); tragically died in Japan |
+| **Durga Bai Vyam** | b. 1973 | Jangarh's niece-in-law | Padma Shri; ink-on-paper narratives of myth and ecology; multiple national awards |
+| **Bhajju Shyam** | b. 1971 | Jangarh's nephew | Author-illustrator of *The London Jungle Book*, *That's How I See Things*, *The Night Life of Trees* |
+| **Ram Singh Urveti** | b. 1970 | School associate | Fine-stipple specialist; exhibited internationally |
+| **Venkat Raman Singh Shyam** | b. 1970 | Jangarh's son | Large-format mythological canvases; animation and mixed media |
+
+---
+
+## 5. Artwork Cards — Corrected Titles, Descriptions & Image Sources
+
+### Card 1: Sacred Mahua Tree & Forest Spirits
+- **Title:** The Mahua — Sacred Tree of Life & Forest Spirits
+- **Description:** Vibrant Pardhan Gond composition depicting the sacred Mahua tree sheltering forest spirits, mythical birds, and ancestral totems. The tree's sprawling canopy is filled with intricate seed-stippling patterns. The Mahua is the axis mundi of Gond cosmology — its flowers provide food and ceremonial drink, its shade hosts community gatherings.
+- **Style:** Pardhan Gond Sacred Forest Series / Jangarh Kalam
+- **Medium:** Acrylic and natural earth colors on canvas with fine seed-stippling
+- **Motifs Present:** Mahua tree, birds (parrot, hornbill), forest spirits, seed-stipple hatching
+- **Image Source:** Wikimedia Commons — search "Gond painting tree" in Gond art categories; also Google Arts & Culture "Jangarh Singh Shyam" collection
+
+### Card 2: Bara Dev — The Royal Tiger of the Forest
+- **Title:** Bara Dev — The Tiger Guardian of the Satpura Range
+- **Description:** The forest deity (Bara Dev) in feline form, surrounded by deer and protective forest spirits. Rendered with signature Gond wavy hatching patterns filling the tiger's entire body. Represents the supreme protector-spirit of the Gond cosmos and apex guardian of forest ecological balance.
+- **Style:** Jangarh Kalam / Jangarh Singh Shyam School of Art
+- **Medium:** Natural mineral clays, soot, and gum on textured handmade sheet
+- **Motifs Present:** Tiger (Bara Dev), deer, forest spirits, seed-stipple hatching, trees
+- **Image Source:** Wikimedia Commons — search "Gond painting tiger"; Saffronart and AstaGuru auction archives
+
+### Card 3: Mayur — The Rain-Herald Peacock
+- **Title:** Mayur — The Monsoon Peacock in Full Display
+- **Description:** Masterwork portraying the peacock in full rain-dance display, its elaborate tail feathers filled with intricate dot-dash patterns. The peacock's display signals the arrival of monsoon rains and the promise of fertility and renewal to the Gond community.
+- **Style:** Pardhan Gond / Jangarh Kalam
+- **Medium:** Fine squirrel-hair brushwork with organic earth pigments on primed khadi sheet
+- **Motifs Present:** Peacock (Mayur), tail feathers with seed-stipple, rain clouds, flowering branches
+- **Image Source:** Wikimedia Commons — search "Gond painting peacock"
+
+### Card 4: Sacred Banyan & Birds of Song
+- **Title:** The Banyan — Cosmic Shelter of Ancestral Birds
+- **Description:** Ancient banyan tree sheltering roosters, hornbills, and parrots — messengers of dawn and totemic ancestors. Each bird is filled with distinct seed-stipple patterns unique to its species. The canopy represents the cosmic shelter connecting earth, sky, and ancestral realms.
+- **Style:** Pardhan Gond Sacred Forest Series
+- **Medium:** Acrylic and natural earth colors on canvas
+- **Motifs Present:** Banyan tree, rooster, hornbill, parrot, seed-stipple hatching
+- **Image Source:** Wikimedia Commons — search "Gond art birds tree"
+
+### Card 5: Shesh Nag — The Primordial Serpent
+- **Title:** Shesh Nag — The Earth-Bearer Serpent
+- **Description:** The primordial serpent Shesh Nag coiling beneath the earth, supporting the cosmic order. Its body is filled with elaborate fish-scale hatching patterns. Guardian of underground water sources and the cyclic balance of creation and dissolution.
+- **Style:** Pardhan Gond
+- **Medium:** Ink and natural pigments on handmade paper
+- **Motifs Present:** Serpent (Shesh Nag), underground water, earth layers, hatching patterns
+- **Image Source:** Wikimedia Commons — search "Gond painting serpent" or "Gond Nag"
+
+### Card 6: The Night Life of Trees (Collaborative Panel)
+- **Title:** The Night Life of Trees — Forest After Dark
+- **Description:** Inspired by the celebrated book by Bhajju Shyam, Durga Bai Vyam, and Ram Singh Urveti. Trees come alive after nightfall — owls emerge, serpents coil around trunks, fireflies illuminate the seed-stippled canopy. A meditation on the Gond belief that trees are alive with spirits at night.
+- **Style:** Contemporary Pardhan Gond / Book illustration tradition
+- **Medium:** Silk-screened or hand-painted ink on handmade paper
+- **Motifs Present:** Night trees, owls, serpents, fireflies, seed-stipple
+- **Image Source:** Publisher archives (Tara Books); Google Arts & Culture
+
+---
+
+## 6. Motif Explorer — Recommended Decoder Image
+
+**Use a comprehensive Gond composition featuring a central sacred tree with surrounding wildlife** — ideally showing the Mahua or Banyan with tiger, peacock, birds, and serpent.
+
+### Recommended Hotspot Pins:
+| Pin # | Motif | Decode Title | Symbolism |
+|-------|-------|-------------|-----------|
+| 1 | Mahua / Banyan Tree | Sacred Tree — Axis Mundi | Cosmic shelter; food, medicine, spiritual communion; the centre of Gond life |
+| 2 | Tiger (Bara Dev) | The Forest Guardian | Supreme protector-spirit; apex predator maintaining ecological balance |
+| 3 | Seed-Stipple Hatching | Jangarh Kalam Signature | Fine dot-dash patterns filling every form; represents the weave of life energy |
+| 4 | Peacock (Mayur) | The Monsoon Herald | Rain-dancer; arrival of fertility season; elaborate internal feather patterns |
+| 5 | Serpent (Nag) | The Earth-Bearer | Primordial serpent; guardian of underground water; cyclic cosmic support |
+
+---
+
+## 7. Museum & Archival Sources
+
+| Institution | Location | Holdings |
+|------------|----------|----------|
+| **Bharat Bhavan** | Bhopal, MP | Major collection of Jangarh Singh Shyam works |
+| **Crafts Museum** | New Delhi | Early support and exhibition of tribal masters |
+| **Musée du Quai Branly** | Paris | Gond art in global tribal art context |
+| **Museum of Art & Photography (MAP)** | Bengaluru | Contemporary tribal art collection |
+| **Art Gallery of NSW** | Sydney | Select Gond paintings |
+| **Pompidou Centre** | Paris | Jangarh Singh Shyam exhibitions |
+
+---
+
+## 8. Image Sourcing Guide
+
+### Wikimedia Commons:
+1. Search "Gond painting" or "Gond art" — various files available
+2. Search "Jangarh Singh Shyam" for pioneer works documentation
+3. Browse categories for "Gondi people" and "Bharat Bhavan"
+
+### Galleries & Platforms:
+- **Saffronart:** High-value, vetted Gond works
+- **AstaGuru:** Auction archives with detailed images
+- **Artisera:** Original paintings from recognized tribal artists
+- **KYNKYNY:** Select works by Durga Bai Vyam
+- **Google Arts & Culture:** Digital archives of Jangarh's life and works
+
+---
+
+*Document compiled for KalāKathā Information Platform · September 2026*
