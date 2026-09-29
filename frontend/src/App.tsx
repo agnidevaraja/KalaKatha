@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { HomeView } from './views/HomeView';
+import { ArchivesView } from './views/ArchivesView';
 import { TraditionDetailView } from './views/TraditionDetailView';
 import { TRADITIONS } from './data/traditionsData';
 import { TraditionKey } from './types';
@@ -68,6 +69,7 @@ export default function App() {
 
   const activeTraditionKey = getTraditionKeyFromPath(currentPath);
   const activeTradition = activeTraditionKey ? TRADITIONS[activeTraditionKey] : null;
+  const isArchives = currentPath === '/archives' || currentPath.includes('archive');
 
   return (
     <div
@@ -85,13 +87,18 @@ export default function App() {
         onToggleTheme={() => setIsDark(!isDark)}
       />
 
-      {/* Main Content Area: Routes to either Homepage or Dedicated Tradition View */}
+      {/* Main Content Area: Routes to Tradition View, Dedicated Archives View, or Homepage */}
       <main className="w-full flex-grow">
         {activeTradition ? (
           <TraditionDetailView
             key={activeTradition.key}
             tradition={activeTradition}
             onNavigateHome={() => handleNavigate('/')}
+            isDark={isDark}
+          />
+        ) : isArchives ? (
+          <ArchivesView
+            onNavigate={handleNavigate}
             isDark={isDark}
           />
         ) : (

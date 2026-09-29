@@ -84,7 +84,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 onClick={() => setIsTraditionsOpen(!isTraditionsOpen)}
                 onBlur={() => setTimeout(() => setIsTraditionsOpen(false), 200)}
-                className={`text-xs uppercase tracking-widest font-semibold transition-colors pb-1 flex items-center gap-1 border-b-2 ${
+                className={`text-xs uppercase tracking-widest font-semibold transition-colors pb-1 flex items-center gap-1 border-b-2 cursor-pointer ${
                   currentPath.startsWith('/tradition')
                     ? isDark
                       ? 'border-[#EBB146] text-[#FAF6EE]'
@@ -115,7 +115,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                         onNavigate(t.path);
                         setIsTraditionsOpen(false);
                       }}
-                      className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition-colors flex items-center justify-between ${
+                      className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition-colors flex items-center justify-between cursor-pointer ${
                         currentPath === t.path
                           ? isDark
                             ? 'bg-[#EBB146]/15 text-[#EBB146] font-semibold'
@@ -130,6 +130,20 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </div>
               )}
             </div>
+
+            {/* Verified Archives Link */}
+            <button
+              onClick={() => onNavigate('/archives')}
+              className={`text-xs uppercase tracking-widest font-semibold transition-colors pb-1 border-b-2 cursor-pointer ${
+                currentPath === '/archives'
+                  ? isDark
+                    ? 'border-[#EBB146] text-[#FAF6EE]'
+                    : 'border-[#B33925] text-[#181513]'
+                  : 'border-transparent text-current/75 hover:text-current'
+              }`}
+            >
+              Verified Archives
+            </button>
           </nav>
 
           {/* Theme Toggle Icon Button */}
