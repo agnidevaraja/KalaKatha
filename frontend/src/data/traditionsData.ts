@@ -1032,58 +1032,76 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
 
 export const VERIFIED_COLLECTIONS: VerifiedCollection[] = [
   {
+    id: 'paramparik-karigar',
+    name: 'Paramparik Karigar',
+    subtext: 'Artisan Collective (Est. 1996)',
+    giReg: 'Craft Preservation Guild',
+    portalUrl: 'https://paramparikkarigar.com/',
+    contact: 'paramparik@gmail.com',
+    focus: 'Kalamkari, Gond, Pottery & Traditional Crafts',
+    location: 'Pan-India',
+    bannerImage: '/images/archives/paramparik_karigar.jpg',
+    description: "An artistic collective founded in 1996 to preserve and promote India's traditional arts and crafts. They support artisans directly, helping them sell their work, conducting workshops, and organizing exhibitions across India. They cover a wide array of authentic crafts including Kalamkari, Gond, and pottery."
+  },
+  {
     id: 'dwaraka-kalamkari',
     traditionKey: 'kalamkari',
-    name: 'DWARAKA Srikalahasti Masterpieces',
-    subtext: 'DWARAKA Rural Women Artisans Society',
-    giReg: 'GI Reg. No. 28',
-    portalUrl: 'https://dwarakaart.com',
+    name: 'Dwaraka',
+    subtext: 'Development of Weavers and Rural Artisans in Kalamkari Art',
+    giReg: 'GI Reg. Srikalahasti Kalamkari',
+    portalUrl: 'https://dwarakacommunity.org/',
+    contact: 'anita.drrt@gmail.com',
+    focus: 'Hand-Painted Srikalahasti Kalamkari',
     location: 'Srikalahasti, Andhra Pradesh',
-    bannerImage: '/images/kalamkari/srikalahasti.jpg',
-    description: 'Authentic freehand bamboo reedwork on buffalo-milk handspun cotton, washed 21 times in the flowing Swarnamukhi River.'
-  },
-  {
-    id: 'ayss-warli',
-    traditionKey: 'warli',
-    name: 'AYSS Sahyadri Tribal Guild',
-    subtext: 'Adarsh Yuvak Sanstha (AYSS) Warli Collective',
-    giReg: 'GI Reg. No. 239',
-    portalUrl: 'https://sahapedia.org',
-    location: 'Palghar & Dahanu, Maharashtra',
-    bannerImage: '/images/warli/forest.jpg',
-    description: 'Ancestral ritual murals and canvases crafted with soaked winter rice slurry on cow dung and geru-plastered wattle surfaces.'
-  },
-  {
-    id: 'sewa-mithila',
-    traditionKey: 'madhubani',
-    name: 'SEWA Mithila Matrilineal Archives',
-    subtext: 'SEWA Mithila Women Artisans Cooperative',
-    giReg: 'GI Reg. No. 37',
-    portalUrl: 'https://sewamithila.org',
-    location: 'Madhubani & Jitwarpur, Bihar',
-    bannerImage: '/images/madhubani/mayur.jpg',
-    description: 'Master women painters continuing the sacred Kohbar and Aripana traditions using soot, turmeric, and bamboo dip pens.'
-  },
-  {
-    id: 'trifed-gond',
-    traditionKey: 'gond',
-    name: 'TRIFED Central Gondwana Guild',
-    subtext: 'TRIFED Indigenous Pardhan Gond Collective',
-    giReg: 'GI Reg. No. 701',
-    portalUrl: 'https://tribesindia.com',
-    location: 'Patangarh & Dindori, Madhya Pradesh',
-    bannerImage: '/images/gond/mahua.jpg',
-    description: 'Spiritual animist canvases vibrating with rhythmic micro-stippling and dots inspired by the 3-string Bana fiddle ballads.'
+    bannerImage: '/images/archives/dwaraka_kalamkari.jpg',
+    description: 'A non-profit social enterprise focused on reviving the traditional art of hand-painted Kalamkari. Originating in the Srikalahasti region of Andhra Pradesh, they empower women artisans and ensure the lineage of natural-dye, hand-drawn Kalamkari is protected from cheap screen-printed imitations.'
   },
   {
     id: 'chitrashala-phad',
     traditionKey: 'phad',
-    name: 'Chitrashala Joshi Gharana Scrolls',
-    subtext: 'Joshi Kala Kunj / Kalyan Joshi Phad Studio',
+    name: 'Chitrashala by Kalyan Joshi',
+    subtext: 'Joshi Kala Kendra (Founded 1960 by Padma Shri Shree Lal Joshi)',
     giReg: 'GI Reg. Rajasthan Phad',
-    portalUrl: 'https://kalyanjoshi.com',
-    location: 'Bhilwara & Shahpura, Rajasthan',
-    bannerImage: '/images/phad/elephant_sawari.jpg',
-    description: 'Consecrated 30-foot portable khadi scroll shrines painted with stone cinnabar, orpiment, and lapis lazuli for Bhopa liturgies.'
+    portalUrl: 'https://www.phadchitra.com/',
+    focus: 'Phad Painting & Scroll Storytelling',
+    location: 'Bhilwara, Rajasthan',
+    bannerImage: '/images/archives/chitrashala_phad.jpg',
+    description: 'Originally founded as Joshi Kala Kunj in 1960 by Padma Shri Shree Lal Joshi, it was later rebranded as Chitrashala. Located in Bhilwara, Rajasthan, it is the premier institution dedicated to preserving Phad painting. Today, master artist Kalyan Joshi leads the effort to teach and preserve this ancient storytelling scroll art.'
+  },
+  {
+    id: 'nima-mithila',
+    traditionKey: 'madhubani',
+    name: 'National Institute of Mithila Art (NIMA)',
+    subtext: 'Mithila / Madhubani Academic Institution',
+    giReg: 'GI Reg. Madhubani Art',
+    portalUrl: 'https://mithila-art.com/',
+    focus: 'Mithila / Madhubani Art',
+    location: 'Madhubani, Bihar',
+    bannerImage: '/images/archives/mithila_art.jpg',
+    description: 'An organization dedicated to teaching and preserving the authentic styles of Madhubani (Mithila) art. They offer structured certificate courses to ensure the stylistic integrity, motifs, and traditional methods of Mithila painting are passed down to new generations without dilution.'
+  },
+  {
+    id: 'tribes-india',
+    traditionKey: 'gond',
+    name: 'Tribes India (TRIFED)',
+    subtext: 'Ministry of Tribal Affairs, Government of India',
+    giReg: 'Tribal Sovereign Registry',
+    portalUrl: 'https://tribesindia.com/',
+    secondaryUrl: 'https://trifed.tribal.gov.in/',
+    focus: 'All Tribal Arts (Gond, Warli, Saura, Pithora, etc.)',
+    location: 'New Delhi & Pan-India',
+    bannerImage: '/images/archives/tribes_india.jpg',
+    description: 'The Tribal Cooperative Marketing Development Federation of India (TRIFED) is a government agency under the Ministry of Tribal Affairs. Tribes India is their flagship initiative that markets authentic tribal products, ensuring fair prices and sovereign protection for tribal artisans, including Gond and Warli painters.'
+  },
+  {
+    id: 'dastkari-haat-samiti',
+    name: 'Dastkari Haat Samiti',
+    subtext: 'National Crafts Association (Founded by Jaya Jaitly, 1986)',
+    giReg: '1500+ Artisan Collective',
+    portalUrl: 'https://dastkarihaat.com/',
+    focus: 'Pan-Indian Handicrafts and Handlooms',
+    location: 'New Delhi & Pan-India',
+    bannerImage: '/images/archives/dastkari_haat.jpg',
+    description: 'A national association of Indian crafts-people founded by Jaya Jaitly in 1986. The Samiti has over 1500 artisan members and focuses on providing them dignity, fair wages, and direct access to markets through haats (bazaars) and exhibitions without the interference of middlemen.'
   }
 ];
