@@ -1,6 +1,6 @@
 import React from 'react';
 import { VERIFIED_COLLECTIONS } from '../data/traditionsData';
-import { ExternalLink, ArrowRight, ShieldCheck, ArrowLeft } from 'lucide-react';
+import { ExternalLink, ArrowRight, ShieldCheck, ArrowLeft, Mail, MapPin } from 'lucide-react';
 
 interface ArchivesViewProps {
   onNavigate: (path: string) => void;
@@ -53,7 +53,7 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({ onNavigate, isDark }
             Explore Verified Living Archives
           </h1>
           <p className="text-sm sm:text-base text-current/80 mt-3 leading-relaxed">
-            Direct artisan-governed cooperatives safeguarding authenticated Geographical Indication (GI)
+            Direct artisan-governed cooperatives, academies, and national guilds safeguarding authenticated Geographical Indication (GI)
             registries, lineage transmission, and fair-yield sovereign protections.
           </p>
         </div>
@@ -82,20 +82,32 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({ onNavigate, isDark }
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     referrerPolicy="no-referrer"
                   />
-                  <span
-                    className={`absolute top-3 left-3 px-2.5 py-1 rounded text-xs font-mono font-semibold tracking-wider shadow-md backdrop-blur-md border ${
-                      isDark
-                        ? 'bg-[#0D0C0B]/90 text-[#EBB146] border-[#EBB146]/40'
-                        : 'bg-[#FAF6EE]/95 text-[#B33925] border-[#B33925]/30'
-                    }`}
-                  >
-                    {col.giReg}
-                  </span>
+                  {col.giReg && (
+                    <span
+                      className={`absolute top-3 left-3 px-2.5 py-1 rounded text-xs font-mono font-semibold tracking-wider shadow-md backdrop-blur-md border ${
+                        isDark
+                          ? 'bg-[#0D0C0B]/90 text-[#EBB146] border-[#EBB146]/40'
+                          : 'bg-[#FAF6EE]/95 text-[#B33925] border-[#B33925]/30'
+                      }`}
+                    >
+                      {col.giReg}
+                    </span>
+                  )}
                 </div>
 
                 {/* Text details */}
-                <div className="flex items-center justify-between text-xs text-current/70 uppercase tracking-wider mb-1">
-                  <span>{col.location}</span>
+                <div className="flex flex-wrap items-center justify-between text-xs text-current/70 uppercase tracking-wider mb-1.5 gap-2">
+                  {col.location && (
+                    <span className="inline-flex items-center gap-1 font-medium">
+                      <MapPin size={12} className={isDark ? 'text-[#EBB146]' : 'text-[#B33925]'} />
+                      {col.location}
+                    </span>
+                  )}
+                  {col.focus && (
+                    <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-current/5 border border-current/10 normal-case">
+                      {col.focus}
+                    </span>
+                  )}
                 </div>
 
                 <h2
@@ -116,33 +128,72 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({ onNavigate, isDark }
                 <p className="text-sm text-current/80 leading-relaxed mb-4">
                   {col.description}
                 </p>
+
+                {col.contact && (
+                  <div className="flex items-center gap-1.5 text-xs text-current/75 mb-4">
+                    <Mail size={13} className={isDark ? 'text-[#EBB146]' : 'text-[#B33925]'} />
+                    <span className="font-mono">{col.contact}</span>
+                  </div>
+                )}
               </div>
 
               <div className="pt-4 border-t border-current/10 flex flex-col sm:flex-row items-center justify-between gap-3 mt-2">
-                <button
-                  onClick={() => onNavigate(`/tradition/${col.traditionKey}`)}
-                  type="button"
-                  className={`w-full sm:w-auto text-xs uppercase tracking-wider font-semibold hover:underline flex items-center justify-center sm:justify-start gap-1 cursor-pointer ${
-                    isDark ? 'text-[#EBB146]' : 'text-[#B33925]'
-                  }`}
-                >
-                  <span>View Tradition Page</span>
-                  <ArrowRight size={13} />
-                </button>
+                {col.traditionKey ? (
+                  <button
+                    onClick={() => onNavigate(`/tradition/${col.traditionKey}`)}
+                    type="button"
+                    className={`w-full sm:w-auto text-xs uppercase tracking-wider font-semibold hover:underline flex items-center justify-center sm:justify-start gap-1 cursor-pointer ${
+                      isDark ? 'text-[#EBB146]' : 'text-[#B33925]'
+                    }`}
+                  >
+                    <span>View Tradition Page</span>
+                    <ArrowRight size={13} />
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => onNavigate('/')}
+                    type="button"
+                    className={`w-full sm:w-auto text-xs uppercase tracking-wider font-semibold hover:underline flex items-center justify-center sm:justify-start gap-1 cursor-pointer ${
+                      isDark ? 'text-[#EBB146]' : 'text-[#B33925]'
+                    }`}
+                  >
+                    <span>Explore Traditions</span>
+                    <ArrowRight size={13} />
+                  </button>
+                )}
 
-                <a
-                  href={col.portalUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`w-full sm:w-auto px-4 py-2 rounded-lg text-xs uppercase tracking-wider font-semibold transition-colors flex items-center justify-center gap-1.5 shadow-sm cursor-pointer ${
-                    isDark
-                      ? 'bg-[#EBB146] text-[#0D0C0B] hover:bg-[#EBB146]/90'
-                      : 'bg-[#B33925] text-[#FAF6EE] hover:bg-[#B33925]/90'
-                  }`}
-                >
-                  <span>Visit Official Collection</span>
-                  <ExternalLink size={13} />
-                </a>
+                <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
+                  <a
+                    href={col.portalUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`w-full sm:w-auto px-4 py-2 rounded-lg text-xs uppercase tracking-wider font-semibold transition-colors flex items-center justify-center gap-1.5 shadow-sm cursor-pointer ${
+                      isDark
+                        ? 'bg-[#EBB146] text-[#0D0C0B] hover:bg-[#EBB146]/90'
+                        : 'bg-[#B33925] text-[#FAF6EE] hover:bg-[#B33925]/90'
+                    }`}
+                  >
+                    <span>Official Website</span>
+                    <ExternalLink size={13} />
+                  </a>
+
+                  {col.secondaryUrl && (
+                    <a
+                      href={col.secondaryUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title="Secondary Portal"
+                      className={`px-3 py-2 rounded-lg text-xs uppercase tracking-wider font-semibold transition-colors flex items-center justify-center gap-1 border cursor-pointer ${
+                        isDark
+                          ? 'border-[#EBB146]/40 text-[#EBB146] hover:bg-[#EBB146]/10'
+                          : 'border-[#B33925]/40 text-[#B33925] hover:bg-[#B33925]/10'
+                      }`}
+                    >
+                      <span>TRIFED</span>
+                      <ExternalLink size={12} />
+                    </a>
+                  )}
+                </div>
               </div>
             </article>
           ))}

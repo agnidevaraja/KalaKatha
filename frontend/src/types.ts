@@ -73,12 +73,15 @@ export interface TraditionData {
 
 export interface VerifiedCollection {
   id: string;
-  traditionKey: TraditionKey;
+  traditionKey?: TraditionKey;
   name: string;
   subtext: string;
-  giReg: string;
+  giReg?: string;
   portalUrl: string;
-  location: string;
+  secondaryUrl?: string;
+  location?: string;
+  contact?: string;
+  focus?: string;
   bannerImage: string;
   description: string;
 }
