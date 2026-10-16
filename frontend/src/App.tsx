@@ -109,8 +109,8 @@ export default function App() {
         )}
       </main>
 
-      {/* Clean Footer with single line: © KalāKathā. All rights reserved. */}
-      <Footer isDark={isDark} />
+      {/* Footer with official logo lockup and archival links */}
+      <Footer isDark={isDark} onNavigate={handleNavigate} />
     </div>
   );
 }

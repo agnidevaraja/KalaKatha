@@ -15,9 +15,88 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, isDark }) => {
   return (
     <div className="w-full">
       {/* ============================================================== */}
-      {/* HERO SECTION — INTERACTIVE INDIA MAP & DIRECT ACCESS DOSSIERS  */}
+      {/* SANCTUARY HERO BANNER WITH OFFICIAL KALĀKATHĀ LOGO             */}
       {/* ============================================================== */}
-      <section className="w-full py-12 md:py-16">
+      <section className="w-full pt-8 pb-4 md:pt-12 md:pb-6">
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-12">
+          <div
+            className={`rounded-2xl p-6 sm:p-8 md:p-10 border transition-all duration-300 relative overflow-hidden flex flex-col md:flex-row items-center gap-6 sm:gap-8 md:gap-10 ${
+              isDark
+                ? 'bg-[#141210] border-[#2C2621] shadow-[0_8px_32px_rgba(0,0,0,0.5)]'
+                : 'bg-[#F9F5EC] border-[#E5DDD0] shadow-[0_4px_20px_rgba(24,21,19,0.03)]'
+            }`}
+          >
+            {/* Logo Display Emblem Card */}
+            <div className="shrink-0 flex flex-col items-center">
+              <div
+                className={`relative w-32 h-32 sm:w-40 sm:h-40 rounded-2xl overflow-hidden border p-1 shadow-md transition-all duration-300 hover:scale-105 flex items-center justify-center ${
+                  isDark
+                    ? 'bg-[#FAF6EE] border-[#EBB146]/50 shadow-[0_0_24px_rgba(235,177,70,0.18)]'
+                    : 'bg-[#FAF6EE] border-[#E0D7C7]'
+                }`}
+              >
+                <img
+                  src="/logo.png"
+                  alt="KalāKathā Official Emblem"
+                  className="w-full h-full object-contain rounded-xl"
+                />
+              </div>
+            </div>
+
+            {/* Narrative Stature */}
+            <div className="flex-1 text-center md:text-left">
+              <div
+                className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider mb-2.5 border ${
+                  isDark
+                    ? 'bg-[#EBB146]/10 text-[#EBB146] border-[#EBB146]/30'
+                    : 'bg-[#B33925]/10 text-[#B33925] border-[#B33925]/20'
+                }`}
+              >
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    isDark ? 'bg-[#EBB146]' : 'bg-[#B33925]'
+                  }`}
+                />
+                Decolonial Living Cultural Sanctuary
+              </div>
+
+              <h1
+                className={`font-serif text-3xl sm:text-4xl md:text-5xl font-normal tracking-tight mb-2.5 ${
+                  isDark ? 'text-[#FAF6EE]' : 'text-[#181513]'
+                }`}
+              >
+                KalāKathā
+              </h1>
+
+              <p className="text-xs sm:text-sm md:text-base leading-relaxed text-current/80 max-w-2xl mb-4 font-sans">
+                A living archival atlas exploring five unsevered indigenous Indian art lineages: Phad, Warli, Madhubani, Gond, and Srikalahasti Kalamkari. Centering sacred community custody, raw natural pigments, ritual geometries, and authenticated geographical indications.
+              </p>
+
+              <div className="flex flex-wrap items-center justify-center md:justify-start gap-3 sm:gap-4 text-[11px] font-mono uppercase tracking-wider text-current/60">
+                <span className="flex items-center gap-1.5">
+                  <span className={`w-1.5 h-1.5 rounded-full ${isDark ? 'bg-[#EBB146]' : 'bg-[#B33925]'}`} />
+                  5 Regional Territories
+                </span>
+                <span>•</span>
+                <span className="flex items-center gap-1.5">
+                  <span className={`w-1.5 h-1.5 rounded-full ${isDark ? 'bg-[#EBB146]' : 'bg-[#B33925]'}`} />
+                  Verified Living Archives
+                </span>
+                <span>•</span>
+                <span className="flex items-center gap-1.5">
+                  <span className={`w-1.5 h-1.5 rounded-full ${isDark ? 'bg-[#EBB146]' : 'bg-[#B33925]'}`} />
+                  Interactive Motif Decoders
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ============================================================== */}
+      {/* CARTOGRAPHY SECTION — INTERACTIVE INDIA MAP & DIRECT DOSSIERS   */}
+      {/* ============================================================== */}
+      <section className="w-full py-8 md:py-12">
         <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-12">
           {/* Header Bar */}
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
@@ -36,13 +115,13 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, isDark }) => {
                   Indigenous Subcontinental Cartography
                 </span>
               </div>
-              <h1
-                className={`font-serif text-3xl sm:text-4xl md:text-5xl font-normal tracking-tight ${
+              <h2
+                className={`font-serif text-2xl sm:text-3xl md:text-4xl font-normal tracking-tight ${
                   isDark ? 'text-[#FAF6EE]' : 'text-[#181513]'
                 }`}
               >
                 Geographic Map of Living Traditions
-              </h1>
+              </h2>
             </div>
             <p className="text-xs sm:text-sm text-current/75 max-w-md leading-relaxed">
               Hover over any regional zone to inspect indigenous art lineages, or click directly to

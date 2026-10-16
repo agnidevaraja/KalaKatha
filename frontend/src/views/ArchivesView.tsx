@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { VERIFIED_COLLECTIONS } from '../data/traditionsData';
-import { ExternalLink, ArrowRight, ShieldCheck, ArrowLeft, Mail, MapPin } from 'lucide-react';
+import { ExternalLink, ArrowRight, ShieldCheck, ArrowLeft, Mail, MapPin, ZoomIn, X } from 'lucide-react';
 
 interface ArchivesViewProps {
   onNavigate: (path: string) => void;
@@ -8,6 +8,8 @@ interface ArchivesViewProps {
 }
 
 export const ArchivesView: React.FC<ArchivesViewProps> = ({ onNavigate, isDark }) => {
+  const [previewImage, setPreviewImage] = useState<{ url: string; title: string; subtitle?: string } | null>(null);
+
   return (
     <div className="w-full py-12 md:py-16">
       <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-12 space-y-12">
@@ -70,16 +72,22 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({ onNavigate, isDark }
               }`}
             >
               <div>
-                {/* Banner Image Mat */}
+                {/* Banner Image Mat with full uncropped display */}
                 <div
-                  className={`w-full h-48 rounded-xl overflow-hidden mb-5 relative border ${
-                    isDark ? 'border-[#2C2621] bg-[#141210]' : 'border-[#E0D7C7] bg-[#F2ECE1]'
+                  className={`w-full h-52 rounded-xl overflow-hidden mb-5 relative border flex items-center justify-center cursor-pointer group/img ${
+                    col.bannerImage.includes('dastkari_haat') || col.bannerImage.includes('tribes_india')
+                      ? 'bg-white border-[#E0D7C7]'
+                      : isDark
+                      ? 'border-[#2C2621] bg-[#12100E]'
+                      : 'border-[#E0D7C7] bg-[#F4EFE6]'
                   }`}
+                  onClick={() => setPreviewImage({ url: col.bannerImage, title: col.name, subtitle: col.subtext })}
+                  title="Click to view full archival image"
                 >
                   <img
                     src={col.bannerImage}
                     alt={col.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    className="w-full h-full object-contain p-3 transition-transform duration-500 group-hover/img:scale-105"
                     referrerPolicy="no-referrer"
                   />
                   {col.giReg && (
@@ -93,6 +101,9 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({ onNavigate, isDark }
                       {col.giReg}
                     </span>
                   )}
+                  <span className="absolute bottom-2.5 right-2.5 p-1.5 rounded-lg bg-black/60 text-white opacity-0 group-hover/img:opacity-100 transition-opacity backdrop-blur-sm">
+                    <ZoomIn size={14} />
+                  </span>
                 </div>
 
                 {/* Text details */}
@@ -198,6 +209,51 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({ onNavigate, isDark }
             </article>
           ))}
         </div>
+        {/* Full Image Preview Modal */}
+        {previewImage && (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in"
+            onClick={() => setPreviewImage(null)}
+          >
+            <div
+              className={`relative max-w-4xl max-h-[90vh] w-full rounded-2xl overflow-hidden border p-4 sm:p-6 shadow-2xl flex flex-col items-center ${
+                isDark ? 'bg-[#181614] border-[#2C2621]' : 'bg-[#FAF6EE] border-[#E0D7C7]'
+              }`}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button
+                onClick={() => setPreviewImage(null)}
+                className={`absolute top-4 right-4 p-2 rounded-full border transition-colors cursor-pointer ${
+                  isDark
+                    ? 'bg-[#221F1C] border-[#2C2621] text-[#EDE5D8] hover:bg-[#2C2621]'
+                    : 'bg-[#F2ECE1] border-[#E0D7C7] text-[#181513] hover:bg-[#E8E0D2]'
+                }`}
+                aria-label="Close Preview"
+              >
+                <X size={18} />
+              </button>
+
+              <div className="w-full flex items-center justify-center max-h-[68vh] overflow-hidden my-2 rounded-xl bg-white/5 p-2">
+                <img
+                  src={previewImage.url}
+                  alt={previewImage.title}
+                  className="max-h-[64vh] max-w-full object-contain rounded-lg shadow-lg"
+                />
+              </div>
+
+              <div className="text-center mt-3">
+                <h3 className="font-serif text-xl sm:text-2xl font-normal">
+                  {previewImage.title}
+                </h3>
+                {previewImage.subtitle && (
+                  <p className="text-xs text-current/70 uppercase tracking-wider font-mono mt-1">
+                    {previewImage.subtitle}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
