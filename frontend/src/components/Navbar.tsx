@@ -34,33 +34,48 @@ export const Navbar: React.FC<NavbarProps> = ({
       }`}
     >
       <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-12 h-20 flex items-center justify-between">
-        {/* Left: Brand with exact required typography lockup */}
+        {/* Left: Brand with official logo emblem and typography lockup */}
         <button
           onClick={() => onNavigate('/')}
-          className="flex flex-col text-left focus:outline-none group"
+          className="flex items-center gap-3.5 text-left focus:outline-none group cursor-pointer"
           aria-label="Return to KalāKathā Home"
         >
-          <div className="flex items-baseline gap-1.5">
-            <span
-              className={`font-serif text-2xl sm:text-3xl font-normal tracking-tight transition-colors ${
-                isDark ? 'text-[#FAF6EE]' : 'text-[#181513]'
-              }`}
-            >
-              KalāKathā
-            </span>
-            <span
-              className={`inline-block w-2 h-2 rounded-full mb-1 transition-transform group-hover:scale-125 ${
-                isDark ? 'bg-[#EBB146] shadow-[0_0_8px_#EBB146]' : 'bg-[#B33925]'
-              }`}
-            />
-          </div>
-          <span
-            className={`text-[11px] tracking-wide -mt-0.5 ${
-              isDark ? 'text-[#EDE5D8]/70' : 'text-[#181513]/70'
+          <div
+            className={`relative w-11 h-11 sm:w-12 sm:h-12 rounded-xl overflow-hidden border transition-all duration-300 group-hover:scale-105 shrink-0 flex items-center justify-center p-0.5 shadow-sm ${
+              isDark
+                ? 'bg-[#FAF6EE] border-[#EBB146]/50 shadow-[0_0_12px_rgba(235,177,70,0.18)]'
+                : 'bg-[#FAF6EE] border-[#E0D7C7] hover:border-[#B33925]/40'
             }`}
           >
-            Indigenous Indian Art as Living Identity
-          </span>
+            <img
+              src="/logo.png"
+              alt="KalāKathā Logo"
+              className="w-full h-full object-contain rounded-lg"
+            />
+          </div>
+          <div className="flex flex-col">
+            <div className="flex items-baseline gap-1.5">
+              <span
+                className={`font-serif text-2xl sm:text-3xl font-normal tracking-tight transition-colors ${
+                  isDark ? 'text-[#FAF6EE]' : 'text-[#181513]'
+                }`}
+              >
+                KalāKathā
+              </span>
+              <span
+                className={`inline-block w-2 h-2 rounded-full mb-1 transition-transform group-hover:scale-125 ${
+                  isDark ? 'bg-[#EBB146] shadow-[0_0_8px_#EBB146]' : 'bg-[#B33925]'
+                }`}
+              />
+            </div>
+            <span
+              className={`text-[11px] tracking-wide -mt-0.5 ${
+                isDark ? 'text-[#EDE5D8]/70' : 'text-[#181513]/70'
+              }`}
+            >
+              Indigenous Indian Art as Living Identity
+            </span>
+          </div>
         </button>
 
         {/* Right: Home, Traditions dropdown, and ☀️ / 🌙 theme toggle */}
