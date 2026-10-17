@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Sun, Moon, ChevronDown } from 'lucide-react';
+import { Sun, Moon, ChevronDown, User } from 'lucide-react';
 import { TraditionKey } from '../types';
 
 interface NavbarProps {
@@ -7,13 +7,19 @@ interface NavbarProps {
   onNavigate: (path: string) => void;
   isDark: boolean;
   onToggleTheme: () => void;
+  onOpenAccount?: () => void;
+  onTapLogo?: () => void;
+  onTapName?: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
   currentPath,
   onNavigate,
   isDark,
-  onToggleTheme
+  onToggleTheme,
+  onOpenAccount,
+  onTapLogo,
+  onTapName,
 }) => {
   const [isTraditionsOpen, setIsTraditionsOpen] = useState(false);
 
@@ -41,6 +47,11 @@ export const Navbar: React.FC<NavbarProps> = ({
           aria-label="Return to KalāKathā Home"
         >
           <div
+            onClick={(e) => {
+              if (onTapLogo) {
+                onTapLogo();
+              }
+            }}
             className={`relative w-11 h-11 sm:w-12 sm:h-12 rounded-xl overflow-hidden border transition-all duration-300 group-hover:scale-105 shrink-0 flex items-center justify-center p-0.5 shadow-sm ${
               isDark
                 ? 'bg-[#FAF6EE] border-[#EBB146]/50 shadow-[0_0_12px_rgba(235,177,70,0.18)]'
@@ -56,6 +67,11 @@ export const Navbar: React.FC<NavbarProps> = ({
           <div className="flex flex-col">
             <div className="flex items-baseline gap-1.5">
               <span
+                onClick={(e) => {
+                  if (onTapName) {
+                    onTapName();
+                  }
+                }}
                 className={`font-serif text-2xl sm:text-3xl font-normal tracking-tight transition-colors ${
                   isDark ? 'text-[#FAF6EE]' : 'text-[#181513]'
                 }`}
@@ -175,6 +191,23 @@ export const Navbar: React.FC<NavbarProps> = ({
           >
             {isDark ? <Sun size={18} /> : <Moon size={18} />}
           </button>
+
+          {/* Account Icon Button */}
+          {onOpenAccount && (
+            <button
+              onClick={onOpenAccount}
+              type="button"
+              className={`w-10 h-10 rounded-full flex items-center justify-center border transition-all duration-200 cursor-pointer ${
+                isDark
+                  ? 'bg-[#181614] border-[#2C2621] text-[#EDE5D8] hover:bg-[#221F1C] hover:border-[#EBB146]/50'
+                  : 'bg-[#F2ECE1] border-[#E0D7C7] text-[#181513] hover:bg-[#EAE2D4]'
+              }`}
+              aria-label="Open account profile"
+              title="Account"
+            >
+              <User size={18} />
+            </button>
+          )}
         </div>
       </div>
     </header>

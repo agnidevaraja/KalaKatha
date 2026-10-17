@@ -20,15 +20,22 @@ interface TraditionDetailViewProps {
   tradition: TraditionData;
   onNavigateHome: () => void;
   isDark: boolean;
+  onExploreMotif?: (motifId: string) => void;
+  onCompleteQuiz?: (traditionKey: string, score: number, total: number) => void;
 }
 
 export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
   tradition,
   onNavigateHome,
-  isDark
+  isDark,
+  onExploreMotif,
+  onCompleteQuiz,
 }) => {
   // Selected Hotspot for Motif Explorer
-  const [selectedHotspot, setSelectedHotspot] = useState<MotifHotspot>(tradition.hotspots[0]);
+  const [selectedHotspot, setSelectedHotspot] = useState<MotifHotspot>(() => {
+    const initial = tradition.hotspots[0];
+    return initial;
+  });
 
   // Selected Gallery Artwork for Modal Inspection
   const [selectedArtwork, setSelectedArtwork] = useState<GalleryItem | null>(null);
@@ -38,6 +45,20 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
   const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({});
   const [quizCompleted, setQuizCompleted] = useState<boolean>(false);
   const [showResults, setShowResults] = useState<boolean>(false);
+
+  // Select hotspot and track telemetry
+  const handleSelectHotspot = (hotspot: MotifHotspot) => {
+    setSelectedHotspot(hotspot);
+    onExploreMotif?.(hotspot.id);
+  };
+
+  // Inspect artwork and track motifs
+  const handleSelectArtwork = (artwork: GalleryItem) => {
+    setSelectedArtwork(artwork);
+    if (artwork.motifs && artwork.motifs.length > 0) {
+      artwork.motifs.forEach((m) => onExploreMotif?.(m));
+    }
+  };
 
   // Calculate Quiz Score
   const totalQuestions = tradition.quiz.length;
@@ -57,6 +78,11 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
     setQuizAnswers(nextAnswers);
     if (Object.keys(nextAnswers).length === totalQuestions) {
       setQuizCompleted(true);
+      const finalCorrect = Object.entries(nextAnswers).reduce((acc, [qIdx, ansIdx]) => {
+        const q = tradition.quiz[Number(qIdx)];
+        return q && q.correctIndex === ansIdx ? acc + 1 : acc;
+      }, 0);
+      onCompleteQuiz?.(tradition.key, finalCorrect, totalQuestions);
     }
   };
 
@@ -70,6 +96,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
   const handleEndQuiz = () => {
     setQuizCompleted(true);
     setShowResults(true);
+    onCompleteQuiz?.(tradition.key, correctCount, totalQuestions);
   };
 
   return (
@@ -165,7 +192,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
             {tradition.gallery.map((artwork) => (
               <div
                 key={artwork.id}
-                onClick={() => setSelectedArtwork(artwork)}
+                onClick={() => handleSelectArtwork(artwork)}
                 className={`rounded-2xl border overflow-hidden p-4 cursor-pointer group transition-all duration-300 hover:-translate-y-1 shadow-sm flex flex-col justify-between ${
                   isDark
                     ? 'bg-[#181614] border-[#2C2621] hover:border-[#EBB146]/50 hover:bg-[#1E1B18]'
@@ -173,7 +200,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                 }`}
                 role="button"
                 tabIndex={0}
-                onKeyDown={(e) => e.key === 'Enter' && setSelectedArtwork(artwork)}
+                onKeyDown={(e) => e.key === 'Enter' && handleSelectArtwork(artwork)}
               >
                 <div>
                   <div
@@ -445,7 +472,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                   return (
                     <button
                       key={hotspot.id}
-                      onClick={() => setSelectedHotspot(hotspot)}
+                      onClick={() => handleSelectHotspot(hotspot)}
                       style={{ top: `${hotspot.pinY}%`, left: `${hotspot.pinX}%` }}
                       className={`absolute -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs shadow-xl transition-all duration-300 z-20 cursor-pointer ${
                         isSelected
@@ -472,7 +499,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                 {tradition.hotspots.map((hotspot, idx) => (
                   <button
                     key={hotspot.id}
-                    onClick={() => setSelectedHotspot(hotspot)}
+                    onClick={() => handleSelectHotspot(hotspot)}
                     type="button"
                     className={`px-3 py-1.5 rounded-lg text-xs font-semibold uppercase tracking-wider transition-all border cursor-pointer ${
                       selectedHotspot.id === hotspot.id
