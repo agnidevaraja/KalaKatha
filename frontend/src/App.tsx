@@ -4,12 +4,22 @@ import { Footer } from './components/Footer';
 import { HomeView } from './views/HomeView';
 import { ArchivesView } from './views/ArchivesView';
 import { TraditionDetailView } from './views/TraditionDetailView';
+import { LandingCoverView } from './views/LandingCoverView';
 import { TRADITIONS } from './data/traditionsData';
 import { TraditionKey } from './types';
 
 export default function App() {
   // Theme state: Parchment Light Mode (#FAF6EE) vs Sanctum Dark Mode (#0D0C0B)
   const [isDark, setIsDark] = useState<boolean>(false);
+
+  // Standalone entry cover state
+  const [hasEntered, setHasEntered] = useState<boolean>(() => {
+    const hash = window.location.hash.replace(/^#/, '');
+    if (hash && hash !== '/' && hash !== '/cover') {
+      return true;
+    }
+    return false;
+  });
 
   // Client-side route path: '/' | '/tradition/kalamkari' | '/tradition/warli' | etc.
   const [currentPath, setCurrentPath] = useState<string>(() => {
@@ -70,6 +80,18 @@ export default function App() {
   const activeTraditionKey = getTraditionKeyFromPath(currentPath);
   const activeTradition = activeTraditionKey ? TRADITIONS[activeTraditionKey] : null;
   const isArchives = currentPath === '/archives' || currentPath.includes('archive');
+
+  // View 1: New Standalone Landing Cover Page (100vh, no scroll)
+  if ((!hasEntered && currentPath === '/') || currentPath === '/cover') {
+    return (
+      <LandingCoverView
+        onOpen={() => {
+          setHasEntered(true);
+          handleNavigate('/');
+        }}
+      />
+    );
+  }
 
   return (
     <div
