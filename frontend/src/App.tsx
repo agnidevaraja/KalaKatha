@@ -1,16 +1,42 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { doc, getDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
+import { db } from './lib/firebase';
+import { logMotifExplored, logQuizAttempt } from './lib/telemetry';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { HomeView } from './views/HomeView';
 import { ArchivesView } from './views/ArchivesView';
 import { TraditionDetailView } from './views/TraditionDetailView';
 import { LandingCoverView } from './views/LandingCoverView';
+import { LoginView } from './views/LoginView';
+import { AdminDashboardView } from './views/AdminDashboardView';
+import { AccountDrawer } from './components/AccountDrawer';
+import { FeedbackModal } from './components/FeedbackModal';
+import { AdminPasscodeModal } from './components/AdminPasscodeModal';
 import { TRADITIONS } from './data/traditionsData';
-import { TraditionKey } from './types';
+import { TraditionKey, UserProfile } from './types';
 
 export default function App() {
   // Theme state: Parchment Light Mode (#FAF6EE) vs Sanctum Dark Mode (#0D0C0B)
   const [isDark, setIsDark] = useState<boolean>(false);
+
+  // Active authenticated user state
+  const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
+
+  // Local login screen / account drawer / feedback modal state
+  const [isLoginView, setIsLoginView] = useState<boolean>(false);
+  const [isAccountOpen, setIsAccountOpen] = useState<boolean>(false);
+  const [isFeedbackOpen, setIsFeedbackOpen] = useState<boolean>(false);
+
+  // Admin Telemetry Portal State
+  const [isAdminAuthenticated, setIsAdminAuthenticated] = useState<boolean>(() => {
+    try {
+      return sessionStorage.getItem('kalakatha_admin_auth') === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const [isPasscodeModalOpen, setIsPasscodeModalOpen] = useState<boolean>(false);
 
   // Standalone entry cover state
   const [hasEntered, setHasEntered] = useState<boolean>(() => {
@@ -23,7 +49,6 @@ export default function App() {
 
   // Client-side route path: '/' | '/tradition/kalamkari' | '/tradition/warli' | etc.
   const [currentPath, setCurrentPath] = useState<string>(() => {
-    // Check hash first (e.g. #/tradition/kalamkari or #kalamkari), then pathname
     const hash = window.location.hash.replace(/^#/, '');
     if (hash && hash !== '/') {
       return hash.startsWith('/') ? hash : `/${hash}`;
@@ -31,6 +56,40 @@ export default function App() {
     const path = window.location.pathname;
     return path || '/';
   });
+
+  // Auto-load session from localStorage and Firestore on mount
+  useEffect(() => {
+    const storedId = localStorage.getItem('kalakatha_explorer_id');
+    if (storedId) {
+      const fetchUser = async () => {
+        try {
+          const userDocRef = doc(db, 'users', storedId);
+          const docSnap = await getDoc(userDocRef);
+          if (docSnap.exists()) {
+            const data = docSnap.data();
+            setCurrentUser({
+              explorerId: storedId,
+              name: data.name || storedId,
+              grade: data.grade || 'Explorer',
+              motifsExplored: data.motifsExplored || [],
+              quizzes: data.quizzes || {},
+              feedbackSubmitted: !!data.feedbackSubmitted,
+            });
+            // Update last active timestamp silently
+            await updateDoc(userDocRef, {
+              lastActive: serverTimestamp(),
+            }).catch(() => {});
+          } else {
+            localStorage.removeItem('kalakatha_explorer_id');
+            setCurrentUser(null);
+          }
+        } catch (err) {
+          console.error('Failed to auto-load user session from Firestore:', err);
+        }
+      };
+      fetchUser();
+    }
+  }, []);
 
   // Sync theme to root class
   useEffect(() => {
@@ -67,6 +126,125 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  // -------------------------------------------------------------
+  // TRIGGER 1: Global Keyboard Shortcut (Ctrl + Shift + K / Cmd + Shift + K)
+  // -------------------------------------------------------------
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'K' || e.key === 'k')) {
+        e.preventDefault();
+        setIsPasscodeModalOpen(true);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  // -------------------------------------------------------------
+  // TRIGGER 2: Rhythmic Alternating Header Tap (Logo, Name x 3 = 6 clicks in 5s)
+  // -------------------------------------------------------------
+  const tapHistoryRef = useRef<{ target: 'logo' | 'name'; time: number }[]>([]);
+
+  const handleRhythmicTap = (target: 'logo' | 'name') => {
+    const now = Date.now();
+    const history = tapHistoryRef.current.filter((t) => now - t.time <= 5000);
+
+    const expectedSequence: ('logo' | 'name')[] = [
+      'logo',
+      'name',
+      'logo',
+      'name',
+      'logo',
+      'name',
+    ];
+    const nextIdx = history.length;
+
+    if (expectedSequence[nextIdx] === target) {
+      history.push({ target, time: now });
+      tapHistoryRef.current = history;
+      if (history.length === 6) {
+        tapHistoryRef.current = [];
+        setIsPasscodeModalOpen(true);
+      }
+    } else if (target === 'logo') {
+      // Out of sequence logo click restarts sequence at 1
+      tapHistoryRef.current = [{ target: 'logo', time: now }];
+    } else {
+      // Sequence broken
+      tapHistoryRef.current = [];
+    }
+  };
+
+  // -------------------------------------------------------------
+  // TRIGGER 3: Direct Route / State (/admin or #admin)
+  // -------------------------------------------------------------
+  useEffect(() => {
+    const isAdminRoute =
+      currentPath === '/admin' ||
+      window.location.hash === '#admin' ||
+      window.location.hash === '#/admin';
+
+    if (isAdminRoute && !isAdminAuthenticated) {
+      setIsPasscodeModalOpen(true);
+    }
+  }, [currentPath, isAdminAuthenticated]);
+
+  // Admin Authentication Success
+  const handleAdminSuccess = () => {
+    setIsAdminAuthenticated(true);
+    setIsPasscodeModalOpen(false);
+    try {
+      sessionStorage.setItem('kalakatha_admin_auth', 'true');
+    } catch {
+      // ignore
+    }
+    handleNavigate('/admin');
+  };
+
+  // Admin Exit
+  const handleAdminExit = () => {
+    setIsAdminAuthenticated(false);
+    try {
+      sessionStorage.removeItem('kalakatha_admin_auth');
+    } catch {
+      // ignore
+    }
+    handleNavigate('/');
+  };
+
+  // -------------------------------------------------------------
+  // Live Telemetry Handlers
+  // -------------------------------------------------------------
+  const handleExploreMotif = (motifId: string) => {
+    logMotifExplored(motifId);
+    setCurrentUser((prev) => {
+      if (!prev) return prev;
+      if (prev.motifsExplored && prev.motifsExplored.includes(motifId)) return prev;
+      return {
+        ...prev,
+        motifsExplored: [...(prev.motifsExplored || []), motifId],
+      };
+    });
+  };
+
+  const handleCompleteQuiz = (traditionKey: string, score: number, total: number) => {
+    logQuizAttempt(traditionKey, score, total);
+    setCurrentUser((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        quizzes: {
+          ...(prev.quizzes || {}),
+          [traditionKey]: {
+            score,
+            total,
+            completedAt: new Date(),
+          },
+        },
+      };
+    });
+  };
+
   // Determine current view from route
   const getTraditionKeyFromPath = (path: string): TraditionKey | null => {
     if (path.includes('kalamkari')) return 'kalamkari';
@@ -80,16 +258,66 @@ export default function App() {
   const activeTraditionKey = getTraditionKeyFromPath(currentPath);
   const activeTradition = activeTraditionKey ? TRADITIONS[activeTraditionKey] : null;
   const isArchives = currentPath === '/archives' || currentPath.includes('archive');
+  const isAdminView =
+    isAdminAuthenticated &&
+    (currentPath === '/admin' || window.location.hash.includes('admin'));
 
-  // View 1: New Standalone Landing Cover Page (100vh, no scroll)
+  // View: Admin Telemetry Portal View (Full Screen)
+  if (isAdminView) {
+    return (
+      <AdminDashboardView
+        isDark={isDark}
+        onExit={handleAdminExit}
+      />
+    );
+  }
+
+  // View 1a: Intermediary Login screen
+  if (isLoginView) {
+    return (
+      <>
+        <LoginView
+          onEnter={(user: UserProfile) => {
+            setCurrentUser(user);
+            setIsLoginView(false);
+            setHasEntered(true);
+            handleNavigate('/');
+          }}
+          onBack={() => setIsLoginView(false)}
+        />
+        <AdminPasscodeModal
+          isDark={isDark}
+          isOpen={isPasscodeModalOpen}
+          onClose={() => setIsPasscodeModalOpen(false)}
+          onSuccess={handleAdminSuccess}
+        />
+      </>
+    );
+  }
+
+  // View 1b: Standalone Landing Cover Page (100vh, no scroll)
   if ((!hasEntered && currentPath === '/') || currentPath === '/cover') {
     return (
-      <LandingCoverView
-        onOpen={() => {
-          setHasEntered(true);
-          handleNavigate('/');
-        }}
-      />
+      <>
+        <LandingCoverView
+          onOpen={() => {
+            const storedId = localStorage.getItem('kalakatha_explorer_id');
+            if (currentUser || storedId) {
+              setHasEntered(true);
+              handleNavigate('/');
+            } else {
+              setIsLoginView(true);
+              window.scrollTo({ top: 0 });
+            }
+          }}
+        />
+        <AdminPasscodeModal
+          isDark={isDark}
+          isOpen={isPasscodeModalOpen}
+          onClose={() => setIsPasscodeModalOpen(false)}
+          onSuccess={handleAdminSuccess}
+        />
+      </>
     );
   }
 
@@ -107,6 +335,52 @@ export default function App() {
         onNavigate={handleNavigate}
         isDark={isDark}
         onToggleTheme={() => setIsDark(!isDark)}
+        onOpenAccount={() => setIsAccountOpen(true)}
+        onTapLogo={() => handleRhythmicTap('logo')}
+        onTapName={() => handleRhythmicTap('name')}
+      />
+
+      <AccountDrawer
+        isOpen={isAccountOpen}
+        isDark={isDark}
+        user={currentUser}
+        onClose={() => setIsAccountOpen(false)}
+        onSignOut={() => {
+          localStorage.removeItem('kalakatha_explorer_id');
+          setCurrentUser(null);
+          setIsAccountOpen(false);
+          setHasEntered(false);
+          setIsLoginView(false);
+          handleNavigate('/');
+        }}
+        onOpenFeedback={() => {
+          setIsAccountOpen(false);
+          setIsFeedbackOpen(true);
+        }}
+      />
+
+      {isFeedbackOpen && (
+        <FeedbackModal
+          isDark={isDark}
+          currentUser={currentUser}
+          onClose={() => setIsFeedbackOpen(false)}
+          onSuccess={() => {
+            setCurrentUser((prev) => (prev ? { ...prev, feedbackSubmitted: true } : prev));
+          }}
+        />
+      )}
+
+      {/* Admin Passcode Modal (accessible everywhere via shortcut, tap, or /admin) */}
+      <AdminPasscodeModal
+        isDark={isDark}
+        isOpen={isPasscodeModalOpen}
+        onClose={() => {
+          setIsPasscodeModalOpen(false);
+          if (currentPath === '/admin' || window.location.hash.includes('admin')) {
+            handleNavigate('/');
+          }
+        }}
+        onSuccess={handleAdminSuccess}
       />
 
       {/* Main Content Area: Routes to Tradition View, Dedicated Archives View, or Homepage */}
@@ -117,6 +391,8 @@ export default function App() {
             tradition={activeTradition}
             onNavigateHome={() => handleNavigate('/')}
             isDark={isDark}
+            onExploreMotif={handleExploreMotif}
+            onCompleteQuiz={handleCompleteQuiz}
           />
         ) : isArchives ? (
           <ArchivesView

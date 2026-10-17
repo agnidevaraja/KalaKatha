@@ -1,5 +1,16 @@
 export type TraditionKey = 'kalamkari' | 'warli' | 'madhubani' | 'gond' | 'phad';
 
+export interface UserProfile {
+  explorerId: string;
+  name: string;
+  grade: string;
+  createdAt?: any;
+  lastActive?: any;
+  motifsExplored?: string[];
+  quizzes?: Record<string, any>;
+  feedbackSubmitted?: boolean;
+}
+
 export interface GalleryItem {
   id: string;
   title: string;
