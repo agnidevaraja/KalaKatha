@@ -59,9 +59,8 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
 
     const next: typeof errors = {};
     if (!category) next.category = 'Please choose a category.';
-    if (isOther && (!otherCategory.trim() || otherCategory.trim().length > 50)) next.other = 'Please specify a valid category (max 50 chars).';
+    if (isOther && !otherCategory.trim()) next.other = 'Please specify the category.';
     if (rating === 0) next.rating = 'Please select a rating.';
-    if (observations.trim().length > 500 || additional.trim().length > 500) next.category = 'Feedback exceeds maximum length limit (500 chars).';
     setErrors(next);
 
     if (Object.keys(next).length === 0) {
