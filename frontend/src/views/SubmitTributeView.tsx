@@ -1,5 +1,5 @@
 import React, { useId, useRef, useState } from 'react';
-import { ArrowLeft, ImagePlus, Trash2, Plus, RefreshCw, MapPin, AlertCircle } from 'lucide-react';
+import { ArrowLeft, ImagePlus, Trash2, Plus, RefreshCw, MapPin, AlertCircle, Link as LinkIcon, Check } from 'lucide-react';
 import { CustomSelect } from '../components/CustomSelect';
 import { CommunityTribute, TributeSwatch } from '../types/communityTribute';
 import {
@@ -8,11 +8,13 @@ import {
   TRIBUTE_TRADITION_ORDER,
   TributeTraditionId,
 } from '../data/mockTributes';
-import { compressImage } from '../utils/imageCompression';
+import { compressImage } from '../utils/imageCompressor';
 import { saveCommunityTribute } from '../services/tributeService';
+import { UserProfile } from '../types';
 
 interface SubmitTributeViewProps {
   isDark: boolean;
+  currentUser?: UserProfile | null;
   onCancel: () => void;
   onPublish: (tribute: CommunityTribute) => void;
 }
@@ -31,25 +33,31 @@ const clampPct = (n: number) => Math.min(100, Math.max(0, n));
 
 export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
   isDark,
+  currentUser,
   onCancel,
   onPublish,
 }) => {
   const formId = useId();
 
+  // Active author identifier
+  const authorId = currentUser?.explorerId || localStorage.getItem('kalakatha_explorer_id') || 'anonymous_explorer';
+
   // Section A: Metadata
   const [traditionLabel, setTraditionLabel] = useState<string>('');
-  const [artistName, setArtistName] = useState<string>('');
+  const [artistName, setArtistName] = useState<string>(() => currentUser?.name || '');
   const [title, setTitle] = useState<string>('');
   const [medium, setMedium] = useState<string>('');
   const [description, setDescription] = useState<string>('');
   const [statement, setStatement] = useState<string>('');
 
-  // Section B: Image
+  // Section B: Image & Dual Upload
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [imageName, setImageName] = useState<string>('');
   const [imageError, setImageError] = useState<string>('');
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const [isCompressing, setIsCompressing] = useState<boolean>(false);
+  const [imageUrlInput, setImageUrlInput] = useState<string>('');
+  const [isVerifyingUrl, setIsVerifyingUrl] = useState<boolean>(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Section C: Pins
@@ -88,10 +96,40 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
     }
   };
 
+  const handleApplyImageUrl = () => {
+    const rawUrl = imageUrlInput.trim();
+    if (!rawUrl) {
+      setImageError('Enter an image URL.');
+      return;
+    }
+    if (!/^https?:\/\/.+/i.test(rawUrl)) {
+      setImageError('Enter a valid image URL starting with http:// or https://');
+      return;
+    }
+
+    setIsVerifyingUrl(true);
+    setImageError('');
+
+    const testImg = new Image();
+    testImg.onload = () => {
+      setIsVerifyingUrl(false);
+      setImageUrl(rawUrl);
+      setImageName('Remote Web Artwork');
+      setPins([]);
+      setImageUrlInput('');
+    };
+    testImg.onerror = () => {
+      setIsVerifyingUrl(false);
+      setImageError('Unable to load an image from this URL. Please verify the link or upload a file.');
+    };
+    testImg.src = rawUrl;
+  };
+
   const handleRemoveImage = () => {
     setImageUrl(null);
     setImageName('');
     setPins([]);
+    setImageUrlInput('');
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
@@ -153,6 +191,8 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
     const tributeInput: Omit<CommunityTribute, 'id' | 'createdAt'> = {
       traditionId,
       artistName: artistName.trim(),
+      authorId,
+      status: 'published',
       title: title.trim(),
       description: description.trim(),
       statement: statement.trim(),
@@ -177,6 +217,18 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
     } finally {
       setIsPublishing(false);
     }
+  };
+
+  // Dynamic counter styling helper: normal -> amber at >= 85% -> bold red at 100%
+  const getCounterStyle = (count: number, max: number) => {
+    const ratio = count / max;
+    if (ratio >= 1.0) {
+      return 'text-rose-600 dark:text-rose-400 font-bold';
+    }
+    if (ratio >= 0.85) {
+      return 'text-amber-600 dark:text-amber-400 font-semibold';
+    }
+    return 'text-current/50';
   };
 
   // Shared styles
@@ -223,7 +275,8 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
         <button
           onClick={onCancel}
           type="button"
-          className={`inline-flex items-center gap-2 text-xs uppercase tracking-widest font-semibold transition-colors group ${
+          disabled={isPublishing}
+          className={`inline-flex items-center gap-2 text-xs uppercase tracking-widest font-semibold transition-colors group disabled:opacity-50 ${
             isDark ? 'text-[#EBB146] hover:text-[#FAF6EE]' : 'text-[#B33925] hover:text-[#181513]'
           }`}
         >
@@ -319,6 +372,8 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                 />
                 {attempted && errors.medium && <p className={fieldError}>{errors.medium}</p>}
               </div>
+
+              {/* Description with dynamic character counter (600 limit) */}
               <div className="sm:col-span-2">
                 <label htmlFor={`${formId}-description`} className={fieldLabel}>
                   Description
@@ -326,7 +381,11 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                 <textarea
                   id={`${formId}-description`}
                   value={description}
-                  onChange={(e) => setDescription(e.target.value)}
+                  onChange={(e) => {
+                    if (e.target.value.length <= 600) {
+                      setDescription(e.target.value);
+                    }
+                  }}
                   rows={3}
                   maxLength={600}
                   placeholder="Describe what you have created (the scene, figures, composition, and motifs)."
@@ -340,9 +399,13 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                   ) : (
                     <span />
                   )}
-                  <span className="text-[11px] text-current/50 mt-1">{description.length} / 600</span>
+                  <span className={`text-[11px] mt-1 transition-colors ${getCounterStyle(description.length, 600)}`}>
+                    {description.length} / 600
+                  </span>
                 </div>
               </div>
+
+              {/* Curatorial Reflection with dynamic character counter (1200 limit) */}
               <div className="sm:col-span-2">
                 <label htmlFor={`${formId}-statement`} className={fieldLabel}>
                   Curatorial Reflection
@@ -350,7 +413,11 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                 <textarea
                   id={`${formId}-statement`}
                   value={statement}
-                  onChange={(e) => setStatement(e.target.value)}
+                  onChange={(e) => {
+                    if (e.target.value.length <= 1200) {
+                      setStatement(e.target.value);
+                    }
+                  }}
                   rows={5}
                   maxLength={1200}
                   placeholder="What inspired this work, and how does it honour the tradition?"
@@ -364,15 +431,17 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                   ) : (
                     <span />
                   )}
-                  <span className="text-[11px] text-current/50 mt-1">{statement.length} / 1200</span>
+                  <span className={`text-[11px] mt-1 transition-colors ${getCounterStyle(statement.length, 1200)}`}>
+                    {statement.length} / 1200
+                  </span>
                 </div>
               </div>
             </div>
           </section>
 
-          {/* SECTION B: Image Upload */}
+          {/* SECTION B: Image Upload (File drag/drop & Paste URL Dual Upload) */}
           <section className={cardClass}>
-            <SectionHeading letter="B" title="Artwork Image" />
+            <SectionHeading letter="B" title="Artwork Image" hint="Upload a photo from your device or paste a web image link." />
             <input
               ref={fileInputRef}
               type="file"
@@ -381,45 +450,85 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
               id={`${formId}-file`}
               onChange={(e) => loadFile(e.target.files?.[0])}
             />
+
             {!imageUrl ? (
-              <label
-                htmlFor={`${formId}-file`}
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setIsDragging(true);
-                }}
-                onDragLeave={() => setIsDragging(false)}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  setIsDragging(false);
-                  loadFile(e.dataTransfer.files?.[0]);
-                }}
-                className={`flex flex-col items-center justify-center gap-3 text-center rounded-xl border-2 border-dashed px-6 py-12 cursor-pointer transition-colors ${
-                  isDragging
-                    ? isDark
-                      ? 'border-[#EBB146] bg-[#EBB146]/10'
-                      : 'border-[#B33925] bg-[#B33925]/5'
-                    : attempted && errors.image
-                    ? 'border-rose-500'
-                    : isDark
-                    ? 'border-[#2C2621] hover:border-[#EBB146]/50'
-                    : 'border-[#E0D7C7] hover:border-[#B33925]/40'
-                }`}
-              >
-                <span
-                  className={`w-14 h-14 rounded-full flex items-center justify-center border ${
-                    isDark
-                      ? 'bg-[#EBB146]/10 border-[#EBB146]/30 text-[#EBB146]'
-                      : 'bg-[#B33925]/10 border-[#B33925]/25 text-[#B33925]'
+              <div className="space-y-4">
+                <label
+                  htmlFor={`${formId}-file`}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setIsDragging(true);
+                  }}
+                  onDragLeave={() => setIsDragging(false)}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    setIsDragging(false);
+                    loadFile(e.dataTransfer.files?.[0]);
+                  }}
+                  className={`flex flex-col items-center justify-center gap-3 text-center rounded-xl border-2 border-dashed px-6 py-10 cursor-pointer transition-colors ${
+                    isDragging
+                      ? isDark
+                        ? 'border-[#EBB146] bg-[#EBB146]/10'
+                        : 'border-[#B33925] bg-[#B33925]/5'
+                      : attempted && errors.image
+                      ? 'border-rose-500'
+                      : isDark
+                      ? 'border-[#2C2621] hover:border-[#EBB146]/50'
+                      : 'border-[#E0D7C7] hover:border-[#B33925]/40'
                   }`}
                 >
-                  {isCompressing ? <RefreshCw size={24} className="animate-spin" /> : <ImagePlus size={24} />}
-                </span>
-                <span className="font-serif text-lg">
-                  {isCompressing ? 'Compressing artwork for gallery archive…' : 'Drag and drop your artwork here'}
-                </span>
-                <span className="text-xs text-current/65">or click to choose a file from your device</span>
-              </label>
+                  <span
+                    className={`w-14 h-14 rounded-full flex items-center justify-center border ${
+                      isDark
+                        ? 'bg-[#EBB146]/10 border-[#EBB146]/30 text-[#EBB146]'
+                        : 'bg-[#B33925]/10 border-[#B33925]/25 text-[#B33925]'
+                    }`}
+                  >
+                    {isCompressing ? <RefreshCw size={24} className="animate-spin" /> : <ImagePlus size={24} />}
+                  </span>
+                  <span className="font-serif text-lg">
+                    {isCompressing ? 'Compressing artwork for gallery archive…' : 'Drag and drop your artwork here'}
+                  </span>
+                  <span className="text-xs text-current/65">or click to choose a file from your device</span>
+                </label>
+
+                {/* Dual Upload: Paste Image URL input */}
+                <div className="pt-2 border-t border-current/10">
+                  <div className="flex items-center gap-2 mb-2">
+                    <LinkIcon size={14} className="opacity-60" />
+                    <span className="text-[11px] uppercase tracking-wider font-semibold opacity-80">
+                      Or paste an Image URL (for restricted devices)
+                    </span>
+                  </div>
+                  <div className="flex gap-2">
+                    <input
+                      type="url"
+                      value={imageUrlInput}
+                      onChange={(e) => {
+                        setImageUrlInput(e.target.value);
+                        setImageError('');
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          handleApplyImageUrl();
+                        }
+                      }}
+                      placeholder="https://example.com/artwork.jpg"
+                      className={`${inputBase} flex-grow`}
+                    />
+                    <button
+                      type="button"
+                      onClick={handleApplyImageUrl}
+                      disabled={isVerifyingUrl || !imageUrlInput.trim()}
+                      className={`inline-flex items-center justify-center gap-1.5 px-4 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer shrink-0 disabled:opacity-50 ${secondaryBtn}`}
+                    >
+                      {isVerifyingUrl ? <RefreshCw size={13} className="animate-spin" /> : <Check size={13} />}
+                      <span>{isVerifyingUrl ? 'Loading…' : 'Apply Link'}</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
             ) : (
               <div
                 className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xl border ${
@@ -428,7 +537,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <img src={imageUrl} alt="" className="w-14 h-14 rounded-lg object-cover shrink-0" />
-                  <span className="text-sm truncate">{imageName}</span>
+                  <span className="text-sm truncate font-medium">{imageName}</span>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   <button
@@ -691,7 +800,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
               </button>
               <button
                 type="submit"
-                disabled={isPublishing || isCompressing}
+                disabled={isPublishing || isCompressing || isVerifyingUrl}
                 className={`inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg text-xs font-bold uppercase tracking-wider transition-all shadow-md cursor-pointer disabled:opacity-60 ${primaryBtn}`}
               >
                 {isPublishing && <RefreshCw size={14} className="animate-spin" />}
@@ -704,4 +813,3 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
     </div>
   );
 };
-

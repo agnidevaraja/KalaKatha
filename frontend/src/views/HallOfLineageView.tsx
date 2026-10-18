@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowLeft, Plus, Sprout, ImageOff, MapPin } from 'lucide-react';
+import { ArrowLeft, Plus, Sprout, ImageOff, MapPin, Edit3, Trash2, CheckCircle, User } from 'lucide-react';
 import { CommunityTribute } from '../types/communityTribute';
 import {
   TRIBUTE_TRADITION_LABELS,
@@ -10,16 +10,23 @@ import {
   TributeDossierModal,
   formatTributeDate,
 } from '../components/lineage/TributeDossierModal';
+import { EditTributeModal } from '../components/lineage/EditTributeModal';
+import { DeleteConfirmModal } from '../components/lineage/DeleteConfirmModal';
+import { deleteCommunityTribute } from '../services/tributeService';
+import { UserProfile } from '../types';
 
 interface HallOfLineageViewProps {
   tributes: CommunityTribute[];
   isLoading?: boolean;
   isDark: boolean;
+  currentUser?: UserProfile | null;
   onNavigateHome: () => void;
   onAddTribute: () => void;
+  onUpdateTribute?: (updated: CommunityTribute) => void;
+  onDeleteTribute?: (id: string) => void;
 }
 
-type FilterKey = 'all' | TributeTraditionId;
+type FilterKey = 'all' | 'my' | TributeTraditionId;
 
 /** Thumbnail with its own loading skeleton and error fallback. */
 const TributeThumb: React.FC<{ src: string; alt: string; isDark: boolean; motifCount: number }> = ({
@@ -74,21 +81,85 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
   tributes,
   isLoading = false,
   isDark,
+  currentUser,
   onNavigateHome,
   onAddTribute,
+  onUpdateTribute,
+  onDeleteTribute,
 }) => {
   const [filter, setFilter] = useState<FilterKey>('all');
   const [selected, setSelected] = useState<CommunityTribute | null>(null);
 
-  const visibleTributes = useMemo(
-    () => (filter === 'all' ? tributes : tributes.filter((t) => t.traditionId === filter)),
-    [tributes, filter]
+  // Edit / Delete dialog state
+  const [editingTribute, setEditingTribute] = useState<CommunityTribute | null>(null);
+  const [deletingTribute, setDeletingTribute] = useState<CommunityTribute | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [toastMessage, setToastMessage] = useState<string>('');
+
+  // Active user identifier for ownership check
+  const activeExplorerId = currentUser?.explorerId || localStorage.getItem('kalakatha_explorer_id') || '';
+  const activeUserName = (currentUser?.name || '').trim().toLowerCase();
+
+  // Helper: does the active user own this tribute?
+  const isOwner = (t: CommunityTribute) => {
+    if (!activeExplorerId && !activeUserName) return false;
+    if (t.authorId && activeExplorerId && t.authorId === activeExplorerId) return true;
+    if (activeUserName && t.artistName && t.artistName.trim().toLowerCase() === activeUserName) {
+      // Exclude seed placeholder matches
+      if (t.artistName.toLowerCase() !== 'kalakatha studio artist') return true;
+    }
+    return false;
+  };
+
+  const myTributesCount = useMemo(
+    () => tributes.filter((t) => isOwner(t)).length,
+    [tributes, activeExplorerId, activeUserName]
   );
 
-  const filterOptions: { key: FilterKey; label: string }[] = [
-    { key: 'all', label: 'All Traditions' },
-    ...TRIBUTE_TRADITION_ORDER.map((key) => ({ key, label: TRIBUTE_TRADITION_LABELS[key] })),
+  const visibleTributes = useMemo(() => {
+    if (filter === 'my') {
+      return tributes.filter((t) => isOwner(t));
+    }
+    if (filter === 'all') {
+      return tributes;
+    }
+    return tributes.filter((t) => t.traditionId === filter);
+  }, [tributes, filter, activeExplorerId, activeUserName]);
+
+  const filterOptions: { key: FilterKey; label: string; count: number; icon?: React.ReactNode }[] = [
+    { key: 'all', label: 'All Traditions', count: tributes.length },
+    { key: 'my', label: 'My Artworks', count: myTributesCount, icon: <User size={12} className="inline mr-1" /> },
+    ...TRIBUTE_TRADITION_ORDER.map((key) => ({
+      key: key as FilterKey,
+      label: TRIBUTE_TRADITION_LABELS[key],
+      count: tributes.filter((t) => t.traditionId === key).length,
+    })),
   ];
+
+  const showToast = (msg: string) => {
+    setToastMessage(msg);
+    setTimeout(() => {
+      setToastMessage('');
+    }, 4000);
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!deletingTribute) return;
+    setIsDeleting(true);
+    try {
+      await deleteCommunityTribute(deletingTribute.id);
+      if (onDeleteTribute) {
+        onDeleteTribute(deletingTribute.id);
+      }
+      showToast(`"${deletingTribute.title}" was successfully deleted.`);
+      setDeletingTribute(null);
+    } catch (err) {
+      console.error('Failed to delete tribute:', err);
+      showToast('Could not delete artwork. Please try again.');
+    } finally {
+      setIsDeleting(false);
+    }
+  };
 
   const accentText = isDark ? 'text-[#EBB146]' : 'text-[#B33925]';
   const labelText = isDark ? 'text-[#E05A47]' : 'text-[#B33925]';
@@ -100,7 +171,19 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
     : 'border-[#B33925]/50 text-[#B33925] hover:bg-[#B33925]/10';
 
   return (
-    <div className="w-full py-8 md:py-12">
+    <div className="w-full py-8 md:py-12 relative">
+      {/* Toast Notification */}
+      {toastMessage && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed top-20 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-xl border animate-in slide-in-from-top duration-300 bg-emerald-600 text-white border-emerald-500"
+        >
+          <CheckCircle size={17} className="shrink-0" />
+          <span className="text-xs font-medium">{toastMessage}</span>
+        </div>
+      )}
+
       <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-12 space-y-10">
         {/* Top action bar */}
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -146,7 +229,7 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
           </p>
         </header>
 
-        {/* Filter Bar */}
+        {/* Filter Bar with "MY ARTWORKS" Pill */}
         <div
           role="tablist"
           aria-label="Filter tributes by tradition"
@@ -154,10 +237,6 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
         >
           {filterOptions.map((opt) => {
             const isActive = filter === opt.key;
-            const count =
-              opt.key === 'all'
-                ? tributes.length
-                : tributes.filter((t) => t.traditionId === opt.key).length;
             return (
               <button
                 key={opt.key}
@@ -165,7 +244,7 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
                 aria-selected={isActive}
                 type="button"
                 onClick={() => setFilter(opt.key)}
-                className={`px-4 py-1.5 rounded-full border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
+                className={`px-4 py-1.5 rounded-full border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer inline-flex items-center ${
                   isActive
                     ? isDark
                       ? 'bg-[#EBB146] border-[#EBB146] text-[#0D0C0B]'
@@ -175,8 +254,21 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
                     : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513] hover:border-[#B33925]/40'
                 }`}
               >
-                {opt.label}
-                <span className={`ml-1.5 ${isActive ? 'opacity-80' : 'opacity-50'}`}>({count})</span>
+                {opt.icon}
+                <span>{opt.label}</span>
+                <span
+                  className={`ml-1.5 px-1.5 py-0.2 rounded-full text-[10px] ${
+                    isActive
+                      ? isDark
+                        ? 'bg-black/20 text-[#0D0C0B]'
+                        : 'bg-white/25 text-[#FAF6EE]'
+                      : isDark
+                      ? 'bg-white/10 text-[#EDE5D8]/70'
+                      : 'bg-black/5 text-[#181513]/70'
+                  }`}
+                >
+                  {opt.count}
+                </span>
               </button>
             );
           })}
@@ -188,7 +280,7 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
             className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
             aria-label="Loading community tributes"
           >
-            {[0, 1, 2].map((idx) => (
+            {[0, 1, 2, 3, 4, 5].map((idx) => (
               <div
                 key={idx}
                 className={`rounded-2xl border p-4 space-y-4 animate-pulse ${
@@ -225,7 +317,9 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
               <Sprout size={28} />
             </div>
             <p className="font-serif text-lg sm:text-xl max-w-md leading-relaxed">
-              No tributes recorded for this tradition yet. Be the first to continue the lineage.
+              {filter === 'my'
+                ? "You haven't submitted any tributes yet. Exhibit your first artwork to continue the living lineage."
+                : 'No tributes recorded for this tradition yet. Be the first to continue the lineage.'}
             </p>
             <button
               onClick={onAddTribute}
@@ -238,74 +332,119 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {visibleTributes.map((t) => (
-              <div
-                key={t.id}
-                onClick={() => setSelected(t)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    setSelected(t);
-                  }
-                }}
-                role="button"
-                tabIndex={0}
-                aria-label={`Open dossier for ${t.title}`}
-                className={`rounded-2xl border overflow-hidden p-4 cursor-pointer group transition-all duration-300 hover:-translate-y-1 shadow-sm flex flex-col gap-4 ${
-                  isDark
-                    ? 'bg-[#181614] border-[#2C2621] hover:border-[#EBB146]/50 hover:bg-[#1E1B18]'
-                    : 'bg-[#FAF6EE] border-[#E0D7C7] hover:border-[#B33925]/40 hover:bg-[#FDFBF7]'
-                }`}
-              >
-                <TributeThumb
-                  src={t.imageUrl}
-                  alt={t.title}
-                  isDark={isDark}
-                  motifCount={t.motifs.length}
-                />
-                <div className="space-y-2.5 flex-grow flex flex-col">
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      className={`px-2 py-0.5 rounded text-[10px] font-mono font-semibold uppercase tracking-wider ${
-                        isDark
-                          ? 'bg-[#EBB146]/15 text-[#EBB146] border border-[#EBB146]/30'
-                          : 'bg-[#B33925]/10 text-[#B33925] border border-[#B33925]/25'
-                      }`}
-                    >
-                      {TRIBUTE_TRADITION_LABELS[t.traditionId]}
-                    </span>
-                    <span className="text-[11px] text-current/60">{formatTributeDate(t.createdAt)}</span>
+            {visibleTributes.map((t) => {
+              const owned = isOwner(t);
+              return (
+                <div
+                  key={t.id}
+                  onClick={() => setSelected(t)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setSelected(t);
+                    }
+                  }}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Open dossier for ${t.title}`}
+                  className={`rounded-2xl border overflow-hidden p-4 cursor-pointer group transition-all duration-300 hover:-translate-y-1 shadow-sm flex flex-col gap-4 relative ${
+                    isDark
+                      ? 'bg-[#181614] border-[#2C2621] hover:border-[#EBB146]/50 hover:bg-[#1E1B18]'
+                      : 'bg-[#FAF6EE] border-[#E0D7C7] hover:border-[#B33925]/40 hover:bg-[#FDFBF7]'
+                  }`}
+                >
+                  <TributeThumb
+                    src={t.imageUrl}
+                    alt={t.title}
+                    isDark={isDark}
+                    motifCount={t.motifs.length}
+                  />
+
+                  <div className="space-y-2.5 flex-grow flex flex-col">
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className={`px-2 py-0.5 rounded text-[10px] font-mono font-semibold uppercase tracking-wider ${
+                          isDark
+                            ? 'bg-[#EBB146]/15 text-[#EBB146] border border-[#EBB146]/30'
+                            : 'bg-[#B33925]/10 text-[#B33925] border border-[#B33925]/25'
+                        }`}
+                      >
+                        {TRIBUTE_TRADITION_LABELS[t.traditionId]}
+                      </span>
+                      <span className="text-[11px] text-current/60">{formatTributeDate(t.createdAt)}</span>
+                    </div>
+
+                    <h3 className="font-serif text-xl font-normal leading-snug break-words">{t.title}</h3>
+
+                    {t.description && (
+                      <div className="space-y-0.5 pt-0.5">
+                        <span className="text-[10px] uppercase tracking-wider font-semibold opacity-65 block">
+                          Description
+                        </span>
+                        <p className="text-xs text-current/80 leading-relaxed line-clamp-2">
+                          {t.description}
+                        </p>
+                      </div>
+                    )}
+
+                    {t.statement && (
+                      <div className="space-y-0.5 pt-0.5">
+                        <span className="text-[10px] uppercase tracking-wider font-semibold opacity-65 block">
+                          Curatorial Reflection
+                        </span>
+                        <p className="text-xs text-current/70 italic leading-relaxed line-clamp-2">
+                          {t.statement}
+                        </p>
+                      </div>
+                    )}
+
+                    {/* Artist & Ownership Actions */}
+                    <div className="flex items-center justify-between pt-2 mt-auto border-t border-current/10">
+                      <p className={`text-xs uppercase tracking-wider font-semibold ${accentText}`}>
+                        {t.artistName}
+                        {owned && (
+                          <span className="ml-1.5 opacity-60 text-[10px] font-normal normal-case">(You)</span>
+                        )}
+                      </p>
+
+                      {/* Ownership-protected Edit and Delete action buttons */}
+                      {owned && (
+                        <div
+                          className="flex items-center gap-1"
+                          onClick={(e) => e.stopPropagation()}
+                          onKeyDown={(e) => e.stopPropagation()}
+                        >
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setEditingTribute(t);
+                            }}
+                            aria-label={`Edit ${t.title}`}
+                            title="Edit Artwork"
+                            className="p-1.5 rounded-lg text-current/60 hover:text-amber-500 hover:bg-amber-500/10 transition-colors cursor-pointer"
+                          >
+                            <Edit3 size={15} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setDeletingTribute(t);
+                            }}
+                            aria-label={`Delete ${t.title}`}
+                            title="Delete Artwork"
+                            className="p-1.5 rounded-lg text-current/60 hover:text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                          >
+                            <Trash2 size={15} />
+                          </button>
+                        </div>
+                      )}
+                    </div>
                   </div>
-                  <h3 className="font-serif text-xl font-normal leading-snug break-words">{t.title}</h3>
-
-                  {t.description && (
-                    <div className="space-y-0.5 pt-0.5">
-                      <span className="text-[10px] uppercase tracking-wider font-semibold opacity-65 block">
-                        Description
-                      </span>
-                      <p className="text-xs text-current/80 leading-relaxed line-clamp-2">
-                        {t.description}
-                      </p>
-                    </div>
-                  )}
-
-                  {t.statement && (
-                    <div className="space-y-0.5 pt-0.5">
-                      <span className="text-[10px] uppercase tracking-wider font-semibold opacity-65 block">
-                        Curatorial Reflection
-                      </span>
-                      <p className="text-xs text-current/70 italic leading-relaxed line-clamp-2">
-                        {t.statement}
-                      </p>
-                    </div>
-                  )}
-
-                  <p className={`text-xs uppercase tracking-wider font-semibold pt-1 mt-auto ${accentText}`}>
-                    {t.artistName}
-                  </p>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
 
@@ -333,10 +472,36 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
         </div>
       </div>
 
+      {/* Dossier Modal */}
       {selected && (
         <TributeDossierModal tribute={selected} isDark={isDark} onClose={() => setSelected(null)} />
+      )}
+
+      {/* Edit Artwork Modal */}
+      {editingTribute && (
+        <EditTributeModal
+          tribute={editingTribute}
+          isDark={isDark}
+          isOpen={!!editingTribute}
+          onClose={() => setEditingTribute(null)}
+          onUpdated={(updated) => {
+            if (onUpdateTribute) onUpdateTribute(updated);
+            showToast(`"${updated.title}" updated successfully.`);
+          }}
+        />
+      )}
+
+      {/* Delete Confirmation Dialog */}
+      {deletingTribute && (
+        <DeleteConfirmModal
+          isOpen={!!deletingTribute}
+          isDark={isDark}
+          artworkTitle={deletingTribute.title}
+          isDeleting={isDeleting}
+          onConfirm={handleDeleteConfirm}
+          onCancel={() => setDeletingTribute(null)}
+        />
       )}
     </div>
   );
 };
-
