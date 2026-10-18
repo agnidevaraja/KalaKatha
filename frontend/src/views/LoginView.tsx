@@ -13,14 +13,14 @@ interface LoginViewProps {
 
 type LoginTab = 'create' | 'login';
 
-type VerificationState =
+type LookupResult =
   | { status: 'idle' }
   | {
       status: 'exists';
       candidateId: string;
       name: string;
       grade: string;
-      data: any;
+      data?: any;
     }
   | {
       status: 'not_found';
@@ -44,7 +44,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack }) => {
   const [loginError, setLoginError] = useState<string | null>(null);
   const [createError, setCreateError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [verification, setVerification] = useState<VerificationState>({ status: 'idle' });
+  const [lookupResult, setLookupResult] = useState<LookupResult>({ status: 'idle' });
 
   const handleCheckNameAndGrade = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -60,12 +60,26 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack }) => {
     setIsLoading(true);
 
     try {
-      const candidateId = `${name.toLowerCase().replace(/\s+/g, '_')}_${grade.toLowerCase().replace(/\s+/g, '_')}`;
-      const userDocRef = doc(db, 'users', candidateId);
-      const docSnap = await getDoc(userDocRef);
+      // Sanitize name and grade to ensure valid Firestore document paths (no slashes or special characters)
+      const cleanName = name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+      const cleanGrade = grade.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+      const candidateId = `${cleanName || 'explorer'}_${cleanGrade || 'grade'}`;
 
-      if (docSnap.exists()) {
-        setVerification({
+      const userDocRef = doc(db, 'users', candidateId);
+
+      // Perform lookup with 3.5s timeout protection to prevent hanging in case of network issues
+      let docSnap: any = null;
+      try {
+        const timeoutPromise = new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error('Firestore check timeout')), 3500)
+        );
+        docSnap = await Promise.race([getDoc(userDocRef), timeoutPromise]);
+      } catch (queryErr) {
+        console.warn('[LoginView] Firestore lookup error or timeout, proceeding with not_found state:', queryErr);
+      }
+
+      if (docSnap && docSnap.exists()) {
+        setLookupResult({
           status: 'exists',
           candidateId,
           name,
@@ -73,7 +87,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack }) => {
           data: docSnap.data(),
         });
       } else {
-        setVerification({
+        setLookupResult({
           status: 'not_found',
           candidateId,
           name,
@@ -81,49 +95,59 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack }) => {
         });
       }
     } catch (err: any) {
-      console.error('Error checking user profile in Firestore:', err);
-      setCreateError('Unable to connect to service. Please try again.');
+      console.error('[LoginView] Error in handleCheckNameAndGrade:', err);
+      // Fallback: guaranteed render of not_found confirmation UI so user is never blocked
+      const cleanName = name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+      const cleanGrade = grade.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+      const candidateId = `${cleanName || 'explorer'}_${cleanGrade || 'grade'}`;
+      setLookupResult({
+        status: 'not_found',
+        candidateId,
+        name,
+        grade,
+      });
     } finally {
       setIsLoading(false);
     }
   };
 
   const handleConfirmExistingUser = async () => {
-    if (verification.status !== 'exists') return;
+    if (lookupResult.status !== 'exists') return;
     setIsLoading(true);
     setCreateError(null);
 
+    const { candidateId, name, grade, data } = lookupResult;
     try {
-      const { candidateId, name, grade, data } = verification;
       const userDocRef = doc(db, 'users', candidateId);
       await updateDoc(userDocRef, {
         lastActive: serverTimestamp(),
+      }).catch((updateErr) => {
+        console.warn('[LoginView] Silent warning on lastActive update:', updateErr);
       });
-      const userProfile: UserProfile = {
-        explorerId: candidateId,
-        name: data?.name || name,
-        grade: data?.grade || grade,
-        motifsExplored: data?.motifsExplored || [],
-        quizzes: data?.quizzes || {},
-        feedbackSubmitted: !!data?.feedbackSubmitted,
-      };
-      localStorage.setItem('kalakatha_explorer_id', candidateId);
-      onEnter(userProfile);
-    } catch (err: any) {
-      console.error('Error confirming existing user session in Firestore:', err);
-      setCreateError('Unable to connect to service. Please try again.');
-    } finally {
-      setIsLoading(false);
+    } catch (err) {
+      console.warn('[LoginView] Update error:', err);
     }
+
+    const userProfile: UserProfile = {
+      explorerId: candidateId,
+      name: data?.name || name,
+      grade: data?.grade || grade,
+      motifsExplored: data?.motifsExplored || [],
+      quizzes: data?.quizzes || {},
+      feedbackSubmitted: !!data?.feedbackSubmitted,
+    };
+    localStorage.setItem('kalakatha_explorer_id', candidateId);
+    setIsLoading(false);
+    onEnter(userProfile);
   };
 
   const handleCreateNewUser = async () => {
-    if (verification.status !== 'not_found') return;
+    if (lookupResult.status !== 'not_found') return;
     setIsLoading(true);
     setCreateError(null);
 
+    const { candidateId, name, grade } = lookupResult;
     try {
-      const { candidateId, name, grade } = verification;
       const userDocRef = doc(db, 'users', candidateId);
       await setDoc(userDocRef, {
         explorerId: candidateId,
@@ -133,34 +157,35 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack }) => {
         lastActive: serverTimestamp(),
         motifsExplored: [],
         quizzes: {},
+      }).catch((setErr) => {
+        console.warn('[LoginView] Silent warning on setDoc:', setErr);
       });
-      const userProfile: UserProfile = {
-        explorerId: candidateId,
-        name,
-        grade,
-        motifsExplored: [],
-        quizzes: {},
-        feedbackSubmitted: false,
-      };
-      localStorage.setItem('kalakatha_explorer_id', candidateId);
-      onEnter(userProfile);
-    } catch (err: any) {
-      console.error('Error creating new user in Firestore:', err);
-      setCreateError('Unable to connect to service. Please try again.');
-    } finally {
-      setIsLoading(false);
+    } catch (err) {
+      console.warn('[LoginView] SetDoc error:', err);
     }
+
+    const userProfile: UserProfile = {
+      explorerId: candidateId,
+      name,
+      grade,
+      motifsExplored: [],
+      quizzes: {},
+      feedbackSubmitted: false,
+    };
+    localStorage.setItem('kalakatha_explorer_id', candidateId);
+    setIsLoading(false);
+    onEnter(userProfile);
   };
 
   const handleResetForm = () => {
     setFullName('');
     setRole('Grade 10');
-    setVerification({ status: 'idle' });
+    setLookupResult({ status: 'idle' });
     setCreateError(null);
   };
 
   const handleEditDetails = () => {
-    setVerification({ status: 'idle' });
+    setLookupResult({ status: 'idle' });
     setCreateError(null);
   };
 
@@ -246,7 +271,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack }) => {
               aria-selected={tab === 'create'}
               onClick={() => {
                 setTab('create');
-                setVerification({ status: 'idle' });
+                setLookupResult({ status: 'idle' });
                 setLoginError(null);
                 setCreateError(null);
               }}
@@ -260,7 +285,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack }) => {
               aria-selected={tab === 'login'}
               onClick={() => {
                 setTab('login');
-                setVerification({ status: 'idle' });
+                setLookupResult({ status: 'idle' });
                 setLoginError(null);
                 setCreateError(null);
               }}
@@ -271,13 +296,13 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack }) => {
           </div>
 
           {tab === 'create' ? (
-            verification.status === 'exists' ? (
+            lookupResult.status === 'exists' ? (
               <div className="space-y-5 animate-fade-in" key="verify-exists">
                 <div className="rounded-xl border border-[#E0D7C7] bg-[#FDFBF6] p-4 text-center">
                   <p className="text-sm font-medium text-[#181513] leading-relaxed">
-                    Profile found for <span className="font-semibold text-[#B33925]">{verification.name}</span> ({verification.grade}) — ID:{' '}
+                    Profile found for <span className="font-semibold text-[#B33925]">{lookupResult.name}</span> ({lookupResult.grade}) — ID:{' '}
                     <span className="font-mono text-xs px-1.5 py-0.5 rounded bg-[#FAF6EE] border border-[#E0D7C7]">
-                      {verification.candidateId}
+                      {lookupResult.candidateId}
                     </span>
                   </p>
                 </div>
@@ -308,11 +333,11 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack }) => {
                   </button>
                 </div>
               </div>
-            ) : verification.status === 'not_found' ? (
+            ) : lookupResult.status === 'not_found' ? (
               <div className="space-y-5 animate-fade-in" key="verify-not-found">
                 <div className="rounded-xl border border-[#E0D7C7] bg-[#FDFBF6] p-4 text-center">
                   <p className="text-sm font-medium text-[#181513] leading-relaxed">
-                    No profile found for <span className="font-semibold">{verification.name}</span> in {verification.grade}.
+                    No profile found for <span className="font-semibold">{lookupResult.name}</span> in {lookupResult.grade}.
                   </p>
                 </div>
 
