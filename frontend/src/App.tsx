@@ -15,6 +15,7 @@ import { FeedbackModal } from './components/FeedbackModal';
 import { AdminPasscodeModal } from './components/AdminPasscodeModal';
 import { TRADITIONS } from './data/traditionsData';
 import { TraditionKey, UserProfile } from './types';
+import { Analytics } from '@vercel/analytics/react';
 
 export default function App() {
   // Theme state: Parchment Light Mode (#FAF6EE) vs Sanctum Dark Mode (#0D0C0B)
@@ -408,6 +409,7 @@ export default function App() {
 
       {/* Footer with official logo lockup and archival links */}
       <Footer isDark={isDark} onNavigate={handleNavigate} />
+      <Analytics />
     </div>
   );
 }
