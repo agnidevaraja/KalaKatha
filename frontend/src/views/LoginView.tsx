@@ -51,13 +51,8 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack }) => {
     const name = fullName.trim();
     const grade = role.trim();
 
-    if (!name || name.length > 50) {
-      setCreateError('Please enter a valid full name (max 50 chars).');
-      return;
-    }
-
-    if (!grade || !ROLES.includes(grade as any)) {
-      setCreateError('Please select a valid grade.');
+    if (!name) {
+      setCreateError('Please enter your full name.');
       return;
     }
 
