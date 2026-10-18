@@ -73,6 +73,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
   const currentQ = tradition.quiz[currentQuestionIdx];
 
   const handleSelectQuizOption = (optIdx: number) => {
+    if (optIdx < 0 || optIdx >= currentQ.options.length) return;
     if (quizAnswers[currentQuestionIdx] !== undefined) return;
     const nextAnswers = { ...quizAnswers, [currentQuestionIdx]: optIdx };
     setQuizAnswers(nextAnswers);
