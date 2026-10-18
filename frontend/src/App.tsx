@@ -13,8 +13,12 @@ import { AdminDashboardView } from './views/AdminDashboardView';
 import { AccountDrawer } from './components/AccountDrawer';
 import { FeedbackModal } from './components/FeedbackModal';
 import { AdminPasscodeModal } from './components/AdminPasscodeModal';
+import { HallOfLineageView } from './views/HallOfLineageView';
+import { SubmitTributeView } from './views/SubmitTributeView';
 import { TRADITIONS } from './data/traditionsData';
+import { MOCK_TRIBUTES } from './data/mockTributes';
 import { TraditionKey, UserProfile } from './types';
+import { CommunityTribute } from './types/communityTribute';
 import { Analytics } from '@vercel/analytics/react';
 
 export default function App() {
@@ -28,6 +32,9 @@ export default function App() {
   const [isLoginView, setIsLoginView] = useState<boolean>(false);
   const [isAccountOpen, setIsAccountOpen] = useState<boolean>(false);
   const [isFeedbackOpen, setIsFeedbackOpen] = useState<boolean>(false);
+
+  // Hall of Living Lineage: in-memory community tributes shared by gallery and Creator Studio
+  const [tributes, setTributes] = useState<CommunityTribute[]>(MOCK_TRIBUTES);
 
   // Admin Telemetry Portal State
   const [isAdminAuthenticated, setIsAdminAuthenticated] = useState<boolean>(() => {
@@ -259,6 +266,8 @@ export default function App() {
   const activeTraditionKey = getTraditionKeyFromPath(currentPath);
   const activeTradition = activeTraditionKey ? TRADITIONS[activeTraditionKey] : null;
   const isArchives = currentPath === '/archives' || currentPath.includes('archive');
+  const isLineageSubmit = currentPath === '/lineage/submit';
+  const isLineage = currentPath === '/lineage' || currentPath.startsWith('/lineage/');
   const isAdminView =
     isAdminAuthenticated &&
     (currentPath === '/admin' || window.location.hash.includes('admin'));
@@ -385,11 +394,28 @@ export default function App() {
 
       {/* Main Content Area: Routes to Tradition View, Dedicated Archives View, or Homepage */}
       <main className="w-full flex-grow">
-        {activeTradition ? (
+        {isLineageSubmit ? (
+          <SubmitTributeView
+            isDark={isDark}
+            onCancel={() => handleNavigate('/lineage')}
+            onPublish={(tribute) => {
+              setTributes((prev) => [tribute, ...prev]);
+              handleNavigate('/lineage');
+            }}
+          />
+        ) : isLineage ? (
+          <HallOfLineageView
+            tributes={tributes}
+            isDark={isDark}
+            onNavigateHome={() => handleNavigate('/')}
+            onAddTribute={() => handleNavigate('/lineage/submit')}
+          />
+        ) : activeTradition ? (
           <TraditionDetailView
             key={activeTradition.key}
             tradition={activeTradition}
             onNavigateHome={() => handleNavigate('/')}
+            onNavigateToLineage={() => handleNavigate('/lineage')}
             isDark={isDark}
             onExploreMotif={handleExploreMotif}
             onCompleteQuiz={handleCompleteQuiz}

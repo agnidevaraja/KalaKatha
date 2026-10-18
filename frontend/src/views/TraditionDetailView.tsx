@@ -23,6 +23,7 @@ interface TraditionDetailViewProps {
   isDark: boolean;
   onExploreMotif?: (motifId: string) => void;
   onCompleteQuiz?: (traditionKey: string, score: number, total: number) => void;
+  onNavigateToLineage?: () => void;
 }
 
 export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
@@ -31,6 +32,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
   isDark,
   onExploreMotif,
   onCompleteQuiz,
+  onNavigateToLineage,
 }) => {
   // Selected Hotspot for Motif Explorer
   const [selectedHotspot, setSelectedHotspot] = useState<MotifHotspot>(() => {
@@ -1158,6 +1160,57 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
             )}
           </div>
         </section>
+
+        {/* ============================================================ */}
+        {/* 6. CONTINUE THE LINEAGE - Hall of Living Lineage callout     */}
+        {/* ============================================================ */}
+        {onNavigateToLineage && (
+          <section
+            className={`rounded-2xl border p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5 shadow-sm ${
+              isDark ? 'bg-[#181614] border-[#2C2621]' : 'bg-[#F4EFE5] border-[#E2DACD]'
+            }`}
+          >
+            <div className="flex items-start gap-4">
+              <div
+                className={`w-12 h-12 shrink-0 rounded-full flex items-center justify-center border ${
+                  isDark
+                    ? 'bg-[#EBB146]/10 border-[#EBB146]/30 text-[#EBB146]'
+                    : 'bg-[#B33925]/10 border-[#B33925]/25 text-[#B33925]'
+                }`}
+              >
+                <Feather size={22} />
+              </div>
+              <div>
+                <span
+                  className={`text-xs uppercase tracking-widest font-bold block ${
+                    isDark ? 'text-[#E05A47]' : 'text-[#B33925]'
+                  }`}
+                >
+                  Continue the Lineage
+                </span>
+                <p
+                  className={`font-serif text-lg sm:text-xl mt-1 leading-snug ${
+                    isDark ? 'text-[#FAF6EE]' : 'text-[#181513]'
+                  }`}
+                >
+                  Have you created your own tribute? Exhibit your work in the Hall of Living Lineage.
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={onNavigateToLineage}
+              type="button"
+              className={`shrink-0 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg text-xs font-bold uppercase tracking-wider transition-all shadow-md cursor-pointer ${
+                isDark
+                  ? 'bg-[#EBB146] text-[#0D0C0B] hover:bg-[#EBB146]/90 shadow-[#EBB146]/20'
+                  : 'bg-[#B33925] text-[#FAF6EE] hover:bg-[#B33925]/90 shadow-[#B33925]/20'
+              }`}
+            >
+              <span>Visit the Hall</span>
+              <span>&rarr;</span>
+            </button>
+          </section>
+        )}
       </div>
 
       {/* Artwork Modal Inspection Viewer */}
