@@ -617,9 +617,6 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
               }`}
             >
               <div>
-                <span className="text-xs uppercase tracking-wider text-current/60 font-semibold block mb-0.5">
-                  Dynamic Mastery Score
-                </span>
                 <div className="flex items-baseline gap-2">
                   <span className="font-serif text-3xl font-semibold">{scorePercent}%</span>
                   <span className="text-xs text-current/70">
