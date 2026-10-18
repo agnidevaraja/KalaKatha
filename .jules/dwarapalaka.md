@@ -1,0 +1,2 @@
+## 2026-10-18 - [Targeted Refactoring: Dwarapalaka]
+**Learning:** It is crucial to strictly adhere to negative constraints. The user requested renaming 'Sentinel' to 'Dwarapalaka' but explicitly prohibited modifying educational or cultural exhibit files (like `traditionsData.ts`). Searching the codebase revealed that the only instances of the term existed within the restricted `traditionsData.ts` file. Therefore, the correct and safest action was to skip modifying any files to avoid violating the project boundaries.

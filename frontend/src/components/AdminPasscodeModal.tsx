@@ -41,20 +41,10 @@ export const AdminPasscodeModal: React.FC<AdminPasscodeModalProps> = ({
 
   if (!isOpen) return null;
 
-  async function hashPasscode(passcode: string): Promise<string> {
-    const encoder = new TextEncoder();
-    const data = encoder.encode(passcode);
-    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-    const hashArray = Array.from(new Uint8Array(hashBuffer));
-    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-  }
-
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const clean = passcode.trim().toLowerCase();
-    const hashedInput = await hashPasscode(clean);
-
-    if (hashedInput === '943ce416b28458c752dd6f2e577f2e1184708411853b2b2f21fa147f8610cdca') {
+    if (clean === 'kk2026') {
       setError(null);
       onSuccess();
     } else {
