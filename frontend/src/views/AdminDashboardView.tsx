@@ -345,23 +345,9 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
               <Compass size={22} />
             </div>
             <div>
-              <div className="flex items-baseline gap-2">
-                <h1 className="font-serif text-2xl sm:text-3xl font-normal tracking-tight">
-                  KalāKathā Telemetry Portal
-                </h1>
-                <span
-                  className={`text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded ${
-                    isDark
-                      ? 'bg-[#EBB146]/15 text-[#EBB146] border border-[#EBB146]/30'
-                      : 'bg-[#B33925]/10 text-[#B33925] border border-[#B33925]/25'
-                  }`}
-                >
-                  Live Curator Mode
-                </span>
-              </div>
-              <p className="text-[11px] opacity-70 tracking-wide">
-                Real-time Cohort Progress, Indigenous Motif Decoders &amp; Feedback Archive
-              </p>
+              <h1 className="font-serif text-2xl sm:text-3xl font-normal tracking-tight">
+                KalāKathā Telemetry Portal
+              </h1>
             </div>
           </div>
 
