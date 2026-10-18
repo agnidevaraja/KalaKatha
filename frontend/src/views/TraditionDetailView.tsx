@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { TraditionData, GalleryItem, MotifHotspot } from '../types';
 import {
   ArrowLeft,
+  Check,
   CheckCircle2,
   XCircle,
   RotateCcw,
@@ -37,6 +38,16 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
     return initial;
   });
 
+  // Discovered Hotspots state (persisted in localStorage)
+  const [discoveredMotifs, setDiscoveredMotifs] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem('kalakatha_discovered_motifs');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
   // Selected Gallery Artwork for Modal Inspection
   const [selectedArtwork, setSelectedArtwork] = useState<GalleryItem | null>(null);
 
@@ -46,11 +57,26 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
   const [quizCompleted, setQuizCompleted] = useState<boolean>(false);
   const [showResults, setShowResults] = useState<boolean>(false);
 
-  // Select hotspot and track telemetry
+  // Select hotspot, record discovered state, and track telemetry
   const handleSelectHotspot = (hotspot: MotifHotspot) => {
     setSelectedHotspot(hotspot);
+    setDiscoveredMotifs((prev) => {
+      if (prev.includes(hotspot.id)) return prev;
+      const next = [...prev, hotspot.id];
+      try {
+        localStorage.setItem('kalakatha_discovered_motifs', JSON.stringify(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
     onExploreMotif?.(hotspot.id);
   };
+
+  const totalCount = tradition.hotspots.length;
+  const discoveredCount = tradition.hotspots.filter((h) =>
+    discoveredMotifs.includes(h.id)
+  ).length;
 
   // Inspect artwork and track motifs
   const handleSelectArtwork = (artwork: GalleryItem) => {
@@ -459,6 +485,31 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                 isDark ? 'bg-[#181614] border-[#2C2621]' : 'bg-[#FAF6EE] border-[#E0D7C7]'
               }`}
             >
+              {/* Discovery Progress Counter */}
+              <div className="flex items-center justify-between gap-4 mb-3">
+                <span className="text-xs font-medium text-current/80">
+                  Explored{' '}
+                  <strong className={isDark ? 'text-[#EBB146]' : 'text-[#B33925]'}>
+                    {discoveredCount}
+                  </strong>{' '}
+                  of <strong>{totalCount}</strong> motifs
+                </span>
+                <div className="w-28 sm:w-36 h-1.5 rounded-full overflow-hidden bg-current/10">
+                  <div
+                    className={`h-full transition-all duration-300 ${
+                      discoveredCount === totalCount
+                        ? 'bg-emerald-500'
+                        : isDark
+                        ? 'bg-[#EBB146]'
+                        : 'bg-[#B33925]'
+                    }`}
+                    style={{
+                      width: `${totalCount > 0 ? (discoveredCount / totalCount) * 100 : 0}%`,
+                    }}
+                  />
+                </div>
+              </div>
+
               <div className="relative w-full rounded-xl overflow-hidden border border-current/10 bg-black/5 select-none shadow-inner">
                 <img
                   src={tradition.hotspotArtworkImage}
@@ -470,23 +521,41 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                 {/* Hotspot Pins */}
                 {tradition.hotspots.map((hotspot, idx) => {
                   const isSelected = selectedHotspot.id === hotspot.id;
+                  const isDiscovered = discoveredMotifs.includes(hotspot.id);
                   return (
                     <button
                       key={hotspot.id}
                       onClick={() => handleSelectHotspot(hotspot)}
                       style={{ top: `${hotspot.pinY}%`, left: `${hotspot.pinX}%` }}
                       className={`absolute -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs shadow-xl transition-all duration-300 z-20 cursor-pointer ${
-                        isSelected
+                        isDiscovered
+                          ? isSelected
+                            ? isDark
+                              ? 'bg-emerald-950/95 text-emerald-400 border-2 border-emerald-500 scale-125 ring-4 ring-emerald-500/30 shadow-lg'
+                              : 'bg-emerald-50/95 text-emerald-700 border-2 border-emerald-600 scale-125 ring-4 ring-emerald-500/30 shadow-lg'
+                            : isDark
+                            ? 'bg-[#181614]/90 text-emerald-400 border-2 border-emerald-500/60 hover:scale-110'
+                            : 'bg-white/95 text-emerald-700 border-2 border-emerald-600/60 hover:scale-110'
+                          : isSelected
                           ? isDark
                             ? 'bg-[#EBB146] text-[#0D0C0B] scale-125 ring-4 ring-[#EBB146]/50 shadow-[0_0_20px_#EBB146]'
                             : 'bg-[#B33925] text-white scale-125 ring-4 ring-[#B33925]/40 shadow-lg'
                           : isDark
-                          ? 'bg-[#0D0C0B]/90 text-[#EDE5D8] border-2 border-[#EBB146] hover:scale-110'
-                          : 'bg-white/95 text-[#181513] border-2 border-[#B33925] hover:scale-110'
+                          ? 'bg-[#EBB146] text-[#0D0C0B] border-2 border-[#0D0C0B]/40 hover:scale-110 shadow-[0_0_14px_rgba(235,177,70,0.45)]'
+                          : 'bg-[#B33925] text-white border-2 border-white/80 hover:scale-110 shadow-md'
                       }`}
-                      aria-label={`Inspect motif ${idx + 1}: ${hotspot.name}`}
+                      aria-label={`Inspect motif ${idx + 1}: ${hotspot.name}${isDiscovered ? ' (Explored)' : ''}`}
                     >
-                      {idx + 1}
+                      {!isDiscovered && (
+                        <span
+                          className={`absolute inset-0 rounded-full animate-ping motion-reduce:animate-none opacity-45 pointer-events-none ${
+                            isDark ? 'bg-[#EBB146]' : 'bg-[#B33925]'
+                          }`}
+                        />
+                      )}
+                      <span className="relative z-10 flex items-center justify-center">
+                        {isDiscovered ? <Check size={14} strokeWidth={2.5} /> : idx + 1}
+                      </span>
                     </button>
                   );
                 })}
@@ -497,24 +566,34 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                 <span className="text-xs uppercase tracking-wider font-semibold opacity-60 mr-1">
                   Select Motif:
                 </span>
-                {tradition.hotspots.map((hotspot, idx) => (
-                  <button
-                    key={hotspot.id}
-                    onClick={() => handleSelectHotspot(hotspot)}
-                    type="button"
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold uppercase tracking-wider transition-all border cursor-pointer ${
-                      selectedHotspot.id === hotspot.id
-                        ? isDark
-                          ? 'bg-[#EBB146] text-[#0D0C0B] border-[#EBB146] shadow-sm'
-                          : 'bg-[#B33925] text-[#FAF6EE] border-[#B33925] shadow-sm'
-                        : isDark
-                        ? 'border-[#2C2621] text-[#EDE5D8]/70 hover:bg-[#221F1C]'
-                        : 'border-[#E0D7C7] text-[#181513]/70 hover:bg-[#EAE2D4]'
-                    }`}
-                  >
-                    {idx + 1}. {hotspot.name}
-                  </button>
-                ))}
+                {tradition.hotspots.map((hotspot, idx) => {
+                  const isDiscovered = discoveredMotifs.includes(hotspot.id);
+                  return (
+                    <button
+                      key={hotspot.id}
+                      onClick={() => handleSelectHotspot(hotspot)}
+                      type="button"
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold uppercase tracking-wider transition-all border inline-flex items-center gap-1.5 cursor-pointer ${
+                        selectedHotspot.id === hotspot.id
+                          ? isDark
+                            ? 'bg-[#EBB146] text-[#0D0C0B] border-[#EBB146] shadow-sm'
+                            : 'bg-[#B33925] text-[#FAF6EE] border-[#B33925] shadow-sm'
+                          : isDiscovered
+                          ? isDark
+                            ? 'border-emerald-500/40 text-emerald-400/90 hover:bg-[#221F1C]'
+                            : 'border-emerald-600/40 text-emerald-800 hover:bg-[#EAE2D4]'
+                          : isDark
+                          ? 'border-[#2C2621] text-[#EDE5D8]/70 hover:bg-[#221F1C]'
+                          : 'border-[#E0D7C7] text-[#181513]/70 hover:bg-[#EAE2D4]'
+                      }`}
+                    >
+                      {isDiscovered && <Check size={12} strokeWidth={2.5} />}
+                      <span>
+                        {idx + 1}. {hotspot.name}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
