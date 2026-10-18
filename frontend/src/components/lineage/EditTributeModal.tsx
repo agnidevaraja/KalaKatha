@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { X, RefreshCw, AlertCircle } from 'lucide-react';
 import { CommunityTribute } from '../../types/communityTribute';
 import { CustomSelect } from '../CustomSelect';
@@ -8,6 +8,7 @@ import {
   TributeTraditionId,
 } from '../../data/mockTributes';
 import { updateCommunityTribute } from '../../services/tributeService';
+import { useModalBackdropLock } from '../../utils/adminSettings';
 
 interface EditTributeModalProps {
   tribute: CommunityTribute;
@@ -30,6 +31,18 @@ export const EditTributeModal: React.FC<EditTributeModalProps> = ({
   const [statement, setStatement] = useState(tribute.statement || '');
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState('');
+  const [isBackdropLocked] = useModalBackdropLock();
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !isBackdropLocked && !isSaving) {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, isBackdropLocked, isSaving, onClose]);
 
   if (!isOpen) return null;
 
@@ -96,9 +109,13 @@ export const EditTributeModal: React.FC<EditTributeModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="edit-tribute-title"
+      onClick={() => {
+        if (!isBackdropLocked && !isSaving) onClose();
+      }}
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-200"
     >
       <div
+        onClick={(e) => e.stopPropagation()}
         className={`w-full max-w-lg max-h-[90vh] flex flex-col rounded-2xl border shadow-2xl overflow-hidden ${
           isDark ? 'bg-[#181614] border-[#2C2621] text-[#EDE5D8]' : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513]'
         }`}

@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Trash2, AlertTriangle, RefreshCw } from 'lucide-react';
+import { useModalBackdropLock } from '../../utils/adminSettings';
 
 interface DeleteConfirmModalProps {
   isOpen: boolean;
@@ -18,6 +19,19 @@ export const DeleteConfirmModal: React.FC<DeleteConfirmModalProps> = ({
   onConfirm,
   onCancel,
 }) => {
+  const [isBackdropLocked] = useModalBackdropLock();
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !isBackdropLocked && !isDeleting) {
+        onCancel();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, isBackdropLocked, isDeleting, onCancel]);
+
   if (!isOpen) return null;
 
   return (
@@ -26,9 +40,13 @@ export const DeleteConfirmModal: React.FC<DeleteConfirmModalProps> = ({
       aria-modal="true"
       aria-labelledby="delete-dialog-title"
       aria-describedby="delete-dialog-desc"
+      onClick={() => {
+        if (!isBackdropLocked && !isDeleting) onCancel();
+      }}
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-in fade-in duration-200"
     >
       <div
+        onClick={(e) => e.stopPropagation()}
         className={`w-full max-w-md rounded-2xl border p-6 shadow-2xl space-y-5 ${
           isDark ? 'bg-[#181614] border-[#2C2621] text-[#EDE5D8]' : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513]'
         }`}

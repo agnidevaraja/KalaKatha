@@ -1,7 +1,9 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   collection,
   getDocs,
+  doc,
+  writeBatch,
   Timestamp,
 } from 'firebase/firestore';
 import { db } from '../lib/firebase';
@@ -15,23 +17,48 @@ import {
   formatTributeDate,
 } from '../components/lineage/TributeDossierModal';
 import {
+  AdminDoubleConfirmModal,
+  AdminDestructiveAction,
+} from '../components/admin/AdminDoubleConfirmModal';
+import { useModalBackdropLock } from '../utils/adminSettings';
+import {
+  exportTabularCSV,
+  exportTabularJSON,
+  exportTabularGoogleSheets,
+  exportWrittenWordDoc,
+  exportWrittenMarkdown,
+  exportWrittenGoogleDocs,
+  WrittenExportSection,
+} from '../utils/adminExporters';
+import {
   Users,
   Award,
   Compass,
   MessageSquare,
   Search,
   Download,
+  FileText,
+  FileSpreadsheet,
+  FileJson,
   LogOut,
   RefreshCw,
   X,
   Star,
   CheckCircle2,
   Calendar,
-  ExternalLink,
   ChevronRight,
+  ChevronDown,
   Sparkles,
   Feather,
   Eye,
+  Settings,
+  Database,
+  ShieldAlert,
+  Lock,
+  Unlock,
+  Trash2,
+  HardDrive,
+  UserX,
 } from 'lucide-react';
 
 interface AdminDashboardViewProps {
@@ -82,18 +109,168 @@ Object.values(TRADITIONS).forEach((tradition) => {
   });
 });
 
+const DESTRUCTIVE_ACTIONS: AdminDestructiveAction[] = [
+  {
+    id: 'clear_cache',
+    title: 'Clear Browser Application Cache',
+    badge: 'CACHE OPERATION · CAUTION',
+    description:
+      'Clears cached UI states, discovered motif markers, and temporary browser storage keys for this device.',
+    warningDetail:
+      'This will reset locally cached motif discovery progress and temporary client storage in this browser while preserving admin authentication and modal lock settings.',
+    confirmButtonLabel: 'Clear Application Cache',
+  },
+  {
+    id: 'purge_sessions',
+    title: 'Purge Local Test Sessions / User Data',
+    badge: 'SESSION PURGE · DESTRUCTIVE',
+    description:
+      'Terminates active explorer sessions on this client and purges test user session records and quiz progress.',
+    warningDetail:
+      'Any active explorer logged in on this browser will be signed out immediately, and test user session progress will be reset.',
+    confirmButtonLabel: 'Purge Local Sessions',
+  },
+  {
+    id: 'reset_firestore',
+    title: 'Reset Community Collections (Firestore)',
+    badge: 'DATABASE RESET · IRREVERSIBLE',
+    description:
+      'Executes a Firestore batch deletion across community_tributes, feedback, and telemetry collections.',
+    warningDetail:
+      'All live community tributes, feedback documents, and telemetry logs stored in Firestore will be permanently deleted via writeBatch.',
+    confirmButtonLabel: 'Reset Firestore Collections',
+  },
+];
+
+// Contextual Dropdown Component for "Export Data" and "Export Text"
+interface ExportDropdownProps {
+  mode: 'data' | 'text';
+  label?: string;
+  isDark: boolean;
+  onSelect: (option: string) => void;
+}
+
+const ContextualExportDropdown: React.FC<ExportDropdownProps> = ({
+  mode,
+  label,
+  isDark,
+  onSelect,
+}) => {
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    window.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      window.removeEventListener('keydown', handleEscape);
+    };
+  }, [open]);
+
+  const options =
+    mode === 'data'
+      ? [
+          { id: 'csv', label: 'Download CSV', icon: <FileSpreadsheet size={14} /> },
+          { id: 'json', label: 'Export JSON', icon: <FileJson size={14} /> },
+          { id: 'sheets', label: 'Open / Export to Google Sheets', icon: <FileSpreadsheet size={14} /> },
+        ]
+      : [
+          { id: 'docx', label: 'Download Word Document (.docx)', icon: <FileText size={14} /> },
+          { id: 'gdocs', label: 'Export to Google Docs', icon: <FileText size={14} /> },
+          { id: 'markdown', label: 'Export Plain Text / Markdown', icon: <Download size={14} /> },
+        ];
+
+  const buttonLabel = label || (mode === 'data' ? 'Export Data' : 'Export Text');
+
+  return (
+    <div ref={containerRef} className="relative inline-block text-left">
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
+          isDark
+            ? 'bg-[#141210] border-[#2C2621] text-[#EDE5D8] hover:border-[#EBB146]/60'
+            : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513] hover:border-[#B33925]/50'
+        }`}
+      >
+        {mode === 'data' ? <Download size={13} /> : <FileText size={13} />}
+        <span>{buttonLabel}</span>
+        <ChevronDown
+          size={13}
+          className={`transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
+        />
+      </button>
+
+      {open && (
+        <div
+          role="menu"
+          className={`absolute right-0 mt-2 w-64 rounded-xl border shadow-2xl py-1.5 z-50 ${
+            isDark
+              ? 'bg-[#181614] border-[#2C2621] text-[#EDE5D8]'
+              : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513]'
+          }`}
+        >
+          <div className="px-3 py-1.5 border-b border-current/10 text-[10px] font-mono uppercase tracking-widest opacity-55">
+            {mode === 'data' ? 'Structured / Tabular Format' : 'Long-Form / Written Document'}
+          </div>
+          {options.map((opt) => (
+            <button
+              key={opt.id}
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setOpen(false);
+                onSelect(opt.id);
+              }}
+              className={`w-full px-3.5 py-2.5 text-left text-xs font-medium flex items-center gap-2.5 transition-colors cursor-pointer ${
+                isDark ? 'hover:bg-[#221F1C] hover:text-[#EBB146]' : 'hover:bg-[#F2ECE1] hover:text-[#B33925]'
+              }`}
+            >
+              <span className="opacity-75">{opt.icon}</span>
+              <span>{opt.label}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
 export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   isDark,
   onExit,
 }) => {
-  const [activeTab, setActiveTab] = useState<'cohorts' | 'feedback' | 'tributes'>('cohorts');
+  // Primary Split Navigation: Tab 1 ("telemetry") vs Tab 2 ("controls")
+  const [primaryTab, setPrimaryTab] = useState<'telemetry' | 'controls'>('telemetry');
+
+  // Sub-filter within Tab 1 ("User Data & Telemetry")
+  const [telemetrySection, setTelemetrySection] = useState<'all' | 'tributes' | 'cohorts' | 'feedback'>('all');
+
   const [usersList, setUsersList] = useState<UserRecord[]>([]);
   const [feedbackList, setFeedbackList] = useState<FeedbackRecord[]>([]);
   const [tributesList, setTributesList] = useState<CommunityTribute[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const [toastMessage, setToastMessage] = useState<string>('');
 
-  // Filters for Explorer Cohorts
+  // Tab 2: Administrative Controls state persisted in kalakatha_admin_settings
+  const [lockModalBackdrops, setLockModalBackdrops] = useModalBackdropLock();
+  const [pendingAction, setPendingAction] = useState<AdminDestructiveAction | null>(null);
+  const [isExecutingAction, setIsExecutingAction] = useState<boolean>(false);
+
+  // Filters for Explorer Quiz Telemetry
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedGrade, setSelectedGrade] = useState('All Grades / Roles');
 
@@ -103,41 +280,140 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   // Selected community tribute for Dossier Modal inspection
   const [selectedTribute, setSelectedTribute] = useState<CommunityTribute | null>(null);
 
-  // Fetch Firestore Data
+  const showToast = (msg: string) => {
+    setToastMessage(msg);
+    setTimeout(() => {
+      setToastMessage('');
+    }, 4500);
+  };
+
+  // Escape key handler for Student Drill-Down Drawer (respects lockModalBackdrops)
+  useEffect(() => {
+    if (!selectedStudent) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !lockModalBackdrops) {
+        setSelectedStudent(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedStudent, lockModalBackdrops]);
+
+  // Toggle Lock Modal Backdrops
+  const handleToggleLockBackdrops = () => {
+    const next = !lockModalBackdrops;
+    setLockModalBackdrops(next);
+    showToast(
+      next
+        ? 'Modal backdrops locked: popups now require the explicit X or Cancel button to dismiss.'
+        : 'Modal backdrops unlocked: click-outside-to-close restored.'
+    );
+  };
+
+  // Normalize any Firestore timestamp or ISO string into comparable millis
+  const toMillis = (ts: any): number => {
+    if (!ts) return 0;
+    if (ts instanceof Timestamp) return ts.toMillis();
+    if (typeof ts === 'object' && typeof ts.seconds === 'number') return ts.seconds * 1000;
+    if (typeof ts?.toDate === 'function') return ts.toDate().getTime();
+    const parsed = new Date(ts).getTime();
+    return isNaN(parsed) ? 0 : parsed;
+  };
+
+  // Fetch Live Firestore Data from users, feedback, community_tributes, and telemetry collections
   const fetchData = async () => {
     setIsLoading(true);
     setError(null);
     try {
-      const [usersSnap, feedbackSnap, tributesSnap] = await Promise.all([
+      const [usersSnap, feedbackSnap, tributesSnap, telemetrySnap] = await Promise.all([
         getDocs(collection(db, 'users')),
         getDocs(collection(db, 'feedback')),
         getDocs(collection(db, 'community_tributes')),
+        getDocs(collection(db, 'telemetry')).catch(() => null),
       ]);
 
-      const fetchedUsers: UserRecord[] = [];
-      usersSnap.forEach((doc) => {
-        fetchedUsers.push({
-          ...(doc.data() as UserRecord),
-          explorerId: doc.id,
+      const usersMap = new Map<string, UserRecord>();
+      usersSnap.forEach((d) => {
+        const raw = d.data() as UserRecord;
+        usersMap.set(d.id, {
+          ...raw,
+          explorerId: d.id,
+          motifsExplored: Array.isArray(raw.motifsExplored) ? raw.motifsExplored : [],
+          quizzes: raw.quizzes && typeof raw.quizzes === 'object' ? { ...raw.quizzes } : {},
         });
       });
+
+      // Reconcile any standalone quiz/motif activity logs from the telemetry collection
+      if (telemetrySnap) {
+        telemetrySnap.forEach((d) => {
+          const log = d.data();
+          const explorerId = log.explorerId || log.userId;
+          if (!explorerId) return;
+
+          const existing: UserRecord = usersMap.get(explorerId) || {
+            explorerId,
+            name: log.name || log.userName || explorerId,
+            grade: log.grade || log.userRole || 'Explorer',
+            lastActive: log.timestamp || log.createdAt,
+            motifsExplored: [],
+            quizzes: {},
+          };
+
+          if (log.type === 'quiz_completed' && log.traditionId) {
+            existing.quizzes = {
+              ...(existing.quizzes || {}),
+              [log.traditionId]: {
+                score: Number(log.score) || 0,
+                total: Number(log.total) || 5,
+                completedAt: log.timestamp || log.createdAt,
+              },
+            };
+          }
+          if (log.type === 'motif_explored' && log.motifId) {
+            const set = new Set(existing.motifsExplored || []);
+            set.add(log.motifId);
+            existing.motifsExplored = Array.from(set);
+          }
+          if (toMillis(log.timestamp || log.createdAt) > toMillis(existing.lastActive)) {
+            existing.lastActive = log.timestamp || log.createdAt;
+          }
+          usersMap.set(explorerId, existing);
+        });
+      }
+
+      const fetchedUsers = Array.from(usersMap.values()).sort(
+        (a, b) => toMillis(b.lastActive || b.createdAt) - toMillis(a.lastActive || a.createdAt)
+      );
 
       const fetchedFeedback: FeedbackRecord[] = [];
-      feedbackSnap.forEach((doc) => {
+      feedbackSnap.forEach((d) => {
         fetchedFeedback.push({
-          ...(doc.data() as Omit<FeedbackRecord, 'id'>),
-          id: doc.id,
+          ...(d.data() as Omit<FeedbackRecord, 'id'>),
+          id: d.id,
         });
       });
+      fetchedFeedback.sort((a, b) => toMillis(b.submittedAt) - toMillis(a.submittedAt));
 
       const fetchedTributes: CommunityTribute[] = [];
-      tributesSnap.forEach((doc) => {
-        const data = doc.data();
+      tributesSnap.forEach((d) => {
+        const data = d.data();
+        let createdAtStr = new Date().toISOString();
+        if (data.createdAt) {
+          if (typeof data.createdAt === 'string') {
+            createdAtStr = data.createdAt;
+          } else if (typeof data.createdAt.toDate === 'function') {
+            createdAtStr = data.createdAt.toDate().toISOString();
+          } else if (typeof data.createdAt.seconds === 'number') {
+            createdAtStr = new Date(data.createdAt.seconds * 1000).toISOString();
+          }
+        }
         fetchedTributes.push({
-          id: doc.id,
+          id: d.id,
           traditionId: data.traditionId || 'warli',
           artistName: data.artistName || 'Explorer',
           artistRole: data.artistRole,
+          authorId: data.authorId,
+          status: data.status || 'published',
           title: data.title || 'Untitled Tribute',
           description: data.description || '',
           statement: data.statement || '',
@@ -145,7 +421,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
           imageUrl: data.imageUrl || '',
           motifs: Array.isArray(data.motifs) ? data.motifs : [],
           swatches: Array.isArray(data.swatches) ? data.swatches : [],
-          createdAt: data.createdAt || new Date().toISOString(),
+          createdAt: createdAtStr,
         });
       });
       fetchedTributes.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
@@ -154,8 +430,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       setFeedbackList(fetchedFeedback);
       setTributesList(fetchedTributes);
     } catch (err: any) {
-      console.error('Error fetching admin telemetry data:', err);
-      setError('Unable to load telemetry data from Firestore. Check internet connection or permissions.');
+      console.error('Error querying live Firestore telemetry collections:', err);
+      setError('Unable to load live telemetry from Firestore. Please check your network connection and refresh.');
     } finally {
       setIsLoading(false);
     }
@@ -207,7 +483,6 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   const metrics = useMemo(() => {
     const totalEnrolled = usersList.length;
 
-    // Cohort Quiz Mastery (%)
     let totalScore = 0;
     let totalMaxScore = 0;
     usersList.forEach((u) => {
@@ -221,7 +496,6 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
     const quizMastery =
       totalMaxScore > 0 ? Math.round((totalScore / totalMaxScore) * 100) : 0;
 
-    // Top Tradition / Motif explored
     const traditionCounts: Record<string, number> = {};
     usersList.forEach((u) => {
       (u.motifsExplored || []).forEach((mId) => {
@@ -240,7 +514,6 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       }
     });
 
-    // Qualitative Impressions & Star rating
     const totalFeedback = feedbackList.length;
     const avgRating =
       totalFeedback > 0
@@ -293,61 +566,235 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
     return { completedCount, avgScore, motifsCount };
   };
 
-  // Export Data Handler (CSV or JSON)
-  const handleExportData = (type: 'csv' | 'json') => {
-    if (type === 'json') {
-      const dataStr =
-        'data:text/json;charset=utf-8,' +
-        encodeURIComponent(
-          JSON.stringify(
-            {
-              exportedAt: new Date().toISOString(),
-              cohorts: usersList,
-              feedback: feedbackList,
-            },
-            null,
-            2
-          )
-        );
-      const dlAnchor = document.createElement('a');
-      dlAnchor.setAttribute('href', dataStr);
-      dlAnchor.setAttribute('download', `kalakatha_telemetry_${Date.now()}.json`);
-      document.body.appendChild(dlAnchor);
-      dlAnchor.click();
-      dlAnchor.remove();
+  // Context-Aware Tabular Export Handler (Tributes & Quiz Telemetry)
+  const handleStructuredExport = async (source: 'tributes' | 'quizzes', format: string) => {
+    if (source === 'tributes') {
+      const headers = [
+        'ID',
+        'Date',
+        'Tradition',
+        'Artist Name',
+        'Title',
+        'Medium Used',
+        'Motifs Count',
+        'Swatches Count',
+        'Status',
+      ];
+      const rows = tributesList.map((t) => [
+        t.id,
+        formatTributeDate(t.createdAt),
+        TRIBUTE_TRADITION_LABELS[t.traditionId] || t.traditionId,
+        t.artistName || '',
+        t.title || '',
+        t.mediumUsed || '',
+        t.motifs.length,
+        t.swatches.length,
+        t.status || 'published',
+      ]);
+
+      if (format === 'json') {
+        exportTabularJSON('kalakatha_tributes', tributesList);
+        showToast('Exported Community Tributes dataset as JSON.');
+      } else if (format === 'sheets') {
+        await exportTabularGoogleSheets('kalakatha_tributes', headers, rows);
+        showToast('CSV downloaded, TSV copied to clipboard, and Google Sheets opened (press Ctrl+V / Cmd+V).');
+      } else {
+        exportTabularCSV('kalakatha_tributes', headers, rows);
+        showToast('Downloaded Community Tributes CSV.');
+      }
     } else {
-      // Export Cohorts as CSV
-      const headers = ['Explorer ID', 'Name', 'Grade', 'Quizzes Completed', 'Average Score %', 'Motifs Explored Count', 'Last Active'];
+      // Quiz Telemetry & Performance Logs
+      const headers = [
+        'Explorer ID',
+        'Name',
+        'Grade / Role',
+        'Quizzes Completed',
+        'Average Score %',
+        'Motifs Explored',
+        'Last Active',
+      ];
       const rows = usersList.map((u) => {
         const s = getStudentStats(u);
         return [
-          `"${u.explorerId}"`,
-          `"${u.name || ''}"`,
-          `"${u.grade || ''}"`,
-          `"${s.completedCount} / 5"`,
-          `"${s.avgScore}%"`,
-          `"${s.motifsCount}"`,
-          `"${formatTime(u.lastActive)}"`,
-        ].join(',');
+          u.explorerId,
+          u.name || '',
+          u.grade || '',
+          `${s.completedCount} / 5`,
+          `${s.avgScore}%`,
+          s.motifsCount,
+          formatTime(u.lastActive),
+        ];
       });
-      const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows].join('\n');
-      const dlAnchor = document.createElement('a');
-      dlAnchor.setAttribute('href', encodeURI(csvContent));
-      dlAnchor.setAttribute('download', `kalakatha_cohorts_${Date.now()}.csv`);
-      document.body.appendChild(dlAnchor);
-      dlAnchor.click();
-      dlAnchor.remove();
+
+      if (format === 'json') {
+        exportTabularJSON('kalakatha_quiz_telemetry', usersList);
+        showToast('Exported Quiz Telemetry & Performance Logs as JSON.');
+      } else if (format === 'sheets') {
+        await exportTabularGoogleSheets('kalakatha_quiz_telemetry', headers, rows);
+        showToast('Quiz telemetry CSV downloaded, TSV copied, and Google Sheets opened (press Ctrl+V / Cmd+V).');
+      } else {
+        exportTabularCSV('kalakatha_quiz_telemetry', headers, rows);
+        showToast('Downloaded Quiz Telemetry CSV.');
+      }
     }
   };
 
-  // Grade Filter Options
+  // Context-Aware Written / Long-Form Export Handler (Feedback & Curatorial Reflections)
+  const handleWrittenExport = async (source: 'feedback' | 'tributes_text', format: string) => {
+    const documentTitle =
+      source === 'feedback'
+        ? 'KalāKathā — Written User Reflections & Feedback Archive'
+        : 'KalāKathā — Hall of Living Lineage Curatorial Write-Ups';
+    const subtitle =
+      source === 'feedback'
+        ? 'Qualitative Learner Observations, Curatorial Impressions & Exhibition Ratings'
+        : 'Artisan Artwork Descriptions, Medium Notes & Curatorial Reflections';
+    const baseFilename =
+      source === 'feedback' ? 'kalakatha_reflections' : 'kalakatha_curatorial_writeups';
+
+    const sections: WrittenExportSection[] =
+      source === 'feedback'
+        ? feedbackList.map((f, i) => ({
+            heading: `${i + 1}. ${f.name || 'Anonymous Explorer'} (${f.grade || 'Explorer'})`,
+            metadata: [
+              { label: 'Explorer ID', value: f.explorerId },
+              { label: 'Rating', value: `${f.rating} / 10` },
+              {
+                label: 'Category',
+                value: `${f.category}${f.categoryOther ? ` (${f.categoryOther})` : ''}`,
+              },
+              { label: 'Tradition Focus', value: f.traditionFocus || 'General' },
+              { label: 'Submitted', value: formatTime(f.submittedAt) },
+            ],
+            blocks: [
+              {
+                label: 'Primary Observations',
+                text: f.primaryObservations || 'No primary observations recorded.',
+                isQuote: true,
+              },
+              ...(f.additionalNotes
+                ? [{ label: 'Additional Reflections', text: f.additionalNotes }]
+                : []),
+            ],
+          }))
+        : tributesList.map((t, i) => ({
+            heading: `${i + 1}. ${t.title}`,
+            metadata: [
+              { label: 'Artist', value: t.artistName },
+              {
+                label: 'Tradition',
+                value: TRIBUTE_TRADITION_LABELS[t.traditionId] || t.traditionId,
+              },
+              { label: 'Medium Used', value: t.mediumUsed || 'Mixed Media' },
+              { label: 'Date', value: formatTributeDate(t.createdAt) || '—' },
+            ],
+            blocks: [
+              {
+                label: 'Artwork Description',
+                text: t.description || 'No description provided.',
+              },
+              {
+                label: 'Curatorial Reflection',
+                text: t.statement || 'No curatorial reflection provided.',
+                isQuote: true,
+              },
+            ],
+          }));
+
+    if (format === 'markdown') {
+      exportWrittenMarkdown(baseFilename, documentTitle, subtitle, sections);
+      showToast('Exported written archive as Plain Text / Markdown (.md).');
+    } else if (format === 'docx') {
+      exportWrittenWordDoc(baseFilename, documentTitle, subtitle, sections);
+      showToast('Downloaded formatted Word Document (.doc).');
+    } else if (format === 'gdocs') {
+      await exportWrittenGoogleDocs(baseFilename, documentTitle, subtitle, sections);
+      showToast('Formatted document copied to clipboard & Google Docs opened (press Ctrl+V / Cmd+V).');
+    }
+  };
+
+  // Execute Double-Confirmed Administrative Destructive Action
+  const handleExecuteDestructiveAction = async (action: AdminDestructiveAction) => {
+    setIsExecutingAction(true);
+    try {
+      if (action.id === 'clear_cache') {
+        const preservedKeys = new Set([
+          'kalakatha_admin_auth',
+          'kalakatha_admin_settings',
+          'kalakatha_lock_modal_backdrops',
+        ]);
+        const keysToRemove: string[] = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && !preservedKeys.has(k)) {
+            keysToRemove.push(k);
+          }
+        }
+        keysToRemove.forEach((k) => localStorage.removeItem(k));
+        showToast(`Browser application cache cleared (${keysToRemove.length} cached keys purged).`);
+      } else if (action.id === 'purge_sessions') {
+        localStorage.removeItem('kalakatha_explorer_id');
+        localStorage.removeItem('kalakatha_discovered_motifs');
+        sessionStorage.removeItem('kalakatha_explorer_banner_dismissed');
+
+        // Also attempt Firestore batch reset of test user sessions if permitted by security rules
+        try {
+          const usersSnap = await getDocs(collection(db, 'users'));
+          if (!usersSnap.empty) {
+            const batch = writeBatch(db);
+            usersSnap.docs.forEach((uDoc) => {
+              batch.delete(doc(db, 'users', uDoc.id));
+            });
+            await batch.commit();
+            setUsersList([]);
+          }
+        } catch {
+          // If Firestore rules restrict client deletion on /users, local session purge still succeeds
+        }
+        showToast('Local test sessions and active explorer tokens purged.');
+      } else if (action.id === 'reset_firestore') {
+        const collectionsToReset = ['community_tributes', 'feedback', 'telemetry'];
+        let deletedCount = 0;
+
+        for (const colName of collectionsToReset) {
+          try {
+            const snap = await getDocs(collection(db, colName));
+            if (!snap.empty) {
+              const batch = writeBatch(db);
+              snap.docs.forEach((d) => {
+                batch.delete(doc(db, colName, d.id));
+                deletedCount++;
+              });
+              await batch.commit();
+            }
+          } catch (colErr) {
+            console.warn(`Could not purge collection ${colName}:`, colErr);
+          }
+        }
+
+        await fetchData();
+        showToast(`Firestore community collections reset (${deletedCount} cloud records purged).`);
+      }
+      setPendingAction(null);
+    } catch (err) {
+      console.error('Administrative action failed:', err);
+      showToast('Operation encountered an error. Check console for details.');
+    } finally {
+      setIsExecutingAction(false);
+    }
+  };
+
   const gradeFilterOptions = ['All Grades / Roles', ...GRADE_ROLE_OPTIONS];
 
-  // Feedback submitted by selected student in Dossier
   const selectedStudentFeedback = useMemo(() => {
     if (!selectedStudent) return [];
     return feedbackList.filter((f) => f.explorerId === selectedStudent.explorerId);
   }, [selectedStudent, feedbackList]);
+
+  const cardSurface = isDark
+    ? 'bg-[#181614] border-[#2C2621]'
+    : 'bg-[#FAF6EE] border-[#E0D7C7]';
+  const accentText = isDark ? 'text-[#EBB146]' : 'text-[#B33925]';
 
   return (
     <div
@@ -357,8 +804,20 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
           : 'bg-[#FAF6EE] text-[#181513] parchment-grain'
       }`}
     >
+      {/* Toast Notification Banner */}
+      {toastMessage && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed top-24 right-6 z-[75] flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-2xl border animate-fade-in bg-emerald-700 text-white border-emerald-500 max-w-md"
+        >
+          <CheckCircle2 size={17} className="shrink-0" />
+          <span className="text-xs font-medium leading-snug">{toastMessage}</span>
+        </div>
+      )}
+
       {/* ============================================================ */}
-      {/* 1. ADMIN HEADER                                              */}
+      {/* 1. ADMIN HEADER & PRIMARY SPLIT NAVIGATION                   */}
       {/* ============================================================ */}
       <header
         className={`sticky top-0 z-40 w-full border-b backdrop-blur-xl transition-colors duration-300 ${
@@ -367,81 +826,103 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
             : 'bg-[#FAF6EE]/95 border-[#E2DACD] shadow-[0_1px_8px_rgba(24,21,19,0.04)]'
         }`}
       >
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-12 h-20 flex items-center justify-between">
-          <div className="flex items-center gap-3.5">
-            <div
-              className={`w-11 h-11 rounded-xl flex items-center justify-center border shadow-sm ${
-                isDark
-                  ? 'bg-[#181614] border-[#EBB146]/50 text-[#EBB146]'
-                  : 'bg-[#FAF6EE] border-[#B33925]/40 text-[#B33925]'
-              }`}
-            >
-              <Compass size={22} />
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-12">
+          <div className="h-20 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3.5">
+              <div
+                className={`w-11 h-11 rounded-xl flex items-center justify-center border shadow-sm ${
+                  isDark
+                    ? 'bg-[#181614] border-[#EBB146]/50 text-[#EBB146]'
+                    : 'bg-[#FAF6EE] border-[#B33925]/40 text-[#B33925]'
+                }`}
+              >
+                <Compass size={22} />
+              </div>
+              <div>
+                <span className={`text-[10px] font-mono uppercase tracking-widest font-bold block ${accentText}`}>
+                  Curatorial Governance &amp; Analytics
+                </span>
+                <h1 className="font-serif text-2xl sm:text-3xl font-normal tracking-tight">
+                  KalāKathā Admin Portal
+                </h1>
+              </div>
             </div>
-            <div>
-              <h1 className="font-serif text-2xl sm:text-3xl font-normal tracking-tight">
-                KalāKathā Telemetry Portal
-              </h1>
+
+            <div className="flex items-center gap-2 sm:gap-3">
+              <button
+                type="button"
+                onClick={fetchData}
+                title="Refresh Firestore Data"
+                className={`w-10 h-10 rounded-lg border flex items-center justify-center transition-colors cursor-pointer ${
+                  isDark
+                    ? 'border-[#2C2621] hover:bg-[#1E1B18] text-[#EDE5D8]'
+                    : 'border-[#E0D7C7] hover:bg-[#F2ECE1] text-[#181513]'
+                }`}
+              >
+                <RefreshCw size={16} className={isLoading ? 'animate-spin' : ''} />
+              </button>
+
+              <button
+                type="button"
+                onClick={onExit}
+                className={`flex items-center gap-1.5 px-4 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${
+                  isDark
+                    ? 'bg-[#EBB146] text-[#0D0C0B] hover:bg-[#F2BE5E]'
+                    : 'bg-[#B33925] text-[#FAF6EE] hover:bg-[#C9422D]'
+                }`}
+              >
+                <LogOut size={14} />
+                <span>Exit Admin</span>
+              </button>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          {/* Split Admin Portal Navigation Tabs */}
+          <div
+            role="tablist"
+            aria-label="Admin Portal Primary Navigation"
+            className="flex items-center gap-2 sm:gap-4 border-t border-current/10 pt-3 pb-0"
+          >
             <button
               type="button"
-              onClick={fetchData}
-              title="Refresh Firestore Data"
-              className={`w-10 h-10 rounded-lg border flex items-center justify-center transition-colors cursor-pointer ${
-                isDark
-                  ? 'border-[#2C2621] hover:bg-[#1E1B18] text-[#EDE5D8]'
-                  : 'border-[#E0D7C7] hover:bg-[#F2ECE1] text-[#181513]'
+              role="tab"
+              aria-selected={primaryTab === 'telemetry'}
+              onClick={() => setPrimaryTab('telemetry')}
+              className={`px-4 sm:px-5 py-3 text-xs sm:text-sm uppercase tracking-widest font-bold border-b-2 transition-all cursor-pointer flex items-center gap-2.5 ${
+                primaryTab === 'telemetry'
+                  ? isDark
+                    ? 'border-[#EBB146] text-[#FAF6EE] bg-[#181614]/60 rounded-t-xl'
+                    : 'border-[#B33925] text-[#181513] bg-[#F2ECE1]/60 rounded-t-xl'
+                  : 'border-transparent opacity-60 hover:opacity-100'
               }`}
             >
-              <RefreshCw size={16} className={isLoading ? 'animate-spin' : ''} />
+              <Database size={16} className={primaryTab === 'telemetry' ? accentText : ''} />
+              <span>User Data &amp; Telemetry</span>
             </button>
 
             <button
               type="button"
-              onClick={() => handleExportData('csv')}
-              className={`hidden sm:flex items-center gap-1.5 px-3.5 py-2 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
-                isDark
-                  ? 'border-[#2C2621] hover:bg-[#1E1B18] text-[#EDE5D8]'
-                  : 'border-[#E0D7C7] hover:bg-[#F2ECE1] text-[#181513]'
+              role="tab"
+              aria-selected={primaryTab === 'controls'}
+              onClick={() => setPrimaryTab('controls')}
+              className={`px-4 sm:px-5 py-3 text-xs sm:text-sm uppercase tracking-widest font-bold border-b-2 transition-all cursor-pointer flex items-center gap-2.5 ${
+                primaryTab === 'controls'
+                  ? isDark
+                    ? 'border-[#EBB146] text-[#FAF6EE] bg-[#181614]/60 rounded-t-xl'
+                    : 'border-[#B33925] text-[#181513] bg-[#F2ECE1]/60 rounded-t-xl'
+                  : 'border-transparent opacity-60 hover:opacity-100'
               }`}
             >
-              <Download size={14} />
-              <span>Export CSV</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleExportData('json')}
-              className={`hidden sm:flex items-center gap-1.5 px-3.5 py-2 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
-                isDark
-                  ? 'border-[#2C2621] hover:bg-[#1E1B18] text-[#EDE5D8]'
-                  : 'border-[#E0D7C7] hover:bg-[#F2ECE1] text-[#181513]'
-              }`}
-            >
-              <Download size={14} />
-              <span>Export JSON</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={onExit}
-              className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${
-                isDark
-                  ? 'bg-[#EBB146] text-[#0D0C0B] hover:bg-[#F2BE5E]'
-                  : 'bg-[#B33925] text-[#FAF6EE] hover:bg-[#C9422D]'
-              }`}
-            >
-              <LogOut size={14} />
-              <span>Exit Admin</span>
+              <Settings size={16} className={primaryTab === 'controls' ? accentText : ''} />
+              <span>Administrative Controls</span>
             </button>
           </div>
         </div>
       </header>
 
-      {/* Main Body */}
+      {/* ============================================================ */}
+      {/* MAIN BODY                                                    */}
+      {/* ============================================================ */}
       <main className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-12 pt-8 space-y-8">
         {error && (
           <div
@@ -456,444 +937,150 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         )}
 
         {/* ============================================================ */}
-        {/* 2. TOP METRICS ROW                                           */}
+        {/* TAB 1: USER DATA & TELEMETRY                                 */}
         {/* ============================================================ */}
-        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-6">
-          {/* Card 1: Total Explorers Enrolled */}
-          <div
-            className={`rounded-2xl border p-5 shadow-sm transition-all ${
-              isDark
-                ? 'bg-[#181614] border-[#2C2621]'
-                : 'bg-[#FAF6EE] border-[#E0D7C7]'
-            }`}
-          >
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-[11px] uppercase tracking-widest font-semibold opacity-65">
-                Total Explorers Enrolled
-              </span>
-              <Users size={18} className={isDark ? 'text-[#EBB146]' : 'text-[#B33925]'} />
-            </div>
-            <div className="font-serif text-3xl sm:text-4xl tabular-nums mb-1">
-              {metrics.totalEnrolled}
-            </div>
-            <p className="text-xs opacity-60">Verified Firestore learner records</p>
-          </div>
-
-          {/* Card 2: Cohort Quiz Mastery */}
-          <div
-            className={`rounded-2xl border p-5 shadow-sm transition-all ${
-              isDark
-                ? 'bg-[#181614] border-[#2C2621]'
-                : 'bg-[#FAF6EE] border-[#E0D7C7]'
-            }`}
-          >
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-[11px] uppercase tracking-widest font-semibold opacity-65">
-                Cohort Quiz Mastery
-              </span>
-              <Award size={18} className={isDark ? 'text-[#EBB146]' : 'text-[#B33925]'} />
-            </div>
-            <div className="font-serif text-3xl sm:text-4xl tabular-nums mb-1">
-              {metrics.quizMastery}%
-            </div>
-            <p className="text-xs opacity-60">Average score across all attempts</p>
-          </div>
-
-          {/* Card 3: Top Tradition / Motif */}
-          <div
-            className={`rounded-2xl border p-5 shadow-sm transition-all ${
-              isDark
-                ? 'bg-[#181614] border-[#2C2621]'
-                : 'bg-[#FAF6EE] border-[#E0D7C7]'
-            }`}
-          >
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-[11px] uppercase tracking-widest font-semibold opacity-65">
-                Top Tradition Explored
-              </span>
-              <Sparkles size={18} className={isDark ? 'text-[#EBB146]' : 'text-[#B33925]'} />
-            </div>
-            <div className="font-serif text-2xl truncate mb-1" title={metrics.topTradition}>
-              {metrics.topTradition}
-            </div>
-            <p className="text-xs opacity-60">
-              {metrics.topCount} motif inspections recorded
-            </p>
-          </div>
-
-          {/* Card 4: Qualitative Impressions */}
-          <div
-            className={`rounded-2xl border p-5 shadow-sm transition-all ${
-              isDark
-                ? 'bg-[#181614] border-[#2C2621]'
-                : 'bg-[#FAF6EE] border-[#E0D7C7]'
-            }`}
-          >
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-[11px] uppercase tracking-widest font-semibold opacity-65">
-                Qualitative Impressions
-              </span>
-              <MessageSquare size={18} className={isDark ? 'text-[#EBB146]' : 'text-[#B33925]'} />
-            </div>
-            <div className="font-serif text-3xl sm:text-4xl tabular-nums mb-1">
-              ★ {metrics.avgRating}{' '}
-              <span className="text-lg opacity-50 font-normal">/ 10</span>
-            </div>
-            <p className="text-xs opacity-60">
-              From {metrics.totalFeedback} learner reflections
-            </p>
-          </div>
-
-          {/* Card 5: Community Tributes Exhibited */}
-          <div
-            className={`rounded-2xl border p-5 shadow-sm transition-all ${
-              isDark
-                ? 'bg-[#181614] border-[#2C2621]'
-                : 'bg-[#FAF6EE] border-[#E0D7C7]'
-            }`}
-          >
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-[11px] uppercase tracking-widest font-semibold opacity-65">
-                COMMUNITY TRIBUTES EXHIBITED
-              </span>
-              <Feather size={18} className={isDark ? 'text-[#EBB146]' : 'text-[#B33925]'} />
-            </div>
-            <div className="font-serif text-3xl sm:text-4xl tabular-nums mb-1">
-              {tributesList.length}
-            </div>
-            <p className="text-xs opacity-60">Count of student creator engagements</p>
-          </div>
-        </section>
-
-        {/* ============================================================ */}
-        {/* 3. TABS TOGGLE                                               */}
-        {/* ============================================================ */}
-        <div className="flex flex-wrap border-b border-current/15 gap-6 sm:gap-8">
-          <button
-            type="button"
-            onClick={() => setActiveTab('cohorts')}
-            className={`pb-3 text-xs sm:text-sm uppercase tracking-widest font-bold border-b-2 transition-colors cursor-pointer flex items-center gap-2 ${
-              activeTab === 'cohorts'
-                ? isDark
-                  ? 'border-[#EBB146] text-[#FAF6EE]'
-                  : 'border-[#B33925] text-[#181513]'
-                : 'border-transparent opacity-60 hover:opacity-100'
-            }`}
-          >
-            <Users size={16} />
-            <span>Explorer Cohorts ({usersList.length})</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('feedback')}
-            className={`pb-3 text-xs sm:text-sm uppercase tracking-widest font-bold border-b-2 transition-colors cursor-pointer flex items-center gap-2 ${
-              activeTab === 'feedback'
-                ? isDark
-                  ? 'border-[#EBB146] text-[#FAF6EE]'
-                  : 'border-[#B33925] text-[#181513]'
-                : 'border-transparent opacity-60 hover:opacity-100'
-            }`}
-          >
-            <MessageSquare size={16} />
-            <span>Qualitative Feedback Archive ({feedbackList.length})</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('tributes')}
-            className={`pb-3 text-xs sm:text-sm uppercase tracking-widest font-bold border-b-2 transition-colors cursor-pointer flex items-center gap-2 ${
-              activeTab === 'tributes'
-                ? isDark
-                  ? 'border-[#EBB146] text-[#FAF6EE]'
-                  : 'border-[#B33925] text-[#181513]'
-                : 'border-transparent opacity-60 hover:opacity-100'
-            }`}
-          >
-            <Feather size={16} />
-            <span>Community Lineage Archive ({tributesList.length})</span>
-          </button>
-        </div>
-
-        {/* ============================================================ */}
-        {/* TAB 1: EXPLORER COHORTS                                      */}
-        {/* ============================================================ */}
-        {activeTab === 'cohorts' && (
-          <section className="space-y-4">
-            {/* Search & Filter Bar */}
-            <div className="flex flex-col sm:flex-row gap-4 items-center justify-between">
-              <div className="relative w-full sm:max-w-md">
-                <Search
-                  size={16}
-                  className="absolute left-3.5 top-1/2 -translate-y-1/2 opacity-40 pointer-events-none"
-                />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search by student name or Explorer ID..."
-                  className={`w-full pl-10 pr-4 py-2.5 rounded-lg border text-sm transition-colors ${
-                    isDark
-                      ? 'bg-[#181614] border-[#2C2621] text-[#EDE5D8] focus:border-[#EBB146]'
-                      : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513] focus:border-[#B33925]'
-                  } focus:outline-none`}
-                />
+        {primaryTab === 'telemetry' && (
+          <div className="space-y-10">
+            {/* Top KPI Summary Cards */}
+            <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-5">
+              <div className={`rounded-2xl border p-5 shadow-sm ${cardSurface}`}>
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-[11px] uppercase tracking-widest font-semibold opacity-65">
+                    Total Explorers Enrolled
+                  </span>
+                  <Users size={18} className={accentText} />
+                </div>
+                <div className="font-serif text-3xl sm:text-4xl tabular-nums mb-1">
+                  {metrics.totalEnrolled}
+                </div>
+                <p className="text-xs opacity-60">Active learner profiles</p>
               </div>
 
-              <div className="w-full sm:w-64">
-                <CustomSelect
-                  value={selectedGrade}
-                  onChange={setSelectedGrade}
-                  options={gradeFilterOptions}
-                  isDark={isDark}
-                />
+              <div className={`rounded-2xl border p-5 shadow-sm ${cardSurface}`}>
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-[11px] uppercase tracking-widest font-semibold opacity-65">
+                    Cohort Quiz Mastery
+                  </span>
+                  <Award size={18} className={accentText} />
+                </div>
+                <div className="font-serif text-3xl sm:text-4xl tabular-nums mb-1">
+                  {metrics.quizMastery}%
+                </div>
+                <p className="text-xs opacity-60">Average score across attempts</p>
               </div>
-            </div>
 
-            {/* Main Cohorts Table */}
-            <div
-              className={`rounded-2xl border overflow-hidden shadow-sm transition-colors ${
-                isDark ? 'bg-[#181614] border-[#2C2621]' : 'bg-[#FAF6EE] border-[#E0D7C7]'
-              }`}
-            >
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm">
-                  <thead
-                    className={`text-[11px] uppercase tracking-wider font-semibold border-b ${
-                      isDark
-                        ? 'bg-[#1E1B18] border-[#2C2621] text-[#EDE5D8]/70'
-                        : 'bg-[#F5EFE4] border-[#E0D7C7] text-[#181513]/70'
-                    }`}
-                  >
-                    <tr>
-                      <th className="py-3.5 px-4 sm:px-6">Explorer ID</th>
-                      <th className="py-3.5 px-4">Name</th>
-                      <th className="py-3.5 px-4">Grade / Role</th>
-                      <th className="py-3.5 px-4">Quizzes</th>
-                      <th className="py-3.5 px-4">Avg Score</th>
-                      <th className="py-3.5 px-4">Motifs Explored</th>
-                      <th className="py-3.5 px-4">Last Active</th>
-                      <th className="py-3.5 px-4 text-right">Dossier</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-current/10">
-                    {filteredUsers.length === 0 ? (
-                      <tr>
-                        <td colSpan={8} className="py-12 text-center opacity-60">
-                          {isLoading
-                            ? 'Loading explorer records...'
-                            : 'No explorers found matching your filters.'}
-                        </td>
-                      </tr>
-                    ) : (
-                      filteredUsers.map((u) => {
-                        const stats = getStudentStats(u);
-                        return (
-                          <tr
-                            key={u.explorerId}
-                            onClick={() => setSelectedStudent(u)}
-                            className={`group cursor-pointer transition-colors ${
-                              isDark
-                                ? 'hover:bg-[#221F1C]'
-                                : 'hover:bg-[#F2ECE1]'
-                            }`}
-                          >
-                            <td className="py-3.5 px-4 sm:px-6 font-mono text-xs font-semibold">
-                              <span
-                                className={`px-2 py-1 rounded ${
-                                  isDark
-                                    ? 'bg-[#221F1C] text-[#EBB146]'
-                                    : 'bg-[#F2ECE1] text-[#B33925]'
-                                }`}
-                              >
-                                {u.explorerId}
-                              </span>
-                            </td>
-                            <td className="py-3.5 px-4 font-medium">{u.name || '—'}</td>
-                            <td className="py-3.5 px-4 opacity-80">{u.grade || '—'}</td>
-                            <td className="py-3.5 px-4 tabular-nums">
-                              {stats.completedCount} / 5
-                            </td>
-                            <td className="py-3.5 px-4 tabular-nums font-semibold">
-                              <span
-                                className={
-                                  stats.avgScore >= 80
-                                    ? isDark
-                                      ? 'text-[#EBB146]'
-                                      : 'text-[#B33925]'
-                                    : 'opacity-70'
-                                }
-                              >
-                                {stats.completedCount > 0 ? `${stats.avgScore}%` : '—'}
-                              </span>
-                            </td>
-                            <td className="py-3.5 px-4 tabular-nums">
-                              {stats.motifsCount}
-                            </td>
-                            <td className="py-3.5 px-4 text-xs opacity-65">
-                              {formatTime(u.lastActive)}
-                            </td>
-                            <td className="py-3.5 px-4 text-right">
-                              <span className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider opacity-60 group-hover:opacity-100 group-hover:translate-x-1 transition-all">
-                                <span>Inspect</span>
-                                <ChevronRight size={14} />
-                              </span>
-                            </td>
-                          </tr>
-                        );
-                      })
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </section>
-        )}
-
-        {/* ============================================================ */}
-        {/* TAB 2: QUALITATIVE FEEDBACK ARCHIVE                          */}
-        {/* ============================================================ */}
-        {activeTab === 'feedback' && (
-          <section className="space-y-4">
-            {feedbackList.length === 0 ? (
-              <div
-                className={`py-16 text-center rounded-2xl border opacity-60 ${
-                  isDark ? 'border-[#2C2621]' : 'border-[#E0D7C7]'
-                }`}
-              >
-                No learner reflections submitted yet.
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-                {feedbackList.map((f) => (
-                  <div
-                    key={f.id}
-                    className={`rounded-2xl border p-6 shadow-sm space-y-4 flex flex-col justify-between transition-colors ${
-                      isDark
-                        ? 'bg-[#181614] border-[#2C2621]'
-                        : 'bg-[#FAF6EE] border-[#E0D7C7]'
-                    }`}
-                  >
-                    <div>
-                      {/* Top Header of Card */}
-                      <div className="flex items-start justify-between gap-3 mb-2">
-                        <div>
-                          <h3 className="font-serif text-xl">{f.name || 'Anonymous Explorer'}</h3>
-                          <div className="flex items-center gap-2 mt-0.5 text-xs opacity-65 font-mono">
-                            <span>{f.explorerId}</span>
-                            <span>•</span>
-                            <span>{f.grade}</span>
-                          </div>
-                        </div>
-
-                        {/* Star Rating Badge */}
-                        <div
-                          className={`flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold ${
-                            isDark
-                              ? 'bg-[#EBB146]/15 text-[#EBB146] border border-[#EBB146]/30'
-                              : 'bg-[#B33925]/10 text-[#B33925] border border-[#B33925]/25'
-                          }`}
-                        >
-                          <Star size={13} className="fill-current" />
-                          <span>{f.rating} / 10</span>
-                        </div>
-                      </div>
-
-                      {/* Tags */}
-                      <div className="flex flex-wrap items-center gap-2 mb-4">
-                        <span
-                          className={`text-[10px] uppercase font-bold tracking-wider px-2.5 py-1 rounded border ${
-                            isDark
-                              ? 'bg-[#221F1C] border-[#3A332C] text-[#EDE5D8]'
-                              : 'bg-[#F2ECE1] border-[#E0D7C7] text-[#181513]'
-                          }`}
-                        >
-                          Category: {f.category}
-                          {f.categoryOther ? ` (${f.categoryOther})` : ''}
-                        </span>
-
-                        {f.traditionFocus && (
-                          <span
-                            className={`text-[10px] uppercase font-bold tracking-wider px-2.5 py-1 rounded border ${
-                              isDark
-                                ? 'bg-[#221F1C] border-[#3A332C] text-[#EDE5D8]'
-                                : 'bg-[#F2ECE1] border-[#E0D7C7] text-[#181513]'
-                            }`}
-                          >
-                            Focus: {f.traditionFocus}
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Observations */}
-                      {f.primaryObservations && (
-                        <div className="space-y-1 mb-3">
-                          <span className="text-[10px] uppercase tracking-wider font-semibold opacity-60 block">
-                            Primary Observations:
-                          </span>
-                          <p className="text-sm leading-relaxed whitespace-pre-wrap">
-                            "{f.primaryObservations}"
-                          </p>
-                        </div>
-                      )}
-
-                      {/* Additional Notes */}
-                      {f.additionalNotes && (
-                        <div className="space-y-1 pt-2 border-t border-current/10">
-                          <span className="text-[10px] uppercase tracking-wider font-semibold opacity-60 block">
-                            Additional Thoughts / Ideas:
-                          </span>
-                          <p className="text-xs leading-relaxed opacity-80 whitespace-pre-wrap">
-                            {f.additionalNotes}
-                          </p>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Timestamp */}
-                    <div className="pt-3 border-t border-current/10 text-[11px] opacity-50 flex items-center gap-1.5">
-                      <Calendar size={12} />
-                      <span>Submitted on {formatTime(f.submittedAt)}</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
-        )}
-
-        {/* ============================================================ */}
-        {/* TAB 3: COMMUNITY LINEAGE ARCHIVE                             */}
-        {/* ============================================================ */}
-        {activeTab === 'tributes' && (
-          <section className="space-y-4">
-            {isLoading ? (
-              <div className="py-12 text-center text-sm opacity-60 animate-pulse">
-                Loading community tributes from Firestore…
-              </div>
-            ) : tributesList.length === 0 ? (
-              <div
-                className={`rounded-2xl border p-12 text-center space-y-2 ${
-                  isDark ? 'bg-[#181614] border-[#2C2621]' : 'bg-[#FAF6EE] border-[#E0D7C7]'
-                }`}
-              >
-                <Feather
-                  size={28}
-                  className={`mx-auto opacity-50 ${
-                    isDark ? 'text-[#EBB146]' : 'text-[#B33925]'
-                  }`}
-                />
-                <p className="font-serif text-lg">No community tributes submitted yet.</p>
+              <div className={`rounded-2xl border p-5 shadow-sm ${cardSurface}`}>
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-[11px] uppercase tracking-widest font-semibold opacity-65">
+                    Top Tradition Explored
+                  </span>
+                  <Sparkles size={18} className={accentText} />
+                </div>
+                <div className="font-serif text-2xl truncate mb-1" title={metrics.topTradition}>
+                  {metrics.topTradition}
+                </div>
                 <p className="text-xs opacity-60">
-                  Student creations published in the Hall of Living Lineage will appear here.
+                  {metrics.topCount} motif inspections recorded
                 </p>
               </div>
-            ) : (
-              <div
-                className={`rounded-2xl border overflow-hidden shadow-sm ${
-                  isDark ? 'bg-[#181614] border-[#2C2621]' : 'bg-[#FAF6EE] border-[#E0D7C7]'
-                }`}
-              >
+
+              <div className={`rounded-2xl border p-5 shadow-sm ${cardSurface}`}>
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-[11px] uppercase tracking-widest font-semibold opacity-65">
+                    Qualitative Impressions
+                  </span>
+                  <MessageSquare size={18} className={accentText} />
+                </div>
+                <div className="font-serif text-3xl sm:text-4xl tabular-nums mb-1">
+                  ★ {metrics.avgRating}{' '}
+                  <span className="text-lg opacity-50 font-normal">/ 10</span>
+                </div>
+                <p className="text-xs opacity-60">
+                  From {metrics.totalFeedback} learner reflections
+                </p>
+              </div>
+
+              <div className={`rounded-2xl border p-5 shadow-sm ${cardSurface}`}>
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-[11px] uppercase tracking-widest font-semibold opacity-65">
+                    Community Tributes
+                  </span>
+                  <Feather size={18} className={accentText} />
+                </div>
+                <div className="font-serif text-3xl sm:text-4xl tabular-nums mb-1">
+                  {tributesList.length}
+                </div>
+                <p className="text-xs opacity-60">Exhibited in Living Lineage</p>
+              </div>
+            </section>
+
+            {/* Section Filter Pills */}
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-current/10 pb-4">
+              <div className="flex flex-wrap gap-2">
+                {[
+                  { id: 'all', label: 'All Telemetry Datasets' },
+                  { id: 'tributes', label: `Community Tributes (${tributesList.length})` },
+                  { id: 'cohorts', label: `Quiz Telemetry & Logs (${usersList.length})` },
+                  { id: 'feedback', label: `Written Reflections (${feedbackList.length})` },
+                ].map((pill) => {
+                  const active = telemetrySection === pill.id;
+                  return (
+                    <button
+                      key={pill.id}
+                      type="button"
+                      onClick={() => setTelemetrySection(pill.id as any)}
+                      className={`px-4 py-1.5 rounded-full border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
+                        active
+                          ? isDark
+                            ? 'bg-[#EBB146] border-[#EBB146] text-[#0D0C0B]'
+                            : 'bg-[#B33925] border-[#B33925] text-[#FAF6EE]'
+                          : isDark
+                          ? 'bg-[#181614] border-[#2C2621] text-[#EDE5D8] hover:border-[#EBB146]/50'
+                          : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513] hover:border-[#B33925]/40'
+                      }`}
+                    >
+                      {pill.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* ------------------------------------------------------------ */}
+            {/* DATA CARD 1: COMMUNITY TRIBUTES SUMMARY                      */}
+            {/* ------------------------------------------------------------ */}
+            {(telemetrySection === 'all' || telemetrySection === 'tributes') && (
+              <section className={`rounded-2xl border p-6 shadow-sm space-y-5 ${cardSurface}`}>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-current/10 pb-4">
+                  <div>
+                    <span className={`text-[10px] font-mono uppercase tracking-widest font-bold block ${accentText}`}>
+                      Structured &amp; Curatorial Dataset
+                    </span>
+                    <h2 className="font-serif text-2xl font-normal mt-0.5">
+                      Community Tributes Summary ({tributesList.length})
+                    </h2>
+                    <p className="text-xs opacity-65 mt-0.5">
+                      Submissions, sacred traditions, motif coordinates, pigment swatches, and curatorial reflections.
+                    </p>
+                  </div>
+
+                  {/* Contextual Export Actions for Tributes (Tabular + Written Write-ups) */}
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <ContextualExportDropdown
+                      mode="data"
+                      label="Export Data"
+                      isDark={isDark}
+                      onSelect={(fmt) => handleStructuredExport('tributes', fmt)}
+                    />
+                    <ContextualExportDropdown
+                      mode="text"
+                      label="Export Write-Ups"
+                      isDark={isDark}
+                      onSelect={(fmt) => handleWrittenExport('tributes_text', fmt)}
+                    />
+                  </div>
+                </div>
+
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse text-xs sm:text-sm">
                     <thead>
@@ -908,82 +1095,499 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                         <th className="py-3.5 px-4">Tradition</th>
                         <th className="py-3.5 px-4">Artist</th>
                         <th className="py-3.5 px-4">Title</th>
-                        <th className="py-3.5 px-4 text-center">Motifs Count</th>
+                        <th className="py-3.5 px-4 text-center">Motifs</th>
                         <th className="py-3.5 px-4">Swatches</th>
-                        <th className="py-3.5 px-4 text-right">Action</th>
+                        <th className="py-3.5 px-4 text-right">Dossier</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-current/10">
-                      {tributesList.map((tribute) => (
-                        <tr
-                          key={tribute.id}
-                          className={`transition-colors ${
-                            isDark ? 'hover:bg-[#1E1B18]' : 'hover:bg-[#F5EFE4]/60'
-                          }`}
-                        >
-                          <td className="py-3.5 px-4 whitespace-nowrap text-xs opacity-75">
-                            {formatTributeDate(tribute.createdAt) || '—'}
-                          </td>
-                          <td className="py-3.5 px-4 whitespace-nowrap">
-                            <span
-                              className={`px-2 py-0.5 rounded text-[10px] font-mono font-semibold uppercase tracking-wider ${
-                                isDark
-                                  ? 'bg-[#EBB146]/15 text-[#EBB146] border border-[#EBB146]/30'
-                                  : 'bg-[#B33925]/10 text-[#B33925] border border-[#B33925]/25'
-                              }`}
-                            >
-                              {TRIBUTE_TRADITION_LABELS[tribute.traditionId] || tribute.traditionId}
-                            </span>
-                          </td>
-                          <td className="py-3.5 px-4 font-medium">
-                            {tribute.artistName}
-                          </td>
-                          <td className="py-3.5 px-4 font-serif text-base">
-                            {tribute.title}
-                          </td>
-                          <td className="py-3.5 px-4 text-center font-mono">
-                            {tribute.motifs.length}
-                          </td>
-                          <td className="py-3.5 px-4">
-                            {tribute.swatches.length === 0 ? (
-                              <span className="text-xs opacity-40">—</span>
-                            ) : (
-                              <div className="flex items-center gap-1.5 flex-wrap">
-                                {tribute.swatches.map((s, idx) => (
-                                  <span
-                                    key={`${s.hex}-${idx}`}
-                                    title={`${s.label} (${s.hex})`}
-                                    className="w-5 h-5 rounded-full border border-black/20 shadow-sm inline-block"
-                                    style={{ backgroundColor: s.hex }}
-                                  />
-                                ))}
-                              </div>
-                            )}
-                          </td>
-                          <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                            <button
-                              type="button"
-                              onClick={() => setSelectedTribute(tribute)}
-                              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
-                                isDark
-                                  ? 'border-[#EBB146]/50 text-[#EBB146] hover:bg-[#EBB146]/10'
-                                  : 'border-[#B33925]/50 text-[#B33925] hover:bg-[#B33925]/10'
-                              }`}
-                            >
-                              <Eye size={13} />
-                              <span>Inspect Dossier</span>
-                            </button>
+                      {tributesList.length === 0 ? (
+                        <tr>
+                          <td colSpan={7} className="py-10 text-center opacity-60">
+                            {isLoading
+                              ? 'Loading live community tributes from Firestore...'
+                              : 'No community tributes submitted yet.'}
                           </td>
                         </tr>
-                      ))}
+                      ) : (
+                        tributesList.map((tribute) => (
+                          <tr
+                            key={tribute.id}
+                            className={`transition-colors ${
+                              isDark ? 'hover:bg-[#1E1B18]' : 'hover:bg-[#F5EFE4]/60'
+                            }`}
+                          >
+                            <td className="py-3.5 px-4 whitespace-nowrap text-xs opacity-75">
+                              {formatTributeDate(tribute.createdAt) || '—'}
+                            </td>
+                            <td className="py-3.5 px-4 whitespace-nowrap">
+                              <span
+                                className={`px-2 py-0.5 rounded text-[10px] font-mono font-semibold uppercase tracking-wider ${
+                                  isDark
+                                    ? 'bg-[#EBB146]/15 text-[#EBB146] border border-[#EBB146]/30'
+                                    : 'bg-[#B33925]/10 text-[#B33925] border border-[#B33925]/25'
+                                }`}
+                              >
+                                {TRIBUTE_TRADITION_LABELS[tribute.traditionId] || tribute.traditionId}
+                              </span>
+                            </td>
+                            <td className="py-3.5 px-4 font-medium">{tribute.artistName}</td>
+                            <td className="py-3.5 px-4 font-serif text-base">{tribute.title}</td>
+                            <td className="py-3.5 px-4 text-center font-mono">
+                              {tribute.motifs.length}
+                            </td>
+                            <td className="py-3.5 px-4">
+                              {tribute.swatches.length === 0 ? (
+                                <span className="text-xs opacity-40">—</span>
+                              ) : (
+                                <div className="flex items-center gap-1.5 flex-wrap">
+                                  {tribute.swatches.map((s, idx) => (
+                                    <span
+                                      key={`${s.hex}-${idx}`}
+                                      title={`${s.label} (${s.hex})`}
+                                      className="w-5 h-5 rounded-full border border-black/20 shadow-sm inline-block"
+                                      style={{ backgroundColor: s.hex }}
+                                    />
+                                  ))}
+                                </div>
+                              )}
+                            </td>
+                            <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                              <button
+                                type="button"
+                                onClick={() => setSelectedTribute(tribute)}
+                                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
+                                  isDark
+                                    ? 'border-[#EBB146]/50 text-[#EBB146] hover:bg-[#EBB146]/10'
+                                    : 'border-[#B33925]/50 text-[#B33925] hover:bg-[#B33925]/10'
+                                }`}
+                              >
+                                <Eye size={13} />
+                                <span>Inspect</span>
+                              </button>
+                            </td>
+                          </tr>
+                        ))
+                      )}
                     </tbody>
                   </table>
                 </div>
-              </div>
+              </section>
             )}
-          </section>
+
+            {/* ------------------------------------------------------------ */}
+            {/* DATA CARD 2: QUIZ TELEMETRY & PERFORMANCE LOGS               */}
+            {/* ------------------------------------------------------------ */}
+            {(telemetrySection === 'all' || telemetrySection === 'cohorts') && (
+              <section className={`rounded-2xl border p-6 shadow-sm space-y-5 ${cardSurface}`}>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-current/10 pb-4">
+                  <div>
+                    <span className={`text-[10px] font-mono uppercase tracking-widest font-bold block ${accentText}`}>
+                      Tabular Performance Dataset
+                    </span>
+                    <h2 className="font-serif text-2xl font-normal mt-0.5">
+                      Quiz Telemetry &amp; Performance Logs ({usersList.length})
+                    </h2>
+                    <p className="text-xs opacity-65 mt-0.5">
+                      Explorer cohort mastery, quiz completion rates, and motif inspection logs.
+                    </p>
+                  </div>
+
+                  {/* Contextual Export Action for Structured Quiz Stats */}
+                  <ContextualExportDropdown
+                    mode="data"
+                    label="Export Data"
+                    isDark={isDark}
+                    onSelect={(fmt) => handleStructuredExport('quizzes', fmt)}
+                  />
+                </div>
+
+                {/* Search & Grade Filter */}
+                <div className="flex flex-col sm:flex-row gap-4 items-center justify-between">
+                  <div className="relative w-full sm:max-w-md">
+                    <Search
+                      size={16}
+                      className="absolute left-3.5 top-1/2 -translate-y-1/2 opacity-40 pointer-events-none"
+                    />
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Search by student name or Explorer ID..."
+                      className={`w-full pl-10 pr-4 py-2.5 rounded-lg border text-sm transition-colors ${
+                        isDark
+                          ? 'bg-[#141210] border-[#2C2621] text-[#EDE5D8] focus:border-[#EBB146]'
+                          : 'bg-[#FDFBF7] border-[#E0D7C7] text-[#181513] focus:border-[#B33925]'
+                      } focus:outline-none`}
+                    />
+                  </div>
+
+                  <div className="w-full sm:w-64">
+                    <CustomSelect
+                      value={selectedGrade}
+                      onChange={setSelectedGrade}
+                      options={gradeFilterOptions}
+                      isDark={isDark}
+                    />
+                  </div>
+                </div>
+
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-sm">
+                    <thead
+                      className={`text-[11px] uppercase tracking-wider font-semibold border-b ${
+                        isDark
+                          ? 'bg-[#141210] border-[#2C2621] text-[#EDE5D8]/70'
+                          : 'bg-[#F5EFE4] border-[#E0D7C7] text-[#181513]/70'
+                      }`}
+                    >
+                      <tr>
+                        <th className="py-3.5 px-4">Explorer ID</th>
+                        <th className="py-3.5 px-4">Name</th>
+                        <th className="py-3.5 px-4">Grade / Role</th>
+                        <th className="py-3.5 px-4">Quizzes</th>
+                        <th className="py-3.5 px-4">Avg Score</th>
+                        <th className="py-3.5 px-4">Motifs Explored</th>
+                        <th className="py-3.5 px-4">Last Active</th>
+                        <th className="py-3.5 px-4 text-right">Dossier</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-current/10">
+                      {filteredUsers.length === 0 ? (
+                        <tr>
+                          <td colSpan={8} className="py-10 text-center opacity-60">
+                            No explorers found matching your filter criteria.
+                          </td>
+                        </tr>
+                      ) : (
+                        filteredUsers.map((u) => {
+                          const stats = getStudentStats(u);
+                          return (
+                            <tr
+                              key={u.explorerId}
+                              onClick={() => setSelectedStudent(u)}
+                              className={`group cursor-pointer transition-colors ${
+                                isDark ? 'hover:bg-[#221F1C]' : 'hover:bg-[#F2ECE1]'
+                              }`}
+                            >
+                              <td className="py-3.5 px-4 font-mono text-xs font-semibold">
+                                <span
+                                  className={`px-2 py-1 rounded ${
+                                    isDark
+                                      ? 'bg-[#221F1C] text-[#EBB146]'
+                                      : 'bg-[#F2ECE1] text-[#B33925]'
+                                  }`}
+                                >
+                                  {u.explorerId}
+                                </span>
+                              </td>
+                              <td className="py-3.5 px-4 font-medium">{u.name || '—'}</td>
+                              <td className="py-3.5 px-4 opacity-80">{u.grade || '—'}</td>
+                              <td className="py-3.5 px-4 tabular-nums">
+                                {stats.completedCount} / 5
+                              </td>
+                              <td className="py-3.5 px-4 tabular-nums font-semibold">
+                                <span
+                                  className={
+                                    stats.avgScore >= 80
+                                      ? accentText
+                                      : 'opacity-70'
+                                  }
+                                >
+                                  {stats.completedCount > 0 ? `${stats.avgScore}%` : '—'}
+                                </span>
+                              </td>
+                              <td className="py-3.5 px-4 tabular-nums">{stats.motifsCount}</td>
+                              <td className="py-3.5 px-4 text-xs opacity-65">
+                                {formatTime(u.lastActive)}
+                              </td>
+                              <td className="py-3.5 px-4 text-right">
+                                <span className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider opacity-60 group-hover:opacity-100 group-hover:translate-x-1 transition-all">
+                                  <span>Inspect</span>
+                                  <ChevronRight size={14} />
+                                </span>
+                              </td>
+                            </tr>
+                          );
+                        })
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            )}
+
+            {/* ------------------------------------------------------------ */}
+            {/* DATA CARD 3: WRITTEN USER REFLECTIONS & FEEDBACK             */}
+            {/* ------------------------------------------------------------ */}
+            {(telemetrySection === 'all' || telemetrySection === 'feedback') && (
+              <section className={`rounded-2xl border p-6 shadow-sm space-y-5 ${cardSurface}`}>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-current/10 pb-4">
+                  <div>
+                    <span className={`text-[10px] font-mono uppercase tracking-widest font-bold block ${accentText}`}>
+                      Long-Form Qualitative Archive
+                    </span>
+                    <h2 className="font-serif text-2xl font-normal mt-0.5">
+                      Written User Reflections &amp; Feedback ({feedbackList.length})
+                    </h2>
+                    <p className="text-xs opacity-65 mt-0.5">
+                      Qualitative learner observations, curatorial impressions, and exhibition ratings.
+                    </p>
+                  </div>
+
+                  {/* Contextual Export Action for Written Reflections */}
+                  <ContextualExportDropdown
+                    mode="text"
+                    label="Export Text"
+                    isDark={isDark}
+                    onSelect={(fmt) => handleWrittenExport('feedback', fmt)}
+                  />
+                </div>
+
+                {feedbackList.length === 0 ? (
+                  <div className="py-10 text-center text-sm opacity-60">
+                    {isLoading
+                      ? 'Loading live user reflections from Firestore...'
+                      : 'No written user reflections or feedback submitted yet.'}
+                  </div>
+                ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+                  {feedbackList.map((f) => (
+                    <div
+                      key={f.id}
+                      className={`rounded-xl border p-5 space-y-3.5 flex flex-col justify-between ${
+                        isDark ? 'bg-[#141210] border-[#2C2621]' : 'bg-[#FDFBF7] border-[#E0D7C7]'
+                      }`}
+                    >
+                      <div>
+                        <div className="flex items-start justify-between gap-3 mb-2">
+                          <div>
+                            <h3 className="font-serif text-lg">{f.name || 'Anonymous Explorer'}</h3>
+                            <div className="flex items-center gap-2 mt-0.5 text-xs opacity-65 font-mono">
+                              <span>{f.explorerId}</span>
+                              <span>•</span>
+                              <span>{f.grade}</span>
+                            </div>
+                          </div>
+
+                          <div
+                            className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold ${
+                              isDark
+                                ? 'bg-[#EBB146]/15 text-[#EBB146] border border-[#EBB146]/30'
+                                : 'bg-[#B33925]/10 text-[#B33925] border border-[#B33925]/25'
+                            }`}
+                          >
+                            <Star size={12} className="fill-current" />
+                            <span>{f.rating} / 10</span>
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2 mb-3">
+                          <span
+                            className={`text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded border ${
+                              isDark
+                                ? 'bg-[#221F1C] border-[#3A332C] text-[#EDE5D8]'
+                                : 'bg-[#F2ECE1] border-[#E0D7C7] text-[#181513]'
+                            }`}
+                          >
+                            {f.category}
+                          </span>
+                          {f.traditionFocus && (
+                            <span
+                              className={`text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded border ${
+                                isDark
+                                  ? 'bg-[#221F1C] border-[#3A332C] text-[#EDE5D8]'
+                                  : 'bg-[#F2ECE1] border-[#E0D7C7] text-[#181513]'
+                              }`}
+                            >
+                              Focus: {f.traditionFocus}
+                            </span>
+                          )}
+                        </div>
+
+                        {f.primaryObservations && (
+                          <div className="space-y-1 mb-2.5">
+                            <span className="text-[10px] uppercase tracking-wider font-semibold opacity-60 block">
+                              Primary Observations
+                            </span>
+                            <p className="text-sm leading-relaxed">"{f.primaryObservations}"</p>
+                          </div>
+                        )}
+
+                        {f.additionalNotes && (
+                          <div className="space-y-1 pt-2 border-t border-current/10">
+                            <span className="text-[10px] uppercase tracking-wider font-semibold opacity-60 block">
+                              Additional Reflections
+                            </span>
+                            <p className="text-xs leading-relaxed opacity-80">{f.additionalNotes}</p>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="pt-2.5 border-t border-current/10 text-[11px] opacity-55 flex items-center gap-1.5">
+                        <Calendar size={12} />
+                        <span>Submitted on {formatTime(f.submittedAt)}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                )}
+              </section>
+            )}
+          </div>
+        )}
+
+        {/* ============================================================ */}
+        {/* TAB 2: ADMINISTRATIVE CONTROLS                               */}
+        {/* ============================================================ */}
+        {primaryTab === 'controls' && (
+          <div className="space-y-8 max-w-4xl">
+            {/* SECTION A: Modal & Dialog Behaviors */}
+            <section className={`rounded-2xl border p-6 sm:p-8 shadow-sm space-y-6 ${cardSurface}`}>
+              <div className="border-b border-current/10 pb-4 flex items-center justify-between gap-4">
+                <div>
+                  <span className={`text-[10px] font-mono uppercase tracking-widest font-bold block ${accentText}`}>
+                    Section A · Interface Safeguards
+                  </span>
+                  <h2 className="font-serif text-2xl font-normal mt-0.5">
+                    Modal &amp; Dialog Behaviors
+                  </h2>
+                </div>
+                <span
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono uppercase tracking-wider font-bold border ${
+                    lockModalBackdrops
+                      ? isDark
+                        ? 'bg-[#EBB146]/15 border-[#EBB146]/40 text-[#EBB146]'
+                        : 'bg-[#B33925]/10 border-[#B33925]/30 text-[#B33925]'
+                      : 'border-current/20 opacity-70'
+                  }`}
+                >
+                  {lockModalBackdrops ? <Lock size={12} /> : <Unlock size={12} />}
+                  <span>{lockModalBackdrops ? 'Backdrops Locked' : 'Standard Dismissal'}</span>
+                </span>
+              </div>
+
+              <div
+                className={`p-5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-5 ${
+                  isDark ? 'bg-[#141210] border-[#2C2621]' : 'bg-[#FDFBF7] border-[#E0D7C7]'
+                }`}
+              >
+                <div className="space-y-1.5 max-w-xl">
+                  <label
+                    htmlFor="lock-backdrop-switch"
+                    className="font-semibold text-base block cursor-pointer"
+                  >
+                    Lock Modal Backdrops (Disable Click-Outside-to-Close)
+                  </label>
+                  <p className="text-xs sm:text-sm opacity-75 leading-relaxed">
+                    When enabled, popups (feedback form, tribute edit modals, drawers) will only dismiss via the explicit 'X' button.
+                  </p>
+                </div>
+
+                <button
+                  id="lock-backdrop-switch"
+                  type="button"
+                  role="switch"
+                  aria-checked={lockModalBackdrops}
+                  onClick={handleToggleLockBackdrops}
+                  className={`relative inline-flex h-8 w-14 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
+                    lockModalBackdrops
+                      ? isDark
+                        ? 'bg-[#EBB146]'
+                        : 'bg-[#B33925]'
+                      : isDark
+                      ? 'bg-[#2C2621]'
+                      : 'bg-[#D8CFC0]'
+                  }`}
+                >
+                  <span
+                    className={`pointer-events-none inline-block h-7 w-7 transform rounded-full shadow-md ring-0 transition duration-200 ease-in-out ${
+                      lockModalBackdrops
+                        ? isDark
+                          ? 'translate-x-6 bg-[#0D0C0B]'
+                          : 'translate-x-6 bg-[#FAF6EE]'
+                        : 'translate-x-0 bg-white'
+                    }`}
+                  />
+                </button>
+              </div>
+            </section>
+
+            {/* SECTION B: Data Operations & Safe Purging */}
+            <section className={`rounded-2xl border p-6 sm:p-8 shadow-sm space-y-6 ${cardSurface}`}>
+              <div className="border-b border-current/10 pb-4">
+                <span className="text-[10px] font-mono uppercase tracking-widest font-bold block text-rose-500">
+                  Section B · Protected System Operations
+                </span>
+                <h2 className="font-serif text-2xl font-normal mt-0.5">
+                  Data Operations &amp; Safe Purging
+                </h2>
+                <p className="text-xs opacity-65 mt-1">
+                  Every administrative operation below is guarded by a double-confirmation safety lock.
+                </p>
+              </div>
+
+              <div className="space-y-4">
+                {DESTRUCTIVE_ACTIONS.map((item) => {
+                  const IconComponent =
+                    item.id === 'clear_cache'
+                      ? HardDrive
+                      : item.id === 'purge_sessions'
+                      ? UserX
+                      : Trash2;
+
+                  return (
+                    <div
+                      key={item.id}
+                      className={`p-5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors ${
+                        isDark
+                          ? 'bg-[#141210] border-rose-500/25 hover:border-rose-500/45'
+                          : 'bg-[#FDFBF7] border-rose-600/25 hover:border-rose-600/45'
+                      }`}
+                    >
+                      <div className="space-y-2 max-w-xl">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-rose-500/15 text-rose-500 border border-rose-500/30">
+                            <ShieldAlert size={11} />
+                            <span>{item.badge}</span>
+                          </span>
+                        </div>
+                        <h3 className="font-serif text-xl font-normal flex items-center gap-2">
+                          <IconComponent size={18} className="text-rose-500 shrink-0" />
+                          <span>{item.title}</span>
+                        </h3>
+                        <p className="text-xs sm:text-sm opacity-75 leading-relaxed">
+                          {item.description}
+                        </p>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => setPendingAction(item)}
+                        className="shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-rose-500/50 bg-rose-500/10 hover:bg-rose-600 hover:text-white text-rose-500 text-xs font-bold uppercase tracking-wider transition-all cursor-pointer"
+                      >
+                        <Trash2 size={14} />
+                        <span>{item.confirmButtonLabel}</span>
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          </div>
         )}
       </main>
+
+      {/* Reusable Double-Confirmation Safety Modal */}
+      <AdminDoubleConfirmModal
+        action={pendingAction}
+        isOpen={!!pendingAction}
+        isDark={isDark}
+        lockBackdrop={lockModalBackdrops}
+        isExecuting={isExecutingAction}
+        onCancel={() => setPendingAction(null)}
+        onConfirm={handleExecuteDestructiveAction}
+      />
 
       {/* Community Tribute Dossier Modal */}
       {selectedTribute && (
@@ -994,14 +1598,16 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         />
       )}
 
-      {/* ============================================================ */}
-      {/* 4. DRILL-DOWN DOSSIER DRAWER (STUDENT DETAILS)               */}
-      {/* ============================================================ */}
+      {/* Drill-Down Dossier Drawer (Student Details) */}
       {selectedStudent && (
         <div className="fixed inset-0 z-50 flex justify-end">
           <div
-            onClick={() => setSelectedStudent(null)}
-            className="absolute inset-0 bg-black/50 backdrop-blur-[2px] animate-fade-in"
+            onClick={() => {
+              if (!lockModalBackdrops) setSelectedStudent(null);
+            }}
+            className={`absolute inset-0 bg-black/50 backdrop-blur-[2px] animate-fade-in ${
+              lockModalBackdrops ? 'cursor-not-allowed' : 'cursor-pointer'
+            }`}
           />
 
           <aside
@@ -1013,14 +1619,9 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                 : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513]'
             }`}
           >
-            {/* Dossier Header */}
             <div className="px-6 sm:px-8 h-24 border-b border-current/10 flex items-center justify-between shrink-0">
               <div>
-                <span
-                  className={`text-[10px] font-bold uppercase tracking-widest block ${
-                    isDark ? 'text-[#EBB146]' : 'text-[#B33925]'
-                  }`}
-                >
+                <span className={`text-[10px] font-bold uppercase tracking-widest block ${accentText}`}>
                   Explorer Dossier
                 </span>
                 <h2 className="font-serif text-2xl font-normal mt-0.5">
@@ -1043,9 +1644,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
               </button>
             </div>
 
-            {/* Dossier Content Body */}
             <div className="flex-1 overflow-y-auto px-6 sm:px-8 py-6 space-y-8">
-              {/* Summary Stats */}
               <div>
                 <h3 className="text-xs uppercase tracking-widest font-bold opacity-60 mb-3">
                   Engagement Overview
@@ -1092,13 +1691,11 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                 </div>
               </div>
 
-              {/* 1. Motifs Inspected */}
               <div>
                 <h3 className="text-xs uppercase tracking-widest font-bold opacity-60 mb-3">
                   Inspected Indigenous Motifs ({selectedStudent.motifsExplored?.length || 0})
                 </h3>
-                {(!selectedStudent.motifsExplored ||
-                  selectedStudent.motifsExplored.length === 0) ? (
+                {!selectedStudent.motifsExplored || selectedStudent.motifsExplored.length === 0 ? (
                   <p className="text-xs opacity-60 italic">No motifs inspected yet.</p>
                 ) : (
                   <div className="space-y-2">
@@ -1114,13 +1711,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                           }`}
                         >
                           <div className="flex items-center gap-2.5">
-                            <CheckCircle2
-                              size={15}
-                              className={isDark ? 'text-[#EBB146]' : 'text-[#B33925]'}
-                            />
-                            <span className="font-medium">
-                              {info ? info.title : mId}
-                            </span>
+                            <CheckCircle2 size={15} className={accentText} />
+                            <span className="font-medium">{info ? info.title : mId}</span>
                           </div>
                           <span className="text-[10px] uppercase font-mono opacity-60">
                             {info ? info.tradition : 'Heritage'}
@@ -1132,13 +1724,11 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                 )}
               </div>
 
-              {/* 2. Quiz Breakdown */}
               <div>
                 <h3 className="text-xs uppercase tracking-widest font-bold opacity-60 mb-3">
                   Tradition Quiz Mastery Breakdown
                 </h3>
-                {(!selectedStudent.quizzes ||
-                  Object.keys(selectedStudent.quizzes).length === 0) ? (
+                {!selectedStudent.quizzes || Object.keys(selectedStudent.quizzes).length === 0 ? (
                   <p className="text-xs opacity-60 italic">No quizzes submitted yet.</p>
                 ) : (
                   <div className="space-y-2.5">
@@ -1177,7 +1767,6 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                 )}
               </div>
 
-              {/* 3. Linked Qualitative Feedback */}
               <div>
                 <h3 className="text-xs uppercase tracking-widest font-bold opacity-60 mb-3">
                   Submitted Feedback &amp; Reflections ({selectedStudentFeedback.length})
