@@ -78,7 +78,7 @@ export default function App() {
             // Update last active timestamp silently
             await updateDoc(userDocRef, {
               lastActive: serverTimestamp(),
-            }).catch(() => {});
+            }).catch(() => { });
           } else {
             localStorage.removeItem('kalakatha_explorer_id');
             setCurrentUser(null);
@@ -323,11 +323,10 @@ export default function App() {
 
   return (
     <div
-      className={`min-h-screen transition-colors duration-300 font-sans flex flex-col justify-between selection:bg-[#B33925] selection:text-[#FAF6EE] ${
-        isDark
-          ? 'bg-[#0D0C0B] text-[#EDE5D8] sanctum-grain'
-          : 'bg-[#FAF6EE] text-[#181513] parchment-grain'
-      }`}
+      className={`min-h-screen transition-colors duration-300 font-sans flex flex-col justify-between selection:bg-[#B33925] selection:text-[#FAF6EE] ${isDark
+        ? 'bg-[#0D0C0B] text-[#EDE5D8] sanctum-grain'
+        : 'bg-[#FAF6EE] text-[#181513] parchment-grain'
+        }`}
     >
       {/* Stitch-styled Navigation Header */}
       <Navbar
