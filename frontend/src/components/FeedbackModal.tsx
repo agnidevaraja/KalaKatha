@@ -138,7 +138,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
               onClick={onClose}
               className={`px-8 py-3 rounded-lg text-xs uppercase tracking-widest font-bold transition-colors cursor-pointer ${primaryBtn}`}
             >
-              Return to Atlas
+              Return to KalāKathā
             </button>
           </div>
         ) : (
@@ -150,7 +150,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
                 Share Feedback &amp; Impressions
               </h2>
               <p className="text-sm leading-relaxed opacity-70">
-                Help refine the living atlas with your observations and suggestions.
+                Help refine KalāKathā with your observations and suggestions.
               </p>
             </div>
 

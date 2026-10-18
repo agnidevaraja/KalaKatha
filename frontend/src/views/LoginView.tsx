@@ -55,7 +55,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack }) => {
     return `${cleanName || 'explorer'}_${cleanGrade || 'grade'}`;
   };
 
-  // Tab 1: Create account & enter Atlas
+  // Tab 1: Create account & enter KalāKathā
   const handleCreateAccount = async (e: React.FormEvent) => {
     e.preventDefault();
     const name = createName.trim();
@@ -216,7 +216,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack }) => {
     }
   };
 
-  // Tab 2: Method B - Continue to Atlas when found
+  // Tab 2: Method B - Continue to KalāKathā when found
   const handleContinueFoundProfile = async () => {
     if (!foundProfile) return;
     setIsLookingUp(true);
@@ -422,7 +422,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack }) => {
                     disabled={isLookingUp}
                     className="group w-full px-6 py-3.5 rounded-lg text-xs uppercase tracking-widest font-bold bg-[#B33925] text-[#FAF6EE] hover:bg-[#C9422D] transition-colors cursor-pointer flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
                   >
-                    <span>{isLookingUp ? 'Entering...' : 'Continue to Atlas'}</span>
+                    <span>{isLookingUp ? 'Entering...' : 'Continue to KalāKathā'}</span>
                     <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" />
                   </button>
 
