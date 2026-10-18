@@ -16,6 +16,7 @@ export interface CommunityTribute {
   artistName: string;
   artistRole?: string;
   title: string;
+  description?: string;
   statement: string;
   mediumUsed: string;
   imageUrl: string;

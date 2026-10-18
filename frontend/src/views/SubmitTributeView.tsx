@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useId, useRef, useState } from 'react';
 import { ArrowLeft, ImagePlus, Trash2, Plus, RefreshCw, MapPin, AlertCircle } from 'lucide-react';
 import { CustomSelect } from '../components/CustomSelect';
 import { CommunityTribute, TributeSwatch } from '../types/communityTribute';
@@ -8,6 +8,8 @@ import {
   TRIBUTE_TRADITION_ORDER,
   TributeTraditionId,
 } from '../data/mockTributes';
+import { compressImage } from '../utils/imageCompression';
+import { saveCommunityTribute } from '../services/tributeService';
 
 interface SubmitTributeViewProps {
   isDark: boolean;
@@ -39,6 +41,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
   const [artistName, setArtistName] = useState<string>('');
   const [title, setTitle] = useState<string>('');
   const [medium, setMedium] = useState<string>('');
+  const [description, setDescription] = useState<string>('');
   const [statement, setStatement] = useState<string>('');
 
   // Section B: Image
@@ -46,9 +49,8 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
   const [imageName, setImageName] = useState<string>('');
   const [imageError, setImageError] = useState<string>('');
   const [isDragging, setIsDragging] = useState<boolean>(false);
+  const [isCompressing, setIsCompressing] = useState<boolean>(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const imageUrlRef = useRef<string | null>(null);
-  const publishedRef = useRef<boolean>(false);
 
   // Section C: Pins
   const [pins, setPins] = useState<DraftPin[]>([]);
@@ -60,42 +62,33 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
   const [swatchLabel, setSwatchLabel] = useState<string>('');
   const [swatchError, setSwatchError] = useState<string>('');
 
-  // Section E: Validation
+  // Section E: Validation & Publishing
   const [attempted, setAttempted] = useState<boolean>(false);
+  const [isPublishing, setIsPublishing] = useState<boolean>(false);
+  const [publishError, setPublishError] = useState<string>('');
 
-  // Release the preview URL on unmount unless it was handed to the gallery
-  useEffect(() => {
-    return () => {
-      if (imageUrlRef.current && !publishedRef.current) {
-        URL.revokeObjectURL(imageUrlRef.current);
-      }
-    };
-  }, []);
-
-  const releaseImage = () => {
-    if (imageUrlRef.current) {
-      URL.revokeObjectURL(imageUrlRef.current);
-      imageUrlRef.current = null;
-    }
-  };
-
-  const loadFile = (file: File | undefined | null) => {
+  const loadFile = async (file: File | undefined | null) => {
     if (!file) return;
     if (!file.type.startsWith('image/')) {
       setImageError('Please choose an image file (JPG, PNG, WebP or similar).');
       return;
     }
-    releaseImage();
-    const url = URL.createObjectURL(file);
-    imageUrlRef.current = url;
-    setImageUrl(url);
-    setImageName(file.name);
+    setIsCompressing(true);
     setImageError('');
-    setPins([]);
+    try {
+      const compressedBase64 = await compressImage(file);
+      setImageUrl(compressedBase64);
+      setImageName(file.name);
+      setPins([]);
+    } catch (err) {
+      console.error('Failed to compress image:', err);
+      setImageError('Could not process this image file. Please try another file.');
+    } finally {
+      setIsCompressing(false);
+    }
   };
 
   const handleRemoveImage = () => {
-    releaseImage();
     setImageUrl(null);
     setImageName('');
     setPins([]);
@@ -145,29 +138,45 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
     artistName: !artistName.trim() ? 'Enter the artist’s name.' : '',
     title: !title.trim() ? 'Enter a title for the work.' : '',
     medium: !medium.trim() ? 'Describe the medium used.' : '',
+    description: !description.trim() ? 'Provide a description of what you have created.' : '',
     statement: !statement.trim() ? 'Write a short curatorial reflection.' : '',
     image: !imageUrl ? 'Upload an image of your artwork.' : '',
     pins: pins.some((p) => !p.title.trim()) ? 'Name every motif pin, or remove unnamed pins.' : '',
   };
   const errorList = Object.values(errors).filter(Boolean);
 
-  const handlePublish = () => {
+  const handlePublish = async () => {
     setAttempted(true);
-    if (errorList.length > 0 || !traditionId || !imageUrl) return;
-    const tribute: CommunityTribute = {
-      id: `tribute-${Date.now()}`,
+    setPublishError('');
+    if (errorList.length > 0 || !traditionId || !imageUrl || isPublishing) return;
+
+    const tributeInput: Omit<CommunityTribute, 'id' | 'createdAt'> = {
       traditionId,
       artistName: artistName.trim(),
       title: title.trim(),
+      description: description.trim(),
       statement: statement.trim(),
       mediumUsed: medium.trim(),
       imageUrl,
       motifs: pins.map((p, i) => ({ id: i + 1, title: p.title.trim(), x: p.x, y: p.y })),
       swatches,
-      createdAt: new Date().toISOString(),
     };
-    publishedRef.current = true;
-    onPublish(tribute);
+
+    setIsPublishing(true);
+    try {
+      const createdAt = new Date().toISOString();
+      const docId = await saveCommunityTribute(tributeInput);
+      onPublish({
+        ...tributeInput,
+        id: docId,
+        createdAt,
+      });
+    } catch (err) {
+      console.error('Failed to publish tribute to Firestore:', err);
+      setPublishError('Unable to publish your tribute right now. Please check your connection and try again.');
+    } finally {
+      setIsPublishing(false);
+    }
   };
 
   // Shared styles
@@ -311,6 +320,30 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                 {attempted && errors.medium && <p className={fieldError}>{errors.medium}</p>}
               </div>
               <div className="sm:col-span-2">
+                <label htmlFor={`${formId}-description`} className={fieldLabel}>
+                  Description
+                </label>
+                <textarea
+                  id={`${formId}-description`}
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  rows={3}
+                  maxLength={600}
+                  placeholder="Describe what you have created (the scene, figures, composition, and motifs)."
+                  className={`${inputBase} resize-y min-h-[84px] ${
+                    attempted && errors.description ? invalidBorder : ''
+                  }`}
+                />
+                <div className="flex items-start justify-between gap-2">
+                  {attempted && errors.description ? (
+                    <p className={fieldError}>{errors.description}</p>
+                  ) : (
+                    <span />
+                  )}
+                  <span className="text-[11px] text-current/50 mt-1">{description.length} / 600</span>
+                </div>
+              </div>
+              <div className="sm:col-span-2">
                 <label htmlFor={`${formId}-statement`} className={fieldLabel}>
                   Curatorial Reflection
                 </label>
@@ -380,9 +413,11 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                       : 'bg-[#B33925]/10 border-[#B33925]/25 text-[#B33925]'
                   }`}
                 >
-                  <ImagePlus size={24} />
+                  {isCompressing ? <RefreshCw size={24} className="animate-spin" /> : <ImagePlus size={24} />}
                 </span>
-                <span className="font-serif text-lg">Drag and drop your artwork here</span>
+                <span className="font-serif text-lg">
+                  {isCompressing ? 'Compressing artwork for gallery archive…' : 'Drag and drop your artwork here'}
+                </span>
                 <span className="text-xs text-current/65">or click to choose a file from your device</span>
               </label>
             ) : (
@@ -635,20 +670,32 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                 </div>
               </div>
             )}
+            {publishError && (
+              <div
+                role="alert"
+                className="p-4 rounded-xl border border-rose-500/40 bg-rose-500/10 text-sm flex items-start gap-2.5 text-rose-500"
+              >
+                <AlertCircle size={18} className="shrink-0 mt-0.5" />
+                <span>{publishError}</span>
+              </div>
+            )}
             <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3">
               <button
                 type="button"
                 onClick={onCancel}
-                className={`inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${secondaryBtn}`}
+                disabled={isPublishing}
+                className={`inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-50 ${secondaryBtn}`}
               >
                 <ArrowLeft size={14} />
                 Cancel / Back to Hall
               </button>
               <button
                 type="submit"
-                className={`inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg text-xs font-bold uppercase tracking-wider transition-all shadow-md cursor-pointer ${primaryBtn}`}
+                disabled={isPublishing || isCompressing}
+                className={`inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg text-xs font-bold uppercase tracking-wider transition-all shadow-md cursor-pointer disabled:opacity-60 ${primaryBtn}`}
               >
-                Publish Tribute to Gallery
+                {isPublishing && <RefreshCw size={14} className="animate-spin" />}
+                <span>{isPublishing ? 'Publishing Tribute…' : 'Publish Tribute to Gallery'}</span>
               </button>
             </div>
           </section>

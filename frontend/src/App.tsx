@@ -17,6 +17,7 @@ import { HallOfLineageView } from './views/HallOfLineageView';
 import { SubmitTributeView } from './views/SubmitTributeView';
 import { TRADITIONS } from './data/traditionsData';
 import { MOCK_TRIBUTES } from './data/mockTributes';
+import { fetchCommunityTributes } from './services/tributeService';
 import { TraditionKey, UserProfile } from './types';
 import { CommunityTribute } from './types/communityTribute';
 import { Analytics } from '@vercel/analytics/react';
@@ -33,8 +34,9 @@ export default function App() {
   const [isAccountOpen, setIsAccountOpen] = useState<boolean>(false);
   const [isFeedbackOpen, setIsFeedbackOpen] = useState<boolean>(false);
 
-  // Hall of Living Lineage: in-memory community tributes shared by gallery and Creator Studio
+  // Hall of Living Lineage: community tributes synced from Firestore + baseline exhibits
   const [tributes, setTributes] = useState<CommunityTribute[]>(MOCK_TRIBUTES);
+  const [isTributesLoading, setIsTributesLoading] = useState<boolean>(true);
 
   // Admin Telemetry Portal State
   const [isAdminAuthenticated, setIsAdminAuthenticated] = useState<boolean>(() => {
@@ -64,6 +66,22 @@ export default function App() {
     const path = window.location.pathname;
     return path || '/';
   });
+
+  // Load community tributes from Firestore on mount
+  useEffect(() => {
+    let active = true;
+    setIsTributesLoading(true);
+    fetchCommunityTributes()
+      .then((loaded) => {
+        if (active) setTributes(loaded);
+      })
+      .finally(() => {
+        if (active) setIsTributesLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Auto-load session from localStorage and Firestore on mount
   useEffect(() => {
@@ -406,6 +424,7 @@ export default function App() {
         ) : isLineage ? (
           <HallOfLineageView
             tributes={tributes}
+            isLoading={isTributesLoading}
             isDark={isDark}
             onNavigateHome={() => handleNavigate('/')}
             onAddTribute={() => handleNavigate('/lineage/submit')}

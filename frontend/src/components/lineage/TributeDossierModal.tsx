@@ -194,10 +194,27 @@ export const TributeDossierModal: React.FC<TributeDossierModalProps> = ({
             {tribute.title}
           </h3>
 
-          {/* Curatorial Statement */}
-          <p className="text-sm text-current/80 leading-relaxed whitespace-pre-line">
-            {tribute.statement}
-          </p>
+          {/* Artwork Description */}
+          {tribute.description && (
+            <div className="space-y-1">
+              <span className="text-[11px] uppercase tracking-wider font-semibold opacity-70 block">
+                Description:
+              </span>
+              <p className="text-sm text-current/85 leading-relaxed whitespace-pre-line">
+                {tribute.description}
+              </p>
+            </div>
+          )}
+
+          {/* Curatorial Reflection */}
+          <div className="space-y-1">
+            <span className="text-[11px] uppercase tracking-wider font-semibold opacity-70 block">
+              Curatorial Reflection:
+            </span>
+            <p className="text-sm text-current/80 leading-relaxed whitespace-pre-line">
+              {tribute.statement}
+            </p>
+          </div>
 
           {/* Canonical Motifs Identified */}
           {tribute.motifs.length > 0 && (

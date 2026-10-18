@@ -33,6 +33,8 @@ export const MOCK_TRIBUTES: CommunityTribute[] = [
     traditionId: 'warli',
     artistName: 'KalaKatha Studio Artist',
     title: 'Tarpa Dance Beneath the Sacred Tree',
+    description:
+      'A Warli village composition featuring a concentric spiral of Tarpa dancers at the center, flanked by a branching sacred tree and triangular-roofed thatched homesteads.',
     statement:
       'A study of the Warli village circle: the Tarpa musician stands at the heart of the spiral, the branching sacred tree shelters the forest edge, and thatched homesteads anchor daily life to the earth. Every figure is built from the tradition’s strict vocabulary of circles, triangles and straight lines.',
     mediumUsed: 'Stone-ground rice paste bound with babool gum on a geru ochre ground',
@@ -53,6 +55,8 @@ export const MOCK_TRIBUTES: CommunityTribute[] = [
     traditionId: 'kalamkari',
     artistName: 'KalaKatha Studio Artist',
     title: 'Kalpavriksha Rising from the Lotus Pond',
+    description:
+      'A Srikalahasti-style Tree of Life composition showing a central Kalpavriksha trunk emerging from a crescent lotus pond, with paired peacocks and pomegranate boughs in the canopy.',
     statement:
       'An interpretation of the Srikalahasti Tree of Life: the sinuous Kalpavriksha trunk rises from the Pushkarini lotus pond at its roots, while a perched celestial peacock keeps watch in the canopy. Outlines follow the freehand kalam line, filled with mordant-fixed reds and fermented kasimi black.',
     mediumUsed: 'Kasimi black and chay root madder red on myrobalan-treated cotton',
