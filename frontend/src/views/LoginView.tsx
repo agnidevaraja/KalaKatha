@@ -13,6 +13,22 @@ interface LoginViewProps {
 
 type LoginTab = 'create' | 'login';
 
+type VerificationState =
+  | { status: 'idle' }
+  | {
+      status: 'exists';
+      candidateId: string;
+      name: string;
+      grade: string;
+      data: any;
+    }
+  | {
+      status: 'not_found';
+      candidateId: string;
+      name: string;
+      grade: string;
+    };
+
 const ROLES = GRADE_ROLE_OPTIONS;
 
 const inputClass =
@@ -28,8 +44,9 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack }) => {
   const [loginError, setLoginError] = useState<string | null>(null);
   const [createError, setCreateError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [verification, setVerification] = useState<VerificationState>({ status: 'idle' });
 
-  const handleCreateAccount = async (e: React.FormEvent) => {
+  const handleCheckNameAndGrade = async (e: React.FormEvent) => {
     e.preventDefault();
     const name = fullName.trim();
     const grade = role.trim();
@@ -43,51 +60,108 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack }) => {
     setIsLoading(true);
 
     try {
-      const explorerId = `${name.toLowerCase().replace(/\s+/g, '_')}_${grade.toLowerCase().replace(/\s+/g, '_')}`;
-      const userDocRef = doc(db, 'users', explorerId);
+      const candidateId = `${name.toLowerCase().replace(/\s+/g, '_')}_${grade.toLowerCase().replace(/\s+/g, '_')}`;
+      const userDocRef = doc(db, 'users', candidateId);
       const docSnap = await getDoc(userDocRef);
 
-      let userProfile: UserProfile;
-
-      if (!docSnap.exists()) {
-        await setDoc(userDocRef, {
-          explorerId: explorerId,
-          name: name,
-          grade: grade,
-          createdAt: serverTimestamp(),
-          lastActive: serverTimestamp(),
-          motifsExplored: [],
-          quizzes: {},
-        });
-        userProfile = {
-          explorerId,
+      if (docSnap.exists()) {
+        setVerification({
+          status: 'exists',
+          candidateId,
           name,
           grade,
-          motifsExplored: [],
-          quizzes: {},
-        };
-      } else {
-        await updateDoc(userDocRef, {
-          lastActive: serverTimestamp(),
+          data: docSnap.data(),
         });
-        const data = docSnap.data();
-        userProfile = {
-          explorerId,
-          name: data.name || name,
-          grade: data.grade || grade,
-          motifsExplored: data.motifsExplored || [],
-          quizzes: data.quizzes || {},
-        };
+      } else {
+        setVerification({
+          status: 'not_found',
+          candidateId,
+          name,
+          grade,
+        });
       }
-
-      localStorage.setItem('kalakatha_explorer_id', explorerId);
-      onEnter(userProfile);
     } catch (err: any) {
-      console.error('Error creating account in Firestore:', err);
+      console.error('Error checking user profile in Firestore:', err);
       setCreateError('Unable to connect to service. Please try again.');
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleConfirmExistingUser = async () => {
+    if (verification.status !== 'exists') return;
+    setIsLoading(true);
+    setCreateError(null);
+
+    try {
+      const { candidateId, name, grade, data } = verification;
+      const userDocRef = doc(db, 'users', candidateId);
+      await updateDoc(userDocRef, {
+        lastActive: serverTimestamp(),
+      });
+      const userProfile: UserProfile = {
+        explorerId: candidateId,
+        name: data?.name || name,
+        grade: data?.grade || grade,
+        motifsExplored: data?.motifsExplored || [],
+        quizzes: data?.quizzes || {},
+        feedbackSubmitted: !!data?.feedbackSubmitted,
+      };
+      localStorage.setItem('kalakatha_explorer_id', candidateId);
+      onEnter(userProfile);
+    } catch (err: any) {
+      console.error('Error confirming existing user session in Firestore:', err);
+      setCreateError('Unable to connect to service. Please try again.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleCreateNewUser = async () => {
+    if (verification.status !== 'not_found') return;
+    setIsLoading(true);
+    setCreateError(null);
+
+    try {
+      const { candidateId, name, grade } = verification;
+      const userDocRef = doc(db, 'users', candidateId);
+      await setDoc(userDocRef, {
+        explorerId: candidateId,
+        name: name,
+        grade: grade,
+        createdAt: serverTimestamp(),
+        lastActive: serverTimestamp(),
+        motifsExplored: [],
+        quizzes: {},
+      });
+      const userProfile: UserProfile = {
+        explorerId: candidateId,
+        name,
+        grade,
+        motifsExplored: [],
+        quizzes: {},
+        feedbackSubmitted: false,
+      };
+      localStorage.setItem('kalakatha_explorer_id', candidateId);
+      onEnter(userProfile);
+    } catch (err: any) {
+      console.error('Error creating new user in Firestore:', err);
+      setCreateError('Unable to connect to service. Please try again.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleResetForm = () => {
+    setFullName('');
+    setRole('Grade 10');
+    setVerification({ status: 'idle' });
+    setCreateError(null);
+  };
+
+  const handleEditDetails = () => {
+    setVerification({ status: 'idle' });
+    setCreateError(null);
   };
 
   const handleLoginWithId = async (e: React.FormEvent) => {
@@ -172,6 +246,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack }) => {
               aria-selected={tab === 'create'}
               onClick={() => {
                 setTab('create');
+                setVerification({ status: 'idle' });
                 setLoginError(null);
                 setCreateError(null);
               }}
@@ -185,6 +260,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack }) => {
               aria-selected={tab === 'login'}
               onClick={() => {
                 setTab('login');
+                setVerification({ status: 'idle' });
                 setLoginError(null);
                 setCreateError(null);
               }}
@@ -195,45 +271,118 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack }) => {
           </div>
 
           {tab === 'create' ? (
-            <form onSubmit={handleCreateAccount} className="space-y-5" key="create">
-              <div>
-                <label htmlFor="full-name" className={labelClass}>Full Name</label>
-                <input
-                  id="full-name"
-                  type="text"
-                  value={fullName}
-                  onChange={(e) => {
-                    setFullName(e.target.value);
-                    if (createError) setCreateError(null);
-                  }}
-                  placeholder="e.g., Bhopa Rathore"
-                  className={inputClass}
-                />
+            verification.status === 'exists' ? (
+              <div className="space-y-5 animate-fade-in" key="verify-exists">
+                <div className="rounded-xl border border-[#E0D7C7] bg-[#FDFBF6] p-4 text-center">
+                  <p className="text-sm font-medium text-[#181513] leading-relaxed">
+                    Profile found for <span className="font-semibold text-[#B33925]">{verification.name}</span> ({verification.grade}) — ID:{' '}
+                    <span className="font-mono text-xs px-1.5 py-0.5 rounded bg-[#FAF6EE] border border-[#E0D7C7]">
+                      {verification.candidateId}
+                    </span>
+                  </p>
+                </div>
+
                 {createError && (
-                  <p className="text-xs text-[#B33925] font-medium mt-2">
+                  <p className="text-xs text-[#B33925] font-medium text-center">
                     {createError}
                   </p>
                 )}
+
+                <div className="space-y-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={handleConfirmExistingUser}
+                    disabled={isLoading}
+                    className="group w-full px-6 py-3.5 rounded-lg text-xs uppercase tracking-widest font-bold bg-[#B33925] text-[#FAF6EE] hover:bg-[#C9422D] transition-colors cursor-pointer flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
+                  >
+                    <span>{isLoading ? 'Entering Atlas...' : 'Yes, this is me — Enter Atlas'}</span>
+                    <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleResetForm}
+                    disabled={isLoading}
+                    className="w-full text-center text-xs uppercase tracking-widest font-semibold text-[#181513]/60 hover:text-[#B33925] transition-colors cursor-pointer py-2"
+                  >
+                    Not you? Adjust name or grade
+                  </button>
+                </div>
               </div>
-              <div>
-                <label id="grade-role-label" htmlFor="grade-role" className={labelClass}>Grade / Role</label>
-                <CustomSelect
-                  id="grade-role"
-                  value={role}
-                  onChange={setRole}
-                  options={ROLES}
-                  ariaLabelledBy="grade-role-label"
-                />
+            ) : verification.status === 'not_found' ? (
+              <div className="space-y-5 animate-fade-in" key="verify-not-found">
+                <div className="rounded-xl border border-[#E0D7C7] bg-[#FDFBF6] p-4 text-center">
+                  <p className="text-sm font-medium text-[#181513] leading-relaxed">
+                    No profile found for <span className="font-semibold">{verification.name}</span> in {verification.grade}.
+                  </p>
+                </div>
+
+                {createError && (
+                  <p className="text-xs text-[#B33925] font-medium text-center">
+                    {createError}
+                  </p>
+                )}
+
+                <div className="space-y-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={handleCreateNewUser}
+                    disabled={isLoading}
+                    className="group w-full px-6 py-3.5 rounded-lg text-xs uppercase tracking-widest font-bold bg-[#B33925] text-[#FAF6EE] hover:bg-[#C9422D] transition-colors cursor-pointer flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
+                  >
+                    <span>{isLoading ? 'Creating Pass...' : 'Create New Pass & Enter'}</span>
+                    <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleEditDetails}
+                    disabled={isLoading}
+                    className="w-full text-center text-xs uppercase tracking-widest font-semibold text-[#181513]/60 hover:text-[#B33925] transition-colors cursor-pointer py-2"
+                  >
+                    Edit details
+                  </button>
+                </div>
               </div>
-              <button
-                type="submit"
-                disabled={isLoading}
-                className="group w-full mt-2 px-6 py-3.5 rounded-lg text-xs uppercase tracking-widest font-bold bg-[#B33925] text-[#FAF6EE] hover:bg-[#C9422D] transition-colors cursor-pointer flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
-              >
-                <span>{isLoading ? 'Creating Account...' : 'Create Account & Enter'}</span>
-                <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" />
-              </button>
-            </form>
+            ) : (
+              <form onSubmit={handleCheckNameAndGrade} className="space-y-5" key="create">
+                <div>
+                  <label htmlFor="full-name" className={labelClass}>Full Name</label>
+                  <input
+                    id="full-name"
+                    type="text"
+                    value={fullName}
+                    onChange={(e) => {
+                      setFullName(e.target.value);
+                      if (createError) setCreateError(null);
+                    }}
+                    placeholder="e.g., Bhopa Rathore"
+                    className={inputClass}
+                  />
+                  {createError && (
+                    <p className="text-xs text-[#B33925] font-medium mt-2">
+                      {createError}
+                    </p>
+                  )}
+                </div>
+                <div>
+                  <label id="grade-role-label" htmlFor="grade-role" className={labelClass}>Grade / Role</label>
+                  <CustomSelect
+                    id="grade-role"
+                    value={role}
+                    onChange={setRole}
+                    options={ROLES}
+                    ariaLabelledBy="grade-role-label"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={isLoading}
+                  className="group w-full mt-2 px-6 py-3.5 rounded-lg text-xs uppercase tracking-widest font-bold bg-[#B33925] text-[#FAF6EE] hover:bg-[#C9422D] transition-colors cursor-pointer flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
+                >
+                  <span>{isLoading ? 'Checking Profile...' : 'Continue'}</span>
+                  <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" />
+                </button>
+              </form>
+            )
           ) : (
             <form onSubmit={handleLoginWithId} className="space-y-5" key="login">
               <div>
