@@ -13,6 +13,7 @@ import {
 
 interface HallOfLineageViewProps {
   tributes: CommunityTribute[];
+  isLoading?: boolean;
   isDark: boolean;
   onNavigateHome: () => void;
   onAddTribute: () => void;
@@ -71,6 +72,7 @@ const TributeThumb: React.FC<{ src: string; alt: string; isDark: boolean; motifC
 
 export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
   tributes,
+  isLoading = false,
   isDark,
   onNavigateHome,
   onAddTribute,
@@ -180,8 +182,34 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
           })}
         </div>
 
-        {/* Card Grid or Empty State */}
-        {visibleTributes.length === 0 ? (
+        {/* Card Grid, Loading Skeleton, or Empty State */}
+        {isLoading ? (
+          <div
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
+            aria-label="Loading community tributes"
+          >
+            {[0, 1, 2].map((idx) => (
+              <div
+                key={idx}
+                className={`rounded-2xl border p-4 space-y-4 animate-pulse ${
+                  isDark ? 'bg-[#181614] border-[#2C2621]' : 'bg-[#FAF6EE] border-[#E0D7C7]'
+                }`}
+              >
+                <div
+                  className={`w-full aspect-[4/3] rounded-xl ${
+                    isDark ? 'bg-[#141210]' : 'bg-[#F2ECE1]'
+                  }`}
+                />
+                <div className="space-y-2.5">
+                  <div className="h-4 w-24 rounded bg-current/10" />
+                  <div className="h-6 w-3/4 rounded bg-current/10" />
+                  <div className="h-12 w-full rounded bg-current/5" />
+                  <div className="h-3 w-1/3 rounded bg-current/10" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : visibleTributes.length === 0 ? (
           <div
             className={`rounded-2xl border border-dashed p-10 sm:p-14 flex flex-col items-center text-center gap-4 ${
               isDark ? 'bg-[#181614] border-[#2C2621]' : 'bg-[#FAF6EE] border-[#E0D7C7]'
@@ -235,7 +263,7 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
                   isDark={isDark}
                   motifCount={t.motifs.length}
                 />
-                <div className="space-y-2 flex-grow flex flex-col">
+                <div className="space-y-2.5 flex-grow flex flex-col">
                   <div className="flex items-center justify-between gap-2">
                     <span
                       className={`px-2 py-0.5 rounded text-[10px] font-mono font-semibold uppercase tracking-wider ${
@@ -249,7 +277,30 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
                     <span className="text-[11px] text-current/60">{formatTributeDate(t.createdAt)}</span>
                   </div>
                   <h3 className="font-serif text-xl font-normal leading-snug break-words">{t.title}</h3>
-                  <p className={`text-xs uppercase tracking-wider font-semibold mt-auto ${accentText}`}>
+
+                  {t.description && (
+                    <div className="space-y-0.5 pt-0.5">
+                      <span className="text-[10px] uppercase tracking-wider font-semibold opacity-65 block">
+                        Description
+                      </span>
+                      <p className="text-xs text-current/80 leading-relaxed line-clamp-2">
+                        {t.description}
+                      </p>
+                    </div>
+                  )}
+
+                  {t.statement && (
+                    <div className="space-y-0.5 pt-0.5">
+                      <span className="text-[10px] uppercase tracking-wider font-semibold opacity-65 block">
+                        Curatorial Reflection
+                      </span>
+                      <p className="text-xs text-current/70 italic leading-relaxed line-clamp-2">
+                        {t.statement}
+                      </p>
+                    </div>
+                  )}
+
+                  <p className={`text-xs uppercase tracking-wider font-semibold pt-1 mt-auto ${accentText}`}>
                     {t.artistName}
                   </p>
                 </div>

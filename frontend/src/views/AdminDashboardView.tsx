@@ -8,6 +8,12 @@ import { db } from '../lib/firebase';
 import { TRADITIONS } from '../data/traditionsData';
 import { GRADE_ROLE_OPTIONS } from '../data/formOptions';
 import { CustomSelect } from '../components/CustomSelect';
+import { CommunityTribute } from '../types/communityTribute';
+import { TRIBUTE_TRADITION_LABELS } from '../data/mockTributes';
+import {
+  TributeDossierModal,
+  formatTributeDate,
+} from '../components/lineage/TributeDossierModal';
 import {
   Users,
   Award,
@@ -24,6 +30,8 @@ import {
   ExternalLink,
   ChevronRight,
   Sparkles,
+  Feather,
+  Eye,
 } from 'lucide-react';
 
 interface AdminDashboardViewProps {
@@ -78,9 +86,10 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   isDark,
   onExit,
 }) => {
-  const [activeTab, setActiveTab] = useState<'cohorts' | 'feedback'>('cohorts');
+  const [activeTab, setActiveTab] = useState<'cohorts' | 'feedback' | 'tributes'>('cohorts');
   const [usersList, setUsersList] = useState<UserRecord[]>([]);
   const [feedbackList, setFeedbackList] = useState<FeedbackRecord[]>([]);
+  const [tributesList, setTributesList] = useState<CommunityTribute[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -91,14 +100,18 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   // Selected student for Drill-down Dossier Drawer
   const [selectedStudent, setSelectedStudent] = useState<UserRecord | null>(null);
 
+  // Selected community tribute for Dossier Modal inspection
+  const [selectedTribute, setSelectedTribute] = useState<CommunityTribute | null>(null);
+
   // Fetch Firestore Data
   const fetchData = async () => {
     setIsLoading(true);
     setError(null);
     try {
-      const [usersSnap, feedbackSnap] = await Promise.all([
+      const [usersSnap, feedbackSnap, tributesSnap] = await Promise.all([
         getDocs(collection(db, 'users')),
         getDocs(collection(db, 'feedback')),
+        getDocs(collection(db, 'community_tributes')),
       ]);
 
       const fetchedUsers: UserRecord[] = [];
@@ -117,8 +130,29 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         });
       });
 
+      const fetchedTributes: CommunityTribute[] = [];
+      tributesSnap.forEach((doc) => {
+        const data = doc.data();
+        fetchedTributes.push({
+          id: doc.id,
+          traditionId: data.traditionId || 'warli',
+          artistName: data.artistName || 'Explorer',
+          artistRole: data.artistRole,
+          title: data.title || 'Untitled Tribute',
+          description: data.description || '',
+          statement: data.statement || '',
+          mediumUsed: data.mediumUsed || '',
+          imageUrl: data.imageUrl || '',
+          motifs: Array.isArray(data.motifs) ? data.motifs : [],
+          swatches: Array.isArray(data.swatches) ? data.swatches : [],
+          createdAt: data.createdAt || new Date().toISOString(),
+        });
+      });
+      fetchedTributes.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+
       setUsersList(fetchedUsers);
       setFeedbackList(fetchedFeedback);
+      setTributesList(fetchedTributes);
     } catch (err: any) {
       console.error('Error fetching admin telemetry data:', err);
       setError('Unable to load telemetry data from Firestore. Check internet connection or permissions.');
@@ -424,7 +458,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         {/* ============================================================ */}
         {/* 2. TOP METRICS ROW                                           */}
         {/* ============================================================ */}
-        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-6">
           {/* Card 1: Total Explorers Enrolled */}
           <div
             className={`rounded-2xl border p-5 shadow-sm transition-all ${
@@ -509,12 +543,32 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
               From {metrics.totalFeedback} learner reflections
             </p>
           </div>
+
+          {/* Card 5: Community Tributes Exhibited */}
+          <div
+            className={`rounded-2xl border p-5 shadow-sm transition-all ${
+              isDark
+                ? 'bg-[#181614] border-[#2C2621]'
+                : 'bg-[#FAF6EE] border-[#E0D7C7]'
+            }`}
+          >
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-[11px] uppercase tracking-widest font-semibold opacity-65">
+                COMMUNITY TRIBUTES EXHIBITED
+              </span>
+              <Feather size={18} className={isDark ? 'text-[#EBB146]' : 'text-[#B33925]'} />
+            </div>
+            <div className="font-serif text-3xl sm:text-4xl tabular-nums mb-1">
+              {tributesList.length}
+            </div>
+            <p className="text-xs opacity-60">Count of student creator engagements</p>
+          </div>
         </section>
 
         {/* ============================================================ */}
         {/* 3. TABS TOGGLE                                               */}
         {/* ============================================================ */}
-        <div className="flex border-b border-current/15 gap-8">
+        <div className="flex flex-wrap border-b border-current/15 gap-6 sm:gap-8">
           <button
             type="button"
             onClick={() => setActiveTab('cohorts')}
@@ -543,6 +597,21 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
           >
             <MessageSquare size={16} />
             <span>Qualitative Feedback Archive ({feedbackList.length})</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('tributes')}
+            className={`pb-3 text-xs sm:text-sm uppercase tracking-widest font-bold border-b-2 transition-colors cursor-pointer flex items-center gap-2 ${
+              activeTab === 'tributes'
+                ? isDark
+                  ? 'border-[#EBB146] text-[#FAF6EE]'
+                  : 'border-[#B33925] text-[#181513]'
+                : 'border-transparent opacity-60 hover:opacity-100'
+            }`}
+          >
+            <Feather size={16} />
+            <span>Community Lineage Archive ({tributesList.length})</span>
           </button>
         </div>
 
@@ -792,7 +861,138 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
             )}
           </section>
         )}
+
+        {/* ============================================================ */}
+        {/* TAB 3: COMMUNITY LINEAGE ARCHIVE                             */}
+        {/* ============================================================ */}
+        {activeTab === 'tributes' && (
+          <section className="space-y-4">
+            {isLoading ? (
+              <div className="py-12 text-center text-sm opacity-60 animate-pulse">
+                Loading community tributes from Firestore…
+              </div>
+            ) : tributesList.length === 0 ? (
+              <div
+                className={`rounded-2xl border p-12 text-center space-y-2 ${
+                  isDark ? 'bg-[#181614] border-[#2C2621]' : 'bg-[#FAF6EE] border-[#E0D7C7]'
+                }`}
+              >
+                <Feather
+                  size={28}
+                  className={`mx-auto opacity-50 ${
+                    isDark ? 'text-[#EBB146]' : 'text-[#B33925]'
+                  }`}
+                />
+                <p className="font-serif text-lg">No community tributes submitted yet.</p>
+                <p className="text-xs opacity-60">
+                  Student creations published in the Hall of Living Lineage will appear here.
+                </p>
+              </div>
+            ) : (
+              <div
+                className={`rounded-2xl border overflow-hidden shadow-sm ${
+                  isDark ? 'bg-[#181614] border-[#2C2621]' : 'bg-[#FAF6EE] border-[#E0D7C7]'
+                }`}
+              >
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                    <thead>
+                      <tr
+                        className={`border-b text-[11px] uppercase tracking-wider font-bold ${
+                          isDark
+                            ? 'bg-[#141210] border-[#2C2621] text-[#EDE5D8]/70'
+                            : 'bg-[#F4EFE5] border-[#E0D7C7] text-[#181513]/70'
+                        }`}
+                      >
+                        <th className="py-3.5 px-4">Date</th>
+                        <th className="py-3.5 px-4">Tradition</th>
+                        <th className="py-3.5 px-4">Artist</th>
+                        <th className="py-3.5 px-4">Title</th>
+                        <th className="py-3.5 px-4 text-center">Motifs Count</th>
+                        <th className="py-3.5 px-4">Swatches</th>
+                        <th className="py-3.5 px-4 text-right">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-current/10">
+                      {tributesList.map((tribute) => (
+                        <tr
+                          key={tribute.id}
+                          className={`transition-colors ${
+                            isDark ? 'hover:bg-[#1E1B18]' : 'hover:bg-[#F5EFE4]/60'
+                          }`}
+                        >
+                          <td className="py-3.5 px-4 whitespace-nowrap text-xs opacity-75">
+                            {formatTributeDate(tribute.createdAt) || '—'}
+                          </td>
+                          <td className="py-3.5 px-4 whitespace-nowrap">
+                            <span
+                              className={`px-2 py-0.5 rounded text-[10px] font-mono font-semibold uppercase tracking-wider ${
+                                isDark
+                                  ? 'bg-[#EBB146]/15 text-[#EBB146] border border-[#EBB146]/30'
+                                  : 'bg-[#B33925]/10 text-[#B33925] border border-[#B33925]/25'
+                              }`}
+                            >
+                              {TRIBUTE_TRADITION_LABELS[tribute.traditionId] || tribute.traditionId}
+                            </span>
+                          </td>
+                          <td className="py-3.5 px-4 font-medium">
+                            {tribute.artistName}
+                          </td>
+                          <td className="py-3.5 px-4 font-serif text-base">
+                            {tribute.title}
+                          </td>
+                          <td className="py-3.5 px-4 text-center font-mono">
+                            {tribute.motifs.length}
+                          </td>
+                          <td className="py-3.5 px-4">
+                            {tribute.swatches.length === 0 ? (
+                              <span className="text-xs opacity-40">—</span>
+                            ) : (
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                {tribute.swatches.map((s, idx) => (
+                                  <span
+                                    key={`${s.hex}-${idx}`}
+                                    title={`${s.label} (${s.hex})`}
+                                    className="w-5 h-5 rounded-full border border-black/20 shadow-sm inline-block"
+                                    style={{ backgroundColor: s.hex }}
+                                  />
+                                ))}
+                              </div>
+                            )}
+                          </td>
+                          <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                            <button
+                              type="button"
+                              onClick={() => setSelectedTribute(tribute)}
+                              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
+                                isDark
+                                  ? 'border-[#EBB146]/50 text-[#EBB146] hover:bg-[#EBB146]/10'
+                                  : 'border-[#B33925]/50 text-[#B33925] hover:bg-[#B33925]/10'
+                              }`}
+                            >
+                              <Eye size={13} />
+                              <span>Inspect Dossier</span>
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+          </section>
+        )}
       </main>
+
+      {/* Community Tribute Dossier Modal */}
+      {selectedTribute && (
+        <TributeDossierModal
+          tribute={selectedTribute}
+          isDark={isDark}
+          onClose={() => setSelectedTribute(null)}
+        />
+      )}
 
       {/* ============================================================ */}
       {/* 4. DRILL-DOWN DOSSIER DRAWER (STUDENT DETAILS)               */}
