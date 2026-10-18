@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { X, ImageOff } from 'lucide-react';
 import { CommunityTribute } from '../../types/communityTribute';
 import { TRIBUTE_TRADITION_LABELS } from '../../data/mockTributes';
+import { isModalBackdropLocked, useModalBackdropLock } from '../../utils/adminSettings';
 
 /** Circled numerals used for motif pins and pills (supports up to 10 motifs). */
 export const CIRCLED_NUMERALS = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨', '⑩'];
@@ -26,6 +27,7 @@ export const TributeDossierModal: React.FC<TributeDossierModalProps> = ({
   isDark,
   onClose,
 }) => {
+  const [isBackdropLocked] = useModalBackdropLock();
   const [showMotifs, setShowMotifs] = useState<boolean>(true);
   const [imageFailed, setImageFailed] = useState<boolean>(false);
   const [activeMotifId, setActiveMotifId] = useState<number | null>(null);
@@ -36,7 +38,7 @@ export const TributeDossierModal: React.FC<TributeDossierModalProps> = ({
   // Escape to close, lock background scroll, focus the close button
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onCloseRef.current();
+      if (e.key === 'Escape' && !isModalBackdropLocked()) onCloseRef.current();
     };
     window.addEventListener('keydown', handleKey);
     const prevOverflow = document.body.style.overflow;
@@ -54,8 +56,12 @@ export const TributeDossierModal: React.FC<TributeDossierModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 overflow-y-auto bg-black/85 backdrop-blur-md p-4 sm:p-6 sm:py-8 flex justify-center items-start animate-fade-in"
-      onClick={onClose}
+      className={`fixed inset-0 z-50 overflow-y-auto bg-black/85 backdrop-blur-md p-4 sm:p-6 sm:py-8 flex justify-center items-start animate-fade-in ${
+        isBackdropLocked ? 'cursor-not-allowed' : 'cursor-pointer'
+      }`}
+      onClick={() => {
+        if (!isBackdropLocked) onClose();
+      }}
       role="dialog"
       aria-modal="true"
       aria-labelledby="tribute-dossier-title"

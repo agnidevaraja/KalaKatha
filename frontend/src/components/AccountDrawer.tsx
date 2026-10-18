@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { X, User, MessageSquareText } from 'lucide-react';
 import { UserProfile } from '../types';
+import { useModalBackdropLock } from '../utils/adminSettings';
 
 interface AccountDrawerProps {
   isOpen: boolean;
@@ -19,14 +20,16 @@ export const AccountDrawer: React.FC<AccountDrawerProps> = ({
   onSignOut,
   onOpenFeedback,
 }) => {
+  const [isBackdropLocked] = useModalBackdropLock();
+
   useEffect(() => {
     if (!isOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape' && !isBackdropLocked) onClose();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [isOpen, onClose]);
+  }, [isOpen, onClose, isBackdropLocked]);
 
   const fields = [
     { label: 'Display Name', value: user?.name || 'Bhopa' },
@@ -49,8 +52,12 @@ export const AccountDrawer: React.FC<AccountDrawerProps> = ({
       aria-hidden={!isOpen}
     >
       <div
-        onClick={onClose}
-        className={`absolute inset-0 bg-black/40 transition-opacity duration-300 ${isOpen ? 'opacity-100' : 'opacity-0'}`}
+        onClick={() => {
+          if (!isBackdropLocked) onClose();
+        }}
+        className={`absolute inset-0 bg-black/40 transition-opacity duration-300 ${
+          isOpen ? 'opacity-100' : 'opacity-0'
+        } ${isBackdropLocked ? 'cursor-not-allowed' : 'cursor-pointer'}`}
       />
       <aside
         role="dialog"

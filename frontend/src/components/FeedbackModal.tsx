@@ -5,6 +5,7 @@ import { FEEDBACK_CATEGORY_OPTIONS, TRADITION_FOCUS_OPTIONS } from '../data/form
 
 import { submitFeedbackEntry } from '../lib/telemetry';
 import { UserProfile } from '../types';
+import { useModalBackdropLock } from '../utils/adminSettings';
 
 interface FeedbackModalProps {
   isDark: boolean;
@@ -25,6 +26,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
   onClose,
   onSuccess,
 }) => {
+  const [isBackdropLocked] = useModalBackdropLock();
   const [category, setCategory] = useState('');
   const [otherCategory, setOtherCategory] = useState('');
   const [rating, setRating] = useState(0);
@@ -39,7 +41,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
   // Escape to close + lock background scroll while open
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape' && !isBackdropLocked) onClose();
     };
     window.addEventListener('keydown', onKey);
     const prevOverflow = document.body.style.overflow;
@@ -48,7 +50,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
       window.removeEventListener('keydown', onKey);
       document.body.style.overflow = prevOverflow;
     };
-  }, [onClose]);
+  }, [onClose, isBackdropLocked]);
 
   const isOther = category === 'Other';
   const displayRating = hoverRating || rating;
@@ -99,7 +101,14 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 sm:p-6">
-      <div onClick={onClose} className="absolute inset-0 bg-black/50 backdrop-blur-[2px] animate-fade-in" />
+      <div
+        onClick={() => {
+          if (!isBackdropLocked) onClose();
+        }}
+        className={`absolute inset-0 bg-black/50 backdrop-blur-[2px] animate-fade-in ${
+          isBackdropLocked ? 'cursor-not-allowed' : 'cursor-pointer'
+        }`}
+      />
 
       <div
         role="dialog"
