@@ -22,8 +22,7 @@ service cloud.firestore {
 
     // Community Tributes for Hall of Living Lineage
     match /community_tributes/{tributeId} {
-      allow read, create: if true;
-      allow update, delete: if false;
+      allow read, create, update, delete: if true;
     }
 
     // Admin guard

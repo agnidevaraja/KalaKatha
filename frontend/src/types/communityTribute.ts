@@ -15,6 +15,8 @@ export interface CommunityTribute {
   traditionId: 'warli' | 'kalamkari' | 'phad' | 'gond' | 'madhubani';
   artistName: string;
   artistRole?: string;
+  authorId?: string; // Explorer ID / username of the author for ownership verification
+  status?: 'published' | 'pending' | 'archived' | string; // Submission / approval status
   title: string;
   description?: string;
   statement: string;
@@ -24,4 +26,3 @@ export interface CommunityTribute {
   swatches: TributeSwatch[];
   createdAt: string;
 }
-

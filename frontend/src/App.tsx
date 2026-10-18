@@ -50,6 +50,11 @@ export default function App() {
 
   // Standalone entry cover state
   const [hasEntered, setHasEntered] = useState<boolean>(() => {
+    const path = window.location.pathname;
+    if (path && path !== '/' && path !== '/cover') {
+      return true;
+    }
+    // Backward compatibility if someone enters with legacy #/path
     const hash = window.location.hash.replace(/^#/, '');
     if (hash && hash !== '/' && hash !== '/cover') {
       return true;
@@ -59,9 +64,12 @@ export default function App() {
 
   // Client-side route path: '/' | '/tradition/kalamkari' | '/tradition/warli' | etc.
   const [currentPath, setCurrentPath] = useState<string>(() => {
+    // Migrate legacy hash route if present
     const hash = window.location.hash.replace(/^#/, '');
     if (hash && hash !== '/') {
-      return hash.startsWith('/') ? hash : `/${hash}`;
+      const normalized = hash.startsWith('/') ? hash : `/${hash}`;
+      window.history.replaceState({}, '', normalized);
+      return normalized;
     }
     const path = window.location.pathname;
     return path || '/';
@@ -131,24 +139,26 @@ export default function App() {
     const handlePopState = () => {
       const hash = window.location.hash.replace(/^#/, '');
       if (hash) {
-        setCurrentPath(hash.startsWith('/') ? hash : `/${hash}`);
+        const normalized = hash.startsWith('/') ? hash : `/${hash}`;
+        window.history.replaceState({}, '', normalized);
+        setCurrentPath(normalized);
       } else {
         setCurrentPath(window.location.pathname || '/');
       }
     };
 
     window.addEventListener('popstate', handlePopState);
-    window.addEventListener('hashchange', handlePopState);
     return () => {
       window.removeEventListener('popstate', handlePopState);
-      window.removeEventListener('hashchange', handlePopState);
     };
   }, []);
 
-  // Custom navigation handler
+  // Custom navigation handler (HTML5 BrowserRouter pushState)
   const handleNavigate = (path: string) => {
     setCurrentPath(path);
-    window.location.hash = path;
+    if (window.location.pathname !== path) {
+      window.history.pushState({}, '', path);
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -202,13 +212,10 @@ export default function App() {
   };
 
   // -------------------------------------------------------------
-  // TRIGGER 3: Direct Route / State (/admin or #admin)
+  // TRIGGER 3: Direct Route / State (/admin)
   // -------------------------------------------------------------
   useEffect(() => {
-    const isAdminRoute =
-      currentPath === '/admin' ||
-      window.location.hash === '#admin' ||
-      window.location.hash === '#/admin';
+    const isAdminRoute = currentPath === '/admin' || window.location.pathname === '/admin';
 
     if (isAdminRoute && !isAdminAuthenticated) {
       setIsPasscodeModalOpen(true);
@@ -288,7 +295,7 @@ export default function App() {
   const isLineage = currentPath === '/lineage' || currentPath.startsWith('/lineage/');
   const isAdminView =
     isAdminAuthenticated &&
-    (currentPath === '/admin' || window.location.hash.includes('admin'));
+    (currentPath === '/admin' || window.location.pathname === '/admin');
 
   // View: Admin Telemetry Portal View (Full Screen)
   if (isAdminView) {
@@ -403,7 +410,7 @@ export default function App() {
         isOpen={isPasscodeModalOpen}
         onClose={() => {
           setIsPasscodeModalOpen(false);
-          if (currentPath === '/admin' || window.location.hash.includes('admin')) {
+          if (currentPath === '/admin' || window.location.pathname === '/admin') {
             handleNavigate('/');
           }
         }}
@@ -415,6 +422,7 @@ export default function App() {
         {isLineageSubmit ? (
           <SubmitTributeView
             isDark={isDark}
+            currentUser={currentUser}
             onCancel={() => handleNavigate('/lineage')}
             onPublish={(tribute) => {
               setTributes((prev) => [tribute, ...prev]);
@@ -426,8 +434,15 @@ export default function App() {
             tributes={tributes}
             isLoading={isTributesLoading}
             isDark={isDark}
+            currentUser={currentUser}
             onNavigateHome={() => handleNavigate('/')}
             onAddTribute={() => handleNavigate('/lineage/submit')}
+            onUpdateTribute={(updated) => {
+              setTributes((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
+            }}
+            onDeleteTribute={(id) => {
+              setTributes((prev) => prev.filter((t) => t.id !== id));
+            }}
           />
         ) : activeTradition ? (
           <TraditionDetailView
