@@ -52,7 +52,7 @@ export const LandingCoverView: React.FC<LandingCoverViewProps> = ({ onOpen }) =>
 
         {/* Description */}
         <p className="text-sm sm:text-base leading-relaxed text-[#EDE5D8]/95 max-w-xl font-sans mb-8 sm:mb-10 text-center drop-shadow">
-          An interactive living archival atlas exploring five unbroken indigenous Indian art lineages: Phad, Warli, Madhubani, Gond, and Srikalahasti Kalamkari. Centering ancestral community custody, empirical pigment science, ritual geometries, and living oral traditions.
+          An interactive living archive of KalāKathā exploring five unbroken indigenous Indian art lineages: Phad, Warli, Madhubani, Gond, and Srikalahasti Kalamkari. Centering ancestral community custody, empirical pigment science, ritual geometries, and living oral traditions.
         </p>
 
         {/* Button: "Open KalāKathā" */}
