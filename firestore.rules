@@ -1,158 +1,33 @@
 rules_version = '2';
-
-// ===============================================================
-// Assumed Data Model
-// ===============================================================
-//
-// This security rules file assumes the following data structures:
-//
-// Collection: community_tributes
-// Document ID: auto-generated tributeId
-// Fields:
-//   - traditionId: string (required, one of 'warli', 'kalamkari', 'phad', 'gond', 'madhubani')
-//   - artistName: string (required, max 200 chars)
-//   - artistRole: string (optional, max 100 chars)
-//   - title: string (required, max 200 chars)
-//   - description: string (optional, max 2000 chars)
-//   - statement: string (required, max 5000 chars)
-//   - mediumUsed: string (required, max 300 chars)
-//   - imageUrl: string (required, data URL or HTTP(S) URL)
-//   - motifs: list of maps (required, max 20 items)
-//   - swatches: list of maps (required, max 20 items)
-//   - createdAt: string (required, ISO 8601 timestamp, immutable)
-//
-// Collection: users
-// Document ID: explorerId (normalized name_grade slug)
-// Fields:
-//   - explorerId: string (required, max 200 chars, immutable)
-//   - name: string (required, max 200 chars)
-//   - grade: string (required, max 100 chars)
-//   - createdAt: timestamp (optional, immutable)
-//   - lastActive: timestamp (optional)
-//   - motifsExplored: list of strings (optional, max 500 items)
-//   - quizzes: map (optional, keyed by traditionKey)
-//   - feedbackSubmitted: bool (optional)
-//
-// Collection: feedback
-// Document ID: auto-generated feedbackId
-// Fields:
-//   - explorerId: string (required, max 200 chars)
-//   - name: string (required, max 200 chars)
-//   - grade: string (required, max 100 chars)
-//   - category: string (required, max 200 chars)
-//   - categoryOther: string or null (optional, max 300 chars)
-//   - rating: number (required, 1 to 5)
-//   - traditionFocus: string (optional, max 100 chars)
-//   - primaryObservations: string (optional, max 5000 chars)
-//   - additionalNotes: string (optional, max 5000 chars)
-//   - submittedAt: timestamp (optional, immutable)
-//
-// Collection: telemetry
-// Document ID: auto-generated telemetryId
-// Fields:
-//   - event: string (required, max 100 chars)
-//   - traditionId: string (optional, max 100 chars)
-//   - artistName: string (optional, max 200 chars)
-//   - timestamp: string (required, ISO 8601 timestamp)
-//
-// ===============================================================
-
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // ===============================================================
-    // Helper Functions
-    // ===============================================================
-
-    function hasRequiredFields(fields) {
-      return request.resource.data.keys().hasAll(fields);
+    // Users collection
+    match /users/{userId} {
+      allow read, create: if true;
+      allow update, delete: if false;
     }
 
-    function validStringLength(field, minLen, maxLen) {
-      return request.resource.data[field] is string &&
-        request.resource.data[field].size() >= minLen &&
-        request.resource.data[field].size() <= maxLen;
+    // Telemetry logs
+    match /telemetry/{logId} {
+      allow read, create: if true;
+      allow update, delete: if false;
     }
 
-    function isValidOptionalString(field, minLen, maxLen) {
-      return !(field in request.resource.data) ||
-        request.resource.data[field] == null ||
-        (request.resource.data[field] is string &&
-          request.resource.data[field].size() >= minLen &&
-          request.resource.data[field].size() <= maxLen);
+    // Feedback logs
+    match /feedback/{feedbackId} {
+      allow read, create: if true;
+      allow update, delete: if false;
     }
 
-    function isValidList(listData, maxSize) {
-      return listData is list && listData.size() <= maxSize;
-    }
-
-    // ===============================================================
-    // Domain Validators
-    // ===============================================================
-
-    function isValidUser(data) {
-      return isValidOptionalString('explorerId', 1, 200) &&
-        isValidOptionalString('name', 1, 200) &&
-        isValidOptionalString('grade', 1, 100) &&
-        (!('motifsExplored' in data) || isValidList(data.motifsExplored, 500)) &&
-        (!('quizzes' in data) || data.quizzes is map) &&
-        (!('feedbackSubmitted' in data) || data.feedbackSubmitted is bool);
-    }
-
-    function isValidFeedback(data) {
-      return hasRequiredFields(['explorerId', 'name', 'grade', 'category', 'rating']) &&
-        validStringLength('explorerId', 1, 200) &&
-        validStringLength('name', 1, 200) &&
-        validStringLength('grade', 1, 100) &&
-        validStringLength('category', 1, 200) &&
-        isValidOptionalString('categoryOther', 0, 500) &&
-        data.rating is number && data.rating >= 1 && data.rating <= 5 &&
-        isValidOptionalString('traditionFocus', 0, 200) &&
-        isValidOptionalString('primaryObservations', 0, 5000) &&
-        isValidOptionalString('additionalNotes', 0, 5000);
-    }
-
-    function isValidTelemetry(data) {
-      return hasRequiredFields(['event', 'timestamp']) &&
-        validStringLength('event', 1, 100) &&
-        isValidOptionalString('traditionId', 0, 100) &&
-        isValidOptionalString('artistName', 0, 200) &&
-        validStringLength('timestamp', 1, 100);
-    }
-
-    // ===============================================================
-    // Collection Rules
-    // ===============================================================
-
-    // Community Tributes Gallery & Exhibition Submissions
+    // Community Tributes for Hall of Living Lineage
     match /community_tributes/{tributeId} {
       allow read, create: if true;
       allow update, delete: if false;
     }
 
-    // Explorer Profiles & Progress Tracking (anonymous explorerId session)
-    match /users/{userId} {
-      allow read: if true;
-      allow create, update: if isValidUser(request.resource.data);
-      allow delete: if false;
-    }
-
-    // Visitor Feedback Submissions & Admin Telemetry Portal Read
-    match /feedback/{feedbackId} {
-      allow read: if true;
-      allow create: if isValidFeedback(request.resource.data);
-      allow update, delete: if false;
-    }
-
-    // Museum Telemetry Events
-    match /telemetry/{telemetryId} {
-      allow read: if true;
-      allow create: if isValidTelemetry(request.resource.data);
-      allow update, delete: if false;
-    }
-
-    // Default deny for all other paths
-    match /{document=**} {
+    // Admin guard
+    match /admin/{document=**} {
       allow read, write: if false;
     }
   }
