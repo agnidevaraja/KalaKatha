@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { X, ImageOff } from 'lucide-react';
 import { CommunityTribute } from '../../types/communityTribute';
 import { TRIBUTE_TRADITION_LABELS } from '../../data/mockTributes';
-import { isModalBackdropLocked, useModalBackdropLock } from '../../utils/adminSettings';
+import { useModalBackdropLock } from '../../utils/adminSettings';
 
 /** Circled numerals used for motif pins and pills (supports up to 10 motifs). */
 export const CIRCLED_NUMERALS = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨', '⑩'];
@@ -38,7 +38,7 @@ export const TributeDossierModal: React.FC<TributeDossierModalProps> = ({
   // Escape to close, lock background scroll, focus the close button
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !isModalBackdropLocked()) onCloseRef.current();
+      if (e.key === 'Escape' && !isBackdropLocked) onCloseRef.current();
     };
     window.addEventListener('keydown', handleKey);
     const prevOverflow = document.body.style.overflow;
@@ -48,7 +48,7 @@ export const TributeDossierModal: React.FC<TributeDossierModalProps> = ({
       window.removeEventListener('keydown', handleKey);
       document.body.style.overflow = prevOverflow;
     };
-  }, []);
+  }, [isBackdropLocked]);
 
   const labelText = isDark ? 'text-[#E05A47]' : 'text-[#B33925]';
   const traditionLabel = TRIBUTE_TRADITION_LABELS[tribute.traditionId];

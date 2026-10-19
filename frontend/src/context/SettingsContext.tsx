@@ -52,66 +52,20 @@ interface SettingsContextValue {
 const SettingsContext = createContext<SettingsContextValue | undefined>(undefined);
 
 export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [settings, setSettings] = useState<AppSettings>(() => {
-    try {
-      const raw = localStorage.getItem('kalakatha_admin_settings');
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        return {
-          ...DEFAULT_APP_SETTINGS,
-          ...parsed,
-          preventModalBackdropClose:
-            typeof parsed.preventModalBackdropClose === 'boolean'
-              ? parsed.preventModalBackdropClose
-              : Boolean(parsed.lockModalBackdrops),
-          submissionsEnabled:
-            typeof parsed.submissionsEnabled === 'boolean'
-              ? parsed.submissionsEnabled
-              : parsed.pauseTributeSubmissions !== undefined
-              ? !parsed.pauseTributeSubmissions
-              : true,
-          autoApprove:
-            typeof parsed.autoApprove === 'boolean'
-              ? parsed.autoApprove
-              : parsed.directArchivePublication !== undefined
-              ? Boolean(parsed.directArchivePublication)
-              : true,
-          announcementBanner: {
-            enabled:
-              parsed.announcementBanner?.enabled ??
-              parsed.announcementEnabled ??
-              false,
-            message:
-              parsed.announcementBanner?.message ??
-              parsed.announcementText ??
-              '',
-          },
-          spotlightTradition:
-            parsed.spotlightTradition ??
-            (parsed.featuredTradition && parsed.featuredTradition !== 'None'
-              ? parsed.featuredTradition.toUpperCase()
-              : 'NONE'),
-          appCacheVersion: parsed.appCacheVersion ?? 1,
-        };
-      }
-    } catch {
-      // Ignore storage errors
-    }
-    return DEFAULT_APP_SETTINGS;
-  });
-
+  // Pure cloud-first initial state: no localStorage fallbacks
+  const [settings, setSettings] = useState<AppSettings>(DEFAULT_APP_SETTINGS);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const settingsDocRef = doc(db, 'app_settings', 'global');
+    const settingsRef = doc(db, 'app_settings', 'global');
 
     const unsubscribe = onSnapshot(
-      settingsDocRef,
+      settingsRef,
       (snapshot) => {
         if (snapshot.exists()) {
+          console.log('[Firestore Sync] Received cloud settings:', snapshot.data());
           const data = snapshot.data() as Partial<AppSettings>;
 
-          // Robust normalization supporting both canonical schema and fallback keys
           const normSubmissionsEnabled =
             typeof data.submissionsEnabled === 'boolean'
               ? data.submissionsEnabled
@@ -198,20 +152,28 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
           setSettings(updated);
         } else {
-          // Document does not exist yet; seed default settings to Firestore
-          const seedPayload = {
-            ...DEFAULT_APP_SETTINGS,
-            updatedAt: serverTimestamp(),
-          };
-          setDoc(settingsDocRef, seedPayload, { merge: true }).catch((err) => {
-            console.warn('Could not seed initial app_settings/global:', err);
+          console.warn('[Firestore Sync] Document does not exist. Initializing defaults...');
+          setDoc(
+            settingsRef,
+            {
+              preventModalBackdropClose: false,
+              submissionsEnabled: true,
+              autoApprove: true,
+              announcementBanner: { enabled: false, message: '' },
+              spotlightTradition: 'NONE',
+              appCacheVersion: 1,
+              updatedAt: serverTimestamp(),
+            },
+            { merge: true }
+          ).catch((err) => {
+            console.error('[Firestore Sync Error] Failed to initialize default app_settings/global:', err);
           });
           setSettings(DEFAULT_APP_SETTINGS);
         }
         setIsLoading(false);
       },
       (error) => {
-        console.warn('Real-time listener on app_settings/global encountered an error:', error);
+        console.error('[Firestore Sync Error] onSnapshot listener failed:', error);
         setIsLoading(false);
       }
     );
@@ -219,30 +181,44 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return () => unsubscribe();
   }, []);
 
-  const updateSettings = async (partial: Partial<AppSettings>) => {
-    setSettings((prev) => ({
-      ...prev,
-      ...partial,
-    }));
-
+  const updateSetting = async (key: string, value: any) => {
     try {
-      const settingsDocRef = doc(db, 'app_settings', 'global');
+      console.log(`[Firestore Write] Attempting to set ${key} =`, value);
+      const settingsRef = doc(db, 'app_settings', 'global');
       await setDoc(
-        settingsDocRef,
+        settingsRef,
+        {
+          [key]: value,
+          updatedAt: serverTimestamp(),
+        },
+        { merge: true }
+      );
+      console.log(`[Firestore Write Success] Cloud updated for ${key}`);
+    } catch (err: any) {
+      console.error(`[Firestore Write FAILED] Error writing ${key} to Firestore:`, err);
+      alert(`Admin setting failed to sync to cloud: ${err.message}`);
+      throw err;
+    }
+  };
+
+  const updateSettings = async (partial: Partial<AppSettings>) => {
+    try {
+      console.log(`[Firestore Write] Attempting to update partial =`, partial);
+      const settingsRef = doc(db, 'app_settings', 'global');
+      await setDoc(
+        settingsRef,
         {
           ...partial,
           updatedAt: serverTimestamp(),
         },
         { merge: true }
       );
-    } catch (err) {
-      console.error('Failed to update app_settings/global in Firestore:', err);
+      console.log('[Firestore Write Success] Cloud updated partial settings');
+    } catch (err: any) {
+      console.error('[Firestore Write FAILED] Error writing partial to Firestore:', err);
+      alert(`Admin setting failed to sync to cloud: ${err.message}`);
       throw err;
     }
-  };
-
-  const updateSetting = async (key: string, value: any) => {
-    await updateSettings({ [key]: value });
   };
 
   return (
