@@ -26,7 +26,11 @@ import { compressImage } from '../utils/imageCompressor';
 import { saveCommunityTribute, updateCommunityTribute, saveLineageDraft } from '../services/tributeService';
 import { UserProfile } from '../types';
 import { useSettings } from '../context/SettingsContext';
-import { refineTextWithAI, verifyTributeSubmission } from '../services/curatorialAiService';
+import {
+  refineTextWithAI,
+  verifyTributeSubmission,
+  compressImageForVerification,
+} from '../services/curatorialAiService';
 
 interface SubmitTributeViewProps {
   isDark: boolean;
@@ -167,6 +171,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
 
   // Section B: Image & Dual Upload
   const [imageUrl, setImageUrl] = useState<string | null>(() => initialDraft?.imageUrl || null);
+  const [originalFile, setOriginalFile] = useState<File | null>(null);
   const [imageName, setImageName] = useState<string>(() =>
     initialDraft?.imageUrl ? 'Saved Draft Artwork' : ''
   );
@@ -210,6 +215,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
       setImageError('Please choose an image file (JPG, PNG, WebP or similar).');
       return;
     }
+    setOriginalFile(file);
     setIsCompressing(true);
     setImageError('');
     try {
@@ -243,6 +249,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
     testImg.onload = () => {
       setIsVerifyingUrl(false);
       setImageUrl(rawUrl);
+      setOriginalFile(null);
       setImageName('Remote Web Artwork');
       setPins([]);
       setImageUrlInput('');
@@ -256,6 +263,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
 
   const handleRemoveImage = () => {
     setImageUrl(null);
+    setOriginalFile(null);
     setImageName('');
     setPins([]);
     setImageUrlInput('');
@@ -469,8 +477,21 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
     setDetectedTraditionId(null);
 
     try {
+      // Downscale image silently for AI verification to minimize latency, preserving original for archive upload
+      let verificationImagePayload: string | File = imageUrl;
+      try {
+        const compressedVerificationBase64 = await compressImageForVerification(
+          originalFile || imageUrl,
+          1024,
+          0.7
+        );
+        verificationImagePayload = compressedVerificationBase64;
+      } catch (compressionErr) {
+        console.warn('Silent compression for AI verification failed, falling back to existing image:', compressionErr);
+      }
+
       const verification = await verifyTributeSubmission({
-        imageFile: imageUrl,
+        imageFile: verificationImagePayload,
         title: title.trim(),
         tradition: traditionLabel || traditionId,
         description: description.trim(),

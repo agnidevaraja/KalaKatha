@@ -121,6 +121,72 @@ async function extractBase64Data(
 }
 
 /**
+ * Silent client-side image resizer for AI verification.
+ * Proportionally downscales an image so neither width nor height exceeds maxDimension (1024px),
+ * draws to a canvas, and exports as JPEG quality 0.7.
+ * Returns only the clean Base64 data string (data:image/jpeg;base64, prefix stripped).
+ */
+export async function compressImageForVerification(
+  file: File | string,
+  maxDimension = 1024,
+  quality = 0.7
+): Promise<string> {
+  return new Promise((resolve, reject) => {
+    let objectUrl: string | null = null;
+    let srcUrl = '';
+
+    if (file instanceof File) {
+      objectUrl = URL.createObjectURL(file);
+      srcUrl = objectUrl;
+    } else if (typeof file === 'string') {
+      srcUrl = file;
+    } else {
+      return reject(new Error('Invalid image input for verification compression.'));
+    }
+
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+
+    img.onload = () => {
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+
+      let { width, height } = img;
+      if (width > maxDimension || height > maxDimension) {
+        if (width >= height) {
+          height = Math.round((height * maxDimension) / width);
+          width = maxDimension;
+        } else {
+          width = Math.round((width * maxDimension) / height);
+          height = maxDimension;
+        }
+      }
+
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, width);
+      canvas.height = Math.max(1, height);
+
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        return reject(new Error('Could not get canvas context for image resize.'));
+      }
+
+      ctx.drawImage(img, 0, 0, width, height);
+      const dataUrl = canvas.toDataURL('image/jpeg', quality);
+      const base64Index = dataUrl.indexOf(';base64,');
+      const cleanBase64 = base64Index !== -1 ? dataUrl.substring(base64Index + 8) : dataUrl;
+      resolve(cleanBase64);
+    };
+
+    img.onerror = () => {
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      reject(new Error('Failed to load image for verification resizing.'));
+    };
+
+    img.src = srcUrl;
+  });
+}
+
+/**
  * Service 1: Live Text Refinement (POST models/gemini-3.8-flash:generateContent)
  * Uses VITE_GEMINI_LINEAGE_API_KEY. No mock fallbacks. Propagates errors to caller.
  */
@@ -152,6 +218,11 @@ Rules:
     contents: prompt,
     config: {
       systemInstruction,
+      thinkingConfig: {
+        thinkingBudget: 0,
+      },
+      maxOutputTokens: 300,
+      temperature: 0.3,
     },
   });
 
@@ -219,6 +290,10 @@ Return ONLY valid JSON matching the schema.`;
     config: {
       systemInstruction,
       responseMimeType: 'application/json',
+      thinkingConfig: {
+        thinkingBudget: 0,
+      },
+      maxOutputTokens: 400,
     },
   });
 
