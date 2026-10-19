@@ -1,37 +1,18 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-
-    // Users collection
-    match /users/{userId} {
-      allow read, create: if true;
-      allow update, delete: if false;
-    }
-
-    // Telemetry logs
-    match /telemetry/{logId} {
-      allow read, create: if true;
-      allow update, delete: if false;
-    }
-
-    // Feedback logs
-    match /feedback/{feedbackId} {
-      allow read, create: if true;
-      allow update, delete: if false;
-    }
-
-    // Community Tributes for Hall of Living Lineage
-    match /community_tributes/{tributeId} {
-      allow read, create, update, delete: if true;
-    }
-
-    // Admin guard
-    match /admin/{document=**} {
-      allow read, write: if false;
-    }
-
-    // App Settings
+    // Allow reading and writing application settings across clients
     match /app_settings/{document} {
+      allow read, write: if true;
+    }
+
+    // Allow reading and writing community tributes
+    match /community_tributes/{tributeId} {
+      allow read, write: if true;
+    }
+
+    // Allow general read/write access for other collections (feedback, telemetry, quizzes)
+    match /{document=**} {
       allow read, write: if true;
     }
   }
