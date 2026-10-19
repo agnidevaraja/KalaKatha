@@ -121,7 +121,7 @@ async function extractBase64Data(
 }
 
 /**
- * Service 1: Live Text Refinement (POST models/gemini-2.5-flash:generateContent)
+ * Service 1: Live Text Refinement (POST models/gemini-3.8-flash:generateContent)
  * Uses VITE_GEMINI_LINEAGE_API_KEY. No mock fallbacks. Propagates errors to caller.
  */
 export async function refineTextWithAI(
@@ -148,7 +148,7 @@ Rules:
   }:\n\n${raw}`;
 
   const response = await lineageAI.models.generateContent({
-    model: 'gemini-2.5-flash',
+    model: 'gemini-3.8-flash',
     contents: prompt,
     config: {
       systemInstruction,
@@ -164,7 +164,7 @@ Rules:
 }
 
 /**
- * Service 2: Multimodal Submission Verification (gemini-2.5-flash)
+ * Service 2: Multimodal Submission Verification (gemini-3.8-flash)
  * Uses VITE_GEMINI_LINEAGE_API_KEY.
  * Enforces structured JSON output and checks for appropriateness and folk art authenticity.
  */
@@ -211,7 +211,7 @@ Analyze the visual motifs, lines, patterns, and medium in the attached image aga
 Return ONLY valid JSON matching the schema.`;
 
   const response = await lineageAI.models.generateContent({
-    model: 'gemini-2.5-flash',
+    model: 'gemini-3.8-flash',
     contents: [
       { inlineData },
       { text: promptText },
@@ -274,7 +274,7 @@ ${JSON.stringify(catalog, null, 2)}
 Return ONLY the JSON array of matching IDs.`;
 
       const response = await lineageAI.models.generateContent({
-        model: 'gemini-2.5-flash',
+        model: 'gemini-3.8-flash',
         contents: prompt,
         config: {
           systemInstruction,
@@ -325,7 +325,7 @@ Return ONLY the JSON array of matching IDs.`;
 
 /**
  * Service 4: Intro & Support Chatbot Engine (`askKalakathaChatbot` / `handleChatbotQuery`)
- * Dispatches conversation history to gemini-2.5-flash using VITE_GEMINI_INTRO_SUPPORT_API_KEY.
+ * Dispatches conversation history to gemini-3.8-flash using VITE_GEMINI_INTRO_SUPPORT_API_KEY.
  * Logs exchanges asynchronously to Firestore chatbot_sessions/{sessionId}/messages.
  */
 export async function askKalakathaChatbot(
@@ -367,7 +367,7 @@ Strict Rules:
     : `Visitor: ${q}\nKalāKathā AI:`;
 
   const response = await introSupportAI.models.generateContent({
-    model: 'gemini-2.5-flash',
+    model: 'gemini-3.8-flash',
     contents: prompt,
     config: {
       systemInstruction,
