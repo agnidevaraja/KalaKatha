@@ -21,6 +21,7 @@ import {
   AdminDestructiveAction,
 } from '../components/admin/AdminDoubleConfirmModal';
 import { useModalBackdropLock } from '../utils/adminSettings';
+import { useSettings } from '../context/SettingsContext';
 import {
   exportTabularCSV,
   exportTabularJSON,
@@ -111,35 +112,41 @@ Object.values(TRADITIONS).forEach((tradition) => {
 
 const DESTRUCTIVE_ACTIONS: AdminDestructiveAction[] = [
   {
-    id: 'clear_cache',
-    title: 'Clear Browser Application Cache',
-    badge: 'CACHE OPERATION · CAUTION',
-    description:
-      'Clears cached UI states, discovered motif markers, and temporary browser storage keys for this device.',
+    id: 'purge_test_tributes',
+    title: 'Confirm Test Tribute Purge',
+    badge: 'COMMUNITY TRIBUTES · DESTRUCTIVE',
+    description: 'Purge Test Tributes',
     warningDetail:
-      'This will reset locally cached motif discovery progress and temporary client storage in this browser while preserving admin authentication and modal lock settings.',
-    confirmButtonLabel: 'Clear Application Cache',
+      'All community tributes currently stored in Firestore will be permanently deleted. This action cannot be undone.',
+    confirmButtonLabel: 'Purge Records…',
   },
   {
-    id: 'purge_sessions',
-    title: 'Purge Local Test Sessions / User Data',
-    badge: 'SESSION PURGE · DESTRUCTIVE',
-    description:
-      'Terminates active explorer sessions on this client and purges test user session records and quiz progress.',
+    id: 'reset_quiz_telemetry',
+    title: 'Confirm Quiz Telemetry Reset',
+    badge: 'QUIZ TELEMETRY · DESTRUCTIVE',
+    description: 'Reset Quiz Telemetry',
     warningDetail:
-      'Any active explorer logged in on this browser will be signed out immediately, and test user session progress will be reset.',
-    confirmButtonLabel: 'Purge Local Sessions',
+      'All student quiz completion logs, scores, and learner progress metrics in Firestore will be reset.',
+    confirmButtonLabel: 'Reset Counters…',
   },
   {
-    id: 'reset_firestore',
-    title: 'Reset Community Collections (Firestore)',
-    badge: 'DATABASE RESET · IRREVERSIBLE',
-    description:
-      'Executes a Firestore batch deletion across community_tributes, feedback, and telemetry collections.',
+    id: 'invalidate_cache',
+    title: 'Confirm Client Cache Invalidation',
+    badge: 'CLIENT STORAGE · CAUTION',
+    description: 'Invalidate Client Cache',
     warningDetail:
-      'All live community tributes, feedback documents, and telemetry logs stored in Firestore will be permanently deleted via writeBatch.',
-    confirmButtonLabel: 'Reset Firestore Collections',
+      'Clears all client-side cached UI keys, discovered canvas motifs, and temporary application tokens.',
+    confirmButtonLabel: 'Increment Version…',
   },
+];
+
+const FEATURED_TRADITION_OPTIONS = [
+  'None',
+  'Warli',
+  'Kalamkari',
+  'Phad',
+  'Gond',
+  'Madhubani',
 ];
 
 // Contextual Dropdown Component for "Export Data" and "Export Text"
@@ -265,10 +272,27 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string>('');
 
-  // Tab 2: Administrative Controls state persisted in kalakatha_admin_settings
+  // Tab 2: Administrative Controls state backed by Cloud Firestore app_settings/global
+  const {
+    preventModalBackdropClose,
+    submissionsEnabled,
+    autoApprove,
+    announcementBanner,
+    spotlightTradition,
+    appCacheVersion,
+    updateSetting,
+    updateSettings,
+  } = useSettings();
   const [lockModalBackdrops, setLockModalBackdrops] = useModalBackdropLock();
+  const [localAnnouncement, setLocalAnnouncement] = useState<string>(
+    announcementBanner?.message || ''
+  );
   const [pendingAction, setPendingAction] = useState<AdminDestructiveAction | null>(null);
   const [isExecutingAction, setIsExecutingAction] = useState<boolean>(false);
+
+  useEffect(() => {
+    setLocalAnnouncement(announcementBanner?.message || '');
+  }, [announcementBanner?.message]);
 
   // Filters for Explorer Quiz Telemetry
   const [searchQuery, setSearchQuery] = useState('');
@@ -717,11 +741,34 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   const handleExecuteDestructiveAction = async (action: AdminDestructiveAction) => {
     setIsExecutingAction(true);
     try {
-      if (action.id === 'clear_cache') {
+      if (action.id === 'purge_test_tributes') {
+        const snap = await getDocs(collection(db, 'community_tributes'));
+        if (!snap.empty) {
+          const batch = writeBatch(db);
+          snap.docs.forEach((d) => batch.delete(doc(db, 'community_tributes', d.id)));
+          await batch.commit();
+        }
+        await fetchData();
+        showToast('All community tributes purged successfully.');
+      } else if (action.id === 'reset_quiz_telemetry') {
+        const snap = await getDocs(collection(db, 'telemetry'));
+        if (!snap.empty) {
+          const batch = writeBatch(db);
+          snap.docs.forEach((d) => batch.delete(doc(db, 'telemetry', d.id)));
+          await batch.commit();
+        }
+        await fetchData();
+        showToast('Quiz telemetry and performance counters reset.');
+      } else if (action.id === 'invalidate_cache' || action.id === 'clear_cache') {
+        const currentVersion = typeof appCacheVersion === 'number' ? appCacheVersion : 1;
+        const nextVersion = currentVersion + 1;
+        await updateSetting('appCacheVersion', nextVersion);
+        localStorage.setItem('kalakatha_app_cache_version', String(nextVersion));
         const preservedKeys = new Set([
           'kalakatha_admin_auth',
           'kalakatha_admin_settings',
           'kalakatha_lock_modal_backdrops',
+          'kalakatha_app_cache_version',
         ]);
         const keysToRemove: string[] = [];
         for (let i = 0; i < localStorage.length; i++) {
@@ -731,31 +778,17 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
           }
         }
         keysToRemove.forEach((k) => localStorage.removeItem(k));
-        showToast(`Browser application cache cleared (${keysToRemove.length} cached keys purged).`);
+        sessionStorage.removeItem('kalakatha_explorer_banner_dismissed');
+        sessionStorage.removeItem('kalakatha_announcement_dismissed');
+        showToast(`Cache bumped to v${nextVersion}. Invalidation broadcast to all connected clients.`);
       } else if (action.id === 'purge_sessions') {
         localStorage.removeItem('kalakatha_explorer_id');
         localStorage.removeItem('kalakatha_discovered_motifs');
         sessionStorage.removeItem('kalakatha_explorer_banner_dismissed');
-
-        // Also attempt Firestore batch reset of test user sessions if permitted by security rules
-        try {
-          const usersSnap = await getDocs(collection(db, 'users'));
-          if (!usersSnap.empty) {
-            const batch = writeBatch(db);
-            usersSnap.docs.forEach((uDoc) => {
-              batch.delete(doc(db, 'users', uDoc.id));
-            });
-            await batch.commit();
-            setUsersList([]);
-          }
-        } catch {
-          // If Firestore rules restrict client deletion on /users, local session purge still succeeds
-        }
         showToast('Local test sessions and active explorer tokens purged.');
       } else if (action.id === 'reset_firestore') {
         const collectionsToReset = ['community_tributes', 'feedback', 'telemetry'];
         let deletedCount = 0;
-
         for (const colName of collectionsToReset) {
           try {
             const snap = await getDocs(collection(db, colName));
@@ -771,7 +804,6 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
             console.warn(`Could not purge collection ${colName}:`, colErr);
           }
         }
-
         await fetchData();
         showToast(`Firestore community collections reset (${deletedCount} cloud records purged).`);
       }
@@ -1442,56 +1474,57 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         {/* ============================================================ */}
         {primaryTab === 'controls' && (
           <div className="space-y-8 max-w-4xl">
-            {/* SECTION A: Modal & Dialog Behaviors */}
-            <section className={`rounded-2xl border p-6 sm:p-8 shadow-sm space-y-6 ${cardSurface}`}>
-              <div className="border-b border-current/10 pb-4 flex items-center justify-between gap-4">
+            {/* ------------------------------------------------------------ */}
+            {/* SECTION A: Viewport & Dialog Policies                        */}
+            {/* ------------------------------------------------------------ */}
+            <section className={`rounded-2xl border p-6 shadow-sm space-y-4 ${cardSurface}`}>
+              <div className="border-b border-current/10 pb-3 flex items-center justify-between gap-4">
                 <div>
                   <span className={`text-[10px] font-mono uppercase tracking-widest font-bold block ${accentText}`}>
-                    Section A · Interface Safeguards
+                    Section A · Viewport Policies
                   </span>
                   <h2 className="font-serif text-2xl font-normal mt-0.5">
-                    Modal &amp; Dialog Behaviors
+                    Viewport &amp; Dialog Policies
                   </h2>
                 </div>
                 <span
                   className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono uppercase tracking-wider font-bold border ${
-                    lockModalBackdrops
+                    preventModalBackdropClose
                       ? isDark
                         ? 'bg-[#EBB146]/15 border-[#EBB146]/40 text-[#EBB146]'
                         : 'bg-[#B33925]/10 border-[#B33925]/30 text-[#B33925]'
                       : 'border-current/20 opacity-70'
                   }`}
                 >
-                  {lockModalBackdrops ? <Lock size={12} /> : <Unlock size={12} />}
-                  <span>{lockModalBackdrops ? 'Backdrops Locked' : 'Standard Dismissal'}</span>
+                  {preventModalBackdropClose ? <Lock size={12} /> : <Unlock size={12} />}
+                  <span>{preventModalBackdropClose ? 'Backdrops Locked' : 'Standard Dismissal'}</span>
                 </span>
               </div>
 
-              <div
-                className={`p-5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-5 ${
-                  isDark ? 'bg-[#141210] border-[#2C2621]' : 'bg-[#FDFBF7] border-[#E0D7C7]'
-                }`}
-              >
-                <div className="space-y-1.5 max-w-xl">
-                  <label
-                    htmlFor="lock-backdrop-switch"
-                    className="font-semibold text-base block cursor-pointer"
-                  >
-                    Lock Modal Backdrops (Disable Click-Outside-to-Close)
-                  </label>
-                  <p className="text-xs sm:text-sm opacity-75 leading-relaxed">
-                    When enabled, popups (feedback form, tribute edit modals, drawers) will only dismiss via the explicit 'X' button.
+              {/* Settings Row with Trailing Control */}
+              <div className="flex items-center justify-between py-4 border-b border-current/10">
+                <div className="space-y-1 max-w-xl pr-4">
+                  <h3 className="font-semibold text-sm sm:text-base">Lock Modal Backdrops</h3>
+                  <p className="text-xs sm:text-sm opacity-70 leading-relaxed">
+                    Disables click-outside dismissal on modals, requiring explicit close actions
                   </p>
                 </div>
-
                 <button
-                  id="lock-backdrop-switch"
                   type="button"
                   role="switch"
-                  aria-checked={lockModalBackdrops}
-                  onClick={handleToggleLockBackdrops}
-                  className={`relative inline-flex h-8 w-14 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                    lockModalBackdrops
+                  aria-label="Toggle Lock Modal Backdrops"
+                  aria-checked={preventModalBackdropClose}
+                  onClick={() => {
+                    const next = !preventModalBackdropClose;
+                    updateSetting('preventModalBackdropClose', next);
+                    showToast(
+                      next
+                        ? 'Modal backdrops locked: popups now require explicit close action.'
+                        : 'Modal backdrops unlocked: standard click-outside dismiss restored.'
+                    );
+                  }}
+                  className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
+                    preventModalBackdropClose
                       ? isDark
                         ? 'bg-[#EBB146]'
                         : 'bg-[#B33925]'
@@ -1501,11 +1534,11 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                   }`}
                 >
                   <span
-                    className={`pointer-events-none inline-block h-7 w-7 transform rounded-full shadow-md ring-0 transition duration-200 ease-in-out ${
-                      lockModalBackdrops
+                    className={`pointer-events-none inline-block h-6 w-6 transform rounded-full shadow-md ring-0 transition duration-200 ease-in-out ${
+                      preventModalBackdropClose
                         ? isDark
-                          ? 'translate-x-6 bg-[#0D0C0B]'
-                          : 'translate-x-6 bg-[#FAF6EE]'
+                          ? 'translate-x-5 bg-[#0D0C0B]'
+                          : 'translate-x-5 bg-[#FAF6EE]'
                         : 'translate-x-0 bg-white'
                     }`}
                   />
@@ -1513,65 +1546,304 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
               </div>
             </section>
 
-            {/* SECTION B: Data Operations & Safe Purging */}
-            <section className={`rounded-2xl border p-6 sm:p-8 shadow-sm space-y-6 ${cardSurface}`}>
-              <div className="border-b border-current/10 pb-4">
-                <span className="text-[10px] font-mono uppercase tracking-widest font-bold block text-rose-500">
-                  Section B · Protected System Operations
+            {/* ------------------------------------------------------------ */}
+            {/* SECTION B: Ingress & Curation Pipeline                       */}
+            {/* ------------------------------------------------------------ */}
+            <section className={`rounded-2xl border p-6 shadow-sm space-y-4 ${cardSurface}`}>
+              <div className="border-b border-current/10 pb-3">
+                <span className={`text-[10px] font-mono uppercase tracking-widest font-bold block ${accentText}`}>
+                  Section B · Curation Controls
                 </span>
                 <h2 className="font-serif text-2xl font-normal mt-0.5">
-                  Data Operations &amp; Safe Purging
+                  Ingress &amp; Curation Pipeline
+                </h2>
+              </div>
+
+              {/* Row 1: Creator Studio Submissions */}
+              <div className="flex items-center justify-between py-4 border-b border-current/10">
+                <div className="space-y-1 max-w-xl pr-4">
+                  <h3 className="font-semibold text-sm sm:text-base">Creator Studio Submissions</h3>
+                  <p className="text-xs sm:text-sm opacity-70 leading-relaxed">
+                    Temporarily pause public tribute uploads during curatorial review
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-label="Toggle Creator Studio Submissions"
+                  aria-checked={submissionsEnabled}
+                  onClick={() => {
+                    const next = !submissionsEnabled;
+                    updateSetting('submissionsEnabled', next);
+                    showToast(
+                      next
+                        ? 'Creator Studio submissions enabled.'
+                        : 'Creator Studio submissions paused globally.'
+                    );
+                  }}
+                  className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
+                    submissionsEnabled
+                      ? isDark
+                        ? 'bg-[#EBB146]'
+                        : 'bg-[#B33925]'
+                      : isDark
+                      ? 'bg-[#2C2621]'
+                      : 'bg-[#D8CFC0]'
+                  }`}
+                >
+                  <span
+                    className={`pointer-events-none inline-block h-6 w-6 transform rounded-full shadow-md ring-0 transition duration-200 ease-in-out ${
+                      submissionsEnabled
+                        ? isDark
+                          ? 'translate-x-5 bg-[#0D0C0B]'
+                          : 'translate-x-5 bg-[#FAF6EE]'
+                        : 'translate-x-0 bg-white'
+                    }`}
+                  />
+                </button>
+              </div>
+
+              {/* Row 2: Direct Archive Publication */}
+              <div className="flex items-center justify-between py-4 border-b border-current/10">
+                <div className="space-y-1 max-w-xl pr-4">
+                  <h3 className="font-semibold text-sm sm:text-base">Direct Archive Publication</h3>
+                  <p className="text-xs sm:text-sm opacity-70 leading-relaxed">
+                    Automatically approve submissions without staging in the moderation queue
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-label="Toggle Direct Archive Publication"
+                  aria-checked={autoApprove}
+                  onClick={() => {
+                    const next = !autoApprove;
+                    updateSetting('autoApprove', next);
+                    showToast(
+                      next
+                        ? 'Direct Archive Publication enabled (auto-approve active).'
+                        : 'Direct Archive Publication disabled (curatorial queue active).'
+                    );
+                  }}
+                  className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
+                    autoApprove
+                      ? isDark
+                        ? 'bg-[#EBB146]'
+                        : 'bg-[#B33925]'
+                      : isDark
+                      ? 'bg-[#2C2621]'
+                      : 'bg-[#D8CFC0]'
+                  }`}
+                >
+                  <span
+                    className={`pointer-events-none inline-block h-6 w-6 transform rounded-full shadow-md ring-0 transition duration-200 ease-in-out ${
+                      autoApprove
+                        ? isDark
+                          ? 'translate-x-5 bg-[#0D0C0B]'
+                          : 'translate-x-5 bg-[#FAF6EE]'
+                        : 'translate-x-0 bg-white'
+                    }`}
+                  />
+                </button>
+              </div>
+            </section>
+
+            {/* ------------------------------------------------------------ */}
+            {/* SECTION C: Broadcasts & Featured Tradition (Progressive)    */}
+            {/* ------------------------------------------------------------ */}
+            <section className={`rounded-2xl border p-6 shadow-sm space-y-5 ${cardSurface}`}>
+              <div className="border-b border-current/10 pb-3">
+                <span className={`text-[10px] font-mono uppercase tracking-widest font-bold block ${accentText}`}>
+                  Section C · Spotlights &amp; Alerts
+                </span>
+                <h2 className="font-serif text-2xl font-normal mt-0.5">
+                  Broadcasts &amp; Featured Tradition
+                </h2>
+              </div>
+
+              {/* Row 1 (Announcement Bar) */}
+              <div className="py-4 border-b border-current/10 space-y-4">
+                <div className="flex items-center justify-between">
+                  <div className="space-y-1 max-w-xl pr-4">
+                    <h3 className="font-semibold text-sm sm:text-base">Top Announcement Marquee</h3>
+                    <p className="text-xs sm:text-sm opacity-70 leading-relaxed">
+                      Broadcast a site-wide notification ribbon positioned above the main navigation
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-label="Toggle Top Announcement Marquee"
+                    aria-checked={announcementBanner.enabled}
+                    onClick={() => {
+                      const next = !announcementBanner.enabled;
+                      updateSetting('announcementBanner', {
+                        ...announcementBanner,
+                        enabled: next,
+                      });
+                      showToast(
+                        next
+                          ? 'Top Announcement Marquee enabled.'
+                          : 'Top Announcement Marquee disabled.'
+                      );
+                    }}
+                    className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
+                      announcementBanner.enabled
+                        ? isDark
+                          ? 'bg-[#EBB146]'
+                          : 'bg-[#B33925]'
+                        : isDark
+                        ? 'bg-[#2C2621]'
+                        : 'bg-[#D8CFC0]'
+                    }`}
+                  >
+                    <span
+                      className={`pointer-events-none inline-block h-6 w-6 transform rounded-full shadow-md ring-0 transition duration-200 ease-in-out ${
+                        announcementBanner.enabled
+                          ? isDark
+                            ? 'translate-x-5 bg-[#0D0C0B]'
+                            : 'translate-x-5 bg-[#FAF6EE]'
+                          : 'translate-x-0 bg-white'
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                {/* Progressive Disclosure Area */}
+                {announcementBanner.enabled && (
+                  <div className="p-4 rounded-xl border border-current/15 bg-current/5 space-y-3 transition-all animate-fade-in">
+                    <label
+                      htmlFor="announcement-text-input"
+                      className="block text-xs font-semibold uppercase tracking-wider opacity-80"
+                    >
+                      Announcement Message
+                    </label>
+                    <input
+                      id="announcement-text-input"
+                      type="text"
+                      value={localAnnouncement}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        if (val.length <= 160) {
+                          setLocalAnnouncement(val);
+                          updateSetting('announcementBanner', {
+                            ...announcementBanner,
+                            message: val,
+                          });
+                        }
+                      }}
+                      placeholder="e.g. Special curatorial workshop on Warli geometry this Friday at 4 PM"
+                      maxLength={160}
+                      className={`w-full rounded-lg border px-3.5 py-2.5 text-sm outline-none transition-colors ${
+                        isDark
+                          ? 'bg-[#141210] border-[#2C2621] text-[#EDE5D8] focus:border-[#EBB146]'
+                          : 'bg-[#FDFBF7] border-[#E0D7C7] text-[#181513] focus:border-[#B33925]'
+                      }`}
+                    />
+                    <div className="flex items-center justify-between text-xs opacity-65">
+                      <span>Live Preview below</span>
+                      <span className={localAnnouncement.length >= 150 ? 'text-amber-500 font-semibold' : ''}>
+                        {localAnnouncement.length} / 160
+                      </span>
+                    </div>
+
+                    {/* Live Preview Box */}
+                    <div
+                      className={`p-3 rounded-lg border text-xs flex items-center justify-between gap-3 ${
+                        isDark
+                          ? 'bg-[#181614] border-[#EBB146]/40 text-[#FAF6EE]'
+                          : 'bg-[#F4EFE5] border-[#B33925]/30 text-[#181513]'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2 truncate">
+                        <span
+                          className={`px-2 py-0.5 rounded text-[10px] font-mono uppercase tracking-wider font-bold ${
+                            isDark ? 'bg-[#EBB146] text-[#0D0C0B]' : 'bg-[#B33925] text-white'
+                          }`}
+                        >
+                          Preview
+                        </span>
+                        <span className="truncate">
+                          {localAnnouncement || 'Your announcement marquee text will appear here...'}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Row 2 (Tradition Spotlight) */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between py-4 border-b border-current/10 gap-4">
+                <div className="space-y-1 max-w-xl pr-4">
+                  <h3 className="font-semibold text-sm sm:text-base">Featured Tradition Spotlight</h3>
+                  <p className="text-xs sm:text-sm opacity-70 leading-relaxed">
+                    Pins a featured badge to the selected tradition across Homepage and Map
+                  </p>
+                </div>
+
+                <div className="w-full sm:w-56 shrink-0">
+                  <CustomSelect
+                    value={
+                      spotlightTradition && spotlightTradition !== 'NONE'
+                        ? spotlightTradition.charAt(0) + spotlightTradition.slice(1).toLowerCase()
+                        : 'None'
+                    }
+                    onChange={(val) => {
+                      const code = val === 'None' ? 'NONE' : val.toUpperCase();
+                      updateSetting('spotlightTradition', code);
+                      showToast(`Featured tradition spotlight set to "${val}".`);
+                    }}
+                    options={FEATURED_TRADITION_OPTIONS}
+                    isDark={isDark}
+                  />
+                </div>
+              </div>
+            </section>
+
+            {/* ------------------------------------------------------------ */}
+            {/* SECTION D: Archival Maintenance & Danger Zone                */}
+            {/* ------------------------------------------------------------ */}
+            <section className={`rounded-2xl border p-6 shadow-sm space-y-5 border-rose-500/30 ${cardSurface}`}>
+              <div className="border-b border-rose-500/20 pb-3">
+                <span className="text-[10px] font-mono uppercase tracking-widest font-bold block text-rose-500">
+                  Section D · Danger Zone
+                </span>
+                <h2 className="font-serif text-2xl font-normal mt-0.5 text-rose-500">
+                  Archival Maintenance &amp; Danger Zone
                 </h2>
                 <p className="text-xs opacity-65 mt-1">
-                  Every administrative operation below is guarded by a double-confirmation safety lock.
+                  Destructive Operations: These actions permanently alter or invalidate data.
                 </p>
               </div>
 
-              <div className="space-y-4">
-                {DESTRUCTIVE_ACTIONS.map((item) => {
-                  const IconComponent =
-                    item.id === 'clear_cache'
-                      ? HardDrive
-                      : item.id === 'purge_sessions'
-                      ? UserX
-                      : Trash2;
-
-                  return (
-                    <div
-                      key={item.id}
-                      className={`p-5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors ${
-                        isDark
-                          ? 'bg-[#141210] border-rose-500/25 hover:border-rose-500/45'
-                          : 'bg-[#FDFBF7] border-rose-600/25 hover:border-rose-600/45'
-                      }`}
-                    >
-                      <div className="space-y-2 max-w-xl">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-rose-500/15 text-rose-500 border border-rose-500/30">
-                            <ShieldAlert size={11} />
-                            <span>{item.badge}</span>
-                          </span>
-                        </div>
-                        <h3 className="font-serif text-xl font-normal flex items-center gap-2">
-                          <IconComponent size={18} className="text-rose-500 shrink-0" />
-                          <span>{item.title}</span>
-                        </h3>
-                        <p className="text-xs sm:text-sm opacity-75 leading-relaxed">
-                          {item.description}
-                        </p>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => setPendingAction(item)}
-                        className="shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-rose-500/50 bg-rose-500/10 hover:bg-rose-600 hover:text-white text-rose-500 text-xs font-bold uppercase tracking-wider transition-all cursor-pointer"
-                      >
-                        <Trash2 size={14} />
-                        <span>{item.confirmButtonLabel}</span>
-                      </button>
+              <div className="space-y-3">
+                {DESTRUCTIVE_ACTIONS.map((item) => (
+                  <div
+                    key={item.id}
+                    className={`p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors ${
+                      isDark
+                        ? 'bg-[#141210] border-rose-500/25 hover:border-rose-500/40'
+                        : 'bg-[#FDFBF7] border-rose-600/25 hover:border-rose-600/40'
+                    }`}
+                  >
+                    <div className="space-y-1 max-w-xl">
+                      <h3 className="font-semibold text-sm sm:text-base text-rose-500">
+                        {item.description}
+                      </h3>
+                      <p className="text-xs opacity-75 leading-relaxed">
+                        {item.warningDetail}
+                      </p>
                     </div>
-                  );
-                })}
+
+                    <button
+                      type="button"
+                      onClick={() => setPendingAction(item)}
+                      className="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg border border-rose-500/50 bg-rose-500/10 hover:bg-rose-600 hover:text-white text-rose-500 text-xs font-semibold uppercase tracking-wider transition-all cursor-pointer"
+                    >
+                      <span>{item.confirmButtonLabel}</span>
+                    </button>
+                  </div>
+                ))}
               </div>
             </section>
           </div>

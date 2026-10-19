@@ -2,7 +2,8 @@ import React from 'react';
 import { IndiaMap } from '../components/IndiaMap';
 import { TRADITIONS } from '../data/traditionsData';
 import { TraditionKey } from '../types';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Sparkles } from 'lucide-react';
+import { useSettings } from '../context/SettingsContext';
 
 interface HomeViewProps {
   onNavigate: (path: string) => void;
@@ -10,6 +11,8 @@ interface HomeViewProps {
 }
 
 export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, isDark }) => {
+  const { spotlightTradition, featuredTradition } = useSettings();
+  const activeSpotlight = (spotlightTradition || featuredTradition || 'NONE').toUpperCase();
   const traditionsList: TraditionKey[] = ['phad', 'warli', 'madhubani', 'gond', 'kalamkari'];
 
   return (
@@ -73,18 +76,39 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, isDark }) => {
                 <div className="space-y-3">
                   {traditionsList.map((key) => {
                     const tradition = TRADITIONS[key];
+                    const isFeatured =
+                      activeSpotlight !== 'NONE' &&
+                      (tradition.name.toUpperCase().includes(activeSpotlight) ||
+                        key.toUpperCase() === activeSpotlight);
+
                     return (
                       <button
                         key={key}
                         onClick={() => onNavigate(`/tradition/${key}`)}
                         type="button"
                         className={`w-full p-3.5 rounded-xl border text-left transition-all duration-200 flex items-center justify-between group cursor-pointer ${
-                          isDark
+                          isFeatured
+                            ? isDark
+                              ? 'bg-[#181614] border-[#EBB146] shadow-[0_0_15px_rgba(235,177,70,0.15)]'
+                              : 'bg-[#FAF6EE] border-[#B33925] shadow-[0_0_15px_rgba(179,57,37,0.12)]'
+                            : isDark
                             ? 'bg-[#141210] border-[#2C2621] hover:border-[#EBB146]/50 hover:bg-[#1C1916]'
                             : 'bg-[#F7F2E7] border-[#E0D7C7] hover:border-[#B33925]/40 hover:bg-[#FDFBF7]'
                         }`}
                       >
                         <div className="pr-2">
+                          {isFeatured && (
+                            <span
+                              className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[9px] font-mono font-bold uppercase tracking-wider mb-1.5 border shadow-sm ${
+                                isDark
+                                  ? 'bg-[#EBB146] text-[#0D0C0B] border-[#EBB146]'
+                                  : 'bg-[#B33925] text-[#FAF6EE] border-[#B33925]'
+                              }`}
+                            >
+                              <Sparkles size={10} />
+                              <span>Featured Tradition</span>
+                            </span>
+                          )}
                           <span
                             className={`text-[10px] uppercase tracking-wider font-semibold block ${
                               isDark ? 'text-[#E05A47]' : 'text-[#B33925]'

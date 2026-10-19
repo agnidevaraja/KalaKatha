@@ -48,6 +48,7 @@ export const MOCK_TRIBUTES: CommunityTribute[] = [
       { hex: '#8B4513', label: 'Geru Ochre' },
       { hex: '#FFFFFF', label: 'Rice Paste White' },
     ],
+    status: 'approved',
     createdAt: '2026-10-18',
   },
   {
@@ -70,6 +71,7 @@ export const MOCK_TRIBUTES: CommunityTribute[] = [
       { hex: '#8B0000', label: 'Chay Root Madder Red' },
       { hex: '#000000', label: 'Kasimi Black' },
     ],
+    status: 'approved',
     createdAt: '2026-10-18',
   },
 ];

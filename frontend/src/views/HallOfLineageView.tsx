@@ -116,23 +116,29 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
     [tributes, activeExplorerId, activeUserName]
   );
 
+  // In the public gallery, only display tributes where status === 'approved'
+  const approvedTributes = useMemo(
+    () => tributes.filter((t) => t.status === 'approved' || t.status === 'published' || !t.status),
+    [tributes]
+  );
+
   const visibleTributes = useMemo(() => {
     if (filter === 'my') {
       return tributes.filter((t) => isOwner(t));
     }
     if (filter === 'all') {
-      return tributes;
+      return approvedTributes;
     }
-    return tributes.filter((t) => t.traditionId === filter);
-  }, [tributes, filter, activeExplorerId, activeUserName]);
+    return approvedTributes.filter((t) => t.traditionId === filter);
+  }, [tributes, approvedTributes, filter, activeExplorerId, activeUserName]);
 
   const filterOptions: { key: FilterKey; label: string; count: number; icon?: React.ReactNode }[] = [
-    { key: 'all', label: 'All Traditions', count: tributes.length },
+    { key: 'all', label: 'All Traditions', count: approvedTributes.length },
     { key: 'my', label: 'My Artworks', count: myTributesCount, icon: <User size={12} className="inline mr-1" /> },
     ...TRIBUTE_TRADITION_ORDER.map((key) => ({
       key: key as FilterKey,
       label: TRIBUTE_TRADITION_LABELS[key],
-      count: tributes.filter((t) => t.traditionId === key).length,
+      count: approvedTributes.filter((t) => t.traditionId === key).length,
     })),
   ];
 
@@ -362,15 +368,22 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
 
                   <div className="space-y-2.5 flex-grow flex flex-col">
                     <div className="flex items-center justify-between gap-2">
-                      <span
-                        className={`px-2 py-0.5 rounded text-[10px] font-mono font-semibold uppercase tracking-wider ${
-                          isDark
-                            ? 'bg-[#EBB146]/15 text-[#EBB146] border border-[#EBB146]/30'
-                            : 'bg-[#B33925]/10 text-[#B33925] border border-[#B33925]/25'
-                        }`}
-                      >
-                        {TRIBUTE_TRADITION_LABELS[t.traditionId]}
-                      </span>
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span
+                          className={`px-2 py-0.5 rounded text-[10px] font-mono font-semibold uppercase tracking-wider ${
+                            isDark
+                              ? 'bg-[#EBB146]/15 text-[#EBB146] border border-[#EBB146]/30'
+                              : 'bg-[#B33925]/10 text-[#B33925] border border-[#B33925]/25'
+                          }`}
+                        >
+                          {TRIBUTE_TRADITION_LABELS[t.traditionId]}
+                        </span>
+                        {t.status === 'pending' && (
+                          <span className="px-2 py-0.5 rounded text-[10px] font-mono font-semibold uppercase tracking-wider bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+                            Under Review
+                          </span>
+                        )}
+                      </div>
                       <span className="text-[11px] text-current/60">{formatTributeDate(t.createdAt)}</span>
                     </div>
 

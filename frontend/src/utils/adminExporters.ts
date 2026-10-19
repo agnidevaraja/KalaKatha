@@ -13,6 +13,8 @@ export interface WrittenDocumentSection {
   secondaryBody?: string;
 }
 
+export type WrittenExportSection = WrittenDocumentSection;
+
 /**
  * Formats a current timestamp for filenames: YYYY-MM-DD_HH-mm
  */
@@ -87,11 +89,19 @@ export function exportTabularCSV(
  */
 export function exportTabularJSON(
   filenamePrefix: string,
-  datasetName: string,
-  records: unknown[]
+  datasetNameOrRecords: string | unknown[],
+  maybeRecords?: unknown[]
 ): string {
   const ts = getFormattedExportTimestamp();
   const filename = `${filenamePrefix}_${ts}.json`;
+  const datasetName =
+    typeof datasetNameOrRecords === 'string' ? datasetNameOrRecords : filenamePrefix;
+  const records = Array.isArray(datasetNameOrRecords)
+    ? datasetNameOrRecords
+    : Array.isArray(maybeRecords)
+    ? maybeRecords
+    : [];
+
   const payload = {
     museum: 'KalāKathā Digital Sanctuary',
     dataset: datasetName,
