@@ -162,6 +162,9 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
   const [originalStatementDraft, setOriginalStatementDraft] = useState<string>('');
   const [refinedStatementDraft, setRefinedStatementDraft] = useState<string | null>(null);
 
+  const [refineDescriptionError, setRefineDescriptionError] = useState<string>('');
+  const [refineStatementError, setRefineStatementError] = useState<string>('');
+
   // Section B: Image & Dual Upload
   const [imageUrl, setImageUrl] = useState<string | null>(() => initialDraft?.imageUrl || null);
   const [imageName, setImageName] = useState<string>(() =>
@@ -300,18 +303,22 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
   const handleRefineDescription = async () => {
     if (isRefiningDescription || isSubmissionsPaused) return;
     const raw = description.trim();
-    setOriginalDescriptionDraft(raw || 'No initial description provided.');
+    if (!raw) {
+      setRefineDescriptionError('Please enter some text in the description before refining.');
+      return;
+    }
+    setRefineDescriptionError('');
+    setOriginalDescriptionDraft(raw);
     setIsRefiningDescription(true);
 
     try {
       const refined = await refineTextWithAI(raw, 'description');
       setRefinedDescriptionDraft(refined.slice(0, 600));
-    } catch (err) {
+    } catch (err: unknown) {
       console.warn('Description refinement error:', err);
-      setRefinedDescriptionDraft(
-        raw
-          ? `${raw.charAt(0).toUpperCase() + raw.slice(1)}. Curated for the living lineage archive.`
-          : 'Artwork created within canonical tradition.'
+      setRefinedDescriptionDraft(null);
+      setRefineDescriptionError(
+        err instanceof Error ? err.message : 'Refinement service is currently unavailable. Please try again.'
       );
     } finally {
       setIsRefiningDescription(false);
@@ -321,18 +328,22 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
   const handleRefineStatement = async () => {
     if (isRefiningStatement || isSubmissionsPaused) return;
     const raw = statement.trim();
-    setOriginalStatementDraft(raw || 'No initial curatorial reflection provided.');
+    if (!raw) {
+      setRefineStatementError('Please enter some text in your curatorial reflection before refining.');
+      return;
+    }
+    setRefineStatementError('');
+    setOriginalStatementDraft(raw);
     setIsRefiningStatement(true);
 
     try {
       const refined = await refineTextWithAI(raw, 'reflection');
       setRefinedStatementDraft(refined.slice(0, 1200));
-    } catch (err) {
+    } catch (err: unknown) {
       console.warn('Statement refinement error:', err);
-      setRefinedStatementDraft(
-        raw
-          ? `${raw.charAt(0).toUpperCase() + raw.slice(1)}. Honoring ancestral lineages and sacred practice.`
-          : 'Inspired by sacred indigenous traditions.'
+      setRefinedStatementDraft(null);
+      setRefineStatementError(
+        err instanceof Error ? err.message : 'Refinement service is currently unavailable. Please try again.'
       );
     } finally {
       setIsRefiningStatement(false);
@@ -466,18 +477,18 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
         reflection: statement.trim(),
       });
 
-      // Check State 2: Spam or Inappropriate Content Alert (Blocking)
-      if (!verification.isAppropriate) {
+      // State 2: Blocking Gatekeeping - Inappropriate content OR Non-Folk-Art (memes, tests, worksheets, selfies)
+      if (!verification.isAppropriate || verification.detectedTradition === 'NOT_FOLK_ART') {
         setSpamAlertMessage(
           verification.flagReason ||
-            'This submission contains promotional, unverified, or inappropriate language that violates the Hall of Living Lineage curatorial standards. Please revise your artwork metadata, description, and reflection before resubmitting.'
+            'This upload does not meet canonical folk art standards (detected non-artwork, worksheet, meme, or ineligible media). Submission is locked.'
         );
         setVerifyModalState('spam_blocked');
         return;
       }
 
-      // Check State 3: Tradition Mismatch Warning (Non-Blocking Advisory)
-      if (!verification.traditionMatchesSelected && verification.detectedTradition !== 'UNKNOWN') {
+      // State 3: Tradition Mismatch Warning (Non-Blocking Advisory)
+      if (!verification.traditionMatchesSelected) {
         const detectedKey = verification.detectedTradition.toLowerCase() as TributeTraditionId;
         if (TRIBUTE_TRADITION_ORDER.includes(detectedKey) && detectedKey !== traditionId) {
           setDetectedTraditionId(detectedKey);
@@ -486,12 +497,16 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
         }
       }
 
-      // State 4: Clean Pass -> Bypasses modal seamlessly and proceeds with normal submission
+      // State 4: Clean Pass -> proceed with normal submission
       await executePublish(traditionId);
-    } catch (err) {
+    } catch (err: unknown) {
       console.error('Error during pre-submission curatorial verification:', err);
-      // Fail-open curatorial submission so user isn't stuck if Gemini API has network hiccups
-      await executePublish(traditionId);
+      setVerifyModalState('idle');
+      setPublishError(
+        err instanceof Error
+          ? err.message
+          : 'Curatorial verification encountered a network error. Please check your connection and try again.'
+      );
     }
   };
 
@@ -722,6 +737,22 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                   </div>
                 </div>
 
+                {refineDescriptionError && (
+                  <div className="mt-2 p-2.5 rounded-lg border border-rose-500/30 bg-rose-500/10 text-xs text-rose-500 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5">
+                      <AlertCircle size={13} className="shrink-0" />
+                      <span>{refineDescriptionError}</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setRefineDescriptionError('')}
+                      className="p-0.5 rounded hover:bg-rose-500/20 text-rose-500 cursor-pointer"
+                    >
+                      <X size={12} />
+                    </button>
+                  </div>
+                )}
+
                 {/* Description Suggestion Preview Box */}
                 {refinedDescriptionDraft !== null && (
                   <div
@@ -831,6 +862,22 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                     </button>
                   </div>
                 </div>
+
+                {refineStatementError && (
+                  <div className="mt-2 p-2.5 rounded-lg border border-rose-500/30 bg-rose-500/10 text-xs text-rose-500 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5">
+                      <AlertCircle size={13} className="shrink-0" />
+                      <span>{refineStatementError}</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setRefineStatementError('')}
+                      className="p-0.5 rounded hover:bg-rose-500/20 text-rose-500 cursor-pointer"
+                    >
+                      <X size={12} />
+                    </button>
+                  </div>
+                )}
 
                 {/* Curatorial Reflection Suggestion Preview Box */}
                 {refinedStatementDraft !== null && (
