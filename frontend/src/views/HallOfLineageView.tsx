@@ -1,6 +1,20 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowLeft, Plus, Sprout, ImageOff, MapPin, Edit3, Trash2, CheckCircle, User } from 'lucide-react';
+import {
+  ArrowLeft,
+  Plus,
+  Sprout,
+  ImageOff,
+  MapPin,
+  Edit3,
+  Trash2,
+  CheckCircle,
+  User,
+  Search,
+  X,
+  Sparkles,
+} from 'lucide-react';
 import { CommunityTribute } from '../types/communityTribute';
+import { searchGalleryWithAI } from '../services/curatorialAiService';
 import {
   TRIBUTE_TRADITION_LABELS,
   TRIBUTE_TRADITION_ORDER,
@@ -27,6 +41,36 @@ interface HallOfLineageViewProps {
 }
 
 type FilterKey = 'all' | 'my' | TributeTraditionId;
+
+const CURATORIAL_TRADITION_CORPUS: Record<TributeTraditionId, string> = {
+  warli:
+    'warli circular tarpa dance spiral circle triangle village homestead rice paste geru ochre maharashtra sahyadri tribal',
+  kalamkari:
+    'kalamkari indigo natural dye kalam pen srikalahasti machilipatnam myrobalan madder chay root kasimi cotton tree of life kalpavriksha lotus pond pushkarini',
+  phad:
+    'phad scroll narrative pabuji devnarayan bhopa bhopi shahpura bhilwara rajasthan heroic epic',
+  gond:
+    'gond pardhan bana digna patangarh dot dash signature pattern mahua bara deo jangarh nature',
+  madhubani:
+    'madhubani mithila kohbar aripan kachni bharni godna lotus fish bamboo nib bihar geometric',
+};
+
+const SEARCH_STOP_WORDS = new Set([
+  'a',
+  'an',
+  'the',
+  'in',
+  'on',
+  'of',
+  'with',
+  'and',
+  'or',
+  'for',
+  'to',
+  'by',
+  'from',
+  'at',
+]);
 
 /** Thumbnail with its own loading skeleton and error fallback. */
 const TributeThumb: React.FC<{ src: string; alt: string; isDark: boolean; motifCount: number }> = ({
@@ -90,6 +134,12 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
   const [filter, setFilter] = useState<FilterKey>('all');
   const [selected, setSelected] = useState<CommunityTribute | null>(null);
 
+  // Smart Search Bar state
+  const [searchInput, setSearchInput] = useState<string>('');
+  const [activeSearchQuery, setActiveSearchQuery] = useState<string>('');
+  const [isSearchingWithAI, setIsSearchingWithAI] = useState<boolean>(false);
+  const [semanticMatchedIds, setSemanticMatchedIds] = useState<string[] | null>(null);
+
   // Edit / Delete dialog state
   const [editingTribute, setEditingTribute] = useState<CommunityTribute | null>(null);
   const [deletingTribute, setDeletingTribute] = useState<CommunityTribute | null>(null);
@@ -123,14 +173,81 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
   );
 
   const visibleTributes = useMemo(() => {
+    let baseList: CommunityTribute[];
     if (filter === 'my') {
-      return tributes.filter((t) => isOwner(t));
+      baseList = tributes.filter((t) => isOwner(t));
+    } else if (filter === 'all') {
+      baseList = approvedTributes;
+    } else {
+      baseList = approvedTributes.filter((t) => t.traditionId === filter);
     }
-    if (filter === 'all') {
-      return approvedTributes;
+
+    const q = activeSearchQuery.trim().toLowerCase();
+    if (!q) return baseList;
+
+    // If Gemini semantic search returned ranked IDs, prioritize that ranking
+    if (semanticMatchedIds !== null) {
+      const idSet = new Set(semanticMatchedIds);
+      const matched = baseList.filter((t) => idSet.has(t.id));
+      const idRank = new Map(semanticMatchedIds.map((id, idx) => [id, idx]));
+      return matched.sort((a, b) => (idRank.get(a.id) ?? 999) - (idRank.get(b.id) ?? 999));
     }
-    return approvedTributes.filter((t) => t.traditionId === filter);
-  }, [tributes, approvedTributes, filter, activeExplorerId, activeUserName]);
+
+    const tokens = q
+      .replace(/[^\w\s#-]/g, ' ')
+      .split(/\s+/)
+      .filter((tok) => tok.length > 1 && !SEARCH_STOP_WORDS.has(tok));
+
+    const effectiveTokens = tokens.length > 0 ? tokens : [q];
+
+    return baseList.filter((t) => {
+      const tributeCorpus = [
+        t.title,
+        t.artistName,
+        t.artistRole || '',
+        t.traditionId,
+        TRIBUTE_TRADITION_LABELS[t.traditionId] || '',
+        t.description || '',
+        t.statement || '',
+        t.mediumUsed || '',
+        ...t.motifs.map((m) => m.title),
+        ...t.swatches.map((s) => `${s.label} ${s.hex}`),
+        CURATORIAL_TRADITION_CORPUS[t.traditionId] || '',
+      ]
+        .join(' ')
+        .toLowerCase();
+
+      return effectiveTokens.every((token) => tributeCorpus.includes(token));
+    });
+  }, [tributes, approvedTributes, filter, activeExplorerId, activeUserName, activeSearchQuery, semanticMatchedIds]);
+
+  const handleSearchSubmit = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    const cleanQuery = searchInput.trim();
+    setActiveSearchQuery(cleanQuery);
+
+    if (!cleanQuery) {
+      setSemanticMatchedIds(null);
+      return;
+    }
+
+    setIsSearchingWithAI(true);
+    try {
+      const results = await searchGalleryWithAI(cleanQuery, approvedTributes);
+      setSemanticMatchedIds(results.map((r) => r.id));
+    } catch (err) {
+      console.warn('Semantic search error, continuing with fallback:', err);
+      setSemanticMatchedIds(null);
+    } finally {
+      setIsSearchingWithAI(false);
+    }
+  };
+
+  const handleClearSearch = () => {
+    setSearchInput('');
+    setActiveSearchQuery('');
+    setSemanticMatchedIds(null);
+  };
 
   const filterOptions: { key: FilterKey; label: string; count: number; icon?: React.ReactNode }[] = [
     { key: 'all', label: 'All Traditions', count: approvedTributes.length },
@@ -235,49 +352,95 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
           </p>
         </header>
 
-        {/* Filter Bar with "MY ARTWORKS" Pill */}
-        <div
-          role="tablist"
-          aria-label="Filter tributes by tradition"
-          className="flex flex-wrap gap-2 border-b pb-4 border-current/10"
-        >
-          {filterOptions.map((opt) => {
-            const isActive = filter === opt.key;
-            return (
-              <button
-                key={opt.key}
-                role="tab"
-                aria-selected={isActive}
-                type="button"
-                onClick={() => setFilter(opt.key)}
-                className={`px-4 py-1.5 rounded-full border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer inline-flex items-center ${
-                  isActive
-                    ? isDark
-                      ? 'bg-[#EBB146] border-[#EBB146] text-[#0D0C0B]'
-                      : 'bg-[#B33925] border-[#B33925] text-[#FAF6EE]'
-                    : isDark
-                    ? 'bg-[#181614] border-[#2C2621] text-[#EDE5D8] hover:border-[#EBB146]/50'
-                    : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513] hover:border-[#B33925]/40'
+        {/* Smart Search Bar & Filter Pills Container */}
+        <div className="space-y-4">
+          {/* Community Gallery Smart Search Bar */}
+          <form onSubmit={handleSearchSubmit} className="flex items-center gap-2.5 w-full">
+            <div className="relative flex-grow">
+              <Search
+                size={16}
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 opacity-50 pointer-events-none"
+              />
+              <input
+                type="text"
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                placeholder="Curatorial search (e.g., 'indigo natural dye', 'circular tarpa dance')..."
+                aria-label="Curatorial search"
+                className={`w-full rounded-lg border pl-10 pr-10 py-2.5 text-sm outline-none transition-colors focus:ring-2 ${
+                  isDark
+                    ? 'bg-[#181614] border-[#2C2621] text-[#EDE5D8] placeholder:text-[#EDE5D8]/40 focus:border-[#EBB146] focus:ring-[#EBB146]/20'
+                    : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513] placeholder:text-[#181513]/40 focus:border-[#B33925] focus:ring-[#B33925]/15'
                 }`}
-              >
-                {opt.icon}
-                <span>{opt.label}</span>
-                <span
-                  className={`ml-1.5 px-1.5 py-0.2 rounded-full text-[10px] ${
+              />
+              {(searchInput || activeSearchQuery) && (
+                <button
+                  type="button"
+                  onClick={handleClearSearch}
+                  aria-label="Clear search"
+                  title="Clear search"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center text-current/60 hover:text-current hover:bg-current/10 transition-colors cursor-pointer"
+                >
+                  <X size={14} />
+                </button>
+              )}
+            </div>
+            <button
+              type="submit"
+              disabled={isSearchingWithAI}
+              className={`shrink-0 inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all shadow-sm cursor-pointer ${primaryBtn} ${
+                isSearchingWithAI ? 'opacity-80 cursor-wait' : ''
+              }`}
+            >
+              <Sparkles size={13} className={isSearchingWithAI ? 'animate-spin' : ''} />
+              <span>{isSearchingWithAI ? 'Curating...' : 'Search'}</span>
+            </button>
+          </form>
+
+          {/* Filter Bar with "MY ARTWORKS" Pill */}
+          <div
+            role="tablist"
+            aria-label="Filter tributes by tradition"
+            className="flex flex-wrap gap-2 border-b pb-4 border-current/10"
+          >
+            {filterOptions.map((opt) => {
+              const isActive = filter === opt.key;
+              return (
+                <button
+                  key={opt.key}
+                  role="tab"
+                  aria-selected={isActive}
+                  type="button"
+                  onClick={() => setFilter(opt.key)}
+                  className={`px-4 py-1.5 rounded-full border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer inline-flex items-center ${
                     isActive
                       ? isDark
-                        ? 'bg-black/20 text-[#0D0C0B]'
-                        : 'bg-white/25 text-[#FAF6EE]'
+                        ? 'bg-[#EBB146] border-[#EBB146] text-[#0D0C0B]'
+                        : 'bg-[#B33925] border-[#B33925] text-[#FAF6EE]'
                       : isDark
-                      ? 'bg-white/10 text-[#EDE5D8]/70'
-                      : 'bg-black/5 text-[#181513]/70'
+                      ? 'bg-[#181614] border-[#2C2621] text-[#EDE5D8] hover:border-[#EBB146]/50'
+                      : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513] hover:border-[#B33925]/40'
                   }`}
                 >
-                  {opt.count}
-                </span>
-              </button>
-            );
-          })}
+                  {opt.icon}
+                  <span>{opt.label}</span>
+                  <span
+                    className={`ml-1.5 px-1.5 py-0.2 rounded-full text-[10px] ${
+                      isActive
+                        ? isDark
+                          ? 'bg-black/20 text-[#0D0C0B]'
+                          : 'bg-white/25 text-[#FAF6EE]'
+                        : isDark
+                        ? 'bg-white/10 text-[#EDE5D8]/70'
+                        : 'bg-black/5 text-[#181513]/70'
+                    }`}
+                  >
+                    {opt.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* Card Grid, Loading Skeleton, or Empty State */}
@@ -323,18 +486,31 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
               <Sprout size={28} />
             </div>
             <p className="font-serif text-lg sm:text-xl max-w-md leading-relaxed">
-              {filter === 'my'
+              {activeSearchQuery
+                ? `No tributes matched "${activeSearchQuery}". Try another curatorial search term or clear the search filter.`
+                : filter === 'my'
                 ? "You haven't submitted any tributes yet. Exhibit your first artwork to continue the living lineage."
                 : 'No tributes recorded for this tradition yet. Be the first to continue the lineage.'}
             </p>
-            <button
-              onClick={onAddTribute}
-              type="button"
-              className={`mt-1 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${secondaryBtn}`}
-            >
-              <Plus size={14} />
-              <span>Add Your Tribute</span>
-            </button>
+            {activeSearchQuery ? (
+              <button
+                onClick={handleClearSearch}
+                type="button"
+                className={`mt-1 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${secondaryBtn}`}
+              >
+                <X size={14} />
+                <span>Clear Search</span>
+              </button>
+            ) : (
+              <button
+                onClick={onAddTribute}
+                type="button"
+                className={`mt-1 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${secondaryBtn}`}
+              >
+                <Plus size={14} />
+                <span>Add Your Tribute</span>
+              </button>
+            )}
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">

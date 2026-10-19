@@ -1,5 +1,19 @@
 import React, { useId, useRef, useState } from 'react';
-import { ArrowLeft, ImagePlus, Trash2, Plus, RefreshCw, MapPin, AlertCircle, Link as LinkIcon, Check } from 'lucide-react';
+import {
+  ArrowLeft,
+  ImagePlus,
+  Trash2,
+  Plus,
+  RefreshCw,
+  MapPin,
+  AlertCircle,
+  Link as LinkIcon,
+  Check,
+  Sparkles,
+  ShieldAlert,
+  AlertTriangle,
+  X,
+} from 'lucide-react';
 import { CustomSelect } from '../components/CustomSelect';
 import { CommunityTribute, TributeSwatch } from '../types/communityTribute';
 import {
@@ -12,6 +26,7 @@ import { compressImage } from '../utils/imageCompressor';
 import { saveCommunityTribute } from '../services/tributeService';
 import { UserProfile } from '../types';
 import { useSettings } from '../context/SettingsContext';
+import { refineTextWithAI, verifyTributeSubmission } from '../services/curatorialAiService';
 
 interface SubmitTributeViewProps {
   isDark: boolean;
@@ -27,10 +42,82 @@ interface DraftPin {
   y: number;
 }
 
+type VerifyModalState = 'idle' | 'evaluating' | 'spam_blocked' | 'tradition_mismatch';
+
 const HEX_PATTERN = /^#[0-9A-Fa-f]{6}$/;
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
 const clampPct = (n: number) => Math.min(100, Math.max(0, n));
+
+const TRADITION_SIGNATURES: Record<TributeTraditionId, string[]> = {
+  warli: [
+    'warli',
+    'tarpa',
+    'palghat',
+    'chauk',
+    'geru',
+    'rice paste',
+    'sahyadri',
+    'dahanu',
+    'concentric spiral',
+    'triangular',
+  ],
+  kalamkari: [
+    'kalamkari',
+    'srikalahasti',
+    'machilipatnam',
+    'kalam',
+    'kasimi',
+    'myrobalan',
+    'chay root',
+    'madder',
+    'indigo',
+    'kalpavriksha',
+    'pushkarini',
+  ],
+  phad: [
+    'phad',
+    'pabuji',
+    'devnarayan',
+    'bhopa',
+    'bhopi',
+    'shahpura',
+    'bhilwara',
+    'ravel',
+    'heroic scroll',
+    'kavad',
+  ],
+  gond: [
+    'gond',
+    'pardhan',
+    'bana',
+    'digna',
+    'patangarh',
+    'mahua',
+    'bara deo',
+    'jangarh',
+    'dot-and-dash',
+    'signature pattern',
+  ],
+  madhubani: [
+    'madhubani',
+    'mithila',
+    'kohbar',
+    'aripan',
+    'kachni',
+    'bharni',
+    'godna',
+    'tantrik',
+    'jitwarpur',
+    'bamboo nib',
+  ],
+};
+
+const SPAM_PATTERNS = [
+  /\b(spam|inappropriate|nsfw|xxx|scam|casino|crypto|viagra|buy now|click here|free money)\b/i,
+  /(.)\1{5,}/,
+  /\b(asdf|qwerty|test1234|lorem ipsum)\b/i,
+];
 
 export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
   isDark,
@@ -53,6 +140,15 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
   const [description, setDescription] = useState<string>('');
   const [statement, setStatement] = useState<string>('');
 
+  // AI Refinement States (Description & Curatorial Reflection)
+  const [isRefiningDescription, setIsRefiningDescription] = useState<boolean>(false);
+  const [originalDescriptionDraft, setOriginalDescriptionDraft] = useState<string>('');
+  const [refinedDescriptionDraft, setRefinedDescriptionDraft] = useState<string | null>(null);
+
+  const [isRefiningStatement, setIsRefiningStatement] = useState<boolean>(false);
+  const [originalStatementDraft, setOriginalStatementDraft] = useState<string>('');
+  const [refinedStatementDraft, setRefinedStatementDraft] = useState<string | null>(null);
+
   // Section B: Image & Dual Upload
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [imageName, setImageName] = useState<string>('');
@@ -73,10 +169,13 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
   const [swatchLabel, setSwatchLabel] = useState<string>('');
   const [swatchError, setSwatchError] = useState<string>('');
 
-  // Section E: Validation & Publishing
+  // Section E: Validation, Pre-Submission Verification Modal & Publishing
   const [attempted, setAttempted] = useState<boolean>(false);
   const [isPublishing, setIsPublishing] = useState<boolean>(false);
   const [publishError, setPublishError] = useState<string>('');
+  const [verifyModalState, setVerifyModalState] = useState<VerifyModalState>('idle');
+  const [spamAlertMessage, setSpamAlertMessage] = useState<string>('');
+  const [detectedTraditionId, setDetectedTraditionId] = useState<TributeTraditionId | null>(null);
 
   const loadFile = async (file: File | undefined | null) => {
     if (!file) return;
@@ -173,6 +272,49 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
     (k) => TRIBUTE_TRADITION_LABELS[k] === traditionLabel
   );
 
+  // Curatorial AI Refinement Handlers
+  const handleRefineDescription = async () => {
+    if (isRefiningDescription || isSubmissionsPaused) return;
+    const raw = description.trim();
+    setOriginalDescriptionDraft(raw || 'No initial description provided.');
+    setIsRefiningDescription(true);
+
+    try {
+      const refined = await refineTextWithAI(raw, 'description');
+      setRefinedDescriptionDraft(refined.slice(0, 600));
+    } catch (err) {
+      console.warn('Description refinement error:', err);
+      setRefinedDescriptionDraft(
+        raw
+          ? `${raw.charAt(0).toUpperCase() + raw.slice(1)}. Curated for the living lineage archive.`
+          : 'Artwork created within canonical tradition.'
+      );
+    } finally {
+      setIsRefiningDescription(false);
+    }
+  };
+
+  const handleRefineStatement = async () => {
+    if (isRefiningStatement || isSubmissionsPaused) return;
+    const raw = statement.trim();
+    setOriginalStatementDraft(raw || 'No initial curatorial reflection provided.');
+    setIsRefiningStatement(true);
+
+    try {
+      const refined = await refineTextWithAI(raw, 'reflection');
+      setRefinedStatementDraft(refined.slice(0, 1200));
+    } catch (err) {
+      console.warn('Statement refinement error:', err);
+      setRefinedStatementDraft(
+        raw
+          ? `${raw.charAt(0).toUpperCase() + raw.slice(1)}. Honoring ancestral lineages and sacred practice.`
+          : 'Inspired by sacred indigenous traditions.'
+      );
+    } finally {
+      setIsRefiningStatement(false);
+    }
+  };
+
   // Validation
   const errors = {
     tradition: !traditionId ? 'Choose a tradition.' : '',
@@ -186,13 +328,11 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
   };
   const errorList = Object.values(errors).filter(Boolean);
 
-  const handlePublish = async () => {
-    setAttempted(true);
-    setPublishError('');
-    if (isSubmissionsPaused || errorList.length > 0 || !traditionId || !imageUrl || isPublishing) return;
+  const executePublish = async (finalTraditionId: TributeTraditionId) => {
+    if (isSubmissionsPaused || !imageUrl || isPublishing) return;
 
     const tributeInput: Omit<CommunityTribute, 'id' | 'createdAt'> = {
-      traditionId,
+      traditionId: finalTraditionId,
       artistName: artistName.trim(),
       authorId,
       status: autoApprove ? 'approved' : 'pending',
@@ -205,6 +345,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
       swatches,
     };
 
+    setVerifyModalState('idle');
     setIsPublishing(true);
     try {
       const createdAt = new Date().toISOString();
@@ -219,6 +360,54 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
       setPublishError('Unable to publish your tribute right now. Please check your connection and try again.');
     } finally {
       setIsPublishing(false);
+    }
+  };
+
+  const handlePublish = async () => {
+    setAttempted(true);
+    setPublishError('');
+    if (isSubmissionsPaused || errorList.length > 0 || !traditionId || !imageUrl || isPublishing) return;
+
+    // Open Pre-Submission Verification Modal in State 1 (Evaluating)
+    setVerifyModalState('evaluating');
+    setSpamAlertMessage('');
+    setDetectedTraditionId(null);
+
+    try {
+      const verification = await verifyTributeSubmission({
+        imageFile: imageUrl,
+        title: title.trim(),
+        tradition: traditionLabel || traditionId,
+        description: description.trim(),
+        reflection: statement.trim(),
+      });
+
+      // Check State 2: Spam or Inappropriate Content Alert (Blocking)
+      if (!verification.isAppropriate) {
+        setSpamAlertMessage(
+          verification.flagReason ||
+            'This submission contains promotional, unverified, or inappropriate language that violates the Hall of Living Lineage curatorial standards. Please revise your artwork metadata, description, and reflection before resubmitting.'
+        );
+        setVerifyModalState('spam_blocked');
+        return;
+      }
+
+      // Check State 3: Tradition Mismatch Warning (Non-Blocking Advisory)
+      if (!verification.traditionMatchesSelected && verification.detectedTradition !== 'UNKNOWN') {
+        const detectedKey = verification.detectedTradition.toLowerCase() as TributeTraditionId;
+        if (TRIBUTE_TRADITION_ORDER.includes(detectedKey) && detectedKey !== traditionId) {
+          setDetectedTraditionId(detectedKey);
+          setVerifyModalState('tradition_mismatch');
+          return;
+        }
+      }
+
+      // State 4: Clean Pass -> Bypasses modal seamlessly and proceeds with normal submission
+      await executePublish(traditionId);
+    } catch (err) {
+      console.error('Error during pre-submission curatorial verification:', err);
+      // Fail-open curatorial submission so user isn't stuck if Gemini API has network hiccups
+      await executePublish(traditionId);
     }
   };
 
@@ -398,7 +587,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                 {attempted && errors.medium && <p className={fieldError}>{errors.medium}</p>}
               </div>
 
-              {/* Description with dynamic character counter (600 limit) */}
+              {/* Description with dynamic character counter (600 limit) & Refine with AI */}
               <div className="sm:col-span-2">
                 <label htmlFor={`${formId}-description`} className={fieldLabel}>
                   Description
@@ -418,19 +607,97 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                     attempted && errors.description ? invalidBorder : ''
                   }`}
                 />
-                <div className="flex items-start justify-between gap-2">
-                  {attempted && errors.description ? (
-                    <p className={fieldError}>{errors.description}</p>
-                  ) : (
-                    <span />
-                  )}
-                  <span className={`text-[11px] mt-1 transition-colors ${getCounterStyle(description.length, 600)}`}>
-                    {description.length} / 600
-                  </span>
+                <div className="flex flex-wrap items-center justify-between gap-2 mt-2">
+                  <div>
+                    {attempted && errors.description && (
+                      <p className={fieldError}>{errors.description}</p>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-3 ml-auto">
+                    <span className={`text-[11px] font-mono transition-colors ${getCounterStyle(description.length, 600)}`}>
+                      {description.length} / 600
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleRefineDescription}
+                      disabled={isRefiningDescription || isSubmissionsPaused}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-[11px] font-semibold uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-50 ${secondaryBtn}`}
+                    >
+                      {isRefiningDescription ? (
+                        <>
+                          <RefreshCw size={12} className="animate-spin" />
+                          <span>Refining...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Sparkles size={12} />
+                          <span>Refine with AI</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
                 </div>
+
+                {/* Description Suggestion Preview Box */}
+                {refinedDescriptionDraft !== null && (
+                  <div
+                    className={`mt-3 rounded-xl border p-4 space-y-4 transition-all ${
+                      isDark ? 'bg-[#141210] border-[#2C2621]' : 'bg-[#F4EFE5] border-[#E2DACD]'
+                    }`}
+                  >
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      <div
+                        className={`rounded-lg border p-3.5 space-y-1.5 ${
+                          isDark ? 'bg-[#181614] border-[#2C2621]' : 'bg-[#FAF6EE] border-[#E0D7C7]'
+                        }`}
+                      >
+                        <span className="block text-[10px] font-mono uppercase tracking-wider font-semibold opacity-65">
+                          Original Draft
+                        </span>
+                        <p className="text-xs leading-relaxed whitespace-pre-wrap text-current/80">
+                          {originalDescriptionDraft}
+                        </p>
+                      </div>
+                      <div
+                        className={`rounded-lg border p-3.5 space-y-1.5 ${
+                          isDark
+                            ? 'bg-[#181614] border-[#EBB146]/40'
+                            : 'bg-[#FAF6EE] border-[#B33925]/35'
+                        }`}
+                      >
+                        <span className={`block text-[10px] font-mono uppercase tracking-wider font-semibold ${labelText}`}>
+                          Refined Draft
+                        </span>
+                        <p className="text-xs leading-relaxed whitespace-pre-wrap">
+                          {refinedDescriptionDraft}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2 border-t border-current/10">
+                      <button
+                        type="button"
+                        onClick={() => setRefinedDescriptionDraft(null)}
+                        className={`px-3.5 py-1.5 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${secondaryBtn}`}
+                      >
+                        Keep Original
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setDescription(refinedDescriptionDraft.slice(0, 600));
+                          setRefinedDescriptionDraft(null);
+                        }}
+                        className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all shadow-sm cursor-pointer ${primaryBtn}`}
+                      >
+                        <Check size={13} />
+                        <span>Accept Changes</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
 
-              {/* Curatorial Reflection with dynamic character counter (1200 limit) */}
+              {/* Curatorial Reflection with dynamic character counter (1200 limit) & Refine with AI */}
               <div className="sm:col-span-2">
                 <label htmlFor={`${formId}-statement`} className={fieldLabel}>
                   Curatorial Reflection
@@ -450,16 +717,94 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                     attempted && errors.statement ? invalidBorder : ''
                   }`}
                 />
-                <div className="flex items-start justify-between gap-2">
-                  {attempted && errors.statement ? (
-                    <p className={fieldError}>{errors.statement}</p>
-                  ) : (
-                    <span />
-                  )}
-                  <span className={`text-[11px] mt-1 transition-colors ${getCounterStyle(statement.length, 1200)}`}>
-                    {statement.length} / 1200
-                  </span>
+                <div className="flex flex-wrap items-center justify-between gap-2 mt-2">
+                  <div>
+                    {attempted && errors.statement && (
+                      <p className={fieldError}>{errors.statement}</p>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-3 ml-auto">
+                    <span className={`text-[11px] font-mono transition-colors ${getCounterStyle(statement.length, 1200)}`}>
+                      {statement.length} / 1200
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleRefineStatement}
+                      disabled={isRefiningStatement || isSubmissionsPaused}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-[11px] font-semibold uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-50 ${secondaryBtn}`}
+                    >
+                      {isRefiningStatement ? (
+                        <>
+                          <RefreshCw size={12} className="animate-spin" />
+                          <span>Refining...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Sparkles size={12} />
+                          <span>Refine with AI</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
                 </div>
+
+                {/* Curatorial Reflection Suggestion Preview Box */}
+                {refinedStatementDraft !== null && (
+                  <div
+                    className={`mt-3 rounded-xl border p-4 space-y-4 transition-all ${
+                      isDark ? 'bg-[#141210] border-[#2C2621]' : 'bg-[#F4EFE5] border-[#E2DACD]'
+                    }`}
+                  >
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      <div
+                        className={`rounded-lg border p-3.5 space-y-1.5 ${
+                          isDark ? 'bg-[#181614] border-[#2C2621]' : 'bg-[#FAF6EE] border-[#E0D7C7]'
+                        }`}
+                      >
+                        <span className="block text-[10px] font-mono uppercase tracking-wider font-semibold opacity-65">
+                          Original Draft
+                        </span>
+                        <p className="text-xs leading-relaxed whitespace-pre-wrap text-current/80">
+                          {originalStatementDraft}
+                        </p>
+                      </div>
+                      <div
+                        className={`rounded-lg border p-3.5 space-y-1.5 ${
+                          isDark
+                            ? 'bg-[#181614] border-[#EBB146]/40'
+                            : 'bg-[#FAF6EE] border-[#B33925]/35'
+                        }`}
+                      >
+                        <span className={`block text-[10px] font-mono uppercase tracking-wider font-semibold ${labelText}`}>
+                          Refined Draft
+                        </span>
+                        <p className="text-xs leading-relaxed whitespace-pre-wrap">
+                          {refinedStatementDraft}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2 border-t border-current/10">
+                      <button
+                        type="button"
+                        onClick={() => setRefinedStatementDraft(null)}
+                        className={`px-3.5 py-1.5 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${secondaryBtn}`}
+                      >
+                        Keep Original
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setStatement(refinedStatementDraft.slice(0, 1200));
+                          setRefinedStatementDraft(null);
+                        }}
+                        className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all shadow-sm cursor-pointer ${primaryBtn}`}
+                      >
+                        <Check size={13} />
+                        <span>Accept Changes</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </section>
@@ -825,7 +1170,13 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
               </button>
               <button
                 type="submit"
-                disabled={isPublishing || isCompressing || isVerifyingUrl || isSubmissionsPaused}
+                disabled={
+                  isPublishing ||
+                  isCompressing ||
+                  isVerifyingUrl ||
+                  isSubmissionsPaused ||
+                  verifyModalState === 'evaluating'
+                }
                 className={`inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg text-xs font-bold uppercase tracking-wider transition-all shadow-md ${
                   isSubmissionsPaused
                     ? 'opacity-40 cursor-not-allowed bg-current/20'
@@ -838,13 +1189,186 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                     ? 'Submissions Locked'
                     : isPublishing
                     ? 'Publishing Tribute…'
-                    : 'Publish Tribute to Gallery'}
+                    : 'Submit Tribute'}
                 </span>
               </button>
             </div>
           </section>
         </form>
       </div>
+
+      {/* Pre-Submission Verification Modal (Intercepting "Submit Tribute") */}
+      {verifyModalState !== 'idle' && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={`${formId}-verify-modal-title`}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-in fade-in duration-200"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className={`w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border p-6 sm:p-7 shadow-2xl space-y-5 ${
+              isDark
+                ? 'bg-[#181614] border-[#2C2621] text-[#EDE5D8]'
+                : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513]'
+            }`}
+          >
+            {/* State 1: Evaluating */}
+            {verifyModalState === 'evaluating' && (
+              <div className="py-6 flex flex-col items-center justify-center text-center space-y-4">
+                <div
+                  className={`w-14 h-14 rounded-full flex items-center justify-center border ${
+                    isDark
+                      ? 'bg-[#EBB146]/10 border-[#EBB146]/30 text-[#EBB146]'
+                      : 'bg-[#B33925]/10 border-[#B33925]/25 text-[#B33925]'
+                  }`}
+                >
+                  <RefreshCw size={24} className="animate-spin" />
+                </div>
+                <div className="space-y-1.5">
+                  <span className={`text-[10px] font-mono uppercase tracking-widest font-bold block ${labelText}`}>
+                    Curatorial Pre-Flight Check
+                  </span>
+                  <h3 id={`${formId}-verify-modal-title`} className="font-serif text-xl sm:text-2xl font-normal">
+                    Reviewing tribute against archive standards...
+                  </h3>
+                  <p className="text-xs text-current/65 max-w-sm mx-auto leading-relaxed">
+                    Verifying metadata, motif documentation, and tradition alignment before archival publication.
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {/* State 2: Spam or Inappropriate Content Alert (Blocking) */}
+            {verifyModalState === 'spam_blocked' && (
+              <div className="space-y-5">
+                <div className="flex items-start justify-between gap-3 border-b border-current/10 pb-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full flex items-center justify-center bg-rose-500/15 text-rose-500 border border-rose-500/30 shrink-0">
+                      <ShieldAlert size={20} />
+                    </div>
+                    <div>
+                      <span className="text-[10px] font-mono uppercase tracking-widest font-bold block text-rose-500">
+                        Submission Blocked · Archive Policy
+                      </span>
+                      <h3 id={`${formId}-verify-modal-title`} className="font-serif text-xl font-normal mt-0.5">
+                        Unable to Accept Tribute Submission
+                      </h3>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setVerifyModalState('idle')}
+                    aria-label="Close modal"
+                    className="p-1.5 rounded-lg text-current/60 hover:text-current hover:bg-current/10 transition-colors cursor-pointer"
+                  >
+                    <X size={18} />
+                  </button>
+                </div>
+
+                <div
+                  role="alert"
+                  className="p-4 rounded-xl border border-rose-500/40 bg-rose-500/10 text-xs sm:text-sm leading-relaxed space-y-2"
+                >
+                  <p className="font-semibold text-rose-500">
+                    Why this content cannot be submitted:
+                  </p>
+                  <p className="text-current/90">{spamAlertMessage}</p>
+                </div>
+
+                <div className="flex items-center justify-end pt-2 border-t border-current/10">
+                  <button
+                    type="button"
+                    onClick={() => setVerifyModalState('idle')}
+                    className={`inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all shadow-sm cursor-pointer ${primaryBtn}`}
+                  >
+                    <span>Return to Form &amp; Edit</span>
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* State 3: Tradition Mismatch Warning (Non-Blocking Advisory) */}
+            {verifyModalState === 'tradition_mismatch' && detectedTraditionId && traditionId && (
+              <div className="space-y-5">
+                <div className="flex items-start justify-between gap-3 border-b border-current/10 pb-4">
+                  <div className="flex items-center gap-3">
+                    <div
+                      className={`w-10 h-10 rounded-full flex items-center justify-center border shrink-0 ${
+                        isDark
+                          ? 'bg-[#EBB146]/15 border-[#EBB146]/40 text-[#EBB146]'
+                          : 'bg-[#B33925]/10 border-[#B33925]/30 text-[#B33925]'
+                      }`}
+                    >
+                      <AlertTriangle size={20} />
+                    </div>
+                    <div>
+                      <span className={`text-[10px] font-mono uppercase tracking-widest font-bold block ${labelText}`}>
+                        Curatorial Pre-Flight Advisory
+                      </span>
+                      <h3 id={`${formId}-verify-modal-title`} className="font-serif text-xl font-normal mt-0.5">
+                        Tradition Alignment Check
+                      </h3>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setVerifyModalState('idle')}
+                    aria-label="Close modal"
+                    className="p-1.5 rounded-lg text-current/60 hover:text-current hover:bg-current/10 transition-colors cursor-pointer"
+                  >
+                    <X size={18} />
+                  </button>
+                </div>
+
+                <div
+                  role="region"
+                  aria-label="Curatorial Advisory"
+                  className={`p-4 rounded-xl border text-xs sm:text-sm leading-relaxed ${
+                    isDark
+                      ? 'bg-[#141210] border-[#EBB146]/40 text-[#EDE5D8]'
+                      : 'bg-[#F4EFE5] border-[#B33925]/35 text-[#181513]'
+                  }`}
+                >
+                  <p>
+                    Curatorial Advisory: This artwork&apos;s visual elements strongly resemble{' '}
+                    <span className="font-semibold">
+                      {TRIBUTE_TRADITION_LABELS[detectedTraditionId]}
+                    </span>
+                    . Did you intend to select{' '}
+                    <span className="font-semibold">
+                      {TRIBUTE_TRADITION_LABELS[detectedTraditionId]}
+                    </span>
+                    ?
+                  </p>
+                </div>
+
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-end gap-2.5 pt-2 border-t border-current/10">
+                  <button
+                    type="button"
+                    onClick={() => executePublish(traditionId)}
+                    className={`inline-flex items-center justify-center px-4 py-2.5 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${secondaryBtn}`}
+                  >
+                    <span>Submit as {TRIBUTE_TRADITION_LABELS[traditionId]}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const nextLabel = TRIBUTE_TRADITION_LABELS[detectedTraditionId];
+                      setTraditionLabel(nextLabel);
+                      executePublish(detectedTraditionId);
+                    }}
+                    className={`inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all shadow-sm cursor-pointer ${primaryBtn}`}
+                  >
+                    <Check size={14} />
+                    <span>Update Tradition to {TRIBUTE_TRADITION_LABELS[detectedTraditionId]}</span>
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 };
