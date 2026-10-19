@@ -12,13 +12,15 @@ import { LandingCoverView } from './views/LandingCoverView';
 import { LoginView } from './views/LoginView';
 import { AdminDashboardView } from './views/AdminDashboardView';
 import { AccountDrawer } from './components/AccountDrawer';
-import { FeedbackModal } from './components/FeedbackModal';
+import { FeedbackModal, FeedbackDraft } from './components/FeedbackModal';
 import { AdminPasscodeModal } from './components/AdminPasscodeModal';
+import { KalaKathaAiWidget } from './components/KalaKathaAiWidget';
 import { HallOfLineageView } from './views/HallOfLineageView';
 import { SubmitTributeView } from './views/SubmitTributeView';
 import { TRADITIONS } from './data/traditionsData';
 import { MOCK_TRIBUTES } from './data/mockTributes';
-import { fetchCommunityTributes } from './services/tributeService';
+import { fetchCommunityTributes, fetchUserLineageDrafts, deleteCommunityTribute } from './services/tributeService';
+import { fetchUserFeedbackDrafts, saveUserFeedbackDraft, deleteUserFeedbackDraft } from './services/feedbackService';
 import { TraditionKey, UserProfile } from './types';
 import { CommunityTribute } from './types/communityTribute';
 import { Analytics } from '@vercel/analytics/react';
@@ -38,6 +40,47 @@ export default function App() {
   // Hall of Living Lineage: community tributes synced from Firestore + baseline exhibits
   const [tributes, setTributes] = useState<CommunityTribute[]>(MOCK_TRIBUTES);
   const [isTributesLoading, setIsTributesLoading] = useState<boolean>(true);
+  const [editingDraftTribute, setEditingDraftTribute] = useState<CommunityTribute | null>(null);
+
+  // User Feedback Drafts State (synced with Firestore and cached locally)
+  const [feedbackDrafts, setFeedbackDrafts] = useState<FeedbackDraft[]>(() => {
+    try {
+      const raw = localStorage.getItem('kalakatha_feedback_drafts');
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [activeFeedbackDraft, setActiveFeedbackDraft] = useState<FeedbackDraft | null>(null);
+
+  // Sync feedback drafts from Firestore for the current user session
+  useEffect(() => {
+    let active = true;
+    fetchUserFeedbackDrafts(currentUser?.explorerId).then((drafts) => {
+      if (active) setFeedbackDrafts(drafts);
+    });
+    return () => {
+      active = false;
+    };
+  }, [currentUser?.explorerId]);
+
+  // Sync user lineage drafts from Firestore and merge into tributes list for "My Submissions"
+  useEffect(() => {
+    if (!currentUser?.explorerId) return;
+    let active = true;
+    fetchUserLineageDrafts(currentUser.explorerId).then((userDrafts) => {
+      if (active && userDrafts.length > 0) {
+        setTributes((prev) => {
+          const draftIds = new Set(userDrafts.map((d) => d.id));
+          const filtered = prev.filter((t) => !draftIds.has(t.id));
+          return [...userDrafts, ...filtered];
+        });
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [currentUser?.explorerId]);
 
   // Admin Telemetry Portal State
   const [isAdminAuthenticated, setIsAdminAuthenticated] = useState<boolean>(() => {
@@ -392,8 +435,22 @@ export default function App() {
           handleNavigate('/');
         }}
         onOpenFeedback={() => {
+          setActiveFeedbackDraft(null);
           setIsAccountOpen(false);
           setIsFeedbackOpen(true);
+        }}
+        feedbackDrafts={feedbackDrafts}
+        onResumeFeedbackDraft={(draft) => {
+          setActiveFeedbackDraft(draft);
+          setIsAccountOpen(false);
+          setIsFeedbackOpen(true);
+        }}
+        onDiscardFeedbackDraft={(id) => {
+          setFeedbackDrafts((prev) => prev.filter((d) => d.id !== id));
+          if (activeFeedbackDraft?.id === id) {
+            setActiveFeedbackDraft(null);
+          }
+          deleteUserFeedbackDraft(currentUser?.explorerId, id);
         }}
       />
 
@@ -401,8 +458,29 @@ export default function App() {
         <FeedbackModal
           isDark={isDark}
           currentUser={currentUser}
-          onClose={() => setIsFeedbackOpen(false)}
+          initialDraft={activeFeedbackDraft}
+          onClose={() => {
+            setIsFeedbackOpen(false);
+            setActiveFeedbackDraft(null);
+          }}
+          onSaveDraft={(draft) => {
+            setFeedbackDrafts((prev) => {
+              const exists = prev.some((d) => d.id === draft.id);
+              if (exists) {
+                return prev.map((d) => (d.id === draft.id ? draft : d));
+              }
+              return [draft, ...prev];
+            });
+            setActiveFeedbackDraft(draft);
+            saveUserFeedbackDraft(currentUser?.explorerId || 'anonymous', draft);
+          }}
           onSuccess={() => {
+            if (activeFeedbackDraft) {
+              const discardId = activeFeedbackDraft.id;
+              setFeedbackDrafts((prev) => prev.filter((d) => d.id !== discardId));
+              setActiveFeedbackDraft(null);
+              deleteUserFeedbackDraft(currentUser?.explorerId, discardId);
+            }
             setCurrentUser((prev) => (prev ? { ...prev, feedbackSubmitted: true } : prev));
           }}
         />
@@ -427,9 +505,30 @@ export default function App() {
           <SubmitTributeView
             isDark={isDark}
             currentUser={currentUser}
-            onCancel={() => handleNavigate('/lineage')}
+            initialDraft={editingDraftTribute}
+            onCancel={() => {
+              setEditingDraftTribute(null);
+              handleNavigate('/lineage');
+            }}
+            onSaveDraft={(draftTribute) => {
+              setTributes((prev) => {
+                const exists = prev.some((t) => t.id === draftTribute.id);
+                if (exists) {
+                  return prev.map((t) => (t.id === draftTribute.id ? draftTribute : t));
+                }
+                return [draftTribute, ...prev];
+              });
+              setEditingDraftTribute(draftTribute);
+            }}
             onPublish={(tribute) => {
-              setTributes((prev) => [tribute, ...prev]);
+              setTributes((prev) => {
+                const exists = prev.some((t) => t.id === tribute.id);
+                if (exists) {
+                  return prev.map((t) => (t.id === tribute.id ? tribute : t));
+                }
+                return [tribute, ...prev];
+              });
+              setEditingDraftTribute(null);
               handleNavigate('/lineage');
             }}
           />
@@ -440,12 +539,23 @@ export default function App() {
             isDark={isDark}
             currentUser={currentUser}
             onNavigateHome={() => handleNavigate('/')}
-            onAddTribute={() => handleNavigate('/lineage/submit')}
+            onAddTribute={() => {
+              setEditingDraftTribute(null);
+              handleNavigate('/lineage/submit');
+            }}
+            onEditDraft={(draftTribute) => {
+              setEditingDraftTribute(draftTribute);
+              handleNavigate('/lineage/submit');
+            }}
             onUpdateTribute={(updated) => {
               setTributes((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
             }}
             onDeleteTribute={(id) => {
               setTributes((prev) => prev.filter((t) => t.id !== id));
+              if (editingDraftTribute?.id === id) {
+                setEditingDraftTribute(null);
+              }
+              deleteCommunityTribute(id, currentUser?.explorerId);
             }}
           />
         ) : activeTradition ? (
@@ -470,6 +580,9 @@ export default function App() {
           />
         )}
       </main>
+
+      {/* KalāKathā AI Curatorial Assistant Widget */}
+      <KalaKathaAiWidget isDark={isDark} onNavigate={handleNavigate} userId={currentUser?.explorerId || null} />
 
       {/* Footer with official logo lockup and archival links */}
       <Footer isDark={isDark} onNavigate={handleNavigate} />

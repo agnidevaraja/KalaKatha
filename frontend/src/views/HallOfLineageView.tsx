@@ -36,6 +36,7 @@ interface HallOfLineageViewProps {
   currentUser?: UserProfile | null;
   onNavigateHome: () => void;
   onAddTribute: () => void;
+  onEditDraft?: (draft: CommunityTribute) => void;
   onUpdateTribute?: (updated: CommunityTribute) => void;
   onDeleteTribute?: (id: string) => void;
 }
@@ -79,7 +80,7 @@ const TributeThumb: React.FC<{ src: string; alt: string; isDark: boolean; motifC
   isDark,
   motifCount,
 }) => {
-  const [status, setStatus] = useState<'loading' | 'loaded' | 'error'>('loading');
+  const [status, setStatus] = useState<'loading' | 'loaded' | 'error'>(src ? 'loading' : 'error');
 
   return (
     <div
@@ -128,6 +129,7 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
   currentUser,
   onNavigateHome,
   onAddTribute,
+  onEditDraft,
   onUpdateTribute,
   onDeleteTribute,
 }) => {
@@ -251,13 +253,23 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
 
   const filterOptions: { key: FilterKey; label: string; count: number; icon?: React.ReactNode }[] = [
     { key: 'all', label: 'All Traditions', count: approvedTributes.length },
-    { key: 'my', label: 'My Artworks', count: myTributesCount, icon: <User size={12} className="inline mr-1" /> },
+    { key: 'my', label: 'My Submissions', count: myTributesCount, icon: <User size={12} className="inline mr-1" /> },
     ...TRIBUTE_TRADITION_ORDER.map((key) => ({
       key: key as FilterKey,
       label: TRIBUTE_TRADITION_LABELS[key],
       count: approvedTributes.filter((t) => t.traditionId === key).length,
     })),
   ];
+
+  const publishedAndStagedTributes = useMemo(
+    () => visibleTributes.filter((t) => t.status !== 'draft'),
+    [visibleTributes]
+  );
+
+  const archivedDraftTributes = useMemo(
+    () => visibleTributes.filter((t) => t.status === 'draft'),
+    [visibleTributes]
+  );
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -270,7 +282,9 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
     if (!deletingTribute) return;
     setIsDeleting(true);
     try {
-      await deleteCommunityTribute(deletingTribute.id);
+      if (!deletingTribute.id.startsWith('draft-')) {
+        await deleteCommunityTribute(deletingTribute.id);
+      }
       if (onDeleteTribute) {
         onDeleteTribute(deletingTribute.id);
       }
@@ -278,7 +292,13 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
       setDeletingTribute(null);
     } catch (err) {
       console.error('Failed to delete tribute:', err);
-      showToast('Could not delete artwork. Please try again.');
+      if (deletingTribute.status === 'draft' && onDeleteTribute) {
+        onDeleteTribute(deletingTribute.id);
+        showToast(`Draft "${deletingTribute.title}" was deleted.`);
+        setDeletingTribute(null);
+      } else {
+        showToast('Could not delete artwork. Please try again.');
+      }
     } finally {
       setIsDeleting(false);
     }
@@ -292,6 +312,175 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
   const secondaryBtn = isDark
     ? 'border-[#EBB146]/50 text-[#EBB146] hover:bg-[#EBB146]/10'
     : 'border-[#B33925]/50 text-[#B33925] hover:bg-[#B33925]/10';
+
+  const renderTributeCard = (t: CommunityTribute) => {
+    const owned = isOwner(t);
+    const isDraft = t.status === 'draft';
+
+    return (
+      <div
+        key={t.id}
+        onClick={() => {
+          if (isDraft && onEditDraft) {
+            onEditDraft(t);
+          } else {
+            setSelected(t);
+          }
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            if (isDraft && onEditDraft) {
+              onEditDraft(t);
+            } else {
+              setSelected(t);
+            }
+          }
+        }}
+        role="button"
+        tabIndex={0}
+        aria-label={isDraft ? `Edit draft ${t.title}` : `Open dossier for ${t.title}`}
+        className={`rounded-2xl border overflow-hidden p-4 cursor-pointer group transition-all duration-300 hover:-translate-y-1 shadow-sm flex flex-col gap-4 relative ${
+          isDark
+            ? 'bg-[#181614] border-[#2C2621] hover:border-[#EBB146]/50 hover:bg-[#1E1B18]'
+            : 'bg-[#FAF6EE] border-[#E0D7C7] hover:border-[#B33925]/40 hover:bg-[#FDFBF7]'
+        }`}
+      >
+        <TributeThumb
+          src={t.imageUrl}
+          alt={t.title}
+          isDark={isDark}
+          motifCount={t.motifs.length}
+        />
+
+        <div className="space-y-2.5 flex-grow flex flex-col">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <span
+                className={`px-2 py-0.5 rounded text-[10px] font-mono font-semibold uppercase tracking-wider ${
+                  isDark
+                    ? 'bg-[#EBB146]/15 text-[#EBB146] border border-[#EBB146]/30'
+                    : 'bg-[#B33925]/10 text-[#B33925] border border-[#B33925]/25'
+                }`}
+              >
+                {TRIBUTE_TRADITION_LABELS[t.traditionId]}
+              </span>
+              {isDraft && (
+                <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider bg-stone-500/15 text-stone-600 dark:text-stone-300 border border-stone-500/35">
+                  DRAFT
+                </span>
+              )}
+              {t.status === 'pending' && (
+                <span className="px-2 py-0.5 rounded text-[10px] font-mono font-semibold uppercase tracking-wider bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+                  Under Review
+                </span>
+              )}
+            </div>
+            <span className="text-[11px] text-current/60">{formatTributeDate(t.createdAt)}</span>
+          </div>
+
+          <h3 className="font-serif text-xl font-normal leading-snug break-words">{t.title}</h3>
+
+          {t.description && (
+            <div className="space-y-0.5 pt-0.5">
+              <span className="text-[10px] uppercase tracking-wider font-semibold opacity-65 block">
+                Description
+              </span>
+              <p className="text-xs text-current/80 leading-relaxed line-clamp-2">
+                {t.description}
+              </p>
+            </div>
+          )}
+
+          {t.statement && (
+            <div className="space-y-0.5 pt-0.5">
+              <span className="text-[10px] uppercase tracking-wider font-semibold opacity-65 block">
+                Curatorial Reflection
+              </span>
+              <p className="text-xs text-current/70 italic leading-relaxed line-clamp-2">
+                {t.statement}
+              </p>
+            </div>
+          )}
+
+          {/* Artist & Ownership / Draft Actions */}
+          {isDraft ? (
+            <div
+              className="flex flex-wrap items-center justify-between gap-2 pt-3 mt-auto border-t border-current/10"
+              onClick={(e) => e.stopPropagation()}
+              onKeyDown={(e) => e.stopPropagation()}
+            >
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onEditDraft?.(t);
+                }}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wider transition-all shadow-xs cursor-pointer ${primaryBtn}`}
+              >
+                <Edit3 size={12} />
+                <span>Edit &amp; Complete</span>
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setDeletingTribute(t);
+                }}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-rose-500/35 text-rose-500 hover:bg-rose-500/10 text-[11px] font-semibold uppercase tracking-wider transition-colors cursor-pointer"
+              >
+                <Trash2 size={12} />
+                <span>Delete Draft</span>
+              </button>
+            </div>
+          ) : (
+            <div className="flex items-center justify-between pt-2 mt-auto border-t border-current/10">
+              <p className={`text-xs uppercase tracking-wider font-semibold ${accentText}`}>
+                {t.artistName}
+                {owned && (
+                  <span className="ml-1.5 opacity-60 text-[10px] font-normal normal-case">(You)</span>
+                )}
+              </p>
+
+              {/* Ownership-protected Edit and Delete action buttons */}
+              {owned && (
+                <div
+                  className="flex items-center gap-1"
+                  onClick={(e) => e.stopPropagation()}
+                  onKeyDown={(e) => e.stopPropagation()}
+                >
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setEditingTribute(t);
+                    }}
+                    aria-label={`Edit ${t.title}`}
+                    title="Edit Artwork"
+                    className="p-1.5 rounded-lg text-current/60 hover:text-amber-500 hover:bg-amber-500/10 transition-colors cursor-pointer"
+                  >
+                    <Edit3 size={15} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setDeletingTribute(t);
+                    }}
+                    aria-label={`Delete ${t.title}`}
+                    title="Delete Artwork"
+                    className="p-1.5 rounded-lg text-current/60 hover:text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                  >
+                    <Trash2 size={15} />
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  };
 
   return (
     <div className="w-full py-8 md:py-12 relative">
@@ -397,7 +586,7 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
             </button>
           </form>
 
-          {/* Filter Bar with "MY ARTWORKS" Pill */}
+          {/* Filter Bar with "MY SUBMISSIONS" Pill */}
           <div
             role="tablist"
             aria-label="Filter tributes by tradition"
@@ -470,6 +659,82 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
               </div>
             ))}
           </div>
+        ) : filter === 'my' ? (
+          <div className="space-y-12">
+            {/* Section 1: Published & Staged Tributes */}
+            <section className="space-y-5">
+              <div className="flex items-center justify-between border-b pb-3 border-current/10">
+                <div>
+                  <span className={`text-[10px] font-mono uppercase tracking-widest font-bold block ${labelText}`}>
+                    Public &amp; Under Review
+                  </span>
+                  <h2 className="font-serif text-2xl sm:text-3xl font-normal mt-0.5">
+                    Published &amp; Staged Tributes
+                  </h2>
+                </div>
+                <span className="px-2.5 py-1 rounded-full text-xs font-mono border border-current/15 opacity-75">
+                  {publishedAndStagedTributes.length}
+                </span>
+              </div>
+
+              {publishedAndStagedTributes.length === 0 ? (
+                <div
+                  className={`rounded-2xl border border-dashed p-8 flex flex-col items-center text-center gap-3 ${
+                    isDark ? 'bg-[#181614] border-[#2C2621]' : 'bg-[#FAF6EE] border-[#E0D7C7]'
+                  }`}
+                >
+                  <p className="font-serif text-base sm:text-lg max-w-md opacity-80">
+                    No published or staged tributes yet. Submit a completed tribute to exhibit in the Hall of Living Lineage.
+                  </p>
+                  <button
+                    onClick={onAddTribute}
+                    type="button"
+                    className={`mt-1 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${secondaryBtn}`}
+                  >
+                    <Plus size={14} />
+                    <span>Add Your Tribute</span>
+                  </button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {publishedAndStagedTributes.map((t) => renderTributeCard(t))}
+                </div>
+              )}
+            </section>
+
+            {/* Section 2: Archived Drafts */}
+            <section className="space-y-5">
+              <div className="flex items-center justify-between border-b pb-3 border-current/10">
+                <div>
+                  <span className={`text-[10px] font-mono uppercase tracking-widest font-bold block ${labelText}`}>
+                    Work in Progress
+                  </span>
+                  <h2 className="font-serif text-2xl sm:text-3xl font-normal mt-0.5">
+                    Archived Drafts
+                  </h2>
+                </div>
+                <span className="px-2.5 py-1 rounded-full text-xs font-mono border border-current/15 opacity-75">
+                  {archivedDraftTributes.length}
+                </span>
+              </div>
+
+              {archivedDraftTributes.length === 0 ? (
+                <div
+                  className={`rounded-2xl border border-dashed p-8 flex flex-col items-center text-center gap-2 ${
+                    isDark ? 'bg-[#181614] border-[#2C2621]' : 'bg-[#FAF6EE] border-[#E0D7C7]'
+                  }`}
+                >
+                  <p className="text-xs sm:text-sm opacity-70 max-w-md">
+                    You have no saved artwork drafts. While creating a tribute in the Creator Studio, click &ldquo;Save as Draft&rdquo; to stage your work here.
+                  </p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {archivedDraftTributes.map((t) => renderTributeCard(t))}
+                </div>
+              )}
+            </section>
+          </div>
         ) : visibleTributes.length === 0 ? (
           <div
             className={`rounded-2xl border border-dashed p-10 sm:p-14 flex flex-col items-center text-center gap-4 ${
@@ -488,8 +753,6 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
             <p className="font-serif text-lg sm:text-xl max-w-md leading-relaxed">
               {activeSearchQuery
                 ? `No tributes matched "${activeSearchQuery}". Try another curatorial search term or clear the search filter.`
-                : filter === 'my'
-                ? "You haven't submitted any tributes yet. Exhibit your first artwork to continue the living lineage."
                 : 'No tributes recorded for this tradition yet. Be the first to continue the lineage.'}
             </p>
             {activeSearchQuery ? (
@@ -514,126 +777,7 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {visibleTributes.map((t) => {
-              const owned = isOwner(t);
-              return (
-                <div
-                  key={t.id}
-                  onClick={() => setSelected(t)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      setSelected(t);
-                    }
-                  }}
-                  role="button"
-                  tabIndex={0}
-                  aria-label={`Open dossier for ${t.title}`}
-                  className={`rounded-2xl border overflow-hidden p-4 cursor-pointer group transition-all duration-300 hover:-translate-y-1 shadow-sm flex flex-col gap-4 relative ${
-                    isDark
-                      ? 'bg-[#181614] border-[#2C2621] hover:border-[#EBB146]/50 hover:bg-[#1E1B18]'
-                      : 'bg-[#FAF6EE] border-[#E0D7C7] hover:border-[#B33925]/40 hover:bg-[#FDFBF7]'
-                  }`}
-                >
-                  <TributeThumb
-                    src={t.imageUrl}
-                    alt={t.title}
-                    isDark={isDark}
-                    motifCount={t.motifs.length}
-                  />
-
-                  <div className="space-y-2.5 flex-grow flex flex-col">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <span
-                          className={`px-2 py-0.5 rounded text-[10px] font-mono font-semibold uppercase tracking-wider ${
-                            isDark
-                              ? 'bg-[#EBB146]/15 text-[#EBB146] border border-[#EBB146]/30'
-                              : 'bg-[#B33925]/10 text-[#B33925] border border-[#B33925]/25'
-                          }`}
-                        >
-                          {TRIBUTE_TRADITION_LABELS[t.traditionId]}
-                        </span>
-                        {t.status === 'pending' && (
-                          <span className="px-2 py-0.5 rounded text-[10px] font-mono font-semibold uppercase tracking-wider bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
-                            Under Review
-                          </span>
-                        )}
-                      </div>
-                      <span className="text-[11px] text-current/60">{formatTributeDate(t.createdAt)}</span>
-                    </div>
-
-                    <h3 className="font-serif text-xl font-normal leading-snug break-words">{t.title}</h3>
-
-                    {t.description && (
-                      <div className="space-y-0.5 pt-0.5">
-                        <span className="text-[10px] uppercase tracking-wider font-semibold opacity-65 block">
-                          Description
-                        </span>
-                        <p className="text-xs text-current/80 leading-relaxed line-clamp-2">
-                          {t.description}
-                        </p>
-                      </div>
-                    )}
-
-                    {t.statement && (
-                      <div className="space-y-0.5 pt-0.5">
-                        <span className="text-[10px] uppercase tracking-wider font-semibold opacity-65 block">
-                          Curatorial Reflection
-                        </span>
-                        <p className="text-xs text-current/70 italic leading-relaxed line-clamp-2">
-                          {t.statement}
-                        </p>
-                      </div>
-                    )}
-
-                    {/* Artist & Ownership Actions */}
-                    <div className="flex items-center justify-between pt-2 mt-auto border-t border-current/10">
-                      <p className={`text-xs uppercase tracking-wider font-semibold ${accentText}`}>
-                        {t.artistName}
-                        {owned && (
-                          <span className="ml-1.5 opacity-60 text-[10px] font-normal normal-case">(You)</span>
-                        )}
-                      </p>
-
-                      {/* Ownership-protected Edit and Delete action buttons */}
-                      {owned && (
-                        <div
-                          className="flex items-center gap-1"
-                          onClick={(e) => e.stopPropagation()}
-                          onKeyDown={(e) => e.stopPropagation()}
-                        >
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setEditingTribute(t);
-                            }}
-                            aria-label={`Edit ${t.title}`}
-                            title="Edit Artwork"
-                            className="p-1.5 rounded-lg text-current/60 hover:text-amber-500 hover:bg-amber-500/10 transition-colors cursor-pointer"
-                          >
-                            <Edit3 size={15} />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setDeletingTribute(t);
-                            }}
-                            aria-label={`Delete ${t.title}`}
-                            title="Delete Artwork"
-                            className="p-1.5 rounded-lg text-current/60 hover:text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
-                          >
-                            <Trash2 size={15} />
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
+            {visibleTributes.map((t) => renderTributeCard(t))}
           </div>
         )}
 

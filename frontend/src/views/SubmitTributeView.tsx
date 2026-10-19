@@ -23,7 +23,7 @@ import {
   TributeTraditionId,
 } from '../data/mockTributes';
 import { compressImage } from '../utils/imageCompressor';
-import { saveCommunityTribute } from '../services/tributeService';
+import { saveCommunityTribute, updateCommunityTribute, saveLineageDraft } from '../services/tributeService';
 import { UserProfile } from '../types';
 import { useSettings } from '../context/SettingsContext';
 import { refineTextWithAI, verifyTributeSubmission } from '../services/curatorialAiService';
@@ -31,8 +31,10 @@ import { refineTextWithAI, verifyTributeSubmission } from '../services/curatoria
 interface SubmitTributeViewProps {
   isDark: boolean;
   currentUser?: UserProfile | null;
+  initialDraft?: CommunityTribute | null;
   onCancel: () => void;
   onPublish: (tribute: CommunityTribute) => void;
+  onSaveDraft?: (draft: CommunityTribute) => void;
 }
 
 interface DraftPin {
@@ -122,8 +124,10 @@ const SPAM_PATTERNS = [
 export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
   isDark,
   currentUser,
+  initialDraft,
   onCancel,
   onPublish,
+  onSaveDraft,
 }) => {
   const formId = useId();
   const { submissionsEnabled, autoApprove } = useSettings();
@@ -132,13 +136,22 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
   // Active author identifier
   const authorId = currentUser?.explorerId || localStorage.getItem('kalakatha_explorer_id') || 'anonymous_explorer';
 
+  // Track if we are editing an existing draft
+  const [activeDraftId, setActiveDraftId] = useState<string | null>(() => initialDraft?.id || null);
+  const [isSavingDraft, setIsSavingDraft] = useState<boolean>(false);
+  const [draftSavedNotice, setDraftSavedNotice] = useState<string>('');
+
   // Section A: Metadata
-  const [traditionLabel, setTraditionLabel] = useState<string>('');
-  const [artistName, setArtistName] = useState<string>(() => currentUser?.name || '');
-  const [title, setTitle] = useState<string>('');
-  const [medium, setMedium] = useState<string>('');
-  const [description, setDescription] = useState<string>('');
-  const [statement, setStatement] = useState<string>('');
+  const [traditionLabel, setTraditionLabel] = useState<string>(() =>
+    initialDraft?.traditionId ? TRIBUTE_TRADITION_LABELS[initialDraft.traditionId] || '' : ''
+  );
+  const [artistName, setArtistName] = useState<string>(
+    () => initialDraft?.artistName || currentUser?.name || ''
+  );
+  const [title, setTitle] = useState<string>(() => initialDraft?.title || '');
+  const [medium, setMedium] = useState<string>(() => initialDraft?.mediumUsed || '');
+  const [description, setDescription] = useState<string>(() => initialDraft?.description || '');
+  const [statement, setStatement] = useState<string>(() => initialDraft?.statement || '');
 
   // AI Refinement States (Description & Curatorial Reflection)
   const [isRefiningDescription, setIsRefiningDescription] = useState<boolean>(false);
@@ -150,8 +163,10 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
   const [refinedStatementDraft, setRefinedStatementDraft] = useState<string | null>(null);
 
   // Section B: Image & Dual Upload
-  const [imageUrl, setImageUrl] = useState<string | null>(null);
-  const [imageName, setImageName] = useState<string>('');
+  const [imageUrl, setImageUrl] = useState<string | null>(() => initialDraft?.imageUrl || null);
+  const [imageName, setImageName] = useState<string>(() =>
+    initialDraft?.imageUrl ? 'Saved Draft Artwork' : ''
+  );
   const [imageError, setImageError] = useState<string>('');
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const [isCompressing, setIsCompressing] = useState<boolean>(false);
@@ -160,11 +175,20 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Section C: Pins
-  const [pins, setPins] = useState<DraftPin[]>([]);
-  const pinKeyRef = useRef<number>(0);
+  const [pins, setPins] = useState<DraftPin[]>(() =>
+    initialDraft?.motifs
+      ? initialDraft.motifs.map((m, idx) => ({
+          key: idx + 1,
+          title: m.title,
+          x: m.x,
+          y: m.y,
+        }))
+      : []
+  );
+  const pinKeyRef = useRef<number>(initialDraft?.motifs?.length || 0);
 
   // Section D: Swatches
-  const [swatches, setSwatches] = useState<TributeSwatch[]>([]);
+  const [swatches, setSwatches] = useState<TributeSwatch[]>(() => initialDraft?.swatches || []);
   const [swatchHex, setSwatchHex] = useState<string>('#8B4513');
   const [swatchLabel, setSwatchLabel] = useState<string>('');
   const [swatchError, setSwatchError] = useState<string>('');
@@ -328,6 +352,61 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
   };
   const errorList = Object.values(errors).filter(Boolean);
 
+  const handleSaveDraft = async () => {
+    if (isSavingDraft || isPublishing || isSubmissionsPaused) return;
+    setPublishError('');
+    setDraftSavedNotice('');
+    setIsSavingDraft(true);
+
+    const draftTraditionId: TributeTraditionId = traditionId || 'warli';
+    const draftPayload: Omit<CommunityTribute, 'id' | 'createdAt'> = {
+      traditionId: draftTraditionId,
+      artistName: artistName.trim() || currentUser?.name || 'Explorer',
+      authorId,
+      status: 'draft',
+      title: title.trim() || 'Untitled Draft',
+      description: description.trim(),
+      statement: statement.trim(),
+      mediumUsed: medium.trim(),
+      imageUrl: imageUrl || '',
+      motifs: pins.map((p, i) => ({ id: i + 1, title: p.title.trim() || `Motif ${i + 1}`, x: p.x, y: p.y })),
+      swatches,
+    };
+
+    try {
+      const createdAt = initialDraft?.createdAt || new Date().toISOString();
+      const savedId = await saveLineageDraft({
+        ...draftPayload,
+        id: activeDraftId || undefined,
+        userId: authorId,
+        authorId,
+        createdAt,
+      });
+      setActiveDraftId(savedId);
+
+      const savedTribute: CommunityTribute = {
+        ...draftPayload,
+        id: savedId,
+        createdAt,
+      };
+      onSaveDraft?.(savedTribute);
+      setDraftSavedNotice('Draft saved to your archive. You can resume it anytime from Hall of Living Lineage → My Submissions.');
+    } catch (err) {
+      console.warn('Could not sync draft to cloud, saving locally in session:', err);
+      const fallbackId = activeDraftId || `draft-${Date.now()}`;
+      setActiveDraftId(fallbackId);
+      const savedTribute: CommunityTribute = {
+        ...draftPayload,
+        id: fallbackId,
+        createdAt: initialDraft?.createdAt || new Date().toISOString(),
+      };
+      onSaveDraft?.(savedTribute);
+      setDraftSavedNotice('Draft saved to your archive. You can resume it anytime from Hall of Living Lineage → My Submissions.');
+    } finally {
+      setIsSavingDraft(false);
+    }
+  };
+
   const executePublish = async (finalTraditionId: TributeTraditionId) => {
     if (isSubmissionsPaused || !imageUrl || isPublishing) return;
 
@@ -349,7 +428,12 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
     setIsPublishing(true);
     try {
       const createdAt = new Date().toISOString();
-      const docId = await saveCommunityTribute(tributeInput);
+      let docId = activeDraftId;
+      if (docId && !docId.startsWith('draft-')) {
+        await updateCommunityTribute(docId, tributeInput);
+      } else {
+        docId = await saveCommunityTribute(tributeInput);
+      }
       onPublish({
         ...tributeInput,
         id: docId,
@@ -587,7 +671,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                 {attempted && errors.medium && <p className={fieldError}>{errors.medium}</p>}
               </div>
 
-              {/* Description with dynamic character counter (600 limit) & Refine with AI */}
+              {/* Description with dynamic character counter (600 limit) & Refine with KalāKathā AI */}
               <div className="sm:col-span-2">
                 <label htmlFor={`${formId}-description`} className={fieldLabel}>
                   Description
@@ -631,7 +715,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                       ) : (
                         <>
                           <Sparkles size={12} />
-                          <span>Refine with AI</span>
+                          <span>Refine with KalāKathā AI</span>
                         </>
                       )}
                     </button>
@@ -666,7 +750,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                         }`}
                       >
                         <span className={`block text-[10px] font-mono uppercase tracking-wider font-semibold ${labelText}`}>
-                          Refined Draft
+                          KalāKathā AI Suggestion
                         </span>
                         <p className="text-xs leading-relaxed whitespace-pre-wrap">
                           {refinedDescriptionDraft}
@@ -697,7 +781,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                 )}
               </div>
 
-              {/* Curatorial Reflection with dynamic character counter (1200 limit) & Refine with AI */}
+              {/* Curatorial Reflection with dynamic character counter (1200 limit) & Refine with KalāKathā AI */}
               <div className="sm:col-span-2">
                 <label htmlFor={`${formId}-statement`} className={fieldLabel}>
                   Curatorial Reflection
@@ -741,7 +825,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                       ) : (
                         <>
                           <Sparkles size={12} />
-                          <span>Refine with AI</span>
+                          <span>Refine with KalāKathā AI</span>
                         </>
                       )}
                     </button>
@@ -776,7 +860,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                         }`}
                       >
                         <span className={`block text-[10px] font-mono uppercase tracking-wider font-semibold ${labelText}`}>
-                          Refined Draft
+                          KalāKathā AI Suggestion
                         </span>
                         <p className="text-xs leading-relaxed whitespace-pre-wrap">
                           {refinedStatementDraft}
@@ -1158,40 +1242,78 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                 <span>{publishError}</span>
               </div>
             )}
-            <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3">
+            {draftSavedNotice && (
+              <div
+                role="status"
+                aria-live="polite"
+                className="p-4 rounded-xl border border-emerald-500/40 bg-emerald-500/10 text-xs sm:text-sm flex items-center justify-between gap-2.5 text-emerald-600 dark:text-emerald-400"
+              >
+                <div className="flex items-center gap-2">
+                  <Check size={16} className="shrink-0" />
+                  <span>{draftSavedNotice}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setDraftSavedNotice('')}
+                  aria-label="Dismiss draft notice"
+                  className="p-1 rounded hover:bg-emerald-500/20 cursor-pointer"
+                >
+                  <X size={14} />
+                </button>
+              </div>
+            )}
+            <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3">
               <button
                 type="button"
                 onClick={onCancel}
-                disabled={isPublishing}
+                disabled={isPublishing || isSavingDraft}
                 className={`inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-50 ${secondaryBtn}`}
               >
                 <ArrowLeft size={14} />
                 Cancel / Back to Hall
               </button>
-              <button
-                type="submit"
-                disabled={
-                  isPublishing ||
-                  isCompressing ||
-                  isVerifyingUrl ||
-                  isSubmissionsPaused ||
-                  verifyModalState === 'evaluating'
-                }
-                className={`inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg text-xs font-bold uppercase tracking-wider transition-all shadow-md ${
-                  isSubmissionsPaused
-                    ? 'opacity-40 cursor-not-allowed bg-current/20'
-                    : `cursor-pointer disabled:opacity-60 ${primaryBtn}`
-                }`}
-              >
-                {isPublishing && <RefreshCw size={14} className="animate-spin" />}
-                <span>
-                  {isSubmissionsPaused
-                    ? 'Submissions Locked'
-                    : isPublishing
-                    ? 'Publishing Tribute…'
-                    : 'Submit Tribute'}
-                </span>
-              </button>
+              <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+                <button
+                  type="button"
+                  onClick={handleSaveDraft}
+                  disabled={
+                    isSavingDraft ||
+                    isPublishing ||
+                    isCompressing ||
+                    isVerifyingUrl ||
+                    isSubmissionsPaused
+                  }
+                  className={`inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-50 ${secondaryBtn}`}
+                >
+                  {isSavingDraft && <RefreshCw size={14} className="animate-spin" />}
+                  <span>{isSavingDraft ? 'Saving Draft…' : 'Save as Draft'}</span>
+                </button>
+                <button
+                  type="submit"
+                  disabled={
+                    isPublishing ||
+                    isSavingDraft ||
+                    isCompressing ||
+                    isVerifyingUrl ||
+                    isSubmissionsPaused ||
+                    verifyModalState === 'evaluating'
+                  }
+                  className={`inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg text-xs font-bold uppercase tracking-wider transition-all shadow-md ${
+                    isSubmissionsPaused
+                      ? 'opacity-40 cursor-not-allowed bg-current/20'
+                      : `cursor-pointer disabled:opacity-60 ${primaryBtn}`
+                  }`}
+                >
+                  {isPublishing && <RefreshCw size={14} className="animate-spin" />}
+                  <span>
+                    {isSubmissionsPaused
+                      ? 'Submissions Locked'
+                      : isPublishing
+                      ? 'Publishing Tribute…'
+                      : 'Submit Tribute'}
+                  </span>
+                </button>
+              </div>
             </div>
           </section>
         </form>
@@ -1213,7 +1335,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                 : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513]'
             }`}
           >
-            {/* State 1: Evaluating */}
+            {/* State A: Evaluating */}
             {verifyModalState === 'evaluating' && (
               <div className="py-6 flex flex-col items-center justify-center text-center space-y-4">
                 <div
@@ -1230,7 +1352,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                     Curatorial Pre-Flight Check
                   </span>
                   <h3 id={`${formId}-verify-modal-title`} className="font-serif text-xl sm:text-2xl font-normal">
-                    Reviewing tribute against archive standards...
+                    Reviewing tribute against archive standards with KalāKathā AI...
                   </h3>
                   <p className="text-xs text-current/65 max-w-sm mx-auto leading-relaxed">
                     Verifying metadata, motif documentation, and tradition alignment before archival publication.
@@ -1239,7 +1361,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
               </div>
             )}
 
-            {/* State 2: Spam or Inappropriate Content Alert (Blocking) */}
+            {/* State B: Spam or Inappropriate Content Alert (Blocking) */}
             {verifyModalState === 'spam_blocked' && (
               <div className="space-y-5">
                 <div className="flex items-start justify-between gap-3 border-b border-current/10 pb-4">
@@ -1288,7 +1410,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
               </div>
             )}
 
-            {/* State 3: Tradition Mismatch Warning (Non-Blocking Advisory) */}
+            {/* State C: Tradition Mismatch Advisory (Non-Blocking) */}
             {verifyModalState === 'tradition_mismatch' && detectedTraditionId && traditionId && (
               <div className="space-y-5">
                 <div className="flex items-start justify-between gap-3 border-b border-current/10 pb-4">
@@ -1304,7 +1426,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                     </div>
                     <div>
                       <span className={`text-[10px] font-mono uppercase tracking-widest font-bold block ${labelText}`}>
-                        Curatorial Pre-Flight Advisory
+                        Curatorial Advisory with KalāKathā AI
                       </span>
                       <h3 id={`${formId}-verify-modal-title`} className="font-serif text-xl font-normal mt-0.5">
                         Tradition Alignment Check
@@ -1323,7 +1445,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
 
                 <div
                   role="region"
-                  aria-label="Curatorial Advisory"
+                  aria-label="KalāKathā AI Advisory"
                   className={`p-4 rounded-xl border text-xs sm:text-sm leading-relaxed ${
                     isDark
                       ? 'bg-[#141210] border-[#EBB146]/40 text-[#EDE5D8]'
@@ -1331,7 +1453,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                   }`}
                 >
                   <p>
-                    Curatorial Advisory: This artwork&apos;s visual elements strongly resemble{' '}
+                    KalāKathā AI Advisory: This visual style closely resembles{' '}
                     <span className="font-semibold">
                       {TRIBUTE_TRADITION_LABELS[detectedTraditionId]}
                     </span>
@@ -1349,7 +1471,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                     onClick={() => executePublish(traditionId)}
                     className={`inline-flex items-center justify-center px-4 py-2.5 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${secondaryBtn}`}
                   >
-                    <span>Submit as {TRIBUTE_TRADITION_LABELS[traditionId]}</span>
+                    <span>Proceed with {TRIBUTE_TRADITION_LABELS[traditionId]}</span>
                   </button>
                   <button
                     type="button"

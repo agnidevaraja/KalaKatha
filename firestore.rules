@@ -1,17 +1,38 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Allow reading and writing application settings across clients
+    // App settings sync
     match /app_settings/{document} {
       allow read, write: if true;
     }
 
-    // Allow reading and writing community tributes
+    // Community tributes & submissions
     match /community_tributes/{tributeId} {
       allow read, write: if true;
     }
 
-    // Allow general read/write access for other collections (feedback, telemetry, quizzes)
+    // User profiles, feedback drafts, and lineage drafts
+    match /users/{userId} {
+      allow read, write: if true;
+
+      match /feedback_drafts/{draftId} {
+        allow read, write: if true;
+      }
+      match /lineage_drafts/{draftId} {
+        allow read, write: if true;
+      }
+    }
+
+    // Chatbot session telemetry and logs
+    match /chatbot_sessions/{sessionId} {
+      allow read, write: if true;
+
+      match /messages/{messageId} {
+        allow read, write: if true;
+      }
+    }
+
+    // Catch-all fallback
     match /{document=**} {
       allow read, write: if true;
     }

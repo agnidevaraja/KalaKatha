@@ -1,7 +1,8 @@
 import React, { useEffect } from 'react';
-import { X, User, MessageSquareText } from 'lucide-react';
+import { X, User, MessageSquareText, FileText, Trash2, Edit3 } from 'lucide-react';
 import { UserProfile } from '../types';
 import { useModalBackdropLock } from '../utils/adminSettings';
+import { FeedbackDraft } from './FeedbackModal';
 
 interface AccountDrawerProps {
   isOpen: boolean;
@@ -10,6 +11,9 @@ interface AccountDrawerProps {
   onClose: () => void;
   onSignOut: () => void;
   onOpenFeedback: () => void;
+  feedbackDrafts?: FeedbackDraft[];
+  onResumeFeedbackDraft?: (draft: FeedbackDraft) => void;
+  onDiscardFeedbackDraft?: (id: string) => void;
 }
 
 export const AccountDrawer: React.FC<AccountDrawerProps> = ({
@@ -19,6 +23,9 @@ export const AccountDrawer: React.FC<AccountDrawerProps> = ({
   onClose,
   onSignOut,
   onOpenFeedback,
+  feedbackDrafts = [],
+  onResumeFeedbackDraft,
+  onDiscardFeedbackDraft,
 }) => {
   const [isBackdropLocked] = useModalBackdropLock();
 
@@ -144,6 +151,95 @@ export const AccountDrawer: React.FC<AccountDrawerProps> = ({
             <MessageSquareText size={15} />
             Share Feedback &amp; Impressions
           </button>
+
+          {/* Saved Feedback Drafts Container */}
+          <div className="mt-8">
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="text-[11px] uppercase tracking-widest font-semibold opacity-60 font-sans flex items-center gap-1.5">
+                <FileText size={12} />
+                Saved Feedback Drafts
+              </h3>
+              <span
+                className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                  isDark
+                    ? 'bg-[#1E1B18] border-[#2C2621] text-[#EBB146]'
+                    : 'bg-[#F5EFE4] border-[#E0D7C7] text-[#B33925]'
+                }`}
+              >
+                {feedbackDrafts.length}
+              </span>
+            </div>
+
+            {feedbackDrafts.length === 0 ? (
+              <div
+                className={`rounded-xl border border-dashed p-4 text-center text-xs opacity-60 ${
+                  isDark ? 'border-[#2C2621] bg-[#1E1B18]/40' : 'border-[#E0D7C7] bg-[#F5EFE4]/50'
+                }`}
+              >
+                No unsubmitted feedback drafts saved.
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {feedbackDrafts.map((draft) => (
+                  <div
+                    key={draft.id}
+                    className={`rounded-xl border p-4 transition-colors ${
+                      isDark ? 'bg-[#1E1B18] border-[#2C2621]' : 'bg-[#F5EFE4] border-[#E0D7C7]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2 mb-1.5">
+                      <span
+                        className={`text-[9px] uppercase tracking-widest font-bold px-2 py-0.5 rounded border ${
+                          isDark
+                            ? 'bg-[#EBB146]/15 text-[#EBB146] border-[#EBB146]/30'
+                            : 'bg-[#B33925]/10 text-[#B33925] border-[#B33925]/25'
+                        }`}
+                      >
+                        Draft{draft.rating ? ` • ${draft.rating}/10 ★` : ''}
+                      </span>
+                      <span className="text-[10px] opacity-55">
+                        {new Date(draft.savedAt).toLocaleDateString('en-IN', {
+                          day: 'numeric',
+                          month: 'short',
+                        })}
+                      </span>
+                    </div>
+                    <p className="text-xs leading-relaxed line-clamp-2 opacity-85 mb-3">
+                      {draft.observations ||
+                        draft.additional ||
+                        (draft.tradition
+                          ? `Tradition Focus: ${draft.tradition}`
+                          : draft.category
+                            ? `Category: ${draft.category}`
+                            : 'Saved feedback reflection in progress')}
+                    </p>
+                    <div className="flex items-center gap-2 pt-2 border-t border-current/10">
+                      <button
+                        type="button"
+                        onClick={() => onResumeFeedbackDraft && onResumeFeedbackDraft(draft)}
+                        className={`flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] uppercase tracking-widest font-bold transition-colors cursor-pointer ${
+                          isDark
+                            ? 'bg-[#EBB146] text-[#0D0C0B] hover:bg-[#F2BE5E]'
+                            : 'bg-[#B33925] text-[#FAF6EE] hover:bg-[#962d1b]'
+                        }`}
+                      >
+                        <Edit3 size={11} />
+                        Resume Feedback
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onDiscardFeedbackDraft && onDiscardFeedbackDraft(draft.id)}
+                        className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg text-[10px] uppercase tracking-widest font-bold border border-red-500/30 text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer"
+                      >
+                        <Trash2 size={11} />
+                        Discard
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
 
         <div className="px-6 py-6 border-t border-current/10 space-y-3">
