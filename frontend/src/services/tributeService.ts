@@ -2,10 +2,12 @@ import {
   collection,
   doc,
   addDoc,
+  setDoc,
   getDocs,
   updateDoc,
   deleteDoc,
   query,
+  where,
   orderBy,
   serverTimestamp,
 } from 'firebase/firestore';
@@ -14,19 +16,31 @@ import { CommunityTribute } from '../types/communityTribute';
 import { MOCK_TRIBUTES } from '../data/mockTributes';
 
 /**
- * Fetches community tributes from Firestore ordered by createdAt descending,
- * and merges them with foundational reference tributes from mockTributes.ts.
- * Preserves submission/approval status and author identification.
+ * Fetches approved community tributes from Firestore for the public exhibition gallery,
+ * querying where status == 'approved' and merging with baseline mock exhibits.
  */
 export async function fetchCommunityTributes(traditionId?: string): Promise<CommunityTribute[]> {
   try {
     const tributesRef = collection(db, 'community_tributes');
-    const q = query(tributesRef, orderBy('createdAt', 'desc'));
-    const snapshot = await getDocs(q);
+    let snapshot;
+    try {
+      const qApproved = query(tributesRef, where('status', '==', 'approved'), orderBy('createdAt', 'desc'));
+      snapshot = await getDocs(qApproved);
+    } catch {
+      // Fallback if composite index is pending: fetch and filter
+      const q = query(tributesRef, orderBy('createdAt', 'desc'));
+      snapshot = await getDocs(q);
+    }
 
     const firestoreTributes: CommunityTribute[] = [];
     snapshot.forEach((docSnap) => {
       const data = docSnap.data();
+
+      // Only include approved / published tributes in the public gallery
+      const normalizedStatus = data.status === 'published' ? 'approved' : data.status || 'approved';
+      if (normalizedStatus !== 'approved') {
+        return;
+      }
 
       // Safely parse Firestore serverTimestamp or existing ISO string
       let createdAtStr = new Date().toISOString();
@@ -45,8 +59,8 @@ export async function fetchCommunityTributes(traditionId?: string): Promise<Comm
         traditionId: data.traditionId,
         artistName: data.artistName || 'Explorer',
         artistRole: data.artistRole,
-        authorId: data.authorId,
-        status: data.status === 'published' ? 'approved' : data.status || 'approved',
+        authorId: data.authorId || data.userId,
+        status: 'approved',
         title: data.title || 'Untitled Tribute',
         description: data.description || '',
         statement: data.statement || '',
@@ -82,15 +96,23 @@ export async function fetchCommunityTributes(traditionId?: string): Promise<Comm
  * author identification (authorId), status preservation, and logs an analytics event.
  */
 export async function saveCommunityTribute(
-  tributeData: Omit<CommunityTribute, 'id' | 'createdAt'>
+  tributeData: Omit<CommunityTribute, 'id' | 'createdAt'> & { id?: string }
 ): Promise<string> {
   const payload = {
     ...tributeData,
     status: tributeData.status || 'approved',
     createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
   };
 
-  const docRef = await addDoc(collection(db, 'community_tributes'), payload);
+  let docId = tributeData.id;
+  if (docId) {
+    const docRef = doc(db, 'community_tributes', docId);
+    await setDoc(docRef, payload, { merge: true });
+  } else {
+    const docRef = await addDoc(collection(db, 'community_tributes'), payload);
+    docId = docRef.id;
+  }
 
   // Log telemetry event to 'telemetry' collection
   try {
@@ -105,7 +127,124 @@ export async function saveCommunityTribute(
     console.warn('[TributeService] Could not log tribute_published telemetry event:', telemetryErr);
   }
 
-  return docRef.id;
+  return docId;
+}
+
+/**
+ * Saves a tribute draft to both `community_tributes` (with status: 'draft')
+ * and the user's subcollection `users/{userId}/lineage_drafts`.
+ */
+export async function saveLineageDraft(
+  draftData: Partial<CommunityTribute> & {
+    id?: string;
+    userId?: string;
+    authorId?: string;
+  }
+): Promise<string> {
+  const targetUserId = draftData.userId || draftData.authorId || 'anonymous';
+  const payload = {
+    ...draftData,
+    status: 'draft',
+    authorId: targetUserId,
+    userId: targetUserId,
+    updatedAt: serverTimestamp(),
+    createdAt: draftData.createdAt || new Date().toISOString(),
+  };
+
+  let draftId = draftData.id;
+  if (draftId) {
+    // Update existing document
+    const tributeDocRef = doc(db, 'community_tributes', draftId);
+    await setDoc(tributeDocRef, payload, { merge: true });
+  } else {
+    // Create new document
+    const tributeDocRef = await addDoc(collection(db, 'community_tributes'), {
+      ...payload,
+      createdAt: serverTimestamp(),
+    });
+    draftId = tributeDocRef.id;
+  }
+
+  // Also sync to user subcollection if user is identified
+  if (targetUserId && targetUserId !== 'anonymous') {
+    try {
+      const userDraftRef = doc(db, 'users', targetUserId, 'lineage_drafts', draftId);
+      await setDoc(userDraftRef, { ...payload, id: draftId }, { merge: true });
+    } catch (err) {
+      console.warn('[TributeService] Could not mirror draft to users subcollection:', err);
+    }
+  }
+
+  return draftId;
+}
+
+/**
+ * Fetches all lineage drafts for a given user from Firestore.
+ */
+export async function fetchUserLineageDrafts(userId: string): Promise<CommunityTribute[]> {
+  if (!userId) return [];
+
+  const drafts: CommunityTribute[] = [];
+  try {
+    // Check community_tributes where authorId == userId and status == 'draft'
+    const q = query(
+      collection(db, 'community_tributes'),
+      where('authorId', '==', userId),
+      where('status', '==', 'draft')
+    );
+    const snap = await getDocs(q);
+    snap.forEach((docSnap) => {
+      const data = docSnap.data();
+      drafts.push({
+        id: docSnap.id,
+        traditionId: data.traditionId,
+        artistName: data.artistName || 'Explorer',
+        artistRole: data.artistRole,
+        authorId: data.authorId || userId,
+        status: 'draft',
+        title: data.title || 'Untitled Draft',
+        description: data.description || '',
+        statement: data.statement || '',
+        mediumUsed: data.mediumUsed || '',
+        imageUrl: data.imageUrl || '',
+        motifs: Array.isArray(data.motifs) ? data.motifs : [],
+        swatches: Array.isArray(data.swatches) ? data.swatches : [],
+        createdAt: data.createdAt ? (typeof data.createdAt === 'string' ? data.createdAt : new Date().toISOString()) : new Date().toISOString(),
+      });
+    });
+  } catch (err) {
+    console.warn('[TributeService] Error fetching user drafts from community_tributes:', err);
+  }
+
+  // Check subcollection users/{userId}/lineage_drafts as backup/sync
+  try {
+    const subSnap = await getDocs(collection(db, 'users', userId, 'lineage_drafts'));
+    subSnap.forEach((docSnap) => {
+      if (!drafts.some((d) => d.id === docSnap.id)) {
+        const data = docSnap.data();
+        drafts.push({
+          id: docSnap.id,
+          traditionId: data.traditionId,
+          artistName: data.artistName || 'Explorer',
+          artistRole: data.artistRole,
+          authorId: data.authorId || userId,
+          status: 'draft',
+          title: data.title || 'Untitled Draft',
+          description: data.description || '',
+          statement: data.statement || '',
+          mediumUsed: data.mediumUsed || '',
+          imageUrl: data.imageUrl || '',
+          motifs: Array.isArray(data.motifs) ? data.motifs : [],
+          swatches: Array.isArray(data.swatches) ? data.swatches : [],
+          createdAt: data.createdAt ? (typeof data.createdAt === 'string' ? data.createdAt : new Date().toISOString()) : new Date().toISOString(),
+        });
+      }
+    });
+  } catch (err) {
+    console.warn('[TributeService] Error reading users lineage_drafts subcollection:', err);
+  }
+
+  return drafts;
 }
 
 /**
@@ -123,11 +262,19 @@ export async function updateCommunityTribute(
 }
 
 /**
- * Deletes a community tribute from Firestore.
+ * Deletes a community tribute (or draft) from Firestore.
  */
-export async function deleteCommunityTribute(id: string): Promise<void> {
+export async function deleteCommunityTribute(id: string, userId?: string): Promise<void> {
   const docRef = doc(db, 'community_tributes', id);
   await deleteDoc(docRef);
+
+  if (userId) {
+    try {
+      await deleteDoc(doc(db, 'users', userId, 'lineage_drafts', id));
+    } catch {
+      // ignore
+    }
+  }
 
   // Log telemetry event for deletion
   try {

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { X, Star, CheckCircle2 } from 'lucide-react';
+import { X, Star, CheckCircle2, Check } from 'lucide-react';
 import { CustomSelect } from './CustomSelect';
 import { FEEDBACK_CATEGORY_OPTIONS, TRADITION_FOCUS_OPTIONS } from '../data/formOptions';
 
@@ -7,11 +7,24 @@ import { submitFeedbackEntry } from '../lib/telemetry';
 import { UserProfile } from '../types';
 import { useModalBackdropLock } from '../utils/adminSettings';
 
+export interface FeedbackDraft {
+  id: string;
+  category: string;
+  otherCategory: string;
+  rating: number;
+  tradition: string;
+  observations: string;
+  additional: string;
+  savedAt: string;
+}
+
 interface FeedbackModalProps {
   isDark: boolean;
   currentUser?: UserProfile | null;
+  initialDraft?: FeedbackDraft | null;
   onClose: () => void;
-  onSuccess?: () => void;
+  onSuccess?: (submittedDraftId?: string) => void;
+  onSaveDraft?: (draft: FeedbackDraft) => void;
 }
 
 const MAX_RATING = 10;
@@ -23,20 +36,24 @@ const MAX_RATING = 10;
 export const FeedbackModal: React.FC<FeedbackModalProps> = ({
   isDark,
   currentUser,
+  initialDraft,
   onClose,
   onSuccess,
+  onSaveDraft,
 }) => {
   const [isBackdropLocked] = useModalBackdropLock();
-  const [category, setCategory] = useState('');
-  const [otherCategory, setOtherCategory] = useState('');
-  const [rating, setRating] = useState(0);
+  const [draftId, setDraftId] = useState<string | null>(() => initialDraft?.id || null);
+  const [category, setCategory] = useState(() => initialDraft?.category || '');
+  const [otherCategory, setOtherCategory] = useState(() => initialDraft?.otherCategory || '');
+  const [rating, setRating] = useState(() => initialDraft?.rating || 0);
   const [hoverRating, setHoverRating] = useState(0);
-  const [tradition, setTradition] = useState('');
-  const [observations, setObservations] = useState('');
-  const [additional, setAdditional] = useState('');
+  const [tradition, setTradition] = useState(() => initialDraft?.tradition || '');
+  const [observations, setObservations] = useState(() => initialDraft?.observations || '');
+  const [additional, setAdditional] = useState(() => initialDraft?.additional || '');
   const [errors, setErrors] = useState<{ category?: string; other?: string; rating?: string }>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [draftSavedNotice, setDraftSavedNotice] = useState<string>('');
 
   // Escape to close + lock background scroll while open
   useEffect(() => {
@@ -54,6 +71,23 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
 
   const isOther = category === 'Other';
   const displayRating = hoverRating || rating;
+
+  const handleSaveDraft = () => {
+    const id = draftId || `fb-draft-${Date.now()}`;
+    setDraftId(id);
+    const draft: FeedbackDraft = {
+      id,
+      category,
+      otherCategory: otherCategory.trim(),
+      rating,
+      tradition,
+      observations: observations.trim(),
+      additional: additional.trim(),
+      savedAt: new Date().toISOString(),
+    };
+    onSaveDraft?.(draft);
+    setDraftSavedNotice('Draft saved to your profile under Saved Feedback Drafts.');
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -80,7 +114,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
       );
       setIsSubmitting(false);
       setIsSubmitted(true);
-      onSuccess?.();
+      onSuccess?.(draftId || undefined);
     }
   };
 
@@ -317,24 +351,55 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
                 Your feedback will be linked to your Explorer ID and name solely for curatorial review and platform
                 improvements. It will not be shared externally.
               </p>
+
+              {draftSavedNotice && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="p-3.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 text-xs flex items-center justify-between gap-2 text-emerald-600 dark:text-emerald-400"
+                >
+                  <div className="flex items-center gap-2">
+                    <Check size={15} className="shrink-0" />
+                    <span>{draftSavedNotice}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setDraftSavedNotice('')}
+                    aria-label="Dismiss draft notice"
+                    className="p-1 rounded hover:bg-emerald-500/20 cursor-pointer"
+                  >
+                    <X size={13} />
+                  </button>
+                </div>
+              )}
             </div>
 
             {/* Footer actions */}
-            <div className="px-6 sm:px-8 py-5 border-t border-current/10 flex flex-col-reverse sm:flex-row sm:justify-end gap-3">
+            <div className="px-6 sm:px-8 py-5 border-t border-current/10 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3">
               <button
                 type="button"
                 onClick={onClose}
-                className={`px-6 py-3 rounded-lg text-xs uppercase tracking-widest font-bold transition-colors cursor-pointer ${secondaryBtn}`}
+                className={`px-5 py-3 rounded-lg text-xs uppercase tracking-widest font-bold transition-colors cursor-pointer ${secondaryBtn}`}
               >
                 Cancel
               </button>
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className={`px-6 py-3 rounded-lg text-xs uppercase tracking-widest font-bold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${primaryBtn}`}
-              >
-                {isSubmitting ? 'Submitting...' : 'Submit Feedback'}
-              </button>
+              <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+                <button
+                  type="button"
+                  onClick={handleSaveDraft}
+                  disabled={isSubmitting}
+                  className={`px-5 py-3 rounded-lg text-xs uppercase tracking-widest font-bold transition-colors cursor-pointer disabled:opacity-50 ${secondaryBtn}`}
+                >
+                  Save as Draft
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className={`px-6 py-3 rounded-lg text-xs uppercase tracking-widest font-bold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${primaryBtn}`}
+                >
+                  {isSubmitting ? 'Submitting...' : 'Submit Feedback'}
+                </button>
+              </div>
             </div>
           </form>
         )}

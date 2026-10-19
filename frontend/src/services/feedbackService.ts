@@ -1,0 +1,120 @@
+import { collection, doc, getDocs, setDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
+import { db } from '../lib/firebase';
+import { FeedbackDraft } from '../components/FeedbackModal';
+
+const LOCAL_STORAGE_KEY = 'kalakatha_feedback_drafts';
+
+/**
+ * Saves a feedback draft to Firestore under users/{userId}/feedback_drafts/{draftId}
+ * and mirrors it locally for offline resilience.
+ */
+export async function saveUserFeedbackDraft(
+  userId: string,
+  draft: FeedbackDraft
+): Promise<void> {
+  // Always update local cache
+  try {
+    const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+    const list: FeedbackDraft[] = raw ? JSON.parse(raw) : [];
+    const exists = list.some((d) => d.id === draft.id);
+    const updated = exists ? list.map((d) => (d.id === draft.id ? draft : d)) : [draft, ...list];
+    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(updated));
+  } catch {
+    // ignore
+  }
+
+  // Sync to Firestore if user ID is available
+  if (userId && userId !== 'anonymous') {
+    try {
+      const draftDocRef = doc(db, 'users', userId, 'feedback_drafts', draft.id);
+      await setDoc(
+        draftDocRef,
+        {
+          ...draft,
+          userId,
+          updatedAt: serverTimestamp(),
+        },
+        { merge: true }
+      );
+    } catch (err) {
+      console.warn('[FeedbackService] Error writing feedback draft to Firestore:', err);
+    }
+  }
+}
+
+/**
+ * Fetches feedback drafts for a user from Firestore (merged with local cache).
+ */
+export async function fetchUserFeedbackDrafts(userId?: string): Promise<FeedbackDraft[]> {
+  const localList: FeedbackDraft[] = (() => {
+    try {
+      const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  })();
+
+  if (!userId || userId === 'anonymous') {
+    return localList;
+  }
+
+  try {
+    const draftsCol = collection(db, 'users', userId, 'feedback_drafts');
+    const snap = await getDocs(draftsCol);
+    const remoteList: FeedbackDraft[] = [];
+
+    snap.forEach((docSnap) => {
+      const data = docSnap.data();
+      remoteList.push({
+        id: docSnap.id,
+        category: data.category || 'General Impression',
+        otherCategory: data.otherCategory || '',
+        rating: typeof data.rating === 'number' ? data.rating : 10,
+        tradition: data.tradition || '',
+        observations: data.observations || '',
+        additional: data.additional || '',
+        savedAt: data.savedAt || new Date().toISOString(),
+      });
+    });
+
+    // Merge remote and local (remote takes precedence for identical IDs)
+    const remoteIds = new Set(remoteList.map((d) => d.id));
+    const merged = [...remoteList, ...localList.filter((d) => !remoteIds.has(d.id))];
+    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(merged));
+    return merged;
+  } catch (err) {
+    console.warn('[FeedbackService] Error loading feedback drafts from Firestore, using local cache:', err);
+    return localList;
+  }
+}
+
+/**
+ * Deletes a feedback draft from Firestore and local cache.
+ */
+export async function deleteUserFeedbackDraft(
+  userId: string | undefined,
+  draftId: string
+): Promise<void> {
+  // Remove from local cache
+  try {
+    const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+    if (raw) {
+      const list: FeedbackDraft[] = JSON.parse(raw);
+      const filtered = list.filter((d) => d.id !== draftId);
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(filtered));
+    }
+  } catch {
+    // ignore
+  }
+
+  if (userId && userId !== 'anonymous') {
+    try {
+      const draftDocRef = doc(db, 'users', userId, 'feedback_drafts', draftId);
+      await deleteDoc(draftDocRef);
+    } catch (err) {
+      console.warn('[FeedbackService] Error deleting feedback draft from Firestore:', err);
+    }
+  }
+}
+
