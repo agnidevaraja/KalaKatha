@@ -4,10 +4,13 @@ import App from './App.tsx';
 import './index.css';
 import './lib/firebase';
 import { Analytics } from '@vercel/analytics/react';
+import { SettingsProvider } from './context/SettingsContext.tsx';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
-    <Analytics />
+    <SettingsProvider>
+      <App />
+      <Analytics />
+    </SettingsProvider>
   </StrictMode>,
 );

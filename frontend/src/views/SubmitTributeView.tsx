@@ -11,6 +11,7 @@ import {
 import { compressImage } from '../utils/imageCompressor';
 import { saveCommunityTribute } from '../services/tributeService';
 import { UserProfile } from '../types';
+import { useSettings } from '../context/SettingsContext';
 
 interface SubmitTributeViewProps {
   isDark: boolean;
@@ -38,6 +39,8 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
   onPublish,
 }) => {
   const formId = useId();
+  const { submissionsEnabled, autoApprove } = useSettings();
+  const isSubmissionsPaused = !submissionsEnabled;
 
   // Active author identifier
   const authorId = currentUser?.explorerId || localStorage.getItem('kalakatha_explorer_id') || 'anonymous_explorer';
@@ -186,13 +189,13 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
   const handlePublish = async () => {
     setAttempted(true);
     setPublishError('');
-    if (errorList.length > 0 || !traditionId || !imageUrl || isPublishing) return;
+    if (isSubmissionsPaused || errorList.length > 0 || !traditionId || !imageUrl || isPublishing) return;
 
     const tributeInput: Omit<CommunityTribute, 'id' | 'createdAt'> = {
       traditionId,
       artistName: artistName.trim(),
       authorId,
-      status: 'published',
+      status: autoApprove ? 'approved' : 'pending',
       title: title.trim(),
       description: description.trim(),
       statement: statement.trim(),
@@ -283,6 +286,28 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
           <ArrowLeft size={16} className="transition-transform group-hover:-translate-x-1" />
           <span>Back to Hall</span>
         </button>
+
+        {/* Creator Studio Freeze Banner */}
+        {isSubmissionsPaused && (
+          <div
+            role="alert"
+            className={`w-full p-4 sm:p-5 rounded-2xl border flex items-start sm:items-center gap-3.5 shadow-sm transition-colors ${
+              isDark
+                ? 'bg-amber-950/30 border-amber-500/40 text-amber-200'
+                : 'bg-amber-50 border-amber-300 text-amber-900'
+            }`}
+          >
+            <AlertCircle size={20} className="text-amber-500 shrink-0 mt-0.5 sm:mt-0" />
+            <div className="space-y-0.5 text-xs sm:text-sm">
+              <span className="font-bold uppercase tracking-wider block font-mono text-[11px]">
+                Submissions Temporarily Paused
+              </span>
+              <p className="opacity-90 leading-relaxed">
+                Public tribute uploads are temporarily paused while our curatorial team completes archival review. You can browse and prepare drafts, but publishing is currently disabled.
+              </p>
+            </div>
+          </div>
+        )}
 
         {/* Header */}
         <header className="space-y-2">
@@ -800,11 +825,21 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
               </button>
               <button
                 type="submit"
-                disabled={isPublishing || isCompressing || isVerifyingUrl}
-                className={`inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg text-xs font-bold uppercase tracking-wider transition-all shadow-md cursor-pointer disabled:opacity-60 ${primaryBtn}`}
+                disabled={isPublishing || isCompressing || isVerifyingUrl || isSubmissionsPaused}
+                className={`inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg text-xs font-bold uppercase tracking-wider transition-all shadow-md ${
+                  isSubmissionsPaused
+                    ? 'opacity-40 cursor-not-allowed bg-current/20'
+                    : `cursor-pointer disabled:opacity-60 ${primaryBtn}`
+                }`}
               >
                 {isPublishing && <RefreshCw size={14} className="animate-spin" />}
-                <span>{isPublishing ? 'Publishing Tribute…' : 'Publish Tribute to Gallery'}</span>
+                <span>
+                  {isSubmissionsPaused
+                    ? 'Submissions Locked'
+                    : isPublishing
+                    ? 'Publishing Tribute…'
+                    : 'Publish Tribute to Gallery'}
+                </span>
               </button>
             </div>
           </section>

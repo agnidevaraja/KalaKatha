@@ -1,100 +1,90 @@
-import { useState, useEffect } from 'react';
+import { doc, setDoc } from 'firebase/firestore';
+import { db } from '../lib/firebase';
+import { useSettings } from '../context/SettingsContext';
 
 export const ADMIN_SETTINGS_STORAGE_KEY = 'kalakatha_admin_settings';
-const LEGACY_LOCK_KEY = 'kalakatha_lock_modal_backdrops';
-const SETTINGS_EVENT_NAME = 'kalakatha-admin-settings-change';
+export const LEGACY_LOCK_KEY = 'kalakatha_lock_modal_backdrops';
 
 export interface AdminSettings {
-  lockModalBackdrops: boolean;
+  preventModalBackdropClose: boolean;
   updatedAt?: string;
 }
 
-const DEFAULT_SETTINGS: AdminSettings = {
-  lockModalBackdrops: false,
-};
-
 /**
- * Reads current admin settings from localStorage (`kalakatha_admin_settings`).
+ * Returns true when "Lock Modal Backdrops (Disable Click-Outside-to-Close)" is active
+ * using the best available local cached state.
  */
-export function getAdminSettings(): AdminSettings {
+export function isModalBackdropLocked(): boolean {
   try {
     const raw = localStorage.getItem(ADMIN_SETTINGS_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      return {
-        ...DEFAULT_SETTINGS,
-        ...parsed,
-        lockModalBackdrops: Boolean(parsed.lockModalBackdrops),
-      };
+      if (typeof parsed.preventModalBackdropClose === 'boolean') {
+        return parsed.preventModalBackdropClose;
+      }
+      if (typeof parsed.lockModalBackdrops === 'boolean') {
+        return parsed.lockModalBackdrops;
+      }
     }
     const legacy = localStorage.getItem(LEGACY_LOCK_KEY);
     if (legacy !== null) {
-      return {
-        lockModalBackdrops: legacy === 'true',
-      };
+      return legacy === 'true';
     }
   } catch {
-    // ignore storage read errors
+    // Ignore storage read errors
   }
-  return DEFAULT_SETTINGS;
+  return false;
 }
 
 /**
- * Returns true when "Lock Modal Backdrops (Disable Click-Outside-to-Close)" is active.
+ * Persists the "Lock Modal Backdrops" setting directly to Cloud Firestore (`app_settings/global`)
+ * and caches locally for instantaneous fallback.
  */
-export function isModalBackdropLocked(): boolean {
-  return getAdminSettings().lockModalBackdrops;
-}
-
-/**
- * Persists the "Lock Modal Backdrops" setting in `kalakatha_admin_settings`
- * and broadcasts a custom event so all mounted modals/drawers update immediately.
- */
-export function setModalBackdropLocked(locked: boolean): AdminSettings {
-  const next: AdminSettings = {
-    ...getAdminSettings(),
-    lockModalBackdrops: locked,
-    updatedAt: new Date().toISOString(),
-  };
+export async function setModalBackdropLocked(locked: boolean): Promise<void> {
   try {
-    localStorage.setItem(ADMIN_SETTINGS_STORAGE_KEY, JSON.stringify(next));
+    // Update local cache
+    localStorage.setItem(
+      ADMIN_SETTINGS_STORAGE_KEY,
+      JSON.stringify({
+        preventModalBackdropClose: locked,
+        updatedAt: new Date().toISOString(),
+      })
+    );
     localStorage.setItem(LEGACY_LOCK_KEY, String(locked));
-    window.dispatchEvent(new CustomEvent(SETTINGS_EVENT_NAME, { detail: next }));
-  } catch {
-    // ignore storage write errors
+
+    // Update Firestore global cloud document
+    const settingsDocRef = doc(db, 'app_settings', 'global');
+    await setDoc(settingsDocRef, { preventModalBackdropClose: locked }, { merge: true });
+  } catch (err) {
+    console.error('Failed to persist preventModalBackdropClose to Firestore:', err);
+    throw err;
   }
-  return next;
 }
 
 /**
- * React hook that subscribes to the global "Lock Modal Backdrops" state.
+ * React hook that subscribes in real-time to the Cloud Firestore `app_settings/global` document
+ * via SettingsContext. Any change made on any device immediately syncs across all connected clients.
  */
-export function useModalBackdropLock(): [boolean, (locked: boolean) => void] {
-  const [locked, setLocked] = useState<boolean>(() => isModalBackdropLocked());
+export function useModalBackdropLock(): [boolean, (locked: boolean) => Promise<void>] {
+  const { preventModalBackdropClose, updateSetting } = useSettings();
 
-  useEffect(() => {
-    const sync = () => {
-      setLocked(isModalBackdropLocked());
-    };
-    const handleStorage = (e: StorageEvent) => {
-      if (e.key === ADMIN_SETTINGS_STORAGE_KEY || e.key === LEGACY_LOCK_KEY || e.key === null) {
-        sync();
-      }
-    };
+  const updateLocked = async (nextVal: boolean) => {
+    // Sync local cache
+    try {
+      localStorage.setItem(
+        ADMIN_SETTINGS_STORAGE_KEY,
+        JSON.stringify({
+          preventModalBackdropClose: nextVal,
+          updatedAt: new Date().toISOString(),
+        })
+      );
+      localStorage.setItem(LEGACY_LOCK_KEY, String(nextVal));
+    } catch {
+      // Ignore storage errors
+    }
 
-    window.addEventListener(SETTINGS_EVENT_NAME, sync);
-    window.addEventListener('storage', handleStorage);
-    return () => {
-      window.removeEventListener(SETTINGS_EVENT_NAME, sync);
-      window.removeEventListener('storage', handleStorage);
-    };
-  }, []);
-
-  const updateLocked = (nextVal: boolean) => {
-    setModalBackdropLocked(nextVal);
-    setLocked(nextVal);
+    await updateSetting('preventModalBackdropClose', nextVal);
   };
 
-  return [locked, updateLocked];
+  return [preventModalBackdropClose, updateLocked];
 }
-

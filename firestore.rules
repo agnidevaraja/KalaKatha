@@ -29,5 +29,10 @@ service cloud.firestore {
     match /admin/{document=**} {
       allow read, write: if false;
     }
+
+    // App Settings
+    match /app_settings/{document} {
+      allow read, write: if true;
+    }
   }
 }

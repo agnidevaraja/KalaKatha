@@ -3,6 +3,7 @@ import { doc, getDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
 import { db } from './lib/firebase';
 import { logMotifExplored, logQuizAttempt } from './lib/telemetry';
 import { Navbar } from './components/Navbar';
+import { AnnouncementRibbon } from './components/AnnouncementRibbon';
 import { Footer } from './components/Footer';
 import { HomeView } from './views/HomeView';
 import { ArchivesView } from './views/ArchivesView';
@@ -363,6 +364,9 @@ export default function App() {
         : 'bg-[#FAF6EE] text-[#181513] parchment-grain'
         }`}
     >
+      {/* Sticky Top Announcement Ribbon */}
+      <AnnouncementRibbon isDark={isDark} />
+
       {/* Stitch-styled Navigation Header */}
       <Navbar
         currentPath={currentPath}

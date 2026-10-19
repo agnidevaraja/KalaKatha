@@ -46,7 +46,7 @@ export async function fetchCommunityTributes(traditionId?: string): Promise<Comm
         artistName: data.artistName || 'Explorer',
         artistRole: data.artistRole,
         authorId: data.authorId,
-        status: data.status || 'published',
+        status: data.status === 'published' ? 'approved' : data.status || 'approved',
         title: data.title || 'Untitled Tribute',
         description: data.description || '',
         statement: data.statement || '',
@@ -86,7 +86,7 @@ export async function saveCommunityTribute(
 ): Promise<string> {
   const payload = {
     ...tributeData,
-    status: tributeData.status || 'published',
+    status: tributeData.status || 'approved',
     createdAt: serverTimestamp(),
   };
 
