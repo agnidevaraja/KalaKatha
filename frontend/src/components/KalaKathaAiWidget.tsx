@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Sparkles, X, Send, Compass, ArrowUpRight, RefreshCw } from 'lucide-react';
-import { handleChatbotQuery, ChatTurn } from '../services/curatorialAiService';
+import { askKalakathaChatbot, ChatTurn } from '../services/curatorialAiService';
 
 interface KalaKathaAiWidgetProps {
   isDark: boolean;
@@ -116,7 +116,7 @@ export const KalaKathaAiWidget: React.FC<KalaKathaAiWidgetProps> = ({ isDark, on
         role: m.role,
         text: m.text,
       }));
-      const reply = await handleChatbotQuery(
+      const reply = await askKalakathaChatbot(
         sessionId,
         userId || 'anonymous',
         query,
@@ -130,13 +130,18 @@ export const KalaKathaAiWidget: React.FC<KalaKathaAiWidgetProps> = ({ isDark, on
           text: reply,
         },
       ]);
-    } catch {
+    } catch (err: unknown) {
+      console.error('[KalaKathaAI] Chatbot request error:', err);
+      const errMsg =
+        err instanceof Error
+          ? err.message
+          : 'Unable to reach the assistant right now. Please check your network connection and try again.';
       setMessages((prev) => [
         ...prev,
         {
           id: `ai-err-${Date.now()}`,
           role: 'assistant',
-          text: 'I am here to assist you across the archive. You can explore the [Living Traditions Map] or visit the [Hall of Living Lineage].',
+          text: `**Service Notice:** ${errMsg}`,
         },
       ]);
     } finally {
