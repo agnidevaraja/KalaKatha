@@ -62,12 +62,12 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, isDark }) => {
             >
               <div>
                 <div className="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-current/10">
-                  <span className="text-xs uppercase tracking-widest font-bold text-stone-700 dark:text-stone-300">
+                  <span className="text-xs uppercase tracking-widest font-bold text-current/60">
                     Direct Tradition Access
                   </span>
                 </div>
 
-                <p className="text-xs sm:text-sm text-stone-700 dark:text-stone-300 mb-5 leading-relaxed">
+                <p className="text-xs sm:text-sm text-current/80 mb-5 leading-relaxed">
                   Each territorial tradition features a dedicated full-page monograph including visual
                   galleries, material substrates, clickable motif decoders, and a cultural mastery quiz.
                 </p>
@@ -86,12 +86,14 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, isDark }) => {
                         key={key}
                         onClick={() => onNavigate(`/tradition/${key}`)}
                         type="button"
-                        className={`w-full p-3.5 rounded-xl border text-left transition-all duration-200 flex items-center justify-between group cursor-pointer bg-white dark:bg-stone-900 shadow-sm ${
+                        className={`w-full p-3.5 rounded-xl border text-left transition-all duration-200 flex items-center justify-between group cursor-pointer ${
                           isFeatured
                             ? isDark
-                              ? 'border-[#EBB146] shadow-[0_0_15px_rgba(235,177,70,0.15)]'
-                              : 'border-[#B33925] shadow-[0_0_15px_rgba(179,57,37,0.12)]'
-                            : 'border-stone-200 dark:border-stone-800 hover:border-[#B33925]/40 dark:hover:border-[#EBB146]/50 hover:bg-[#FDFBF7] dark:hover:bg-stone-850'
+                              ? 'bg-[#181614] border-[#EBB146] shadow-[0_0_15px_rgba(235,177,70,0.15)]'
+                              : 'bg-[#FAF6EE] border-[#B33925] shadow-[0_0_15px_rgba(179,57,37,0.12)]'
+                            : isDark
+                            ? 'bg-[#141210] border-[#2C2621] hover:border-[#EBB146]/50 hover:bg-[#1C1916]'
+                            : 'bg-[#F7F2E7] border-[#E0D7C7] hover:border-[#B33925]/40 hover:bg-[#FDFBF7]'
                         }`}
                       >
                         <div className="pr-2">
@@ -108,26 +110,28 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, isDark }) => {
                             </span>
                           )}
                           <span
-                            className={`inline-block px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider mb-1 ${
-                              isDark
-                                ? 'bg-[#EBB146]/15 text-[#EBB146] border border-[#EBB146]/30'
-                                : 'bg-[#B33925]/10 text-[#B33925] border border-[#B33925]/25'
+                            className={`text-[10px] uppercase tracking-wider font-semibold block ${
+                              isDark ? 'text-[#E05A47]' : 'text-[#B33925]'
                             }`}
                           >
                             {tradition.zone}
                           </span>
-                          <span className="block text-stone-900 dark:text-stone-100 font-serif font-bold text-lg">
+                          <span
+                            className={`font-serif text-lg font-normal ${
+                              isDark ? 'text-[#FAF6EE]' : 'text-[#181513]'
+                            }`}
+                          >
                             {tradition.name}
                           </span>
-                          <span className="text-[11px] sm:text-xs text-stone-700 dark:text-stone-300 block line-clamp-1 mt-0.5">
+                          <span className="text-[11px] text-current/60 block line-clamp-1">
                             {tradition.summary}
                           </span>
                         </div>
                         <span
-                          className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 border transition-transform group-hover:translate-x-1 shadow-xs ${
+                          className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 border transition-transform group-hover:translate-x-1 ${
                             isDark
-                              ? 'bg-stone-800 border-stone-700 text-[#EBB146] group-hover:bg-stone-700'
-                              : 'bg-stone-100 border-stone-200 text-[#B33925] group-hover:bg-[#B33925] group-hover:text-white group-hover:border-[#B33925]'
+                              ? 'bg-[#1F1C19] border-[#2C2621] text-[#EBB146]'
+                              : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#B33925]'
                           }`}
                         >
                           <ArrowRight size={14} />

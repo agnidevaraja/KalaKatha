@@ -597,7 +597,7 @@ export const IndiaMap: React.FC<IndiaMapProps> = ({ onSelectTradition, isDark })
       </div>
 
       {/* Accessible Quick Zone Selector Strip */}
-      <div className="w-full mt-4 pt-3 border-t border-current/10 flex flex-wrap items-center justify-center gap-2">
+      <div className="w-full mt-4 pt-3 border-t border-current/10 flex flex-wrap lg:flex-nowrap items-center justify-center gap-1.5 sm:gap-2">
         {zonesList.map((key) => {
           const meta = ZONE_METAS[key];
           const isHovered = hoveredZone === key;
@@ -613,7 +613,7 @@ export const IndiaMap: React.FC<IndiaMapProps> = ({ onSelectTradition, isDark })
               onClick={() => onSelectTradition(key)}
               onMouseEnter={() => setHoveredZone(key)}
               onMouseLeave={() => setHoveredZone(null)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-sans font-medium transition-all duration-200 border flex items-center gap-1.5 ${
+              className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-sans font-medium transition-all duration-200 border flex items-center justify-center gap-1 sm:gap-1.5 shrink-0 whitespace-nowrap cursor-pointer ${
                 isHovered
                   ? isDark
                     ? 'bg-[#EBB146]/20 border-[#EBB146] text-[#EDE5D8] scale-105'
@@ -628,7 +628,7 @@ export const IndiaMap: React.FC<IndiaMapProps> = ({ onSelectTradition, isDark })
               }`}
             >
               <span
-                className={`w-2 h-2 rounded-full ${
+                className={`w-2 h-2 rounded-full shrink-0 ${
                   key === 'phad'
                     ? 'bg-[#B33925]'
                     : key === 'warli'
