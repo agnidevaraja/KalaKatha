@@ -15,6 +15,28 @@ import { db } from '../lib/firebase';
 import { CommunityTribute } from '../types/communityTribute';
 import { MOCK_TRIBUTES } from '../data/mockTributes';
 
+const LOCAL_DRAFTS_KEY = 'kalakatha_lineage_drafts';
+
+/**
+ * Safely saves to LocalStorage, catching QuotaExceededError without crashing.
+ */
+function safeSetLocalStorage(key: string, value: string): boolean {
+  try {
+    localStorage.setItem(key, value);
+    return true;
+  } catch (err: unknown) {
+    if (
+      err instanceof DOMException &&
+      (err.name === 'QuotaExceededError' || err.code === 22 || err.code === 1014)
+    ) {
+      console.warn('[Storage] LocalStorage quota exceeded while saving', key, err);
+    } else {
+      console.warn('[Storage] Could not write to LocalStorage:', err);
+    }
+    return false;
+  }
+}
+
 /**
  * Fetches approved community tributes from Firestore for the public exhibition gallery,
  * querying where status == 'approved' and merging with baseline mock exhibits.
@@ -175,6 +197,32 @@ export async function saveLineageDraft(
     }
   }
 
+  // Mirror locally in LocalStorage safely
+  try {
+    const raw = localStorage.getItem(LOCAL_DRAFTS_KEY);
+    const localList: CommunityTribute[] = raw ? JSON.parse(raw) : [];
+    const fullDraft: CommunityTribute = {
+      ...payload,
+      id: draftId,
+      traditionId: payload.traditionId || 'warli',
+      artistName: payload.artistName || 'Explorer',
+      status: 'draft',
+      title: payload.title || 'Untitled Draft',
+      description: payload.description || '',
+      statement: payload.statement || '',
+      mediumUsed: payload.mediumUsed || '',
+      imageUrl: payload.imageUrl || '',
+      motifs: Array.isArray(payload.motifs) ? payload.motifs : [],
+      swatches: Array.isArray(payload.swatches) ? payload.swatches : [],
+      createdAt: payload.createdAt,
+    };
+    const exists = localList.some((d) => d.id === draftId);
+    const updated = exists ? localList.map((d) => (d.id === draftId ? fullDraft : d)) : [fullDraft, ...localList];
+    safeSetLocalStorage(LOCAL_DRAFTS_KEY, JSON.stringify(updated));
+  } catch (localErr) {
+    console.warn('[TributeService] Error updating local draft cache:', localErr);
+  }
+
   return draftId;
 }
 
@@ -244,6 +292,24 @@ export async function fetchUserLineageDrafts(userId: string): Promise<CommunityT
     console.warn('[TributeService] Error reading users lineage_drafts subcollection:', err);
   }
 
+  // Also check local cache for offline/resilience drafts
+  try {
+    const raw = localStorage.getItem(LOCAL_DRAFTS_KEY);
+    if (raw) {
+      const localDrafts: CommunityTribute[] = JSON.parse(raw);
+      localDrafts.forEach((ld) => {
+        if (
+          (ld.authorId === userId || ld.authorId === 'anonymous') &&
+          !drafts.some((d) => d.id === ld.id)
+        ) {
+          drafts.push(ld);
+        }
+      });
+    }
+  } catch {
+    // ignore
+  }
+
   return drafts;
 }
 
@@ -265,6 +331,17 @@ export async function updateCommunityTribute(
  * Deletes a community tribute (or draft) from Firestore.
  */
 export async function deleteCommunityTribute(id: string, userId?: string): Promise<void> {
+  try {
+    const raw = localStorage.getItem(LOCAL_DRAFTS_KEY);
+    if (raw) {
+      const list: CommunityTribute[] = JSON.parse(raw);
+      const filtered = list.filter((d) => d.id !== id);
+      safeSetLocalStorage(LOCAL_DRAFTS_KEY, JSON.stringify(filtered));
+    }
+  } catch {
+    // ignore
+  }
+
   const docRef = doc(db, 'community_tributes', id);
   await deleteDoc(docRef);
 
