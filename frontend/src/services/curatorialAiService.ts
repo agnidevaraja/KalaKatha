@@ -446,6 +446,10 @@ Strict Rules:
     contents: prompt,
     config: {
       systemInstruction,
+      thinkingConfig: {
+        thinkingBudget: 0,
+      },
+      maxOutputTokens: 400,
     },
   });
 

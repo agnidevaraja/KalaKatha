@@ -82,14 +82,16 @@ const TributeThumb: React.FC<{ src: string; alt: string; isDark: boolean; motifC
 }) => {
   const [status, setStatus] = useState<'loading' | 'loaded' | 'error'>(src ? 'loading' : 'error');
 
+  React.useEffect(() => {
+    setStatus(src ? 'loading' : 'error');
+  }, [src]);
+
   return (
     <div
-      className={`relative w-full aspect-[4/3] rounded-xl overflow-hidden ${
-        isDark ? 'bg-[#141210]' : 'bg-[#F2ECE1]'
-      }`}
+      className={`relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-stone-200 dark:bg-stone-800`}
     >
       {status === 'loading' && (
-        <div className="absolute inset-0 animate-pulse bg-current/5" aria-hidden="true" />
+        <div className="absolute inset-0 animate-pulse bg-stone-200 dark:bg-stone-800" aria-hidden="true" />
       )}
       {status === 'error' ? (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 text-xs opacity-60">
@@ -103,7 +105,7 @@ const TributeThumb: React.FC<{ src: string; alt: string; isDark: boolean; motifC
           loading="lazy"
           onLoad={() => setStatus('loaded')}
           onError={() => setStatus('error')}
-          className={`w-full h-full object-cover transition-all duration-500 group-hover:scale-[1.03] ${
+          className={`w-full h-full object-cover transition-opacity duration-300 group-hover:scale-[1.03] ${
             status === 'loaded' ? 'opacity-100' : 'opacity-0'
           }`}
         />
@@ -483,7 +485,7 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
   };
 
   return (
-    <div className="w-full py-8 md:py-12 relative">
+    <div className="w-full pt-24 sm:pt-28 pb-12 md:pb-16 relative">
       {/* Toast Notification */}
       {toastMessage && (
         <div
@@ -525,7 +527,7 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
             Community Artwork Gallery
           </span>
           <h1
-            className={`font-serif text-4xl sm:text-5xl lg:text-6xl font-normal tracking-tight ${
+            className={`font-serif text-4xl sm:text-5xl lg:text-6xl font-normal tracking-tight scroll-mt-24 ${
               isDark ? 'text-[#FAF6EE]' : 'text-[#181513]'
             }`}
           >
@@ -668,7 +670,7 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
                   <span className={`text-[10px] font-mono uppercase tracking-widest font-bold block ${labelText}`}>
                     Public &amp; Under Review
                   </span>
-                  <h2 className="font-serif text-2xl sm:text-3xl font-normal mt-0.5">
+                  <h2 className="font-serif text-2xl sm:text-3xl font-normal mt-0.5 scroll-mt-24">
                     Published &amp; Staged Tributes
                   </h2>
                 </div>
@@ -709,7 +711,7 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
                   <span className={`text-[10px] font-mono uppercase tracking-widest font-bold block ${labelText}`}>
                     Work in Progress
                   </span>
-                  <h2 className="font-serif text-2xl sm:text-3xl font-normal mt-0.5">
+                  <h2 className="font-serif text-2xl sm:text-3xl font-normal mt-0.5 scroll-mt-24">
                     Archived Drafts
                   </h2>
                 </div>

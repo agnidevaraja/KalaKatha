@@ -26,6 +26,46 @@ interface TraditionDetailViewProps {
   onNavigateToLineage?: () => void;
 }
 
+const GalleryCardImage: React.FC<{
+  src: string;
+  alt: string;
+  isDark: boolean;
+}> = ({ src, alt, isDark }) => {
+  const [isLoaded, setIsLoaded] = useState(false);
+
+  React.useEffect(() => {
+    setIsLoaded(false);
+  }, [src]);
+
+  return (
+    <div
+      className={`w-full h-56 rounded-xl overflow-hidden mb-4 relative border bg-stone-200 dark:bg-stone-800 ${
+        isDark ? 'border-[#2C2621]' : 'border-[#E0D7C7]'
+      }`}
+    >
+      {!isLoaded && (
+        <div className="absolute inset-0 animate-pulse bg-stone-200 dark:bg-stone-800" aria-hidden="true" />
+      )}
+      <img
+        src={src}
+        alt={alt}
+        loading="lazy"
+        onLoad={() => setIsLoaded(true)}
+        className={`w-full h-full object-cover group-hover:scale-105 transition-all duration-500 ${
+          isLoaded ? 'opacity-100' : 'opacity-0'
+        }`}
+        referrerPolicy="no-referrer"
+      />
+      <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
+        <span className="opacity-0 group-hover:opacity-100 px-3 py-1.5 rounded-full text-xs font-semibold bg-black/75 text-white backdrop-blur-md transition-opacity flex items-center gap-1.5 shadow-lg">
+          <ZoomIn size={13} />
+          <span>Inspect Artwork</span>
+        </span>
+      </div>
+    </div>
+  );
+};
+
 export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
   tradition,
   onNavigateHome,
@@ -128,7 +168,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
   };
 
   return (
-    <div className="w-full py-8 md:py-12">
+    <div className="w-full pt-24 sm:pt-28 pb-12 md:pb-16">
       <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-12 space-y-16">
         {/* ============================================================ */}
         {/* 1. HEADER & OVERVIEW                                         */}
@@ -173,7 +213,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
           {/* Title & Summary */}
           <div>
             <h1
-              className={`font-serif text-4xl sm:text-5xl lg:text-6xl font-normal tracking-tight mt-1 ${
+              className={`font-serif text-4xl sm:text-5xl lg:text-6xl font-normal tracking-tight mt-1 scroll-mt-24 ${
                 isDark ? 'text-[#FAF6EE]' : 'text-[#181513]'
               }`}
             >
@@ -203,7 +243,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                 Archival Folio Collection
               </span>
               <h2
-                className={`font-serif text-2xl sm:text-3xl font-normal mt-0.5 ${
+                className={`font-serif text-2xl sm:text-3xl font-normal mt-0.5 scroll-mt-24 ${
                   isDark ? 'text-[#FAF6EE]' : 'text-[#181513]'
                 }`}
               >
@@ -231,24 +271,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                 onKeyDown={(e) => e.key === 'Enter' && handleSelectArtwork(artwork)}
               >
                 <div>
-                  <div
-                    className={`w-full h-56 rounded-xl overflow-hidden mb-4 relative border ${
-                      isDark ? 'border-[#2C2621] bg-[#141210]' : 'border-[#E0D7C7] bg-[#F2ECE1]'
-                    }`}
-                  >
-                    <img
-                      src={artwork.imageUrl}
-                      alt={artwork.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      referrerPolicy="no-referrer"
-                    />
-                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
-                      <span className="opacity-0 group-hover:opacity-100 px-3 py-1.5 rounded-full text-xs font-semibold bg-black/75 text-white backdrop-blur-md transition-opacity flex items-center gap-1.5 shadow-lg">
-                        <ZoomIn size={13} />
-                        <span>Inspect Artwork</span>
-                      </span>
-                    </div>
-                  </div>
+                  <GalleryCardImage src={artwork.imageUrl} alt={artwork.title} isDark={isDark} />
 
                   <span
                     className={`text-[10px] uppercase tracking-wider font-semibold block mb-1 ${
@@ -301,7 +324,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
               Curatorial Matrix
             </span>
             <h2
-              className={`font-serif text-2xl sm:text-3xl font-normal mt-0.5 ${
+              className={`font-serif text-2xl sm:text-3xl font-normal mt-0.5 scroll-mt-24 ${
                 isDark ? 'text-[#FAF6EE]' : 'text-[#181513]'
               }`}
             >
@@ -467,7 +490,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
               Visual Epistemology
             </span>
             <h2
-              className={`font-serif text-2xl sm:text-3xl font-normal mt-0.5 ${
+              className={`font-serif text-2xl sm:text-3xl font-normal mt-0.5 scroll-mt-24 ${
                 isDark ? 'text-[#FAF6EE]' : 'text-[#181513]'
               }`}
             >
@@ -511,11 +534,21 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                 </div>
               </div>
 
-              <div className="relative w-full rounded-xl overflow-hidden border border-current/10 bg-black/5 select-none shadow-inner">
+              <div
+                className="relative w-full rounded-xl overflow-hidden border border-current/10 bg-black/5 select-none shadow-inner"
+                style={{
+                  aspectRatio:
+                    tradition.key === 'gond'
+                      ? '1280 / 1707'
+                      : tradition.key === 'warli'
+                      ? '1280 / 960'
+                      : '1200 / 896',
+                }}
+              >
                 <img
                   src={tradition.hotspotArtworkImage}
                   alt={tradition.name}
-                  className="w-full h-auto block select-none"
+                  className="w-full h-full object-cover block select-none"
                   loading="eager"
                 />
 
@@ -527,7 +560,10 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                     <button
                       key={hotspot.id}
                       onClick={() => handleSelectHotspot(hotspot)}
-                      style={{ top: `${hotspot.pinY}%`, left: `${hotspot.pinX}%` }}
+                      style={{
+                        top: `clamp(4%, ${hotspot.pinY}%, 94%)`,
+                        left: `clamp(4%, ${hotspot.pinX}%, 96%)`,
+                      }}
                       className={`absolute -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs shadow-xl transition-all duration-300 z-20 cursor-pointer ${
                         isDiscovered
                           ? isSelected
@@ -677,7 +713,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
               Knowledge Verification
             </span>
             <h2
-              className={`font-serif text-2xl sm:text-3xl font-normal mt-0.5 ${
+              className={`font-serif text-2xl sm:text-3xl font-normal mt-0.5 scroll-mt-24 ${
                 isDark ? 'text-[#FAF6EE]' : 'text-[#181513]'
               }`}
             >

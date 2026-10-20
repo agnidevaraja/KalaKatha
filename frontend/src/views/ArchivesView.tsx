@@ -7,11 +7,63 @@ interface ArchivesViewProps {
   isDark: boolean;
 }
 
+const ArchiveCardBanner: React.FC<{
+  src: string;
+  alt: string;
+  giReg?: string;
+  isDark: boolean;
+  onPreview: () => void;
+}> = ({ src, alt, giReg, isDark, onPreview }) => {
+  const [isLoaded, setIsLoaded] = useState(false);
+
+  React.useEffect(() => {
+    setIsLoaded(false);
+  }, [src]);
+
+  return (
+    <div
+      className={`w-full h-52 rounded-xl overflow-hidden mb-5 relative border flex items-center justify-center cursor-pointer group/img bg-stone-200 dark:bg-stone-800 ${
+        isDark ? 'border-[#2C2621]' : 'border-[#E0D7C7]'
+      }`}
+      onClick={onPreview}
+      title="Click to view full archival image"
+    >
+      {!isLoaded && (
+        <div className="absolute inset-0 animate-pulse bg-stone-200 dark:bg-stone-800" aria-hidden="true" />
+      )}
+      <img
+        src={src}
+        alt={alt}
+        loading="lazy"
+        onLoad={() => setIsLoaded(true)}
+        className={`w-full h-full object-contain p-3 transition-all duration-500 group-hover/img:scale-105 ${
+          isLoaded ? 'opacity-100' : 'opacity-0'
+        }`}
+        referrerPolicy="no-referrer"
+      />
+      {giReg && (
+        <span
+          className={`absolute top-3 left-3 px-2.5 py-1 rounded text-xs font-mono font-semibold tracking-wider shadow-md backdrop-blur-md border ${
+            isDark
+              ? 'bg-[#0D0C0B]/90 text-[#EBB146] border-[#EBB146]/40'
+              : 'bg-[#FAF6EE]/95 text-[#B33925] border-[#B33925]/30'
+          }`}
+        >
+          {giReg}
+        </span>
+      )}
+      <span className="absolute bottom-2.5 right-2.5 p-1.5 rounded-lg bg-black/60 text-white opacity-0 group-hover/img:opacity-100 transition-opacity backdrop-blur-sm">
+        <ZoomIn size={14} />
+      </span>
+    </div>
+  );
+};
+
 export const ArchivesView: React.FC<ArchivesViewProps> = ({ onNavigate, isDark }) => {
   const [previewImage, setPreviewImage] = useState<{ url: string; title: string; subtitle?: string } | null>(null);
 
   return (
-    <div className="w-full py-12 md:py-16">
+    <div className="w-full pt-24 sm:pt-28 pb-12 md:pb-16">
       <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-12 space-y-12">
         {/* Breadcrumb & Navigation */}
         <div className="flex items-center justify-between">
@@ -30,7 +82,7 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({ onNavigate, isDark }
         {/* Section Header */}
         <div className="max-w-3xl">
           <h1
-            className={`font-serif text-3xl sm:text-4xl md:text-5xl font-normal tracking-tight ${
+            className={`font-serif text-3xl sm:text-4xl md:text-5xl font-normal tracking-tight scroll-mt-24 ${
               isDark ? 'text-[#FAF6EE]' : 'text-[#181513]'
             }`}
           >
@@ -55,38 +107,13 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({ onNavigate, isDark }
             >
               <div>
                 {/* Banner Image Mat with full uncropped display */}
-                <div
-                  className={`w-full h-52 rounded-xl overflow-hidden mb-5 relative border flex items-center justify-center cursor-pointer group/img ${
-                    col.bannerImage.includes('dastkari_haat') || col.bannerImage.includes('tribes_india')
-                      ? 'bg-white border-[#E0D7C7]'
-                      : isDark
-                      ? 'border-[#2C2621] bg-[#12100E]'
-                      : 'border-[#E0D7C7] bg-[#F4EFE6]'
-                  }`}
-                  onClick={() => setPreviewImage({ url: col.bannerImage, title: col.name, subtitle: col.subtext })}
-                  title="Click to view full archival image"
-                >
-                  <img
-                    src={col.bannerImage}
-                    alt={col.name}
-                    className="w-full h-full object-contain p-3 transition-transform duration-500 group-hover/img:scale-105"
-                    referrerPolicy="no-referrer"
-                  />
-                  {col.giReg && (
-                    <span
-                      className={`absolute top-3 left-3 px-2.5 py-1 rounded text-xs font-mono font-semibold tracking-wider shadow-md backdrop-blur-md border ${
-                        isDark
-                          ? 'bg-[#0D0C0B]/90 text-[#EBB146] border-[#EBB146]/40'
-                          : 'bg-[#FAF6EE]/95 text-[#B33925] border-[#B33925]/30'
-                      }`}
-                    >
-                      {col.giReg}
-                    </span>
-                  )}
-                  <span className="absolute bottom-2.5 right-2.5 p-1.5 rounded-lg bg-black/60 text-white opacity-0 group-hover/img:opacity-100 transition-opacity backdrop-blur-sm">
-                    <ZoomIn size={14} />
-                  </span>
-                </div>
+                <ArchiveCardBanner
+                  src={col.bannerImage}
+                  alt={col.name}
+                  giReg={col.giReg}
+                  isDark={isDark}
+                  onPreview={() => setPreviewImage({ url: col.bannerImage, title: col.name, subtitle: col.subtext })}
+                />
 
                 {/* Text details */}
                 <div className="flex flex-wrap items-center justify-between text-xs text-current/70 uppercase tracking-wider mb-1.5 gap-2">
@@ -104,7 +131,7 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({ onNavigate, isDark }
                 </div>
 
                 <h2
-                  className={`font-serif text-2xl font-normal mt-1 ${
+                  className={`font-serif text-2xl font-normal mt-1 scroll-mt-24 ${
                     isDark ? 'text-[#FAF6EE]' : 'text-[#181513]'
                   }`}
                 >
