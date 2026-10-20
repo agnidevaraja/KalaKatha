@@ -190,7 +190,7 @@ export const KalaKathaAiWidget: React.FC<KalaKathaAiWidgetProps> = ({ isDark, on
         elements.push(
           <strong
             key={`${keyPrefix}-b-${match.index}`}
-            className="font-semibold text-stone-900 dark:text-stone-100"
+            className={`font-semibold ${isDark ? 'text-[#FAF6EE]' : 'text-[#181513]'}`}
           >
             {match[5]}
           </strong>
@@ -200,7 +200,7 @@ export const KalaKathaAiWidget: React.FC<KalaKathaAiWidgetProps> = ({ isDark, on
         elements.push(
           <em
             key={`${keyPrefix}-i-${match.index}`}
-            className="italic text-stone-800 dark:text-stone-200"
+            className={`italic ${isDark ? 'text-[#EDE5D8]' : 'text-[#181513]'}`}
           >
             {match[7]}
           </em>
@@ -231,7 +231,7 @@ export const KalaKathaAiWidget: React.FC<KalaKathaAiWidgetProps> = ({ isDark, on
         nodes.push(
           <ul key={`ul-${idx}`} className="list-disc pl-4 space-y-1 my-1.5">
             {currentList.items.map((item, itemIdx) => (
-              <li key={`li-${idx}-${itemIdx}`} className="leading-relaxed text-stone-800 dark:text-stone-200 text-sm">
+              <li key={`li-${idx}-${itemIdx}`} className={`leading-relaxed text-sm ${isDark ? 'text-[#EDE5D8]' : 'text-[#181513]'}`}>
                 {parseInlineMarkdown(item, `ul-${idx}-${itemIdx}`)}
               </li>
             ))}
@@ -241,7 +241,7 @@ export const KalaKathaAiWidget: React.FC<KalaKathaAiWidgetProps> = ({ isDark, on
         nodes.push(
           <ol key={`ol-${idx}`} className="list-decimal pl-4 space-y-1 my-1.5">
             {currentList.items.map((item, itemIdx) => (
-              <li key={`oli-${idx}-${itemIdx}`} className="leading-relaxed text-stone-800 dark:text-stone-200 text-sm">
+              <li key={`oli-${idx}-${itemIdx}`} className={`leading-relaxed text-sm ${isDark ? 'text-[#EDE5D8]' : 'text-[#181513]'}`}>
                 {parseInlineMarkdown(item, `ol-${idx}-${itemIdx}`)}
               </li>
             ))}
@@ -281,7 +281,7 @@ export const KalaKathaAiWidget: React.FC<KalaKathaAiWidgetProps> = ({ isDark, on
       } else {
         flushList(lineIdx);
         nodes.push(
-          <p key={`p-${lineIdx}`} className="mb-2 last:mb-0 leading-relaxed text-stone-800 dark:text-stone-200 text-sm">
+          <p key={`p-${lineIdx}`} className={`mb-2 last:mb-0 leading-relaxed text-sm ${isDark ? 'text-[#EDE5D8]' : 'text-[#181513]'}`}>
             {parseInlineMarkdown(trimmed, `p-${lineIdx}`)}
           </p>
         );
