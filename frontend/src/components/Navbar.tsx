@@ -39,7 +39,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           : 'bg-[#FAF6EE]/90 border-[#E2DACD] shadow-[0_1px_8px_rgba(24,21,19,0.04)]'
       }`}
     >
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-12 h-20 flex items-center justify-between">
+      <div className="max-w-340 mx-auto px-4 sm:px-6 lg:px-12 h-20 flex items-center justify-between">
         {/* Left: Brand with official logo emblem and typography lockup */}
         <button
           onClick={() => onNavigate('/')}

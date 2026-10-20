@@ -146,55 +146,151 @@ export const KalaKathaAiWidget: React.FC<KalaKathaAiWidgetProps> = ({ isDark, on
   };
 
   /**
-   * Renders AI message text while converting bracketed labels like [Hall of Living Lineage]
-   * or markdown links [Label](/path) into clickable internal navigation buttons.
+   * Parses inline Markdown formatting: **bold**, *italics*, and [Label](/route) navigation pills.
    */
-  const renderFormattedContent = (text: string) => {
-    const tokenRegex = /\[([^\]]+)\](?:\(([^)]+)\))?/g;
-    const parts: React.ReactNode[] = [];
+  const parseInlineMarkdown = (inlineText: string, keyPrefix: string): React.ReactNode[] => {
+    const tokenRegex = /(\[([^\]]+)\](?:\(([^)]+)\))?)|(\*\*([^*]+)\*\*)|(\*([^*]+)\*)/g;
+    const elements: React.ReactNode[] = [];
     let lastIndex = 0;
     let match: RegExpExecArray | null;
 
-    while ((match = tokenRegex.exec(text)) !== null) {
+    while ((match = tokenRegex.exec(inlineText)) !== null) {
       if (match.index > lastIndex) {
-        parts.push(text.slice(lastIndex, match.index));
+        elements.push(inlineText.slice(lastIndex, match.index));
       }
-      const label = match[1];
-      const explicitUrl = match[2];
-      const targetRoute = resolveInternalPath(label, explicitUrl);
 
-      if (targetRoute) {
-        const idx = match.index;
-        parts.push(
-          <button
-            key={`nav-${idx}-${label}`}
-            type="button"
-            onClick={() => {
-              onNavigate(targetRoute);
-            }}
-            className={`inline-flex items-center gap-1 mx-0.5 px-2 py-0.5 rounded-md border text-[11px] font-semibold tracking-wide transition-colors cursor-pointer align-baseline ${
-              isDark
-                ? 'bg-[#EBB146]/15 border-[#EBB146]/40 text-[#EBB146] hover:bg-[#EBB146]/25'
-                : 'bg-[#B33925]/10 border-[#B33925]/30 text-[#B33925] hover:bg-[#B33925]/20'
-            }`}
+      if (match[1]) {
+        // Nav link or bracket
+        const label = match[2];
+        const explicitUrl = match[3];
+        const targetRoute = resolveInternalPath(label, explicitUrl);
+
+        if (targetRoute) {
+          elements.push(
+            <button
+              key={`${keyPrefix}-nav-${match.index}`}
+              type="button"
+              onClick={() => onNavigate(targetRoute)}
+              className={`inline-flex items-center gap-1 mx-0.5 px-2 py-0.5 rounded-md border text-[11px] font-semibold tracking-wide transition-colors cursor-pointer align-baseline ${
+                isDark
+                  ? 'bg-[#EBB146]/15 border-[#EBB146]/40 text-[#EBB146] hover:bg-[#EBB146]/25'
+                  : 'bg-[#B33925]/10 border-[#B33925]/30 text-[#B33925] hover:bg-[#B33925]/20'
+              }`}
+            >
+              <Compass size={11} className="shrink-0" />
+              <span>{label}</span>
+              <ArrowUpRight size={11} className="shrink-0" />
+            </button>
+          );
+        } else {
+          elements.push(`[${label}]`);
+        }
+      } else if (match[4]) {
+        // Bold
+        elements.push(
+          <strong
+            key={`${keyPrefix}-b-${match.index}`}
+            className="font-semibold text-stone-900 dark:text-stone-100"
           >
-            <Compass size={11} className="shrink-0" />
-            <span>{label}</span>
-            <ArrowUpRight size={11} className="shrink-0" />
-          </button>
+            {match[5]}
+          </strong>
         );
-      } else {
-        parts.push(`[${label}]`);
+      } else if (match[6]) {
+        // Italic
+        elements.push(
+          <em
+            key={`${keyPrefix}-i-${match.index}`}
+            className="italic text-stone-800 dark:text-stone-200"
+          >
+            {match[7]}
+          </em>
+        );
       }
 
       lastIndex = tokenRegex.lastIndex;
     }
 
-    if (lastIndex < text.length) {
-      parts.push(text.slice(lastIndex));
+    if (lastIndex < inlineText.length) {
+      elements.push(inlineText.slice(lastIndex));
     }
 
-    return parts;
+    return elements;
+  };
+
+  /**
+   * Renders full message markdown including paragraphs, bullet lists, ordered lists, bold, italics, and navigation buttons.
+   */
+  const renderFormattedContent = (text: string) => {
+    const lines = text.split('\n');
+    const nodes: React.ReactNode[] = [];
+    let currentList: { type: 'ul' | 'ol'; items: string[] } | null = null;
+
+    const flushList = (idx: number) => {
+      if (!currentList) return;
+      if (currentList.type === 'ul') {
+        nodes.push(
+          <ul key={`ul-${idx}`} className="list-disc pl-4 space-y-1 my-1.5">
+            {currentList.items.map((item, itemIdx) => (
+              <li key={`li-${idx}-${itemIdx}`} className="leading-relaxed text-stone-800 dark:text-stone-200 text-sm">
+                {parseInlineMarkdown(item, `ul-${idx}-${itemIdx}`)}
+              </li>
+            ))}
+          </ul>
+        );
+      } else {
+        nodes.push(
+          <ol key={`ol-${idx}`} className="list-decimal pl-4 space-y-1 my-1.5">
+            {currentList.items.map((item, itemIdx) => (
+              <li key={`oli-${idx}-${itemIdx}`} className="leading-relaxed text-stone-800 dark:text-stone-200 text-sm">
+                {parseInlineMarkdown(item, `ol-${idx}-${itemIdx}`)}
+              </li>
+            ))}
+          </ol>
+        );
+      }
+      currentList = null;
+    };
+
+    lines.forEach((line, lineIdx) => {
+      const trimmed = line.trim();
+
+      if (!trimmed) {
+        flushList(lineIdx);
+        return;
+      }
+
+      const bulletMatch = line.match(/^(\s*)[-*]\s+(.*)$/);
+      const orderedMatch = line.match(/^(\s*)\d+\.\s+(.*)$/);
+
+      if (bulletMatch) {
+        if (currentList && currentList.type !== 'ul') {
+          flushList(lineIdx);
+        }
+        if (!currentList) {
+          currentList = { type: 'ul', items: [] };
+        }
+        currentList.items.push(bulletMatch[2]);
+      } else if (orderedMatch) {
+        if (currentList && currentList.type !== 'ol') {
+          flushList(lineIdx);
+        }
+        if (!currentList) {
+          currentList = { type: 'ol', items: [] };
+        }
+        currentList.items.push(orderedMatch[2]);
+      } else {
+        flushList(lineIdx);
+        nodes.push(
+          <p key={`p-${lineIdx}`} className="mb-2 last:mb-0 leading-relaxed text-stone-800 dark:text-stone-200 text-sm">
+            {parseInlineMarkdown(trimmed, `p-${lineIdx}`)}
+          </p>
+        );
+      }
+    });
+
+    flushList(lines.length);
+
+    return nodes;
   };
 
   const primaryBtn = isDark
@@ -208,7 +304,7 @@ export const KalaKathaAiWidget: React.FC<KalaKathaAiWidgetProps> = ({ isDark, on
         <aside
           role="dialog"
           aria-label="KalāKathā AI Curatorial Guide & Portal Navigator"
-          className={`fixed inset-x-3 bottom-20 sm:static sm:inset-auto sm:mb-3 w-auto sm:w-[400px] max-h-[78vh] sm:h-[540px] rounded-2xl border shadow-2xl flex flex-col overflow-hidden transition-all duration-200 ${
+          className={`fixed inset-x-3 bottom-20 sm:static sm:inset-auto sm:mb-3 w-auto sm:w-100 max-h-[78vh] sm:h-135 rounded-2xl border shadow-2xl flex flex-col overflow-hidden transition-all duration-200 ${
             isDark
               ? 'bg-[#181614] border-[#2C2621] text-[#EDE5D8]'
               : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513]'
@@ -258,11 +354,11 @@ export const KalaKathaAiWidget: React.FC<KalaKathaAiWidgetProps> = ({ isDark, on
                 <div key={msg.id} className="space-y-3">
                   <div className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}>
                     <div
-                      className={`max-w-[88%] rounded-2xl px-4 py-3 text-xs sm:text-sm leading-relaxed whitespace-pre-wrap ${
+                      className={`max-w-[88%] rounded-2xl px-4 py-3 text-xs sm:text-sm leading-relaxed ${
                         isUser
                           ? isDark
-                            ? 'bg-[#2C2621] text-[#FAF6EE] border border-[#3E352F] rounded-br-xs'
-                            : 'bg-[#26221E] text-[#FAF6EE] rounded-br-xs shadow-xs'
+                            ? 'bg-[#2C2621] text-[#FAF6EE] border border-[#3E352F] rounded-br-xs whitespace-pre-wrap'
+                            : 'bg-[#26221E] text-[#FAF6EE] rounded-br-xs shadow-xs whitespace-pre-wrap'
                           : isDark
                           ? 'bg-[#141210] border border-[#2C2621] text-[#EDE5D8] rounded-bl-xs'
                           : 'bg-[#F4EFE5] border border-[#E2DACD] text-[#181513] rounded-bl-xs shadow-xs'
@@ -270,7 +366,7 @@ export const KalaKathaAiWidget: React.FC<KalaKathaAiWidgetProps> = ({ isDark, on
                     >
                       {!isUser && (
                         <span
-                          className={`block text-[10px] font-mono uppercase tracking-widest font-bold mb-1 ${
+                          className={`block text-[10px] font-mono uppercase tracking-widest font-bold mb-1.5 ${
                             isDark ? 'text-[#EBB146]' : 'text-[#B33925]'
                           }`}
                         >

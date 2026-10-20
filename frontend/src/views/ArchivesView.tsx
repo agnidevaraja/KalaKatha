@@ -64,7 +64,7 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({ onNavigate, isDark }
 
   return (
     <div className="w-full pt-24 sm:pt-28 pb-12 md:pb-16">
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-12 space-y-12">
+      <div className="max-w-340 mx-auto px-4 sm:px-6 lg:px-12 space-y-12">
         {/* Breadcrumb & Navigation */}
         <div className="flex items-center justify-between">
           <button

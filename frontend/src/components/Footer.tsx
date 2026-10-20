@@ -14,7 +14,7 @@ export const Footer: React.FC<FooterProps> = ({ isDark, onNavigate }) => {
           : 'bg-[#F4EFE5] border-[#E2DACD] text-[#181513]'
       }`}
     >
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-12 flex flex-col items-center text-center space-y-6">
+      <div className="max-w-340 mx-auto px-4 sm:px-6 lg:px-12 flex flex-col items-center text-center space-y-6">
         {/* Brand Lockup with Logo */}
         <button
           onClick={() => onNavigate && onNavigate('/')}
