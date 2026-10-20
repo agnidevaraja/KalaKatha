@@ -209,6 +209,39 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
   const [spamAlertMessage, setSpamAlertMessage] = useState<string>('');
   const [detectedTraditionId, setDetectedTraditionId] = useState<TributeTraditionId | null>(null);
 
+  // Dual upload mode & storage safety states
+  const [uploadMode, setUploadMode] = useState<'file' | 'url'>('file');
+  const [pasteNotice, setPasteNotice] = useState<string>('');
+  const [storageWarningBanner, setStorageWarningBanner] = useState<string>('');
+  const pasteToastTimerRef = useRef<number | null>(null);
+
+  const triggerPasteNotice = () => {
+    setPasteNotice('Character limit reached; excess text trimmed.');
+    if (pasteToastTimerRef.current) {
+      window.clearTimeout(pasteToastTimerRef.current);
+    }
+    pasteToastTimerRef.current = window.setTimeout(() => {
+      setPasteNotice('');
+    }, 3500);
+  };
+
+  const handleSafePaste = (
+    e: React.ClipboardEvent<HTMLInputElement | HTMLTextAreaElement>,
+    currentVal: string,
+    setter: (val: string) => void,
+    max: number
+  ) => {
+    const pasteText = e.clipboardData.getData('text');
+    if (currentVal.length + pasteText.length > max) {
+      e.preventDefault();
+      const allowed = max - currentVal.length;
+      if (allowed > 0) {
+        setter(currentVal + pasteText.slice(0, allowed));
+      }
+      triggerPasteNotice();
+    }
+  };
+
   const loadFile = async (file: File | undefined | null) => {
     if (!file) return;
     if (!file.type.startsWith('image/')) {
@@ -219,7 +252,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
     setIsCompressing(true);
     setImageError('');
     try {
-      const compressedBase64 = await compressImage(file);
+      const compressedBase64 = await compressImage(file, 1600, 0.8);
       setImageUrl(compressedBase64);
       setImageName(file.name);
       setPins([]);
@@ -231,7 +264,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
     }
   };
 
-  const handleApplyImageUrl = () => {
+  const handleApplyImageUrl = async () => {
     const rawUrl = imageUrlInput.trim();
     if (!rawUrl) {
       setImageError('Enter an image URL.');
@@ -245,20 +278,34 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
     setIsVerifyingUrl(true);
     setImageError('');
 
-    const testImg = new Image();
-    testImg.onload = () => {
-      setIsVerifyingUrl(false);
-      setImageUrl(rawUrl);
+    try {
+      // 1. Preload via new Image() to confirm it is a valid, accessible image asset
+      await new Promise<void>((resolve, reject) => {
+        const testImg = new Image();
+        testImg.crossOrigin = 'anonymous';
+        testImg.onload = () => resolve();
+        testImg.onerror = () =>
+          reject(new Error('Unable to access this image link. Please verify the URL or upload a local file.'));
+        testImg.src = rawUrl;
+      });
+
+      // 2. Draw onto an off-screen canvas to convert into Base64 (max 1600px, JPEG 0.8)
+      const compressedBase64 = await compressImage(rawUrl, 1600, 0.8);
+      setImageUrl(compressedBase64);
       setOriginalFile(null);
-      setImageName('Remote Web Artwork');
+      setImageName('Web Artwork Link');
       setPins([]);
       setImageUrlInput('');
-    };
-    testImg.onerror = () => {
+    } catch (err: unknown) {
+      console.warn('Failed to process image URL:', err);
+      setImageError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to load or process image from this URL. Please verify the link or upload a file.'
+      );
+    } finally {
       setIsVerifyingUrl(false);
-      setImageError('Unable to load an image from this URL. Please verify the link or upload a file.');
-    };
-    testImg.src = rawUrl;
+    }
   };
 
   const handleRemoveImage = () => {
@@ -410,17 +457,27 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
       };
       onSaveDraft?.(savedTribute);
       setDraftSavedNotice('Draft saved to your archive. You can resume it anytime from Hall of Living Lineage → My Submissions.');
-    } catch (err) {
+    } catch (err: unknown) {
       console.warn('Could not sync draft to cloud, saving locally in session:', err);
-      const fallbackId = activeDraftId || `draft-${Date.now()}`;
-      setActiveDraftId(fallbackId);
-      const savedTribute: CommunityTribute = {
-        ...draftPayload,
-        id: fallbackId,
-        createdAt: initialDraft?.createdAt || new Date().toISOString(),
-      };
-      onSaveDraft?.(savedTribute);
-      setDraftSavedNotice('Draft saved to your archive. You can resume it anytime from Hall of Living Lineage → My Submissions.');
+      const isQuotaExceeded =
+        err instanceof DOMException &&
+        (err.name === 'QuotaExceededError' || err.code === 22 || err.code === 1014);
+
+      if (isQuotaExceeded) {
+        setStorageWarningBanner(
+          'Storage quota reached. Artwork was compressed to preserve space, but local draft storage is limited. Consider submitting your tribute directly.'
+        );
+      } else {
+        const fallbackId = activeDraftId || `draft-${Date.now()}`;
+        setActiveDraftId(fallbackId);
+        const savedTribute: CommunityTribute = {
+          ...draftPayload,
+          id: fallbackId,
+          createdAt: initialDraft?.createdAt || new Date().toISOString(),
+        };
+        onSaveDraft?.(savedTribute);
+        setDraftSavedNotice('Draft saved to your archive. You can resume it anytime from Hall of Living Lineage → My Submissions.');
+      }
     } finally {
       setIsSavingDraft(false);
     }
@@ -531,16 +588,33 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
     }
   };
 
-  // Dynamic counter styling helper: normal -> amber at >= 85% -> bold red at 100%
+  // Dynamic counter styling helper: normal -> warm amber at >= 85% -> soft crimson at 100%
   const getCounterStyle = (count: number, max: number) => {
     const ratio = count / max;
     if (ratio >= 1.0) {
-      return 'text-rose-600 dark:text-rose-400 font-bold';
+      return 'text-rose-600 dark:text-rose-400 font-medium';
     }
     if (ratio >= 0.85) {
       return 'text-amber-600 dark:text-amber-400 font-semibold';
     }
     return 'text-current/50';
+  };
+
+  // Visual Border & Soft Ring Feedback with refined ambient glow
+  const getInputGlowClass = (count: number, max: number, hasError: boolean) => {
+    if (hasError) {
+      return 'border-rose-500 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20';
+    }
+    const ratio = count / max;
+    if (ratio >= 1.0) {
+      return 'border-rose-400 ring-2 ring-rose-400/25 shadow-sm shadow-rose-500/10 transition-all duration-300';
+    }
+    if (ratio >= 0.85) {
+      return 'border-amber-400 ring-2 ring-amber-400/20 shadow-sm shadow-amber-500/10 transition-all duration-300';
+    }
+    return isDark
+      ? 'border-[#2C2621] focus:border-[#EBB146] focus:ring-2 focus:ring-[#EBB146]/20'
+      : 'border-[#E0D7C7] focus:border-[#B33925] focus:ring-2 focus:ring-[#B33925]/15';
   };
 
   // Shared styles
@@ -552,6 +626,11 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
     isDark
       ? 'bg-[#141210] border-[#2C2621] text-[#EDE5D8] placeholder:text-[#EDE5D8]/40 focus:border-[#EBB146] focus:ring-[#EBB146]/20'
       : 'bg-[#FDFBF7] border-[#E0D7C7] text-[#181513] placeholder:text-[#181513]/40 focus:border-[#B33925] focus:ring-[#B33925]/15'
+  }`;
+  const inputBaseCommon = `w-full rounded-lg border px-3.5 py-2.5 text-sm outline-none transition-all duration-300 ${
+    isDark
+      ? 'bg-[#141210] text-[#EDE5D8] placeholder:text-[#EDE5D8]/40'
+      : 'bg-[#FDFBF7] text-[#181513] placeholder:text-[#181513]/40'
   }`;
   const invalidBorder = 'border-rose-500';
   const fieldLabel = 'block text-[11px] uppercase tracking-wider font-semibold opacity-80 mb-1.5';
@@ -582,7 +661,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
 
   return (
     <div className="w-full py-8 md:py-12">
-      <div className="max-w-[1100px] mx-auto px-4 sm:px-6 lg:px-12 space-y-8">
+      <div className="max-w-275 mx-auto px-4 sm:px-6 lg:px-12 space-y-8">
         {/* Back navigation */}
         <button
           onClick={onCancel}
@@ -615,6 +694,33 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                 Public tribute uploads are temporarily paused while our curatorial team completes archival review. You can browse and prepare drafts, but publishing is currently disabled.
               </p>
             </div>
+          </div>
+        )}
+
+        {/* Storage Safety Warning Banner */}
+        {storageWarningBanner && (
+          <div
+            role="alert"
+            className={`w-full p-4 sm:p-5 rounded-2xl border flex items-start gap-3.5 shadow-sm transition-colors ${
+              isDark
+                ? 'bg-amber-950/30 border-amber-500/40 text-amber-200'
+                : 'bg-amber-50 border-amber-300 text-amber-900'
+            }`}
+          >
+            <AlertTriangle size={20} className="text-amber-500 shrink-0 mt-0.5" />
+            <div className="flex-1 space-y-0.5 text-xs sm:text-sm">
+              <span className="font-bold uppercase tracking-wider block font-mono text-[11px]">
+                Storage Safety Notice
+              </span>
+              <p className="opacity-90 leading-relaxed">{storageWarningBanner}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setStorageWarningBanner('')}
+              className="p-1 rounded hover:bg-black/10 dark:hover:bg-white/10 text-current cursor-pointer"
+            >
+              <X size={16} />
+            </button>
           </div>
         )}
 
@@ -678,16 +784,26 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                 {attempted && errors.artistName && <p className={fieldError}>{errors.artistName}</p>}
               </div>
               <div>
-                <label htmlFor={`${formId}-title`} className={fieldLabel}>
-                  Title
-                </label>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label htmlFor={`${formId}-title`} className="text-[11px] uppercase tracking-wider font-semibold opacity-80">
+                    Title
+                  </label>
+                  <span className={`text-[11px] font-mono transition-colors ${getCounterStyle(title.length, 120)}`}>
+                    {title.length} / 120
+                  </span>
+                </div>
                 <input
                   id={`${formId}-title`}
                   type="text"
                   value={title}
-                  onChange={(e) => setTitle(e.target.value)}
+                  onChange={(e) => {
+                    if (e.target.value.length <= 120) {
+                      setTitle(e.target.value);
+                    }
+                  }}
+                  onPaste={(e) => handleSafePaste(e, title, setTitle, 120)}
                   maxLength={120}
-                  className={`${inputBase} ${attempted && errors.title ? invalidBorder : ''}`}
+                  className={`${inputBaseCommon} ${getInputGlowClass(title.length, 120, attempted && !!errors.title)}`}
                 />
                 {attempted && errors.title && <p className={fieldError}>{errors.title}</p>}
               </div>
@@ -720,12 +836,15 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                       setDescription(e.target.value);
                     }
                   }}
+                  onPaste={(e) => handleSafePaste(e, description, setDescription, 600)}
                   rows={3}
                   maxLength={600}
                   placeholder="Describe what you have created (the scene, figures, composition, and motifs)."
-                  className={`${inputBase} resize-y min-h-[84px] ${
-                    attempted && errors.description ? invalidBorder : ''
-                  }`}
+                  className={`${inputBaseCommon} resize-y min-h-21 ${getInputGlowClass(
+                    description.length,
+                    600,
+                    attempted && !!errors.description
+                  )}`}
                 />
                 <div className="flex flex-wrap items-center justify-between gap-2 mt-2">
                   <div>
@@ -846,12 +965,15 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                       setStatement(e.target.value);
                     }
                   }}
+                  onPaste={(e) => handleSafePaste(e, statement, setStatement, 1200)}
                   rows={5}
                   maxLength={1200}
                   placeholder="What inspired this work, and how does it honour the tradition?"
-                  className={`${inputBase} resize-y min-h-[120px] ${
-                    attempted && errors.statement ? invalidBorder : ''
-                  }`}
+                  className={`${inputBaseCommon} resize-y min-h-30 ${getInputGlowClass(
+                    statement.length,
+                    1200,
+                    attempted && !!errors.statement
+                  )}`}
                 />
                 <div className="flex flex-wrap items-center justify-between gap-2 mt-2">
                   <div>
@@ -975,81 +1097,136 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
 
             {!imageUrl ? (
               <div className="space-y-4">
-                <label
-                  htmlFor={`${formId}-file`}
-                  onDragOver={(e) => {
-                    e.preventDefault();
-                    setIsDragging(true);
-                  }}
-                  onDragLeave={() => setIsDragging(false)}
-                  onDrop={(e) => {
-                    e.preventDefault();
-                    setIsDragging(false);
-                    loadFile(e.dataTransfer.files?.[0]);
-                  }}
-                  className={`flex flex-col items-center justify-center gap-3 text-center rounded-xl border-2 border-dashed px-6 py-10 cursor-pointer transition-colors ${
-                    isDragging
-                      ? isDark
-                        ? 'border-[#EBB146] bg-[#EBB146]/10'
-                        : 'border-[#B33925] bg-[#B33925]/5'
-                      : attempted && errors.image
-                      ? 'border-rose-500'
-                      : isDark
-                      ? 'border-[#2C2621] hover:border-[#EBB146]/50'
-                      : 'border-[#E0D7C7] hover:border-[#B33925]/40'
+                {/* Dual Mode Switcher Tabs */}
+                <div
+                  role="tablist"
+                  className={`inline-flex p-1 rounded-xl border text-xs font-semibold ${
+                    isDark ? 'bg-[#141210] border-[#2C2621]' : 'bg-[#F4EFE5] border-[#E2DACD]'
                   }`}
                 >
-                  <span
-                    className={`w-14 h-14 rounded-full flex items-center justify-center border ${
-                      isDark
-                        ? 'bg-[#EBB146]/10 border-[#EBB146]/30 text-[#EBB146]'
-                        : 'bg-[#B33925]/10 border-[#B33925]/25 text-[#B33925]'
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={uploadMode === 'file'}
+                    onClick={() => {
+                      setUploadMode('file');
+                      setImageError('');
+                    }}
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg transition-all cursor-pointer ${
+                      uploadMode === 'file'
+                        ? isDark
+                          ? 'bg-[#EBB146] text-[#0D0C0B] shadow-sm font-bold'
+                          : 'bg-[#B33925] text-[#FAF6EE] shadow-sm font-bold'
+                        : 'opacity-70 hover:opacity-100'
                     }`}
                   >
-                    {isCompressing ? <RefreshCw size={24} className="animate-spin" /> : <ImagePlus size={24} />}
-                  </span>
-                  <span className="font-serif text-lg">
-                    {isCompressing ? 'Compressing artwork for gallery archive…' : 'Drag and drop your artwork here'}
-                  </span>
-                  <span className="text-xs text-current/65">or click to choose a file from your device</span>
-                </label>
-
-                {/* Dual Upload: Paste Image URL input */}
-                <div className="pt-2 border-t border-current/10">
-                  <div className="flex items-center gap-2 mb-2">
-                    <LinkIcon size={14} className="opacity-60" />
-                    <span className="text-[11px] uppercase tracking-wider font-semibold opacity-80">
-                      Or paste an Image URL (for restricted devices)
-                    </span>
-                  </div>
-                  <div className="flex gap-2">
-                    <input
-                      type="url"
-                      value={imageUrlInput}
-                      onChange={(e) => {
-                        setImageUrlInput(e.target.value);
-                        setImageError('');
-                      }}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') {
-                          e.preventDefault();
-                          handleApplyImageUrl();
-                        }
-                      }}
-                      placeholder="https://example.com/artwork.jpg"
-                      className={`${inputBase} flex-grow`}
-                    />
-                    <button
-                      type="button"
-                      onClick={handleApplyImageUrl}
-                      disabled={isVerifyingUrl || !imageUrlInput.trim()}
-                      className={`inline-flex items-center justify-center gap-1.5 px-4 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer shrink-0 disabled:opacity-50 ${secondaryBtn}`}
-                    >
-                      {isVerifyingUrl ? <RefreshCw size={13} className="animate-spin" /> : <Check size={13} />}
-                      <span>{isVerifyingUrl ? 'Loading…' : 'Apply Link'}</span>
-                    </button>
-                  </div>
+                    <ImagePlus size={14} />
+                    <span>Upload Local File</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={uploadMode === 'url'}
+                    onClick={() => {
+                      setUploadMode('url');
+                      setImageError('');
+                    }}
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg transition-all cursor-pointer ${
+                      uploadMode === 'url'
+                        ? isDark
+                          ? 'bg-[#EBB146] text-[#0D0C0B] shadow-sm font-bold'
+                          : 'bg-[#B33925] text-[#FAF6EE] shadow-sm font-bold'
+                        : 'opacity-70 hover:opacity-100'
+                    }`}
+                  >
+                    <LinkIcon size={14} />
+                    <span>Image URL Link</span>
+                  </button>
                 </div>
+
+                {uploadMode === 'file' ? (
+                  <label
+                    htmlFor={`${formId}-file`}
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      setIsDragging(true);
+                    }}
+                    onDragLeave={() => setIsDragging(false)}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      setIsDragging(false);
+                      loadFile(e.dataTransfer.files?.[0]);
+                    }}
+                    className={`flex flex-col items-center justify-center gap-3 text-center rounded-xl border-2 border-dashed px-6 py-10 cursor-pointer transition-colors ${
+                      isDragging
+                        ? isDark
+                          ? 'border-[#EBB146] bg-[#EBB146]/10'
+                          : 'border-[#B33925] bg-[#B33925]/5'
+                        : attempted && errors.image
+                        ? 'border-rose-500'
+                        : isDark
+                        ? 'border-[#2C2621] hover:border-[#EBB146]/50'
+                        : 'border-[#E0D7C7] hover:border-[#B33925]/40'
+                    }`}
+                  >
+                    <span
+                      className={`w-14 h-14 rounded-full flex items-center justify-center border ${
+                        isDark
+                          ? 'bg-[#EBB146]/10 border-[#EBB146]/30 text-[#EBB146]'
+                          : 'bg-[#B33925]/10 border-[#B33925]/25 text-[#B33925]'
+                      }`}
+                    >
+                      {isCompressing ? <RefreshCw size={24} className="animate-spin" /> : <ImagePlus size={24} />}
+                    </span>
+                    <span className="font-serif text-lg">
+                      {isCompressing ? 'Compressing artwork for gallery archive…' : 'Drag and drop your artwork here'}
+                    </span>
+                    <span className="text-xs text-current/65">or click to choose a file from your device</span>
+                  </label>
+                ) : (
+                  <div
+                    className={`p-6 rounded-xl border space-y-4 ${
+                      isDark ? 'bg-[#141210] border-[#2C2621]' : 'bg-[#FDFBF7] border-[#E0D7C7]'
+                    }`}
+                  >
+                    <div className="space-y-1">
+                      <span className="text-xs font-semibold uppercase tracking-wider block opacity-90">
+                        Paste Public Image Link
+                      </span>
+                      <p className="text-xs text-current/65">
+                        Provide a direct link to an image (e.g. JPG, PNG, WebP) hosted online. It will be preloaded, verified, and saved as an archival asset.
+                      </p>
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <input
+                        type="url"
+                        value={imageUrlInput}
+                        onChange={(e) => {
+                          setImageUrlInput(e.target.value);
+                          setImageError('');
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            handleApplyImageUrl();
+                          }
+                        }}
+                        placeholder="https://example.com/artwork.jpg"
+                        className={`${inputBase} grow`}
+                      />
+                      <button
+                        type="button"
+                        onClick={handleApplyImageUrl}
+                        disabled={isVerifyingUrl || !imageUrlInput.trim()}
+                        className={`inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer shrink-0 disabled:opacity-50 ${secondaryBtn}`}
+                      >
+                        {isVerifyingUrl ? <RefreshCw size={13} className="animate-spin" /> : <Check size={13} />}
+                        <span>{isVerifyingUrl ? 'Verifying & Loading…' : 'Apply Link'}</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             ) : (
               <div
@@ -1199,7 +1376,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                     type="color"
                     value={HEX_PATTERN.test(swatchHex) ? swatchHex : '#000000'}
                     onChange={(e) => setSwatchHex(e.target.value.toUpperCase())}
-                    className={`h-[42px] w-12 rounded-lg border cursor-pointer p-1 ${
+                    className={`h-10.5 w-12 rounded-lg border cursor-pointer p-1 ${
                       isDark ? 'bg-[#141210] border-[#2C2621]' : 'bg-[#FDFBF7] border-[#E0D7C7]'
                     }`}
                   />
@@ -1221,7 +1398,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                   />
                 </div>
               </div>
-              <div className="flex-grow">
+              <div className="grow">
                 <label htmlFor={`${formId}-pigment`} className={fieldLabel}>
                   Pigment Name
                 </label>
@@ -1244,7 +1421,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
               <button
                 type="button"
                 onClick={handleAddSwatch}
-                className={`inline-flex items-center justify-center gap-1.5 px-4 h-[42px] rounded-lg border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${secondaryBtn}`}
+                className={`inline-flex items-center justify-center gap-1.5 px-4 h-10.5 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${secondaryBtn}`}
               >
                 <Plus size={14} />
                 Add Swatch
@@ -1557,6 +1734,16 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
               </div>
             )}
           </div>
+        </div>
+      )}
+      {/* Character Limit Paste Trim Toast Pill */}
+      {pasteNotice && (
+        <div
+          role="status"
+          className="fixed bottom-6 right-6 z-50 px-4 py-2.5 rounded-full shadow-lg border text-xs font-semibold flex items-center gap-2 transition-all bg-amber-500 text-stone-900 border-amber-600/30"
+        >
+          <AlertCircle size={15} />
+          <span>{pasteNotice}</span>
         </div>
       )}
     </div>

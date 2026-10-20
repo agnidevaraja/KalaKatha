@@ -5,6 +5,26 @@ import { FeedbackDraft } from '../components/FeedbackModal';
 const LOCAL_STORAGE_KEY = 'kalakatha_feedback_drafts';
 
 /**
+ * Safely saves to LocalStorage, catching QuotaExceededError without crashing.
+ */
+function safeSetLocalStorage(key: string, value: string): boolean {
+  try {
+    localStorage.setItem(key, value);
+    return true;
+  } catch (err: unknown) {
+    if (
+      err instanceof DOMException &&
+      (err.name === 'QuotaExceededError' || err.code === 22 || err.code === 1014)
+    ) {
+      console.warn('[Storage] LocalStorage quota exceeded while saving', key, err);
+    } else {
+      console.warn('[Storage] Could not write to LocalStorage:', err);
+    }
+    return false;
+  }
+}
+
+/**
  * Saves a feedback draft to Firestore under users/{userId}/feedback_drafts/{draftId}
  * and mirrors it locally for offline resilience.
  */
@@ -18,9 +38,9 @@ export async function saveUserFeedbackDraft(
     const list: FeedbackDraft[] = raw ? JSON.parse(raw) : [];
     const exists = list.some((d) => d.id === draft.id);
     const updated = exists ? list.map((d) => (d.id === draft.id ? draft : d)) : [draft, ...list];
-    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(updated));
-  } catch {
-    // ignore
+    safeSetLocalStorage(LOCAL_STORAGE_KEY, JSON.stringify(updated));
+  } catch (err) {
+    console.warn('[FeedbackService] Error updating local feedback draft cache:', err);
   }
 
   // Sync to Firestore if user ID is available
@@ -81,7 +101,7 @@ export async function fetchUserFeedbackDrafts(userId?: string): Promise<Feedback
     // Merge remote and local (remote takes precedence for identical IDs)
     const remoteIds = new Set(remoteList.map((d) => d.id));
     const merged = [...remoteList, ...localList.filter((d) => !remoteIds.has(d.id))];
-    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(merged));
+    safeSetLocalStorage(LOCAL_STORAGE_KEY, JSON.stringify(merged));
     return merged;
   } catch (err) {
     console.warn('[FeedbackService] Error loading feedback drafts from Firestore, using local cache:', err);
@@ -102,10 +122,10 @@ export async function deleteUserFeedbackDraft(
     if (raw) {
       const list: FeedbackDraft[] = JSON.parse(raw);
       const filtered = list.filter((d) => d.id !== draftId);
-      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(filtered));
+      safeSetLocalStorage(LOCAL_STORAGE_KEY, JSON.stringify(filtered));
     }
-  } catch {
-    // ignore
+  } catch (err) {
+    console.warn('[FeedbackService] Error deleting local feedback draft from cache:', err);
   }
 
   if (userId && userId !== 'anonymous') {
@@ -117,4 +137,3 @@ export async function deleteUserFeedbackDraft(
     }
   }
 }
-

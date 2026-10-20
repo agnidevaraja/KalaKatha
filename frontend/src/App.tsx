@@ -17,6 +17,7 @@ import { AdminPasscodeModal } from './components/AdminPasscodeModal';
 import { KalaKathaAiWidget } from './components/KalaKathaAiWidget';
 import { HallOfLineageView } from './views/HallOfLineageView';
 import { SubmitTributeView } from './views/SubmitTributeView';
+import { NotFoundView } from './views/NotFoundView';
 import { TRADITIONS } from './data/traditionsData';
 import { MOCK_TRIBUTES } from './data/mockTributes';
 import { fetchCommunityTributes, fetchUserLineageDrafts, deleteCommunityTribute } from './services/tributeService';
@@ -334,9 +335,10 @@ export default function App() {
 
   const activeTraditionKey = getTraditionKeyFromPath(currentPath);
   const activeTradition = activeTraditionKey ? TRADITIONS[activeTraditionKey] : null;
-  const isArchives = currentPath === '/archives' || currentPath.includes('archive');
+  const isArchives = currentPath === '/archives' || currentPath === '/archive';
   const isLineageSubmit = currentPath === '/lineage/submit';
-  const isLineage = currentPath === '/lineage' || currentPath.startsWith('/lineage/');
+  const isLineage = currentPath === '/lineage';
+  const isHome = currentPath === '/' || currentPath === '' || currentPath === '/cover';
   const isAdminView =
     isAdminAuthenticated &&
     (currentPath === '/admin' || window.location.pathname === '/admin');
@@ -500,7 +502,7 @@ export default function App() {
       />
 
       {/* Main Content Area: Routes to Tradition View, Dedicated Archives View, or Homepage */}
-      <main className="w-full flex-grow">
+      <main className="w-full grow">
         {isLineageSubmit ? (
           <SubmitTributeView
             isDark={isDark}
@@ -573,8 +575,13 @@ export default function App() {
             onNavigate={handleNavigate}
             isDark={isDark}
           />
-        ) : (
+        ) : isHome ? (
           <HomeView
+            onNavigate={handleNavigate}
+            isDark={isDark}
+          />
+        ) : (
+          <NotFoundView
             onNavigate={handleNavigate}
             isDark={isDark}
           />
