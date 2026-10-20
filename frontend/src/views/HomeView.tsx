@@ -40,7 +40,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, isDark }) => {
           </div>
 
           {/* Side-by-Side Map Canvas & Quick Navigation Rail */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
             {/* Left: Geographically recognizable Map (7 Cols) */}
             <div
               className={`lg:col-span-7 rounded-2xl p-5 sm:p-7 border shadow-sm relative flex flex-col justify-between ${
@@ -60,20 +60,22 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, isDark }) => {
                 isDark ? 'bg-[#181614] border-[#2C2621]' : 'bg-[#FAF6EE] border-[#E0D7C7]'
               }`}
             >
-              <div>
-                <div className="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-current/10">
-                  <span className="text-xs uppercase tracking-widest font-bold text-current/60">
-                    Direct Tradition Access
-                  </span>
+              <div className="flex flex-col h-full justify-between">
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-current/10">
+                    <span className="text-xs uppercase tracking-widest font-bold text-current/60">
+                      Direct Tradition Access
+                    </span>
+                  </div>
+
+                  <p className="text-xs sm:text-sm text-current/80 mb-5 leading-relaxed">
+                    Each territorial tradition features a dedicated full-page monograph including visual
+                    galleries, material substrates, clickable motif decoders, and a cultural mastery quiz.
+                  </p>
                 </div>
 
-                <p className="text-xs sm:text-sm text-current/80 mb-5 leading-relaxed">
-                  Each territorial tradition features a dedicated full-page monograph including visual
-                  galleries, material substrates, clickable motif decoders, and a cultural mastery quiz.
-                </p>
-
                 {/* 5 Tradition Fast Links */}
-                <div className="space-y-3">
+                <div className="space-y-2.5">
                   {traditionsList.map((key) => {
                     const tradition = TRADITIONS[key];
                     const isFeatured =
@@ -86,7 +88,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, isDark }) => {
                         key={key}
                         onClick={() => onNavigate(`/tradition/${key}`)}
                         type="button"
-                        className={`w-full p-3.5 rounded-xl border text-left transition-all duration-200 flex items-center justify-between group cursor-pointer ${
+                        className={`w-full p-3 rounded-xl border text-left transition-all duration-200 flex items-center justify-between group cursor-pointer ${
                           isFeatured
                             ? isDark
                               ? 'bg-[#181614] border-[#EBB146] shadow-[0_0_15px_rgba(235,177,70,0.15)]'
@@ -117,7 +119,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, isDark }) => {
                             {tradition.zone}
                           </span>
                           <span
-                            className={`font-serif text-lg font-normal ${
+                            className={`font-serif text-base sm:text-lg font-normal ${
                               isDark ? 'text-[#FAF6EE]' : 'text-[#181513]'
                             }`}
                           >
