@@ -660,7 +660,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
   );
 
   return (
-    <div className="w-full py-8 md:py-12">
+    <div className="w-full pt-24 sm:pt-28 pb-12 md:pb-16">
       <div className="max-w-275 mx-auto px-4 sm:px-6 lg:px-12 space-y-8">
         {/* Back navigation */}
         <button
@@ -730,7 +730,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
             Creator Studio
           </span>
           <h1
-            className={`font-serif text-3xl sm:text-4xl lg:text-5xl font-normal tracking-tight ${
+            className={`font-serif text-3xl sm:text-4xl lg:text-5xl font-normal tracking-tight scroll-mt-24 ${
               isDark ? 'text-[#FAF6EE]' : 'text-[#181513]'
             }`}
           >

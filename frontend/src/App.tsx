@@ -26,6 +26,18 @@ import { TraditionKey, UserProfile } from './types';
 import { CommunityTribute } from './types/communityTribute';
 import { Analytics } from '@vercel/analytics/react';
 
+/**
+ * Global Scroll Restoration component listening to router pathname / currentPath transitions.
+ * Executes window.scrollTo({ top: 0, left: 0, behavior: "instant" }) on every route change.
+ */
+function ScrollToTop({ path }: { path: string }) {
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+  }, [path]);
+
+  return null;
+}
+
 export default function App() {
   // Theme state: Parchment Light Mode (#FAF6EE) vs Sanctum Dark Mode (#0D0C0B)
   const [isDark, setIsDark] = useState<boolean>(false);
@@ -204,7 +216,7 @@ export default function App() {
     if (window.location.pathname !== path) {
       window.history.pushState({}, '', path);
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
   };
 
   // -------------------------------------------------------------
@@ -409,6 +421,9 @@ export default function App() {
         : 'bg-[#FAF6EE] text-[#181513] parchment-grain'
         }`}
     >
+      {/* Global Scroll Restoration */}
+      <ScrollToTop path={currentPath} />
+
       {/* Sticky Top Announcement Ribbon */}
       <AnnouncementRibbon isDark={isDark} />
 

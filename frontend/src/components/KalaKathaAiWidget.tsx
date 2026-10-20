@@ -132,16 +132,12 @@ export const KalaKathaAiWidget: React.FC<KalaKathaAiWidgetProps> = ({ isDark, on
       ]);
     } catch (err: unknown) {
       console.error('[KalaKathaAI] Chatbot request error:', err);
-      const errMsg =
-        err instanceof Error
-          ? err.message
-          : 'Unable to reach the assistant right now. Please check your network connection and try again.';
       setMessages((prev) => [
         ...prev,
         {
           id: `ai-err-${Date.now()}`,
           role: 'assistant',
-          text: `**Service Notice:** ${errMsg}`,
+          text: 'Unable to reach the archive assistant. Please retry.',
         },
       ]);
     } finally {

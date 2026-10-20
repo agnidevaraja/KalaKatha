@@ -26,7 +26,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, isDark }) => {
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
             <div>
               <h1
-                className={`font-serif text-3xl sm:text-4xl md:text-5xl font-normal tracking-tight ${
+                className={`font-serif text-3xl sm:text-4xl md:text-5xl font-normal tracking-tight scroll-mt-24 ${
                   isDark ? 'text-[#FAF6EE]' : 'text-[#181513]'
                 }`}
               >
@@ -67,7 +67,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, isDark }) => {
                   </span>
                 </div>
 
-                <p className="text-xs sm:text-sm text-current/80 mb-5 leading-relaxed">
+                <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-300 mb-5 leading-relaxed">
                   Each territorial tradition features a dedicated full-page monograph including visual
                   galleries, material substrates, clickable motif decoders, and a cultural mastery quiz.
                 </p>
@@ -86,14 +86,12 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, isDark }) => {
                         key={key}
                         onClick={() => onNavigate(`/tradition/${key}`)}
                         type="button"
-                        className={`w-full p-3.5 rounded-xl border text-left transition-all duration-200 flex items-center justify-between group cursor-pointer ${
+                        className={`w-full p-3.5 rounded-xl border text-left transition-all duration-200 flex items-center justify-between group cursor-pointer bg-white dark:bg-stone-900 ${
                           isFeatured
                             ? isDark
-                              ? 'bg-[#181614] border-[#EBB146] shadow-[0_0_15px_rgba(235,177,70,0.15)]'
-                              : 'bg-[#FAF6EE] border-[#B33925] shadow-[0_0_15px_rgba(179,57,37,0.12)]'
-                            : isDark
-                            ? 'bg-[#141210] border-[#2C2621] hover:border-[#EBB146]/50 hover:bg-[#1C1916]'
-                            : 'bg-[#F7F2E7] border-[#E0D7C7] hover:border-[#B33925]/40 hover:bg-[#FDFBF7]'
+                              ? 'border-[#EBB146] shadow-[0_0_15px_rgba(235,177,70,0.15)]'
+                              : 'border-[#B33925] shadow-[0_0_15px_rgba(179,57,37,0.12)]'
+                            : 'border-stone-200 dark:border-stone-800 hover:border-[#B33925]/40 dark:hover:border-[#EBB146]/50'
                         }`}
                       >
                         <div className="pr-2">
@@ -123,7 +121,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, isDark }) => {
                           >
                             {tradition.name}
                           </span>
-                          <span className="text-[11px] text-current/60 block line-clamp-1">
+                          <span className="text-[11px] text-stone-600 dark:text-stone-300 block line-clamp-1">
                             {tradition.summary}
                           </span>
                         </div>
