@@ -841,7 +841,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         <div
           role="status"
           aria-live="polite"
-          className="fixed top-24 right-6 z-[75] flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-2xl border animate-fade-in bg-emerald-700 text-white border-emerald-500 max-w-md"
+          className="fixed top-24 right-6 z-75 flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-2xl border animate-fade-in bg-emerald-700 text-white border-emerald-500 max-w-md"
         >
           <CheckCircle2 size={17} className="shrink-0" />
           <span className="text-xs font-medium leading-snug">{toastMessage}</span>
@@ -858,7 +858,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
             : 'bg-[#FAF6EE]/95 border-[#E2DACD] shadow-[0_1px_8px_rgba(24,21,19,0.04)]'
         }`}
       >
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-12">
+        <div className="max-w-340 mx-auto px-4 sm:px-6 lg:px-12">
           <div className="h-20 flex items-center justify-between gap-4">
             <div className="flex items-center gap-3.5">
               <div
@@ -955,7 +955,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       {/* ============================================================ */}
       {/* MAIN BODY                                                    */}
       {/* ============================================================ */}
-      <main className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-12 pt-8 space-y-8">
+      <main className="max-w-340 mx-auto px-4 sm:px-6 lg:px-12 pt-8 space-y-8">
         {error && (
           <div
             className={`p-4 rounded-xl border text-sm font-medium ${

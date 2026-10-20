@@ -88,7 +88,7 @@ const TributeThumb: React.FC<{ src: string; alt: string; isDark: boolean; motifC
 
   return (
     <div
-      className={`relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-stone-200 dark:bg-stone-800`}
+      className={`relative w-full aspect-4/3 rounded-xl overflow-hidden bg-stone-200 dark:bg-stone-800`}
     >
       {status === 'loading' && (
         <div className="absolute inset-0 animate-pulse bg-stone-200 dark:bg-stone-800" aria-hidden="true" />
@@ -355,7 +355,7 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
           motifCount={t.motifs.length}
         />
 
-        <div className="space-y-2.5 flex-grow flex flex-col">
+        <div className="space-y-2.5 grow flex flex-col">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 flex-wrap">
               <span
@@ -381,7 +381,7 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
             <span className="text-[11px] text-current/60">{formatTributeDate(t.createdAt)}</span>
           </div>
 
-          <h3 className="font-serif text-xl font-normal leading-snug break-words">{t.title}</h3>
+          <h3 className="font-serif text-xl font-normal leading-snug wrap-break-word">{t.title}</h3>
 
           {t.description && (
             <div className="space-y-0.5 pt-0.5">
@@ -498,7 +498,7 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
         </div>
       )}
 
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-12 space-y-10">
+      <div className="max-w-340 mx-auto px-4 sm:px-6 lg:px-12 space-y-10">
         {/* Top action bar */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <button
@@ -547,7 +547,7 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
         <div className="space-y-4">
           {/* Community Gallery Smart Search Bar */}
           <form onSubmit={handleSearchSubmit} className="flex items-center gap-2.5 w-full">
-            <div className="relative flex-grow">
+            <div className="relative grow">
               <Search
                 size={16}
                 className="absolute left-3.5 top-1/2 -translate-y-1/2 opacity-50 pointer-events-none"
@@ -648,7 +648,7 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
                 }`}
               >
                 <div
-                  className={`w-full aspect-[4/3] rounded-xl ${
+                  className={`w-full aspect-4/3 rounded-xl ${
                     isDark ? 'bg-[#141210]' : 'bg-[#F2ECE1]'
                   }`}
                 />

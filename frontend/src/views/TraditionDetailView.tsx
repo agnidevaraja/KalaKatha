@@ -169,7 +169,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
 
   return (
     <div className="w-full pt-24 sm:pt-28 pb-12 md:pb-16">
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-12 space-y-16">
+      <div className="max-w-340 mx-auto px-4 sm:px-6 lg:px-12 space-y-16">
         {/* ============================================================ */}
         {/* 1. HEADER & OVERVIEW                                         */}
         {/* Breadcrumb, Tradition Title, 1-sentence cultural summary     */}
@@ -856,7 +856,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                   </div>
 
                   {/* Summary Text & Benchmark Status */}
-                  <div className="space-y-3 flex-grow text-center md:text-left">
+                  <div className="space-y-3 grow text-center md:text-left">
                     <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
                       <span
                         className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider border ${
