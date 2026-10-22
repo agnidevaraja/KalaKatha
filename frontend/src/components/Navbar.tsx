@@ -213,7 +213,6 @@ export const Navbar: React.FC<NavbarProps> = ({
                     }`}
                   >
                     <span>Hall of Living Lineage</span>
-                    <span className="text-[10px] uppercase opacity-60">Active</span>
                   </button>
 
                   <button
@@ -230,9 +229,6 @@ export const Navbar: React.FC<NavbarProps> = ({
                     }`}
                   >
                     <span>Rasāyana Studio</span>
-                    <span className="text-[9px] uppercase font-mono tracking-wider px-1.5 py-0.5 rounded border border-current/20 opacity-60">
-                      Studio
-                    </span>
                   </button>
                 </div>
               )}

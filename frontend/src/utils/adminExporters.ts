@@ -103,7 +103,7 @@ export function exportTabularJSON(
     : [];
 
   const payload = {
-    museum: 'KalāKathā Digital Sanctuary',
+    museum: 'KalāKathā Living Archive',
     dataset: datasetName,
     exportedAt: new Date().toISOString(),
     exportedAtReadable: getReadableExportDate(),

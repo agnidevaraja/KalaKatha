@@ -259,7 +259,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack }) => {
           className="mb-5 inline-flex items-center gap-2 text-xs uppercase tracking-widest font-semibold text-[#181513]/60 hover:text-[#B33925] transition-colors cursor-pointer"
         >
           <ArrowLeft size={14} />
-          Back
+          <span>Back to Home</span>
         </button>
 
         <div className="rounded-2xl border border-[#E0D7C7] bg-[#FAF6EE] shadow-[0_8px_40px_rgba(24,21,19,0.08)] px-6 sm:px-9 py-9">

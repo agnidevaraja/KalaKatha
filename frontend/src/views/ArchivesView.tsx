@@ -75,7 +75,7 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({ onNavigate, isDark }
             }`}
           >
             <ArrowLeft size={16} className="transition-transform group-hover:-translate-x-1" />
-            <span>&larr; Back to Map</span>
+            <span>Back to Home</span>
           </button>
         </div>
 

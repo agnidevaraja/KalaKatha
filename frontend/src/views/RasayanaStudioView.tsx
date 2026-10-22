@@ -24,7 +24,7 @@ export const RasayanaStudioView: React.FC<RasayanaStudioViewProps> = ({
             }`}
           >
             <ArrowLeft size={16} className="transition-transform group-hover:-translate-x-1" />
-            <span>&larr; Return to Sanctuary</span>
+            <span>Back to Home</span>
           </button>
         </div>
 
