@@ -17,6 +17,8 @@ import { AdminPasscodeModal } from './components/AdminPasscodeModal';
 import { KalaKathaAiWidget } from './components/KalaKathaAiWidget';
 import { HallOfLineageView } from './views/HallOfLineageView';
 import { SubmitTributeView } from './views/SubmitTributeView';
+import { ParallelCanvasesView } from './views/ParallelCanvasesView';
+import { RasayanaStudioView } from './views/RasayanaStudioView';
 import { NotFoundView } from './views/NotFoundView';
 import { TRADITIONS } from './data/traditionsData';
 import { MOCK_TRIBUTES } from './data/mockTributes';
@@ -348,6 +350,8 @@ export default function App() {
   const activeTraditionKey = getTraditionKeyFromPath(currentPath);
   const activeTradition = activeTraditionKey ? TRADITIONS[activeTraditionKey] : null;
   const isArchives = currentPath === '/archives' || currentPath === '/archive';
+  const isParallelCanvases = currentPath === '/parallel-canvases';
+  const isRasayanaStudio = currentPath === '/prayoga/rasayana';
   const isLineageSubmit = currentPath === '/lineage/submit';
   const isLineage = currentPath === '/lineage';
   const isHome = currentPath === '/' || currentPath === '' || currentPath === '/cover';
@@ -574,6 +578,16 @@ export default function App() {
               }
               deleteCommunityTribute(id, currentUser?.explorerId);
             }}
+          />
+        ) : isParallelCanvases ? (
+          <ParallelCanvasesView
+            isDark={isDark}
+            onNavigateHome={() => handleNavigate('/')}
+          />
+        ) : isRasayanaStudio ? (
+          <RasayanaStudioView
+            isDark={isDark}
+            onNavigateHome={() => handleNavigate('/')}
           />
         ) : activeTradition ? (
           <TraditionDetailView

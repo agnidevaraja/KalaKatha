@@ -485,7 +485,7 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
   };
 
   return (
-    <div className="w-full pt-24 sm:pt-28 pb-12 md:pb-16 relative">
+    <div className="w-full pt-6 sm:pt-8 pb-12 md:pb-16 relative">
       {/* Toast Notification */}
       {toastMessage && (
         <div

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { TraditionData, GalleryItem, MotifHotspot } from '../types';
+import { RasayanaLabModule } from '../components/RasayanaLabModule';
 import {
   ArrowLeft,
   Check,
@@ -272,7 +273,7 @@ Issued under the governance of the KalāKathā Living Lineage Sanctuary.
   };
 
   return (
-    <div className="w-full pt-24 sm:pt-28 pb-12 md:pb-16">
+    <div className="w-full pt-6 sm:pt-8 pb-12 md:pb-16">
       <div className="max-w-340 mx-auto px-4 sm:px-6 lg:px-12 space-y-16">
         {/* ============================================================ */}
         {/* 1. HEADER & OVERVIEW                                         */}
@@ -801,6 +802,13 @@ Issued under the governance of the KalāKathā Living Lineage Sanctuary.
               </div>
             </div>
           </div>
+        </section>
+
+        {/* ============================================================ */}
+        {/* 4B. RASĀYANA INTERACTIVE PIGMENT & BINDER STUDIO             */}
+        {/* ============================================================ */}
+        <section className="space-y-6">
+          <RasayanaLabModule isDark={isDark} />
         </section>
 
         {/* ============================================================ */}

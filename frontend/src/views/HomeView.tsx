@@ -20,7 +20,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, isDark }) => {
       {/* ============================================================== */}
       {/* CARTOGRAPHY SECTION — INTERACTIVE INDIA MAP & DIRECT DOSSIERS   */}
       {/* ============================================================== */}
-      <section className="w-full py-12 md:py-16">
+      <section className="w-full pt-6 md:pt-8 pb-12 md:pb-16">
         <div className="max-w-340 mx-auto px-4 sm:px-6 lg:px-12">
           {/* Header Bar */}
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
@@ -172,6 +172,9 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, isDark }) => {
                   <h3 className="font-serif text-lg md:text-xl text-stone-900 dark:text-stone-100">
                     [Placeholder: Headline inviting users to view or exhibit community tributes]
                   </h3>
+                  <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 mt-1 leading-relaxed">
+                    [Placeholder: Detailed description summarizing community tributes, public lineage submissions, and ancestral master records]
+                  </p>
                 </div>
               </div>
               <button
@@ -196,15 +199,18 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, isDark }) => {
                   <h3 className="font-serif text-lg md:text-xl text-stone-900 dark:text-stone-100">
                     [Placeholder: Headline inviting users to test natural binders and mineral earths]
                   </h3>
+                  <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 mt-1 leading-relaxed">
+                    [Placeholder: Detailed description explaining the experimentation studio for natural binders, mineral earths, and pigment alchemy]
+                  </p>
                 </div>
               </div>
-              <a
-                href="#"
-                onClick={(e) => e.preventDefault()}
-                className="bg-amber-800 hover:bg-amber-900 text-white px-5 py-2.5 rounded-lg font-medium text-sm transition-colors whitespace-nowrap cursor-pointer shrink-0 inline-block text-center"
+              <button
+                type="button"
+                onClick={() => onNavigate('/prayoga/rasayana')}
+                className="bg-amber-800 hover:bg-amber-900 text-white px-5 py-2.5 rounded-lg font-medium text-sm transition-colors whitespace-nowrap cursor-pointer shrink-0"
               >
                 ENTER STUDIO &rarr;
-              </a>
+              </button>
             </div>
 
             {/* Banner 3: Parallel Canvases */}
@@ -220,15 +226,18 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, isDark }) => {
                   <h3 className="font-serif text-lg md:text-xl text-stone-900 dark:text-stone-100">
                     [Placeholder: Headline inviting users to compare two art lineages side by side]
                   </h3>
+                  <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 mt-1 leading-relaxed">
+                    [Placeholder: Detailed description guiding users to compare material substrates, linework semiotics, and ritual purposes across two traditions]
+                  </p>
                 </div>
               </div>
-              <a
-                href="#"
-                onClick={(e) => e.preventDefault()}
+              <button
+                type="button"
+                onClick={() => onNavigate('/parallel-canvases')}
                 className="bg-amber-800 hover:bg-amber-900 text-white px-5 py-2.5 rounded-lg font-medium text-sm transition-colors whitespace-nowrap cursor-pointer shrink-0 inline-block text-center"
               >
                 COMPARE CANVASES &rarr;
-              </a>
+              </button>
             </div>
           </div>
         </div>
