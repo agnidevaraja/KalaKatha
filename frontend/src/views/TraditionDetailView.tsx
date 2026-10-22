@@ -14,7 +14,10 @@ import {
   Feather,
   Flame,
   ZoomIn,
-  X
+  X,
+  Download,
+  Copy,
+  ShieldCheck,
 } from 'lucide-react';
 
 interface TraditionDetailViewProps {
@@ -66,6 +69,64 @@ const GalleryCardImage: React.FC<{
   );
 };
 
+const EVALUATION_QUESTIONS = [
+  {
+    id: 'eval-1',
+    question: '[Placeholder: Question testing recognition of traditional methods or motifs]',
+    options: [
+      '[Placeholder: Option A]',
+      '[Placeholder: Option B]',
+      '[Placeholder: Option C]',
+      '[Placeholder: Option D]',
+    ],
+    correctIndex: 0,
+  },
+  {
+    id: 'eval-2',
+    question: '[Placeholder: Question testing recognition of traditional methods or motifs]',
+    options: [
+      '[Placeholder: Option A]',
+      '[Placeholder: Option B]',
+      '[Placeholder: Option C]',
+      '[Placeholder: Option D]',
+    ],
+    correctIndex: 1,
+  },
+  {
+    id: 'eval-3',
+    question: '[Placeholder: Question testing recognition of traditional methods or motifs]',
+    options: [
+      '[Placeholder: Option A]',
+      '[Placeholder: Option B]',
+      '[Placeholder: Option C]',
+      '[Placeholder: Option D]',
+    ],
+    correctIndex: 2,
+  },
+  {
+    id: 'eval-4',
+    question: '[Placeholder: Question testing recognition of traditional methods or motifs]',
+    options: [
+      '[Placeholder: Option A]',
+      '[Placeholder: Option B]',
+      '[Placeholder: Option C]',
+      '[Placeholder: Option D]',
+    ],
+    correctIndex: 0,
+  },
+  {
+    id: 'eval-5',
+    question: '[Placeholder: Question testing recognition of traditional methods or motifs]',
+    options: [
+      '[Placeholder: Option A]',
+      '[Placeholder: Option B]',
+      '[Placeholder: Option C]',
+      '[Placeholder: Option D]',
+    ],
+    correctIndex: 3,
+  },
+];
+
 export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
   tradition,
   onNavigateHome,
@@ -93,11 +154,11 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
   // Selected Gallery Artwork for Modal Inspection
   const [selectedArtwork, setSelectedArtwork] = useState<GalleryItem | null>(null);
 
-  // 5-Question Quiz State
+  // 5-Question Custodian Evaluation State
   const [currentQuestionIdx, setCurrentQuestionIdx] = useState<number>(0);
   const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({});
-  const [quizCompleted, setQuizCompleted] = useState<boolean>(false);
   const [showResults, setShowResults] = useState<boolean>(false);
+  const [copiedMilestone, setCopiedMilestone] = useState<boolean>(false);
 
   // Select hotspot, record discovered state, and track telemetry
   const handleSelectHotspot = (hotspot: MotifHotspot) => {
@@ -128,26 +189,25 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
     }
   };
 
-  // Calculate Quiz Score
-  const totalQuestions = tradition.quiz.length;
+  // Calculate Evaluation Score
+  const totalQuestions = EVALUATION_QUESTIONS.length;
   const answeredCount = Object.keys(quizAnswers).length;
   const correctCount = Object.entries(quizAnswers).reduce((acc, [qIdx, ansIdx]) => {
-    const q = tradition.quiz[Number(qIdx)];
+    const q = EVALUATION_QUESTIONS[Number(qIdx)];
     return q && q.correctIndex === ansIdx ? acc + 1 : acc;
   }, 0);
   const scorePercent = Math.round((correctCount / totalQuestions) * 100);
-  const passedBenchmark = scorePercent >= 80;
+  const passedBenchmark = correctCount >= 4; // Score >= 4/5 per specification
 
-  const currentQ = tradition.quiz[currentQuestionIdx];
+  const currentQ = EVALUATION_QUESTIONS[currentQuestionIdx];
 
   const handleSelectQuizOption = (optIdx: number) => {
     if (quizAnswers[currentQuestionIdx] !== undefined) return;
     const nextAnswers = { ...quizAnswers, [currentQuestionIdx]: optIdx };
     setQuizAnswers(nextAnswers);
     if (Object.keys(nextAnswers).length === totalQuestions) {
-      setQuizCompleted(true);
       const finalCorrect = Object.entries(nextAnswers).reduce((acc, [qIdx, ansIdx]) => {
-        const q = tradition.quiz[Number(qIdx)];
+        const q = EVALUATION_QUESTIONS[Number(qIdx)];
         return q && q.correctIndex === ansIdx ? acc + 1 : acc;
       }, 0);
       onCompleteQuiz?.(tradition.key, finalCorrect, totalQuestions);
@@ -157,14 +217,58 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
   const handleResetQuiz = () => {
     setQuizAnswers({});
     setCurrentQuestionIdx(0);
-    setQuizCompleted(false);
     setShowResults(false);
+    setCopiedMilestone(false);
   };
 
   const handleEndQuiz = () => {
-    setQuizCompleted(true);
     setShowResults(true);
     onCompleteQuiz?.(tradition.key, correctCount, totalQuestions);
+  };
+
+  const handleDownloadCharter = () => {
+    const charterDate = new Date().toLocaleDateString(undefined, {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    });
+    const charterText = `=======================================================
+FOLK ART CUSTODIAN CHARTER — KALĀKATHĀ
+=======================================================
+Recipient: [Placeholder: Recipient Name]
+Issue Date: ${charterDate}
+Evaluation Score: ${correctCount} / 5 (${scorePercent}%)
+Certification Status: Certified Folk Art Custodian
+
+Authorized Regional School Seals:
+• [Placeholder: Tradition 1 Seal] (North • Phad)
+• [Placeholder: Tradition 2 Seal] (West • Warli)
+• [Placeholder: Tradition 3 Seal] (Central • Gond)
+• [Placeholder: Tradition 4 Seal] (East • Madhubani)
+• [Placeholder: Tradition 5 Seal] (South • Kalamkari)
+
+Issued under the governance of the KalāKathā Living Lineage Sanctuary.
+=======================================================`;
+    const blob = new Blob([charterText], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `Kalakatha_Custodian_Charter_${Date.now()}.txt`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  const handleCopyMilestone = async () => {
+    const summary = `KalāKathā Folk Art Custodian Charter Achieved! Score: ${correctCount}/5 (${scorePercent}%). Verified 5 Regional Seals: [Placeholder: Tradition 1 Seal], [Placeholder: Tradition 2 Seal], [Placeholder: Tradition 3 Seal], [Placeholder: Tradition 4 Seal], [Placeholder: Tradition 5 Seal].`;
+    try {
+      await navigator.clipboard.writeText(summary);
+      setCopiedMilestone(true);
+      setTimeout(() => setCopiedMilestone(false), 3000);
+    } catch {
+      // Fallback
+    }
   };
 
   return (
@@ -700,8 +804,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
         </section>
 
         {/* ============================================================ */}
-        {/* 5. 5-QUESTION INTERACTIVE MASTERY QUIZ                       */}
-        {/* Dedicated to this specific tradition                         */}
+        {/* 5. 5-QUESTION CUSTODIAN EVALUATION & CHARTER FLOW            */}
         {/* ============================================================ */}
         <section className="space-y-6">
           <div className="border-b pb-3 border-current/10">
@@ -710,14 +813,14 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                 isDark ? 'text-[#E05A47]' : 'text-[#B33925]'
               }`}
             >
-              Knowledge Verification
+              Knowledge Verification &amp; Custodian Certification
             </span>
             <h2
               className={`font-serif text-2xl sm:text-3xl font-normal mt-0.5 scroll-mt-24 ${
                 isDark ? 'text-[#FAF6EE]' : 'text-[#181513]'
               }`}
             >
-              5-Question {tradition.name} Mastery Quiz
+              5-Question {tradition.name} Custodian Evaluation
             </h2>
           </div>
 
@@ -756,8 +859,8 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                   <Award size={16} />
                   <span>
                     {passedBenchmark
-                      ? '80% Benchmark Achieved'
-                      : 'Target Benchmark: 80%'}
+                      ? 'Custodian Threshold Achieved (≥ 80%)'
+                      : 'Target Custodian Benchmark: 4/5 (80%)'}
                   </span>
                 </div>
 
@@ -771,7 +874,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                         : 'bg-[#B33925]/10 border-[#B33925]/30 text-[#B33925] hover:bg-[#B33925]/20'
                     }`}
                   >
-                    End Quiz & View Score
+                    End Evaluation &amp; View Results
                   </button>
                 )}
 
@@ -797,233 +900,287 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                       ? 'hover:bg-[#2C2621] border-[#2C2621] text-[#EDE5D8]'
                       : 'hover:bg-[#EAE2D4] border-[#E0D7C7] text-[#181513]'
                   }`}
-                  title="Retake Quiz"
-                  aria-label="Retake Quiz"
+                  title="Retake Evaluation"
+                  aria-label="Retake Evaluation"
                 >
                   <RotateCcw size={15} />
                 </button>
               </div>
             </div>
 
-            {/* RESULTS VIEW */}
+            {/* RESULTS VIEW WITH POST-QUIZ RESULT SPLITTING & DIRECTORY */}
             {showResults ? (
-              <div className="space-y-8 animate-fade-in">
-                {/* Visual Circular Score Card */}
-                <div
-                  className={`p-6 sm:p-8 rounded-xl border flex flex-col md:flex-row items-center gap-6 sm:gap-8 ${
-                    isDark ? 'bg-[#141210] border-[#2C2621]' : 'bg-[#F4EFE5] border-[#E2DACD]'
-                  }`}
-                >
-                  {/* SVG Donut / Circle Chart */}
-                  <div className="relative w-36 h-36 flex items-center justify-center shrink-0">
-                    <svg className="w-full h-full -rotate-90 transform" viewBox="0 0 120 120">
-                      {/* Background Track Circle */}
-                      <circle
-                        cx="60"
-                        cy="60"
-                        r="50"
-                        stroke="currentColor"
-                        strokeWidth="10"
-                        fill="transparent"
-                        className={isDark ? 'text-[#2C2621]' : 'text-[#E2DACD]'}
-                      />
-                      {/* Foreground Progress Circle */}
-                      <circle
-                        cx="60"
-                        cy="60"
-                        r="50"
-                        stroke={
-                          scorePercent >= 80
-                            ? '#10B981'
-                            : scorePercent >= 60
-                            ? '#EBB146'
-                            : '#E05A47'
-                        }
-                        strokeWidth="10"
-                        strokeDasharray={314.16}
-                        strokeDashoffset={314.16 - (314.16 * scorePercent) / 100}
-                        strokeLinecap="round"
-                        fill="transparent"
-                        className="transition-all duration-1000 ease-out"
-                      />
-                    </svg>
-                    <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                      <span className="text-3xl font-serif font-bold tracking-tight">{scorePercent}%</span>
-                      <span className="text-[10px] uppercase font-mono tracking-wider opacity-70">
-                        {correctCount}/{totalQuestions} Correct
-                      </span>
+              <div className="space-y-10 animate-fade-in">
+                {/* -------------------------------------------------------- */}
+                {/* POST-QUIZ RESULT SPLITTING                               */}
+                {/* -------------------------------------------------------- */}
+                {correctCount < 4 ? (
+                  /* SUB-THRESHOLD (< 4/5) RETRY CARD */
+                  <div
+                    className={`p-8 sm:p-10 rounded-2xl border text-center flex flex-col items-center max-w-2xl mx-auto shadow-sm ${
+                      isDark ? 'bg-[#141210] border-[#2C2621]' : 'bg-[#F4EFE5] border-[#E2DACD]'
+                    }`}
+                  >
+                    <div
+                      className={`w-16 h-16 rounded-full flex items-center justify-center border mb-4 shadow-sm ${
+                        isDark
+                          ? 'bg-amber-950/40 text-amber-400 border-amber-800'
+                          : 'bg-amber-50 text-amber-800 border-amber-300'
+                      }`}
+                    >
+                      <RotateCcw size={28} />
                     </div>
-                  </div>
-
-                  {/* Summary Text & Benchmark Status */}
-                  <div className="space-y-3 grow text-center md:text-left">
-                    <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
-                      <span
-                        className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider border ${
-                          passedBenchmark
-                            ? 'bg-emerald-500/15 text-emerald-500 border-emerald-500/30'
-                            : 'bg-amber-500/15 text-amber-500 border-amber-500/30'
-                        }`}
-                      >
-                        {passedBenchmark
-                          ? '80% Benchmark Achieved'
-                          : `Benchmark: 80% (${Math.max(0, Math.ceil(totalQuestions * 0.8) - correctCount)} more needed)`}
-                      </span>
-                      <span className="text-xs font-mono uppercase tracking-wider opacity-60">
-                        {correctCount} Correct • {totalQuestions - correctCount} Incorrect
-                      </span>
-                    </div>
-
-                    <h3 className="font-serif text-2xl sm:text-3xl font-normal">
-                      {scorePercent === 100
-                        ? `Master Scholar of ${tradition.name}!`
-                        : scorePercent >= 80
-                        ? `Certified Knowledge of ${tradition.name}`
-                        : scorePercent >= 60
-                        ? `Solid Foundations in ${tradition.name}`
-                        : `Apprentice Explorer of ${tradition.name}`}
+                    <span
+                      className={`text-xs font-semibold uppercase tracking-widest mb-1.5 ${
+                        isDark ? 'text-[#E05A47]' : 'text-[#B33925]'
+                      }`}
+                    >
+                      Evaluation Result: {correctCount} / 5 ({scorePercent}%)
+                    </span>
+                    <h3 className="font-serif text-2xl sm:text-3xl mb-3">
+                      Benchmark Threshold Incomplete
                     </h3>
-
-                    <p className="text-sm text-current/80 leading-relaxed max-w-xl">
-                      {scorePercent >= 80
-                        ? `Congratulations! You have demonstrated exceptional mastery over the material culture, cosmological symbolism, and master lineages of ${tradition.name}.`
-                        : `You have made an insightful start. Explore the motif decoder, masterworks, and material chemistry to master the complete cultural canon of ${tradition.name}.`}
+                    <p className="text-sm text-current/80 leading-relaxed max-w-lg mb-6">
+                      [Placeholder: Curatorial guidance advising user on which traditions to review before retesting]
                     </p>
+                    <button
+                      type="button"
+                      onClick={handleResetQuiz}
+                      className={`px-6 py-3 rounded-lg text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-all shadow-md cursor-pointer ${
+                        isDark
+                          ? 'bg-[#EBB146] text-[#0D0C0B] hover:bg-[#EBB146]/90'
+                          : 'bg-[#B33925] text-[#FAF6EE] hover:bg-[#B33925]/90'
+                      }`}
+                    >
+                      <RotateCcw size={15} />
+                      <span>Retake Evaluation</span>
+                    </button>
+                  </div>
+                ) : (
+                  /* SCORE >= 4/5: FOLK ART CUSTODIAN CHARTER CARD */
+                  <div
+                    className={`relative p-6 sm:p-10 rounded-2xl border-4 border-double shadow-2xl transition-all ${
+                      isDark
+                        ? 'bg-[#181614] border-[#EBB146]/50 text-[#EDE5D8] shadow-[0_0_30px_rgba(235,177,70,0.18)]'
+                        : 'bg-[#FAF6EE] border-[#B33925]/50 text-[#181513] shadow-[0_4px_30px_rgba(179,57,37,0.14)]'
+                    }`}
+                  >
+                    {/* Charter Ornate Header */}
+                    <div className="text-center space-y-2 border-b border-current/15 pb-6">
+                      <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-[10px] font-mono uppercase tracking-widest font-bold border border-current/20">
+                        <Sparkles size={12} className={isDark ? 'text-[#EBB146]' : 'text-[#B33925]'} />
+                        <span>Folk Art Custodian Charter</span>
+                      </div>
+                      <h3 className="font-serif text-3xl sm:text-4xl md:text-5xl font-normal tracking-tight">
+                        Folk Art Custodian Charter
+                      </h3>
+                      <p className="text-xs uppercase tracking-widest opacity-75 font-sans">
+                        Sovereign Custody of Indigenous Indian Art Lineages
+                      </p>
+                    </div>
 
-                    <div className="flex flex-wrap items-center justify-center md:justify-start gap-3 pt-2">
+                    {/* Recipient, Timestamp, & Score Indicator */}
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 my-6 p-4 rounded-xl border border-current/10 text-center text-xs">
+                      <div>
+                        <span className="block text-[10px] uppercase tracking-wider font-semibold opacity-60 mb-1">
+                          Recipient Name
+                        </span>
+                        <span className="font-serif text-base sm:text-lg font-bold">
+                          [Placeholder: Recipient Name]
+                        </span>
+                      </div>
+                      <div>
+                        <span className="block text-[10px] uppercase tracking-wider font-semibold opacity-60 mb-1">
+                          Issue Timestamp
+                        </span>
+                        <span className="font-mono text-xs sm:text-sm">
+                          {new Date().toLocaleDateString(undefined, {
+                            year: 'numeric',
+                            month: 'long',
+                            day: 'numeric',
+                          })}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="block text-[10px] uppercase tracking-wider font-semibold opacity-60 mb-1">
+                          Overall Score Indicator
+                        </span>
+                        <span
+                          className={`font-serif text-base sm:text-lg font-bold ${
+                            isDark ? 'text-[#EBB146]' : 'text-[#B33925]'
+                          }`}
+                        >
+                          {correctCount} / 5 ({scorePercent}%) — Certified
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* 5 Circular Stamp Slots Representing the 5 Regional Schools */}
+                    <div className="my-8">
+                      <div className="text-center mb-4">
+                        <span className="text-[11px] uppercase tracking-widest font-semibold opacity-70">
+                          Regional School Lineage Authorizations
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3.5 sm:gap-4">
+                        {[
+                          { label: '[Placeholder: Tradition 1 Seal]', school: 'North • Phad' },
+                          { label: '[Placeholder: Tradition 2 Seal]', school: 'West • Warli' },
+                          { label: '[Placeholder: Tradition 3 Seal]', school: 'Central • Gond' },
+                          { label: '[Placeholder: Tradition 4 Seal]', school: 'East • Madhubani' },
+                          { label: '[Placeholder: Tradition 5 Seal]', school: 'South • Kalamkari' },
+                        ].map((stamp, i) => (
+                          <div
+                            key={i}
+                            className={`flex flex-col items-center justify-center p-3 rounded-xl border text-center transition-all ${
+                              isDark
+                                ? 'bg-[#141210] border-[#2C2621]'
+                                : 'bg-[#F4EFE5] border-[#E0D7C7]'
+                            }`}
+                          >
+                            <div
+                              className={`w-14 h-14 rounded-full border-2 border-dashed flex items-center justify-center mb-2 shadow-inner ${
+                                isDark
+                                  ? 'border-[#EBB146]/60 bg-[#EBB146]/10 text-[#EBB146]'
+                                  : 'border-[#B33925]/60 bg-[#B33925]/10 text-[#B33925]'
+                              }`}
+                            >
+                              <ShieldCheck size={24} />
+                            </div>
+                            <span className="font-serif text-xs font-semibold leading-tight line-clamp-2">
+                              {stamp.label}
+                            </span>
+                            <span className="text-[10px] font-mono uppercase tracking-wider opacity-60 mt-1">
+                              {stamp.school}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Charter Action Buttons */}
+                    <div className="flex flex-wrap items-center justify-center gap-3 pt-4 border-t border-current/15">
                       <button
-                        onClick={handleResetQuiz}
                         type="button"
-                        className={`px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-all cursor-pointer ${
+                        onClick={handleDownloadCharter}
+                        className={`px-5 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-all shadow-md cursor-pointer ${
                           isDark
-                            ? 'bg-[#EBB146] text-[#0D0C0B] hover:bg-[#EBB146]/90'
-                            : 'bg-[#B33925] text-[#FAF6EE] hover:bg-[#B33925]/90'
+                            ? 'bg-[#EBB146] text-[#0D0C0B] hover:bg-[#EBB146]/90 shadow-[#EBB146]/20'
+                            : 'bg-[#B33925] text-[#FAF6EE] hover:bg-[#B33925]/90 shadow-[#B33925]/20'
                         }`}
                       >
-                        <RotateCcw size={14} />
-                        <span>Retake Quiz</span>
+                        <Download size={14} />
+                        <span>Download Charter</span>
                       </button>
 
                       <button
-                        onClick={() => setShowResults(false)}
                         type="button"
-                        className={`px-4 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider border transition-colors cursor-pointer ${
+                        onClick={handleCopyMilestone}
+                        className={`px-5 py-2.5 rounded-lg text-xs font-semibold uppercase tracking-wider border flex items-center gap-2 transition-colors cursor-pointer ${
                           isDark
                             ? 'border-[#2C2621] text-[#EDE5D8] hover:bg-[#2C2621]'
                             : 'border-[#E0D7C7] text-[#181513] hover:bg-[#EAE2D4]'
                         }`}
                       >
-                        Review Interactively
+                        {copiedMilestone ? (
+                          <>
+                            <Check size={14} className="text-emerald-500" />
+                            <span>Copied to Clipboard!</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy size={14} />
+                            <span>Copy Milestone Summary</span>
+                          </>
+                        )}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={handleResetQuiz}
+                        className={`px-4 py-2.5 rounded-lg text-xs font-semibold uppercase tracking-wider border transition-colors cursor-pointer ${
+                          isDark
+                            ? 'border-[#2C2621] text-[#EDE5D8] hover:bg-[#2C2621]'
+                            : 'border-[#E0D7C7] text-[#181513] hover:bg-[#EAE2D4]'
+                        }`}
+                      >
+                        <RotateCcw size={14} />
+                        <span>Retake Evaluation</span>
                       </button>
                     </div>
                   </div>
-                </div>
+                )}
 
-                {/* Detailed Question Diagnostic Breakdown */}
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between border-b pb-2 border-current/10">
-                    <h4 className="font-serif text-xl font-normal">
-                      Detailed Response Breakdown
-                    </h4>
-                    <span className="text-xs uppercase tracking-wider opacity-60">
-                      All {totalQuestions} Questions Evaluated
+                {/* -------------------------------------------------------- */}
+                {/* VERIFIED ARTISAN & COOPERATIVE DIRECTORY                 */}
+                {/* -------------------------------------------------------- */}
+                <div className="pt-8 border-t border-current/10 space-y-6">
+                  <div>
+                    <span
+                      className={`text-xs uppercase tracking-widest font-bold block ${
+                        isDark ? 'text-[#E05A47]' : 'text-[#B33925]'
+                      }`}
+                    >
+                      Custodian Network &amp; Guild Directory
                     </span>
+                    <h3 className="font-serif text-2xl sm:text-3xl font-normal mt-0.5">
+                      Verified Artisan &amp; Cooperative Directory
+                    </h3>
+                    <p className="text-xs sm:text-sm text-current/70 mt-1 max-w-2xl leading-relaxed">
+                      Sovereign cooperatives, certified artisan trusts, and accredited traditional crafts councils.
+                    </p>
                   </div>
 
-                  <div className="space-y-4">
-                    {tradition.quiz.map((q, qIdx) => {
-                      const ans = quizAnswers[qIdx];
-                      const isAnswered = ans !== undefined;
-                      const isCorrect = ans === q.correctIndex;
-
-                      return (
-                        <div
-                          key={q.id}
-                          className={`p-5 rounded-xl border space-y-3 transition-all ${
-                            isCorrect
-                              ? isDark
-                                ? 'bg-emerald-950/20 border-emerald-800/60'
-                                : 'bg-emerald-50/50 border-emerald-300'
-                              : isAnswered
-                              ? isDark
-                                ? 'bg-rose-950/20 border-rose-800/60'
-                                : 'bg-rose-50/50 border-rose-300'
-                              : isDark
-                              ? 'bg-[#141210] border-[#2C2621]'
-                              : 'bg-[#F4EFE5] border-[#E2DACD]'
-                          }`}
-                        >
-                          <div className="flex items-center justify-between gap-3">
-                            <span className="text-xs font-semibold uppercase tracking-wider opacity-70">
-                              Question {qIdx + 1} of {totalQuestions}
-                            </span>
-                            {isCorrect ? (
-                              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">
-                                <CheckCircle2 size={15} />
-                                <span>Correct (+20%)</span>
-                              </span>
-                            ) : isAnswered ? (
-                              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-500/15 text-rose-500 border border-rose-500/30">
-                                <XCircle size={15} />
-                                <span>Incorrect</span>
-                              </span>
-                            ) : (
-                              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium opacity-50 bg-current/10 border border-current/20">
-                                Unanswered
-                              </span>
-                            )}
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {[1, 2, 3].map((cardIdx) => (
+                      <div
+                        key={cardIdx}
+                        className={`rounded-2xl border p-5 sm:p-6 flex flex-col justify-between shadow-sm transition-all duration-300 hover:-translate-y-1 ${
+                          isDark
+                            ? 'bg-[#181614] border-[#2C2621] hover:border-[#EBB146]/50'
+                            : 'bg-[#FAF6EE] border-[#E0D7C7] hover:border-[#B33925]/40'
+                        }`}
+                      >
+                        <div className="space-y-3">
+                          <div className="flex items-center justify-between text-xs font-mono uppercase tracking-wider opacity-60">
+                            <span>Guild Collective #{cardIdx}</span>
+                            <span className="px-2 py-0.5 rounded border border-current/20">Verified</span>
                           </div>
 
-                          <h5 className="font-serif text-base sm:text-lg font-normal leading-snug">
-                            {q.question}
-                          </h5>
+                          <h4 className="font-serif text-lg font-normal text-stone-900 dark:text-stone-100">
+                            [Placeholder: Name of verified artisan cooperative / trust]
+                          </h4>
 
-                          {/* Options comparison */}
-                          <div className="space-y-2 text-xs sm:text-sm">
-                            {isAnswered && !isCorrect && (
-                              <div className="p-3 rounded-lg border bg-rose-500/10 border-rose-500/30 flex items-start gap-2.5">
-                                <XCircle size={16} className="text-rose-500 shrink-0 mt-0.5" />
-                                <div>
-                                  <span className="font-semibold block text-[11px] uppercase tracking-wider text-rose-500">
-                                    Your Answer:
-                                  </span>
-                                  <span>
-                                    {String.fromCharCode(65 + ans)}. {q.options[ans]}
-                                  </span>
-                                </div>
-                              </div>
-                            )}
-
-                            <div className="p-3 rounded-lg border bg-emerald-500/10 border-emerald-500/30 flex items-start gap-2.5">
-                              <CheckCircle2 size={16} className="text-emerald-500 shrink-0 mt-0.5" />
-                              <div>
-                                <span className="font-semibold block text-[11px] uppercase tracking-wider text-emerald-500">
-                                  {isCorrect ? 'Your Correct Answer:' : 'Authentic Traditional Canon:'}
-                                </span>
-                                <span>
-                                  {String.fromCharCode(65 + q.correctIndex)}. {q.options[q.correctIndex]}
-                                </span>
-                              </div>
+                          <div className="space-y-1.5 text-xs text-current/80">
+                            <div className="flex items-start gap-1.5">
+                              <MapPin size={14} className="shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+                              <span>
+                                <strong>Origin:</strong> [Placeholder: District, State of operation]
+                              </span>
                             </div>
-                          </div>
-
-                          {/* Lineage Clarification */}
-                          <div
-                            className={`p-3.5 rounded-lg border text-xs leading-relaxed ${
-                              isDark
-                                ? 'bg-[#181614] border-[#2C2621] text-[#EDE5D8]/90'
-                                : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513]/90'
-                            }`}
-                          >
-                            <div className="font-semibold uppercase tracking-wider text-[11px] mb-1 flex items-center gap-1.5 text-amber-500">
-                              <Sparkles size={14} />
-                              <span>Lineage Clarification</span>
+                            <div className="flex items-start gap-1.5">
+                              <Feather size={14} className="shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+                              <span>
+                                <strong>Specialization:</strong> [Placeholder: Focus of traditional production today]
+                              </span>
                             </div>
-                            <p>{q.explanation}</p>
                           </div>
                         </div>
-                      );
-                    })}
+
+                        <div className="pt-4 mt-4 border-t border-current/10">
+                          <a
+                            href="#"
+                            onClick={(e) => e.preventDefault()}
+                            className={`inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
+                              isDark ? 'text-[#EBB146] hover:text-[#FAF6EE]' : 'text-[#B33925] hover:text-[#181513]'
+                            }`}
+                          >
+                            <span>[Placeholder: Link to official craft council or non-profit documentation]</span>
+                            <ExternalLink size={12} />
+                          </a>
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 </div>
               </div>
@@ -1093,7 +1250,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                   })}
                 </div>
 
-                {/* Instant Educational Feedback */}
+                {/* Instant Feedback indicator when answered */}
                 {quizAnswers[currentQuestionIdx] !== undefined && (
                   <div
                     className={`p-4 rounded-xl border text-xs leading-relaxed ${
@@ -1110,11 +1267,15 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                       <Sparkles size={14} />
                       <span>
                         {quizAnswers[currentQuestionIdx] === currentQ.correctIndex
-                          ? 'Accurate Lineage Knowledge'
-                          : 'Lineage Clarification'}
+                          ? 'Answer Recorded: Accurate Knowledge'
+                          : 'Answer Recorded: Lineage Review Advised'}
                       </span>
                     </div>
-                    <p>{currentQ.explanation}</p>
+                    <p>
+                      {quizAnswers[currentQuestionIdx] === currentQ.correctIndex
+                        ? '[Placeholder: Accurate understanding confirmed for this tradition]'
+                        : '[Placeholder: Review authentic techniques and motifs to master this concept]'}
+                    </p>
                   </div>
                 )}
 
@@ -1132,7 +1293,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                   </button>
 
                   <div className="flex items-center gap-1.5">
-                    {tradition.quiz.map((_, dotIdx) => (
+                    {EVALUATION_QUESTIONS.map((_, dotIdx) => (
                       <button
                         key={dotIdx}
                         onClick={() => setCurrentQuestionIdx(dotIdx)}
@@ -1140,7 +1301,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                           currentQuestionIdx === dotIdx
                             ? isDark ? 'bg-[#EBB146] scale-125' : 'bg-[#B33925] scale-125'
                             : quizAnswers[dotIdx] !== undefined
-                            ? quizAnswers[dotIdx] === tradition.quiz[dotIdx].correctIndex
+                            ? quizAnswers[dotIdx] === EVALUATION_QUESTIONS[dotIdx].correctIndex
                               ? 'bg-emerald-500'
                               : 'bg-rose-500'
                             : isDark ? 'bg-[#2C2621]' : 'bg-[#D6CBB9]'
@@ -1187,7 +1348,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                           : 'bg-[#B33925] text-[#FAF6EE] hover:bg-[#B33925]/90 shadow-[#B33925]/20'
                       }`}
                     >
-                      <span>End Quiz & View Score</span>
+                      <span>Complete Evaluation &amp; View Charter</span>
                       <span>&rarr;</span>
                     </button>
                   )}

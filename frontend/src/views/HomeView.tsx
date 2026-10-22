@@ -2,7 +2,7 @@ import React from 'react';
 import { IndiaMap } from '../components/IndiaMap';
 import { TRADITIONS } from '../data/traditionsData';
 import { TraditionKey } from '../types';
-import { ArrowRight, Sparkles } from 'lucide-react';
+import { ArrowRight, Sparkles, Feather, FlaskConical, Layers } from 'lucide-react';
 import { useSettings } from '../context/SettingsContext';
 
 interface HomeViewProps {
@@ -143,6 +143,92 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, isDark }) => {
                   })}
                 </div>
               </div>
+            </div>
+          </div>
+
+          {/* ============================================================== */}
+          {/* DISCOVERY PORTALS CONTAINER — 3 STACKED DISCOVERY BANNERS      */}
+          {/* ============================================================== */}
+          <div className="mt-12 md:mt-16 space-y-4">
+            <div className="border-b border-current/10 pb-3 mb-6">
+              <span className="text-xs uppercase tracking-widest font-bold text-amber-800 dark:text-amber-500 block">
+                Discovery Portals
+              </span>
+              <h2 className="font-serif text-2xl sm:text-3xl font-normal mt-0.5 text-stone-900 dark:text-stone-100">
+                Explore Creative Studios &amp; Lineages
+              </h2>
+            </div>
+
+            {/* Banner 1: Hall of Living Lineage */}
+            <div className="rounded-2xl bg-stone-100/90 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 p-5 md:p-6 mb-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 transition-all duration-300 hover:border-amber-800/40 dark:hover:border-amber-500/40">
+              <div className="flex items-center gap-4">
+                <div className="bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-400 p-3 rounded-full shrink-0">
+                  <Feather size={24} />
+                </div>
+                <div className="flex flex-col">
+                  <span className="text-xs font-semibold text-amber-800 dark:text-amber-500 uppercase tracking-widest">
+                    [Placeholder: Kicker indicating community archive &amp; tribute submission]
+                  </span>
+                  <h3 className="font-serif text-lg md:text-xl text-stone-900 dark:text-stone-100">
+                    [Placeholder: Headline inviting users to view or exhibit community tributes]
+                  </h3>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate('/lineage')}
+                className="bg-amber-800 hover:bg-amber-900 text-white px-5 py-2.5 rounded-lg font-medium text-sm transition-colors whitespace-nowrap cursor-pointer shrink-0"
+              >
+                EXPLORE LINEAGE &rarr;
+              </button>
+            </div>
+
+            {/* Banner 2: Rasāyana Studio */}
+            <div className="rounded-2xl bg-stone-100/90 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 p-5 md:p-6 mb-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 transition-all duration-300 hover:border-amber-800/40 dark:hover:border-amber-500/40">
+              <div className="flex items-center gap-4">
+                <div className="bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-400 p-3 rounded-full shrink-0">
+                  <FlaskConical size={24} />
+                </div>
+                <div className="flex flex-col">
+                  <span className="text-xs font-semibold text-amber-800 dark:text-amber-500 uppercase tracking-widest">
+                    [Placeholder: Kicker indicating material chemistry &amp; pigment experimentation]
+                  </span>
+                  <h3 className="font-serif text-lg md:text-xl text-stone-900 dark:text-stone-100">
+                    [Placeholder: Headline inviting users to test natural binders and mineral earths]
+                  </h3>
+                </div>
+              </div>
+              <a
+                href="#"
+                onClick={(e) => e.preventDefault()}
+                className="bg-amber-800 hover:bg-amber-900 text-white px-5 py-2.5 rounded-lg font-medium text-sm transition-colors whitespace-nowrap cursor-pointer shrink-0 inline-block text-center"
+              >
+                ENTER STUDIO &rarr;
+              </a>
+            </div>
+
+            {/* Banner 3: Parallel Canvases */}
+            <div className="rounded-2xl bg-stone-100/90 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 p-5 md:p-6 mb-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 transition-all duration-300 hover:border-amber-800/40 dark:hover:border-amber-500/40">
+              <div className="flex items-center gap-4">
+                <div className="bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-400 p-3 rounded-full shrink-0">
+                  <Layers size={24} />
+                </div>
+                <div className="flex flex-col">
+                  <span className="text-xs font-semibold text-amber-800 dark:text-amber-500 uppercase tracking-widest">
+                    [Placeholder: Kicker indicating comparative cross-tradition analysis]
+                  </span>
+                  <h3 className="font-serif text-lg md:text-xl text-stone-900 dark:text-stone-100">
+                    [Placeholder: Headline inviting users to compare two art lineages side by side]
+                  </h3>
+                </div>
+              </div>
+              <a
+                href="#"
+                onClick={(e) => e.preventDefault()}
+                className="bg-amber-800 hover:bg-amber-900 text-white px-5 py-2.5 rounded-lg font-medium text-sm transition-colors whitespace-nowrap cursor-pointer shrink-0 inline-block text-center"
+              >
+                COMPARE CANVASES &rarr;
+              </a>
             </div>
           </div>
         </div>
