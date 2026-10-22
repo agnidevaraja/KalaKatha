@@ -660,7 +660,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
   );
 
   return (
-    <div className="w-full pt-24 sm:pt-28 pb-12 md:pb-16">
+    <div className="w-full pt-6 sm:pt-8 pb-12 md:pb-16">
       <div className="max-w-275 mx-auto px-4 sm:px-6 lg:px-12 space-y-8">
         {/* Back navigation */}
         <button

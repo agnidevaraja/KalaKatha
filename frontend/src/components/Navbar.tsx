@@ -34,7 +34,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <header
-      className={`sticky top-0 z-50 w-full transition-colors duration-300 backdrop-blur-xl border-b ${
+      className={`sticky top-0 z-50 w-full relative transition-colors duration-300 backdrop-blur-xl border-b ${
         isDark
           ? 'bg-[#0D0C0B]/90 border-[#2C2621] shadow-[0_4px_24px_rgba(0,0,0,0.7)]'
           : 'bg-[#FAF6EE]/90 border-[#E2DACD] shadow-[0_1px_8px_rgba(24,21,19,0.04)]'
@@ -96,8 +96,8 @@ export const Navbar: React.FC<NavbarProps> = ({
         </button>
 
         {/* Right: Sequence: 1. HOME, 2. TRADITIONS ▾, 3. PRAYOGA ▾, 4. PARALLEL CANVASES, 5. VERIFIED ARCHIVES + Theme/Account */}
-        <div className="flex items-center gap-3 sm:gap-6 lg:gap-8 overflow-x-auto">
-          <nav className="flex items-center gap-4 sm:gap-6 lg:gap-8 shrink-0">
+        <div className="flex items-center gap-3 sm:gap-6 lg:gap-8">
+          <nav className="flex items-center gap-4 sm:gap-6 lg:gap-8 shrink-0 relative z-50">
             {/* 1. HOME */}
             <button
               onClick={() => onNavigate('/')}
@@ -135,7 +135,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
               {isTraditionsOpen && (
                 <div
-                  className={`absolute right-0 mt-3 w-64 rounded-xl border p-2 shadow-2xl backdrop-blur-xl z-50 animate-fade-in ${
+                  className={`absolute top-full left-0 mt-2 w-64 h-auto rounded-xl border p-2 shadow-xl backdrop-blur-xl z-50 animate-fade-in ${
                     isDark
                       ? 'bg-[#181614] border-[#2C2621] text-[#EDE5D8]'
                       : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513]'
@@ -176,7 +176,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 }}
                 onBlur={() => setTimeout(() => setIsPrayogaOpen(false), 200)}
                 className={`text-xs uppercase tracking-widest font-semibold transition-colors pb-1 flex items-center gap-1 border-b-2 text-stone-800 dark:text-stone-100 hover:text-[#B33925] dark:hover:text-[#EBB146] cursor-pointer ${
-                  currentPath.startsWith('/lineage')
+                  currentPath.startsWith('/lineage') || currentPath.startsWith('/prayoga')
                     ? isDark
                       ? 'border-[#EBB146] text-[#FAF6EE]'
                       : 'border-[#B33925] text-[#181513]'
@@ -190,7 +190,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
               {isPrayogaOpen && (
                 <div
-                  className={`absolute right-0 mt-3 w-64 rounded-xl border p-2 shadow-2xl backdrop-blur-xl z-50 animate-fade-in ${
+                  className={`absolute top-full left-0 mt-2 w-64 h-auto rounded-xl border p-2 shadow-xl backdrop-blur-xl z-50 animate-fade-in ${
                     isDark
                       ? 'bg-[#181614] border-[#2C2621] text-[#EDE5D8]'
                       : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513]'
@@ -216,32 +216,42 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <span className="text-[10px] uppercase opacity-60">Active</span>
                   </button>
 
-                  <a
-                    href="#"
-                    onClick={(e) => {
-                      e.preventDefault();
+                  <button
+                    onClick={() => {
+                      onNavigate('/prayoga/rasayana');
                       setIsPrayogaOpen(false);
                     }}
-                    className="w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition-colors flex items-center justify-between cursor-pointer text-stone-800 dark:text-stone-100 hover:text-[#B33925] dark:hover:text-[#EBB146] hover:bg-current/10"
+                    className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition-colors flex items-center justify-between cursor-pointer ${
+                      currentPath === '/prayoga/rasayana'
+                        ? isDark
+                          ? 'bg-[#EBB146]/15 text-[#EBB146] font-semibold'
+                          : 'bg-[#B33925]/10 text-[#B33925] font-semibold'
+                        : 'text-stone-800 dark:text-stone-100 hover:text-[#B33925] dark:hover:text-[#EBB146] hover:bg-current/10'
+                    }`}
                   >
                     <span>Rasāyana Studio</span>
                     <span className="text-[9px] uppercase font-mono tracking-wider px-1.5 py-0.5 rounded border border-current/20 opacity-60">
                       Studio
                     </span>
-                  </a>
+                  </button>
                 </div>
               )}
             </div>
 
-            {/* 4. PARALLEL CANVASES (Inert placeholder link) */}
-            <a
-              href="#"
-              onClick={(e) => e.preventDefault()}
-              className="text-xs uppercase tracking-widest font-semibold transition-colors pb-1 border-b-2 border-transparent text-stone-800 dark:text-stone-100 hover:text-[#B33925] dark:hover:text-[#EBB146] opacity-85 hover:opacity-100 cursor-pointer flex items-center gap-1.5"
+            {/* 4. PARALLEL CANVASES */}
+            <button
+              onClick={() => onNavigate('/parallel-canvases')}
+              className={`text-xs uppercase tracking-widest font-semibold transition-colors pb-1 border-b-2 text-stone-800 dark:text-stone-100 hover:text-[#B33925] dark:hover:text-[#EBB146] cursor-pointer flex items-center gap-1.5 ${
+                currentPath === '/parallel-canvases'
+                  ? isDark
+                    ? 'border-[#EBB146] text-[#FAF6EE]'
+                    : 'border-[#B33925] text-[#181513]'
+                  : 'border-transparent opacity-85 hover:opacity-100'
+              }`}
               title="Parallel Canvases (Comparative Studies)"
             >
               <span>Parallel Canvases</span>
-            </a>
+            </button>
 
             {/* 5. VERIFIED ARCHIVES */}
             <button
