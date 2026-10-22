@@ -667,12 +667,12 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
           onClick={onCancel}
           type="button"
           disabled={isPublishing}
-          className={`inline-flex items-center gap-2 text-xs uppercase tracking-widest font-semibold transition-colors group disabled:opacity-50 ${
+          className={`inline-flex items-center gap-2 text-xs uppercase tracking-widest font-semibold transition-colors group disabled:opacity-50 cursor-pointer ${
             isDark ? 'text-[#EBB146] hover:text-[#FAF6EE]' : 'text-[#B33925] hover:text-[#181513]'
           }`}
         >
           <ArrowLeft size={16} className="transition-transform group-hover:-translate-x-1" />
-          <span>Back to Hall</span>
+          <span>Back to Lineage Hall</span>
         </button>
 
         {/* Creator Studio Freeze Banner */}
@@ -1515,7 +1515,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                 className={`inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-50 ${secondaryBtn}`}
               >
                 <ArrowLeft size={14} />
-                Cancel / Back to Hall
+                Cancel / Return to Lineage Hall
               </button>
               <div className="flex flex-col sm:flex-row sm:items-center gap-3">
                 <button

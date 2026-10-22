@@ -578,7 +578,7 @@ export const IndiaMap: React.FC<IndiaMapProps> = ({ onSelectTradition, isDark })
                   {activeZoneMeta.epicenter}
                 </span>
               </div>
-              <p className="text-xs font-serif font-bold leading-tight mb-1">
+              <p className="text-xs font-serif font-normal leading-tight mb-1">
                 {activeZoneMeta.tradition}
               </p>
               <p className="text-[11px] opacity-80 font-sans leading-snug mb-1.5">

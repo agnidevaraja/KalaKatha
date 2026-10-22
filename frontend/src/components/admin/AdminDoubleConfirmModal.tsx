@@ -103,7 +103,7 @@ export const AdminDoubleConfirmModal: React.FC<AdminDoubleConfirmModalProps> = (
         >
           <div className="flex items-center gap-2.5">
             <ShieldAlert size={20} className="text-rose-500 shrink-0" />
-            <h2 id="admin-confirm-title" className="font-serif text-lg sm:text-xl font-bold tracking-tight">
+            <h2 id="admin-confirm-title" className="font-serif text-lg sm:text-xl font-normal tracking-tight">
               {action.title}
             </h2>
           </div>

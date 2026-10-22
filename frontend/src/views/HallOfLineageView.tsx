@@ -504,12 +504,12 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
           <button
             onClick={onNavigateHome}
             type="button"
-            className={`inline-flex items-center gap-2 text-xs uppercase tracking-widest font-semibold transition-colors group ${
+            className={`inline-flex items-center gap-2 text-xs uppercase tracking-widest font-semibold transition-colors group cursor-pointer ${
               isDark ? 'text-[#EBB146] hover:text-[#FAF6EE]' : 'text-[#B33925] hover:text-[#181513]'
             }`}
           >
             <ArrowLeft size={16} className="transition-transform group-hover:-translate-x-1" />
-            <span>Back to Map</span>
+            <span>Back to Home</span>
           </button>
           <button
             onClick={onAddTribute}

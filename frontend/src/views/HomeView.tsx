@@ -151,90 +151,90 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, isDark }) => {
           {/* ============================================================== */}
           <div className="mt-12 md:mt-16 space-y-4">
             <div className="border-b border-current/10 pb-3 mb-6">
-              <span className="text-xs uppercase tracking-widest font-bold text-amber-800 dark:text-amber-500 block">
+              <span className="text-xs uppercase tracking-widest font-bold text-[#B33925] dark:text-[#E05A47] block">
                 Discovery Portals
               </span>
-              <h2 className="font-serif text-2xl sm:text-3xl font-normal mt-0.5 text-stone-900 dark:text-stone-100">
+              <h2 className="font-serif text-2xl sm:text-3xl font-normal mt-0.5 text-[#181513] dark:text-[#FAF6EE]">
                 Explore Creative Studios &amp; Lineages
               </h2>
             </div>
 
             {/* Banner 1: Hall of Living Lineage */}
-            <div className="rounded-2xl bg-stone-100/90 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 p-5 md:p-6 mb-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 transition-all duration-300 hover:border-amber-800/40 dark:hover:border-amber-500/40">
+            <div className="rounded-2xl bg-[#FAF6EE] dark:bg-[#181614] border border-[#E0D7C7] dark:border-[#2C2621] p-5 md:p-6 mb-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 transition-all duration-300 hover:border-[#B33925]/40 dark:hover:border-[#EBB146]/40 shadow-xs">
               <div className="flex items-center gap-4">
-                <div className="bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-400 p-3 rounded-full shrink-0">
+                <div className="bg-[#B33925]/10 dark:bg-[#EBB146]/10 text-[#B33925] dark:text-[#EBB146] p-3 rounded-full shrink-0">
                   <Feather size={24} />
                 </div>
                 <div className="flex flex-col">
-                  <span className="text-xs font-semibold text-amber-800 dark:text-amber-500 uppercase tracking-widest">
-                    [Placeholder: Kicker indicating community archive &amp; tribute submission]
+                  <span className="text-xs font-semibold text-[#B33925] dark:text-[#E05A47] uppercase tracking-widest">
+                    Community Artworks &amp; Student Tributes
                   </span>
-                  <h3 className="font-serif text-lg md:text-xl text-stone-900 dark:text-stone-100">
-                    [Placeholder: Headline inviting users to view or exhibit community tributes]
+                  <h3 className="font-serif text-lg md:text-xl font-normal text-[#181513] dark:text-[#FAF6EE]">
+                    Hall of Living Lineage
                   </h3>
-                  <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 mt-1 leading-relaxed">
-                    [Placeholder: Detailed description summarizing community tributes, public lineage submissions, and ancestral master records]
+                  <p className="text-xs sm:text-sm text-[#181513]/70 dark:text-[#EDE5D8]/70 mt-1 leading-relaxed">
+                    Community tributes, student creations, and living interpretations across our five sacred traditions.
                   </p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => onNavigate('/lineage')}
-                className="bg-amber-800 hover:bg-amber-900 text-white px-5 py-2.5 rounded-lg font-medium text-sm transition-colors whitespace-nowrap cursor-pointer shrink-0"
+                className="bg-[#B33925] hover:bg-[#8F2C1B] text-[#FAF6EE] dark:bg-[#EBB146] dark:hover:bg-[#D9A136] dark:text-[#181513] px-5 py-2.5 rounded-lg font-medium text-sm transition-colors whitespace-nowrap cursor-pointer shrink-0"
               >
                 EXPLORE LINEAGE &rarr;
               </button>
             </div>
 
             {/* Banner 2: Rasāyana Studio */}
-            <div className="rounded-2xl bg-stone-100/90 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 p-5 md:p-6 mb-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 transition-all duration-300 hover:border-amber-800/40 dark:hover:border-amber-500/40">
+            <div className="rounded-2xl bg-[#FAF6EE] dark:bg-[#181614] border border-[#E0D7C7] dark:border-[#2C2621] p-5 md:p-6 mb-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 transition-all duration-300 hover:border-[#B33925]/40 dark:hover:border-[#EBB146]/40 shadow-xs">
               <div className="flex items-center gap-4">
-                <div className="bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-400 p-3 rounded-full shrink-0">
+                <div className="bg-[#B33925]/10 dark:bg-[#EBB146]/10 text-[#B33925] dark:text-[#EBB146] p-3 rounded-full shrink-0">
                   <FlaskConical size={24} />
                 </div>
                 <div className="flex flex-col">
-                  <span className="text-xs font-semibold text-amber-800 dark:text-amber-500 uppercase tracking-widest">
-                    [Placeholder: Kicker indicating material chemistry &amp; pigment experimentation]
+                  <span className="text-xs font-semibold text-[#B33925] dark:text-[#E05A47] uppercase tracking-widest">
+                    Material Chemistry &amp; Natural Binders
                   </span>
-                  <h3 className="font-serif text-lg md:text-xl text-stone-900 dark:text-stone-100">
-                    [Placeholder: Headline inviting users to test natural binders and mineral earths]
+                  <h3 className="font-serif text-lg md:text-xl font-normal text-[#181513] dark:text-[#FAF6EE]">
+                    Rasāyana Studio
                   </h3>
-                  <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 mt-1 leading-relaxed">
-                    [Placeholder: Detailed description explaining the experimentation studio for natural binders, mineral earths, and pigment alchemy]
+                  <p className="text-xs sm:text-sm text-[#181513]/70 dark:text-[#EDE5D8]/70 mt-1 leading-relaxed">
+                    Formulate traditional paints by pairing raw botanical extracts, weathered mineral ores, and forest biopolymer binders to test substrate adhesion.
                   </p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => onNavigate('/prayoga/rasayana')}
-                className="bg-amber-800 hover:bg-amber-900 text-white px-5 py-2.5 rounded-lg font-medium text-sm transition-colors whitespace-nowrap cursor-pointer shrink-0"
+                className="bg-[#B33925] hover:bg-[#8F2C1B] text-[#FAF6EE] dark:bg-[#EBB146] dark:hover:bg-[#D9A136] dark:text-[#181513] px-5 py-2.5 rounded-lg font-medium text-sm transition-colors whitespace-nowrap cursor-pointer shrink-0"
               >
                 ENTER STUDIO &rarr;
               </button>
             </div>
 
             {/* Banner 3: Parallel Canvases */}
-            <div className="rounded-2xl bg-stone-100/90 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 p-5 md:p-6 mb-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 transition-all duration-300 hover:border-amber-800/40 dark:hover:border-amber-500/40">
+            <div className="rounded-2xl bg-[#FAF6EE] dark:bg-[#181614] border border-[#E0D7C7] dark:border-[#2C2621] p-5 md:p-6 mb-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 transition-all duration-300 hover:border-[#B33925]/40 dark:hover:border-[#EBB146]/40 shadow-xs">
               <div className="flex items-center gap-4">
-                <div className="bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-400 p-3 rounded-full shrink-0">
+                <div className="bg-[#B33925]/10 dark:bg-[#EBB146]/10 text-[#B33925] dark:text-[#EBB146] p-3 rounded-full shrink-0">
                   <Layers size={24} />
                 </div>
                 <div className="flex flex-col">
-                  <span className="text-xs font-semibold text-amber-800 dark:text-amber-500 uppercase tracking-widest">
-                    [Placeholder: Kicker indicating comparative cross-tradition analysis]
+                  <span className="text-xs font-semibold text-[#B33925] dark:text-[#E05A47] uppercase tracking-widest">
+                    Cross-Tradition Comparative Study
                   </span>
-                  <h3 className="font-serif text-lg md:text-xl text-stone-900 dark:text-stone-100">
-                    [Placeholder: Headline inviting users to compare two art lineages side by side]
+                  <h3 className="font-serif text-lg md:text-xl font-normal text-[#181513] dark:text-[#FAF6EE]">
+                    Parallel Canvases
                   </h3>
-                  <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 mt-1 leading-relaxed">
-                    [Placeholder: Detailed description guiding users to compare material substrates, linework semiotics, and ritual purposes across two traditions]
+                  <p className="text-xs sm:text-sm text-[#181513]/70 dark:text-[#EDE5D8]/70 mt-1 leading-relaxed">
+                    Inspect two indigenous traditions side-by-side across substrates, organic implements, natural chemistry, sacred liturgies, and geometric visual semiotics.
                   </p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => onNavigate('/parallel-canvases')}
-                className="bg-amber-800 hover:bg-amber-900 text-white px-5 py-2.5 rounded-lg font-medium text-sm transition-colors whitespace-nowrap cursor-pointer shrink-0 inline-block text-center"
+                className="bg-[#B33925] hover:bg-[#8F2C1B] text-[#FAF6EE] dark:bg-[#EBB146] dark:hover:bg-[#D9A136] dark:text-[#181513] px-5 py-2.5 rounded-lg font-medium text-sm transition-colors whitespace-nowrap cursor-pointer shrink-0 inline-block text-center"
               >
                 COMPARE CANVASES &rarr;
               </button>
