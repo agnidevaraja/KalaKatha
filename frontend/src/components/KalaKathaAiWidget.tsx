@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Sparkles, X, Send, Compass, ArrowUpRight, RefreshCw } from 'lucide-react';
-import { askKalakathaChatbot, ChatTurn } from '../services/curatorialAiService';
+import { askKalakathaChatbot, getCuratorialFallbackResponse, ChatTurn } from '../services/curatorialAiService';
 
 interface KalaKathaAiWidgetProps {
   isDark: boolean;
@@ -131,10 +131,9 @@ export const KalaKathaAiWidget: React.FC<KalaKathaAiWidgetProps> = ({ isDark, on
         },
       ]);
     } catch (err: unknown) {
-      console.error('[KalaKathaAI] Chatbot request error:', err);
-      // Fallback message providing rich contextual heritage guidance if upstream is temporarily unreachable
-      const fallbackResponse =
-        "The archive assistant is currently reconnecting to our cultural knowledge base. In the meantime, explore the [Living Traditions Map](/) and [Parallel Canvases](/parallel-canvases) for verified archival documentation.";
+      console.warn('[KalaKathaAI] Chatbot request error, using curatorial fallback:', err);
+      // Fallback message providing rich contextual heritage guidance
+      const fallbackResponse = getCuratorialFallbackResponse(query);
       setMessages((prev) => [
         ...prev,
         {
