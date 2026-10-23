@@ -17,11 +17,14 @@ import {
   X,
   Copy,
 } from 'lucide-react';
+import { CertificateModal } from '../components/CertificateModal';
+import { getScoreTier } from '../data/certificateData';
 
 interface TraditionDetailViewProps {
   tradition: TraditionData;
   onNavigateHome: () => void;
   isDark: boolean;
+  userName?: string;
   onExploreMotif?: (motifId: string) => void;
   onCompleteQuiz?: (traditionKey: string, score: number, total: number) => void;
   onNavigateToLineage?: () => void;
@@ -58,10 +61,12 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
   tradition,
   onNavigateHome,
   isDark,
+  userName,
   onExploreMotif,
   onCompleteQuiz,
   onNavigateToLineage,
 }) => {
+  const [isCertificateOpen, setIsCertificateOpen] = useState(false);
   // Selected Hotspot for Motif Explorer
   const [selectedHotspot, setSelectedHotspot] = useState<MotifHotspot>(() => {
     const initial = tradition.hotspots[0];
@@ -922,6 +927,21 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                         <span>Retake Quiz</span>
                       </button>
 
+                      {getScoreTier(correctCount, totalQuestions) && (
+                        <button
+                          onClick={() => setIsCertificateOpen(true)}
+                          type="button"
+                          className={`px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-all cursor-pointer ${
+                            isDark
+                              ? 'bg-[#EBB146] text-[#0D0C0B] hover:bg-[#EBB146]/90'
+                              : 'bg-[#B33925] text-[#FAF6EE] hover:bg-[#B33925]/90'
+                          }`}
+                        >
+                          <Award size={14} />
+                          <span>View Certificate</span>
+                        </button>
+                      )}
+
                       <button
                         onClick={handleCopyMilestone}
                         type="button"
@@ -1421,6 +1441,16 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
           </div>
         </div>
       )}
+
+      <CertificateModal
+        isOpen={isCertificateOpen}
+        isDark={isDark}
+        onClose={() => setIsCertificateOpen(false)}
+        recipientName={userName}
+        traditionName={tradition.name}
+        correctCount={correctCount}
+        totalQuestions={totalQuestions}
+      />
     </div>
   );
 };

@@ -3,6 +3,7 @@ import { X, User, MessageSquareText, FileText, Trash2, Edit3 } from 'lucide-reac
 import { UserProfile } from '../types';
 import { useModalBackdropLock } from '../utils/adminSettings';
 import { FeedbackDraft } from './FeedbackModal';
+import { LineageSeals } from './LineageSeals';
 
 interface AccountDrawerProps {
   isOpen: boolean;
@@ -140,6 +141,8 @@ export const AccountDrawer: React.FC<AccountDrawerProps> = ({
               ))}
             </div>
           </div>
+
+          <LineageSeals user={user} isDark={isDark} />
 
           {/* Feedback action */}
           <button

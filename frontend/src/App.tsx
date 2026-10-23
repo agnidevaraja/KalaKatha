@@ -29,13 +29,15 @@ import { CommunityTribute } from './types/communityTribute';
 import { Analytics } from '@vercel/analytics/react';
 
 /**
- * Global Scroll Restoration component listening to router pathname / currentPath transitions.
- * Executes window.scrollTo({ top: 0, left: 0, behavior: "instant" }) on every route change.
+ * Configures browser history scroll restoration for back/forward navigation
+ * so scroll position is preserved when traversing history.
  */
-function ScrollToTop({ path }: { path: string }) {
+function ScrollRestorationHandler() {
   useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
-  }, [path]);
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'auto';
+    }
+  }, []);
 
   return null;
 }
@@ -425,8 +427,8 @@ export default function App() {
         : 'bg-[#FAF6EE] text-[#181513] parchment-grain'
         }`}
     >
-      {/* Global Scroll Restoration */}
-      <ScrollToTop path={currentPath} />
+      {/* History Scroll Restoration */}
+      <ScrollRestorationHandler />
 
       {/* Sticky Top Announcement Ribbon */}
       <AnnouncementRibbon isDark={isDark} />
@@ -597,6 +599,7 @@ export default function App() {
             onNavigateToLineage={() => handleNavigate('/lineage')}
             isDark={isDark}
             onExploreMotif={handleExploreMotif}
+            userName={currentUser?.name}
             onCompleteQuiz={handleCompleteQuiz}
           />
         ) : isArchives ? (
