@@ -14,6 +14,7 @@ import { AdminDashboardView } from './views/AdminDashboardView';
 import { AccountDrawer } from './components/AccountDrawer';
 import { FeedbackModal, FeedbackDraft } from './components/FeedbackModal';
 import { AdminPasscodeModal } from './components/AdminPasscodeModal';
+import { AboutModal } from './components/AboutModal';
 import { KalaKathaAiWidget } from './components/KalaKathaAiWidget';
 import { HallOfLineageView } from './views/HallOfLineageView';
 import { SubmitTributeView } from './views/SubmitTributeView';
@@ -62,6 +63,7 @@ export default function App() {
   const [isLoginView, setIsLoginView] = useState<boolean>(false);
   const [isAccountOpen, setIsAccountOpen] = useState<boolean>(false);
   const [isFeedbackOpen, setIsFeedbackOpen] = useState<boolean>(false);
+  const [isAboutOpen, setIsAboutOpen] = useState<boolean>(false);
 
   // Hall of Living Lineage: community tributes synced from Firestore + baseline exhibits
   const [tributes, setTributes] = useState<CommunityTribute[]>(MOCK_TRIBUTES);
@@ -316,67 +318,74 @@ export default function App() {
     isAdminAuthenticated &&
     (currentPath === '/admin' || window.location.pathname === '/admin');
 
-  // View: Admin Telemetry Portal View (Full Screen)
-  if (isAdminView) {
-    return (
-      <AdminDashboardView
-        isDark={isDark}
-        onExit={handleAdminExit}
-      />
-    );
-  }
+  // -------------------------------------------------------------
+  // Curatorial Time-Dilated Portal Transition
+  // 1. 'dimming': Slowly fades current view into sanctum black (#0D0C0B) over 500ms
+  // 2. 'holding': Swaps the underlying view seamlessly behind the opaque sanctum curtain
+  // 3. 'brightening': Gently dissolves the darkness over 700ms, slowly brightening the new view
+  // -------------------------------------------------------------
+  const [portalTransitionStage, setPortalTransitionStage] = useState<'idle' | 'dimming' | 'holding' | 'brightening'>('idle');
 
-  // View 1a: Intermediary Login screen
-  if (isLoginView) {
-    return (
-      <>
-        <LoginView
-          onEnter={(user: UserProfile) => {
-            loginUser(user);
-            setIsLoginView(false);
-            setHasEntered(true);
-            handleNavigate('/');
-          }}
-          onBack={() => setIsLoginView(false)}
-        />
-        <AdminPasscodeModal
-          isDark={isDark}
-          isOpen={isPasscodeModalOpen}
-          onClose={() => setIsPasscodeModalOpen(false)}
-          onSuccess={handleAdminSuccess}
-        />
-      </>
-    );
-  }
+  const executePortalTransition = (onSwap: () => void) => {
+    if (portalTransitionStage !== 'idle') return;
+    setPortalTransitionStage('dimming');
 
-  // View 1b: Standalone Landing Cover Page (100vh, no scroll)
-  if ((!hasEntered && currentPath === '/') || currentPath === '/cover') {
-    return (
-      <>
-        <LandingCoverView
-          onOpen={() => {
-            const storedId = localStorage.getItem('kalakatha_explorer_id');
-            if (currentUser || storedId) {
-              setHasEntered(true);
-              handleNavigate('/');
-            } else {
-              setIsLoginView(true);
-              window.scrollTo({ top: 0 });
-            }
-          }}
-        />
-        <AdminPasscodeModal
-          isDark={isDark}
-          isOpen={isPasscodeModalOpen}
-          onClose={() => setIsPasscodeModalOpen(false)}
-          onSuccess={handleAdminSuccess}
-        />
-      </>
-    );
-  }
+    setTimeout(() => {
+      setPortalTransitionStage('holding');
+      onSwap();
+
+      // Brief tick for DOM reconciliation under 100% opaque veil
+      setTimeout(() => {
+        setPortalTransitionStage('brightening');
+
+        setTimeout(() => {
+          setPortalTransitionStage('idle');
+        }, 720);
+      }, 60);
+    }, 500);
+  };
+
+  const handleOpenFromCover = () => {
+    executePortalTransition(() => {
+      const storedId = localStorage.getItem('kalakatha_explorer_id');
+      if (currentUser || storedId) {
+        setHasEntered(true);
+        handleNavigate('/');
+      } else {
+        setIsLoginView(true);
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+      }
+    });
+  };
+
+  const handleEnterFromLogin = (user: UserProfile) => {
+    executePortalTransition(() => {
+      loginUser(user);
+      setIsLoginView(false);
+      setHasEntered(true);
+      handleNavigate('/');
+    });
+  };
 
   return (
-    <div
+    <>
+      {isAdminView ? (
+        <AdminDashboardView
+          isDark={isDark}
+          onExit={handleAdminExit}
+        />
+      ) : isLoginView ? (
+        <LoginView
+          onEnter={handleEnterFromLogin}
+          onBack={() => setIsLoginView(false)}
+        />
+      ) : (!hasEntered && currentPath === '/') || currentPath === '/cover' ? (
+        <LandingCoverView
+          onOpen={handleOpenFromCover}
+          isOpening={portalTransitionStage !== 'idle'}
+        />
+      ) : (
+        <div
       className={`min-h-screen transition-colors duration-300 font-sans flex flex-col justify-between selection:bg-[#B33925] selection:text-[#FAF6EE] ${isDark
         ? 'bg-[#0D0C0B] text-[#EDE5D8] sanctum-grain'
         : 'bg-[#FAF6EE] text-[#181513] parchment-grain'
@@ -406,6 +415,8 @@ export default function App() {
         isDark={isDark}
         onToggleTheme={() => setIsDark(!isDark)}
         onOpenAccount={() => setIsAccountOpen(true)}
+        onOpenAbout={() => setIsAboutOpen(true)}
+        isAboutOpen={isAboutOpen}
         onTapLogo={() => handleRhythmicTap('logo')}
         onTapName={() => handleRhythmicTap('name')}
       />
@@ -474,17 +485,11 @@ export default function App() {
         />
       )}
 
-      {/* Admin Passcode Modal (accessible everywhere via shortcut, tap, or /admin) */}
-      <AdminPasscodeModal
+      {/* About KalāKathā: Curator's Note Modal */}
+      <AboutModal
+        isOpen={isAboutOpen}
+        onClose={() => setIsAboutOpen(false)}
         isDark={isDark}
-        isOpen={isPasscodeModalOpen}
-        onClose={() => {
-          setIsPasscodeModalOpen(false);
-          if (currentPath === '/admin' || window.location.pathname === '/admin') {
-            handleNavigate('/');
-          }
-        }}
-        onSuccess={handleAdminSuccess}
       />
 
       {/* Main Content Area: Routes to Tradition View, Dedicated Archives View, or Homepage */}
@@ -589,8 +594,35 @@ export default function App() {
       <KalaKathaAiWidget isDark={isDark} onNavigate={handleNavigate} userId={currentUser?.explorerId || null} />
 
       {/* Footer with official logo lockup and archival links */}
-      <Footer isDark={isDark} onNavigate={handleNavigate} />
-      <Analytics />
-    </div>
+          <Footer isDark={isDark} onNavigate={handleNavigate} />
+          <Analytics />
+        </div>
+      )}
+
+      {/* Admin Passcode Modal (accessible everywhere via shortcut, tap, or /admin) */}
+      <AdminPasscodeModal
+        isDark={isDark}
+        isOpen={isPasscodeModalOpen}
+        onClose={() => {
+          setIsPasscodeModalOpen(false);
+          if (currentPath === '/admin' || window.location.pathname === '/admin') {
+            handleNavigate('/');
+          }
+        }}
+        onSuccess={handleAdminSuccess}
+      />
+
+      {/* Curatorial Time-Dilated Portal Transition Veil */}
+      <div
+        className={`fixed inset-0 z-100 pointer-events-none bg-[#0D0C0B] transition-opacity ${
+          portalTransitionStage === 'dimming' || portalTransitionStage === 'holding'
+            ? 'duration-500 ease-in-out opacity-100'
+            : portalTransitionStage === 'brightening'
+            ? 'duration-700 ease-out opacity-0'
+            : 'opacity-0 duration-300'
+        }`}
+        aria-hidden="true"
+      />
+    </>
   );
 }

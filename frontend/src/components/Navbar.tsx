@@ -8,6 +8,8 @@ interface NavbarProps {
   isDark: boolean;
   onToggleTheme: () => void;
   onOpenAccount?: () => void;
+  onOpenAbout?: () => void;
+  isAboutOpen?: boolean;
   onTapLogo?: () => void;
   onTapName?: () => void;
 }
@@ -18,6 +20,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   isDark,
   onToggleTheme,
   onOpenAccount,
+  onOpenAbout,
+  isAboutOpen,
   onTapLogo,
   onTapName,
 }) => {
@@ -261,6 +265,20 @@ export const Navbar: React.FC<NavbarProps> = ({
               }`}
             >
               Verified Archives
+            </button>
+
+            {/* 6. ABOUT */}
+            <button
+              onClick={onOpenAbout}
+              className={`text-xs uppercase tracking-widest font-semibold transition-colors pb-1 border-b-2 text-stone-800 dark:text-stone-100 hover:text-[#B33925] dark:hover:text-[#EBB146] cursor-pointer ${
+                isAboutOpen
+                  ? isDark
+                    ? 'border-[#EBB146] text-[#FAF6EE]'
+                    : 'border-[#B33925] text-[#181513]'
+                  : 'border-transparent opacity-85 hover:opacity-100'
+              }`}
+            >
+              About
             </button>
           </nav>
 

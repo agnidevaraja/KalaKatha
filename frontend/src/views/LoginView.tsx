@@ -48,6 +48,31 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack }) => {
   const [isLookingUp, setIsLookingUp] = useState(false);
   const [foundProfile, setFoundProfile] = useState<FoundProfile | null>(null);
 
+  // Immediate Guest Login: no credentials, zero Firebase recording
+  const handleGuestLogin = () => {
+    const guestUser: UserProfile = {
+      explorerId: 'guest_explorer',
+      name: 'Guest Explorer',
+      grade: 'Guest',
+      role: 'explorer',
+      isGuest: true,
+      motifsExplored: [],
+      quizzes: {},
+      sealsEarned: [],
+      certificatesGenerated: {},
+      rasayanaExperiments: [],
+      parallelComparisons: [],
+      feedbackSubmitted: false,
+    };
+    try {
+      localStorage.setItem('kalakatha_explorer_id', 'guest_explorer');
+      localStorage.setItem('kalakatha_is_guest', 'true');
+    } catch {
+      // ignore
+    }
+    onEnter(guestUser);
+  };
+
   // Helper to build safe candidate ID without slashes
   const buildCandidateId = (name: string, grade: string) => {
     const cleanName = name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
@@ -512,6 +537,26 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack }) => {
               )}
             </div>
           )}
+          {/* Guest Access Option */}
+          <div className="relative text-center my-6">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-[#E0D7C7]" />
+            </div>
+            <div className="relative flex justify-center">
+              <span className="bg-[#FAF6EE] px-3 text-[11px] uppercase tracking-wider font-semibold text-[#181513]/50">
+                — or explore as a guest —
+              </span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleGuestLogin}
+            className="group w-full px-6 py-3.5 rounded-lg text-xs uppercase tracking-widest font-bold border-2 border-[#181513]/25 hover:border-[#B33925] text-[#181513] hover:text-[#B33925] bg-[#FDFBF6] hover:bg-[#FAF6EE] transition-all cursor-pointer flex items-center justify-center gap-2 shadow-sm"
+          >
+            <span>Continue as Guest</span>
+            <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" />
+          </button>
         </div>
       </div>
     </div>

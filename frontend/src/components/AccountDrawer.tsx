@@ -40,9 +40,9 @@ export const AccountDrawer: React.FC<AccountDrawerProps> = ({
   }, [isOpen, onClose, isBackdropLocked]);
 
   const fields = [
-    { label: 'Display Name', value: user?.name || 'Explorer' },
-    { label: 'Login ID', value: user?.explorerId || 'explorer_01' },
-    { label: 'Grade / Role', value: user?.grade || 'General Explorer' },
+    { label: 'Display Name', value: user?.isGuest ? 'Guest Explorer' : user?.name || 'Explorer' },
+    { label: 'Login ID', value: user?.isGuest ? 'Guest Mode (No data recorded)' : user?.explorerId || 'explorer_01' },
+    { label: 'Grade / Role', value: user?.isGuest ? 'Guest Explorer' : user?.grade || 'General Explorer' },
   ];
 
   // Live dynamic progress counters from active user state (deduplicated & clamped)

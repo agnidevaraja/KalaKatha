@@ -40,6 +40,20 @@ export interface TelemetryEventRecord {
 }
 
 /**
+ * Checks if active session is in guest mode.
+ */
+export const isGuestUser = (): boolean => {
+  try {
+    return (
+      localStorage.getItem('kalakatha_is_guest') === 'true' ||
+      localStorage.getItem('kalakatha_explorer_id') === 'guest_explorer'
+    );
+  } catch {
+    return false;
+  }
+};
+
+/**
  * Resolves active explorer ID from localStorage safely.
  */
 export const getActiveExplorerId = (): string | null => {
@@ -57,6 +71,9 @@ export async function logTelemetryEvent(
   event: string,
   data: Record<string, any> = {}
 ): Promise<string | null> {
+  if (isGuestUser()) {
+    return null;
+  }
   try {
     const telemRef = collection(db, 'telemetry');
     const docRef = await addDoc(telemRef, {
@@ -76,6 +93,9 @@ export async function logTelemetryEvent(
  * Logs a motif explored by adding motifId to motifsExplored array in Firestore.
  */
 export async function logMotifExplored(motifId: string): Promise<boolean> {
+  if (isGuestUser()) {
+    return true;
+  }
   const explorerId = getActiveExplorerId();
   if (!explorerId || !motifId) {
     return false;
@@ -103,6 +123,9 @@ export async function logQuizAttempt(
   totalQuestions: number = 5,
   tier: string = 'Explorer'
 ): Promise<boolean> {
+  if (isGuestUser()) {
+    return true;
+  }
   const explorerId = getActiveExplorerId();
   if (!explorerId || !traditionKey) {
     return false;
@@ -292,6 +315,9 @@ export async function submitFeedbackEntry(
   feedbackData: FeedbackSubmissionData,
   currentUser?: UserProfile | null
 ): Promise<boolean> {
+  if (isGuestUser() || currentUser?.isGuest) {
+    return true;
+  }
   const explorerId = currentUser?.explorerId || getActiveExplorerId() || 'anonymous_explorer';
   const name = currentUser?.name || 'Explorer';
   const grade = currentUser?.grade || 'General Explorer';

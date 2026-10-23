@@ -20,6 +20,7 @@ export interface UserProfile {
   name: string;
   grade: string;
   role?: UserRole;
+  isGuest?: boolean;
   createdAt?: any;
   lastActive?: any;
   motifsExplored?: string[];

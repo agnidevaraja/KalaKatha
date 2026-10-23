@@ -122,7 +122,8 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
         ctx.fillText(traditionName, CX, 508);
 
         // 5. Score and evaluation
-        const scoreLine = `${correctCount} of ${totalQuestions} answered correctly  •  ${tier.title}`;
+        const tierTitle = `${tier.sanskrit} (${tier.english})`;
+        const scoreLine = `${correctCount} of ${totalQuestions} answered correctly  •  ${tierTitle}`;
         ctx.fillStyle = '#3E342F';
         fitText(ctx, scoreLine, 'normal', serif, 22, 700);
         ctx.fillText(scoreLine, CX, 552);
@@ -176,7 +177,8 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
     document.body.removeChild(link);
 
     // Record certificate generation in UserContext & Firestore
-    recordCertificate(tKey, correctCount, tier.title);
+    const tierTitle = `${tier.sanskrit} (${tier.english})`;
+    recordCertificate(tKey, correctCount, tierTitle);
   };
 
   const handleCopy = () => {
@@ -194,7 +196,8 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
         window.setTimeout(() => setCopied(false), 2500);
 
         // Record certificate generation in UserContext & Firestore
-        recordCertificate(tKey, correctCount, tier.title);
+        const tierTitle = `${tier.sanskrit} (${tier.english})`;
+        recordCertificate(tKey, correctCount, tierTitle);
       } catch {
         setCopyError(true);
       }
