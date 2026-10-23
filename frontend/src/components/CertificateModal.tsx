@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { X, Download, Copy, Check } from 'lucide-react';
 import { CERTIFICATE_TEMPLATE_SRC, getScoreTier } from '../data/certificateData';
+import { useUser } from '../context/UserContext';
 
 interface CertificateModalProps {
   isOpen: boolean;
@@ -8,6 +9,7 @@ interface CertificateModalProps {
   onClose: () => void;
   recipientName?: string;
   traditionName: string;
+  traditionKey?: string;
   correctCount: number;
   totalQuestions: number;
 }
@@ -47,6 +49,7 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
   onClose,
   recipientName,
   traditionName,
+  traditionKey,
   correctCount,
   totalQuestions,
 }) => {
@@ -54,6 +57,7 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState(false);
+  const { recordCertificate } = useUser();
 
   const tier = getScoreTier(correctCount, totalQuestions);
 
@@ -118,32 +122,30 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
         ctx.fillText(traditionName, CX, 508);
 
         // 5. Score and evaluation
-        const percent = Math.round((correctCount / totalQuestions) * 100);
-        const scoreLine = `Evaluated Score: ${percent}% (${correctCount}/${totalQuestions} Correct) • ${tier.sanskrit} (${tier.english})`;
-        ctx.fillStyle = '#2C221E';
-        fitText(ctx, scoreLine, '', serif, 20, 900);
+        const scoreLine = `${correctCount} of ${totalQuestions} answered correctly  •  ${tier.title}`;
+        ctx.fillStyle = '#3E342F';
+        fitText(ctx, scoreLine, 'normal', serif, 22, 700);
         ctx.fillText(scoreLine, CX, 552);
 
-        // 6. Date of evaluation
-        const dateText = new Date().toLocaleDateString('en-US', {
-          month: 'long',
+        // 6. Date (bottom-left)
+        const dateStr = new Date().toLocaleDateString('en-IN', {
           day: 'numeric',
+          month: 'long',
           year: 'numeric',
         });
-        ctx.fillStyle = '#2C221E';
-        fitText(ctx, dateText, '', serif, 20, 250);
-        ctx.fillText(dateText, 205, 972);
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#4A3D36';
+        fitText(ctx, dateStr, 'normal', serif, 15, 260);
+        ctx.fillText(dateStr, 72, 970);
 
-        // 7. Score-tier badge. The badge PNGs carry transparent alpha around the
-        // seal rim; the clip is a circle just outside the rim so no square corners
-        // can ever bleed through, without cutting into scalloped edges.
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(BADGE.x, BADGE.y, BADGE.r + 8, 0, Math.PI * 2);
-        ctx.clip();
-        const d = (BADGE.r + 4) * 2;
-        ctx.drawImage(badge, BADGE.x - d / 2, BADGE.y - d / 2, d, d);
-        ctx.restore();
+        // 7. Badge
+        ctx.drawImage(
+          badge,
+          BADGE.x - BADGE.r,
+          BADGE.y - BADGE.r,
+          BADGE.r * 2,
+          BADGE.r * 2
+        );
 
         if (!cancelled) setStatus('ready');
       } catch (err) {
@@ -161,6 +163,7 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
   if (!isOpen || !tier) return null;
 
   const safeName = traditionName.replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+  const tKey = traditionKey || traditionName.toLowerCase().replace(/[^a-z]/g, '');
 
   const handleDownload = () => {
     const canvas = canvasRef.current;
@@ -171,6 +174,9 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+
+    // Record certificate generation in UserContext & Firestore
+    recordCertificate(tKey, correctCount, tier.title);
   };
 
   const handleCopy = () => {
@@ -186,6 +192,9 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
         await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
         setCopied(true);
         window.setTimeout(() => setCopied(false), 2500);
+
+        // Record certificate generation in UserContext & Firestore
+        recordCertificate(tKey, correctCount, tier.title);
       } catch {
         setCopyError(true);
       }

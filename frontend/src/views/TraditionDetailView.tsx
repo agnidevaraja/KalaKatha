@@ -1448,6 +1448,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
         onClose={() => setIsCertificateOpen(false)}
         recipientName={userName}
         traditionName={tradition.name}
+        traditionKey={tradition.key}
         correctCount={correctCount}
         totalQuestions={totalQuestions}
       />

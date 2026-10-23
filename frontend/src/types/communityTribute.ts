@@ -16,7 +16,9 @@ export interface CommunityTribute {
   artistName: string;
   artistRole?: string;
   authorId?: string; // Explorer ID / username of the author for ownership verification
-  status?: 'published' | 'pending' | 'archived' | string; // Submission / approval status
+  userId?: string;
+  status?: 'published' | 'pending' | 'approved' | 'draft' | 'archived' | string; // Submission / approval status
+  featured?: boolean;
   title: string;
   description?: string;
   statement: string;
@@ -25,4 +27,5 @@ export interface CommunityTribute {
   motifs: TributeMotif[];
   swatches: TributeSwatch[];
   createdAt: string;
+  updatedAt?: any;
 }

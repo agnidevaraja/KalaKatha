@@ -11,6 +11,7 @@ export interface AppSettings {
   preventModalBackdropClose: boolean;
   submissionsEnabled: boolean;
   autoApprove: boolean;
+  requireTributeApproval: boolean;
   announcementBanner: AnnouncementBannerConfig;
   spotlightTradition: string; // 'NONE' | 'WARLI' | 'KALAMKARI' | 'PHAD' | 'GOND' | 'MADHUBANI'
   appCacheVersion: number;
@@ -22,6 +23,7 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   preventModalBackdropClose: false,
   submissionsEnabled: true,
   autoApprove: true,
+  requireTributeApproval: false,
   announcementBanner: {
     enabled: false,
     message: '',
@@ -35,6 +37,7 @@ interface SettingsContextValue {
   preventModalBackdropClose: boolean;
   submissionsEnabled: boolean;
   autoApprove: boolean;
+  requireTributeApproval: boolean;
   announcementBanner: AnnouncementBannerConfig;
   spotlightTradition: string;
   appCacheVersion: number;
@@ -73,12 +76,16 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
               ? !data.pauseTributeSubmissions
               : true;
 
-          const normAutoApprove =
-            typeof data.autoApprove === 'boolean'
-              ? data.autoApprove
+          const normRequireTributeApproval =
+            typeof data.requireTributeApproval === 'boolean'
+              ? data.requireTributeApproval
+              : typeof data.autoApprove === 'boolean'
+              ? !data.autoApprove
               : data.directArchivePublication !== undefined
-              ? Boolean(data.directArchivePublication)
-              : true;
+              ? !Boolean(data.directArchivePublication)
+              : false;
+
+          const normAutoApprove = !normRequireTributeApproval;
 
           const normAnnouncementBanner: AnnouncementBannerConfig = {
             enabled:
@@ -114,6 +121,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                 : false,
             submissionsEnabled: normSubmissionsEnabled,
             autoApprove: normAutoApprove,
+            requireTributeApproval: normRequireTributeApproval,
             announcementBanner: normAnnouncementBanner,
             spotlightTradition: normSpotlightTradition,
             appCacheVersion: normCacheVersion,
@@ -159,6 +167,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
               preventModalBackdropClose: false,
               submissionsEnabled: true,
               autoApprove: true,
+              requireTributeApproval: false,
               announcementBanner: { enabled: false, message: '' },
               spotlightTradition: 'NONE',
               appCacheVersion: 1,
@@ -185,14 +194,17 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     try {
       console.log(`[Firestore Write] Attempting to set ${key} =`, value);
       const settingsRef = doc(db, 'app_settings', 'global');
-      await setDoc(
-        settingsRef,
-        {
-          [key]: value,
-          updatedAt: serverTimestamp(),
-        },
-        { merge: true }
-      );
+      const payload: Record<string, any> = {
+        [key]: value,
+        updatedAt: serverTimestamp(),
+      };
+      // Keep autoApprove and requireTributeApproval in sync
+      if (key === 'requireTributeApproval') {
+        payload.autoApprove = !value;
+      } else if (key === 'autoApprove') {
+        payload.requireTributeApproval = !value;
+      }
+      await setDoc(settingsRef, payload, { merge: true });
       console.log(`[Firestore Write Success] Cloud updated for ${key}`);
     } catch (err: any) {
       console.error(`[Firestore Write FAILED] Error writing ${key} to Firestore:`, err);
@@ -205,14 +217,16 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     try {
       console.log(`[Firestore Write] Attempting to update partial =`, partial);
       const settingsRef = doc(db, 'app_settings', 'global');
-      await setDoc(
-        settingsRef,
-        {
-          ...partial,
-          updatedAt: serverTimestamp(),
-        },
-        { merge: true }
-      );
+      const payload: Record<string, any> = {
+        ...partial,
+        updatedAt: serverTimestamp(),
+      };
+      if (partial.requireTributeApproval !== undefined) {
+        payload.autoApprove = !partial.requireTributeApproval;
+      } else if (partial.autoApprove !== undefined) {
+        payload.requireTributeApproval = !partial.autoApprove;
+      }
+      await setDoc(settingsRef, payload, { merge: true });
       console.log('[Firestore Write Success] Cloud updated partial settings');
     } catch (err: any) {
       console.error('[Firestore Write FAILED] Error writing partial to Firestore:', err);
@@ -228,6 +242,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         preventModalBackdropClose: settings.preventModalBackdropClose,
         submissionsEnabled: settings.submissionsEnabled,
         autoApprove: settings.autoApprove,
+        requireTributeApproval: settings.requireTributeApproval,
         announcementBanner: settings.announcementBanner,
         spotlightTradition: settings.spotlightTradition,
         appCacheVersion: settings.appCacheVersion,
@@ -254,23 +269,9 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 export const useSettings = (): SettingsContextValue => {
   const context = useContext(SettingsContext);
   if (!context) {
-    return {
-      settings: DEFAULT_APP_SETTINGS,
-      preventModalBackdropClose: false,
-      submissionsEnabled: true,
-      autoApprove: true,
-      announcementBanner: { enabled: false, message: '' },
-      spotlightTradition: 'NONE',
-      appCacheVersion: 1,
-      pauseTributeSubmissions: false,
-      directArchivePublication: true,
-      announcementEnabled: false,
-      announcementText: '',
-      featuredTradition: 'None',
-      isLoading: false,
-      updateSetting: async () => {},
-      updateSettings: async () => {},
-    };
+    throw new Error('useSettings must be used within a SettingsProvider');
   }
   return context;
 };
+
+export const useGlobalSettings = useSettings;

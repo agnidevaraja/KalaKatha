@@ -9,10 +9,14 @@ interface LineageSealsProps {
   isDark: boolean;
 }
 
-/** A seal unlocks only when every motif of the tradition is explored AND its quiz is completed. */
+/** A seal unlocks only when every motif of the tradition is explored AND its quiz is completed, or if recorded in user.sealsEarned. */
 export const isSealUnlocked = (user: UserProfile | null, seal: TraditionSeal): boolean => {
   if (!user) return false;
+  if (Array.isArray(user.sealsEarned) && user.sealsEarned.includes(seal.key)) {
+    return true;
+  }
   const tradition = TRADITIONS[seal.key];
+  if (!tradition) return false;
   const explored = new Set(user.motifsExplored || []);
   const allMotifs = tradition.hotspots.every((h) => explored.has(h.id));
   const quizDone = !!(user.quizzes && user.quizzes[seal.key]);
@@ -122,4 +126,3 @@ export const LineageSeals: React.FC<LineageSealsProps> = ({ user, isDark }) => {
     </div>
   );
 };
-

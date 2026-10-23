@@ -24,6 +24,7 @@ import { TRADITIONS } from './data/traditionsData';
 import { MOCK_TRIBUTES } from './data/mockTributes';
 import { fetchCommunityTributes, fetchUserLineageDrafts, deleteCommunityTribute } from './services/tributeService';
 import { fetchUserFeedbackDrafts, saveUserFeedbackDraft, deleteUserFeedbackDraft } from './services/feedbackService';
+import { useUser } from './context/UserContext';
 import { TraditionKey, UserProfile } from './types';
 import { CommunityTribute } from './types/communityTribute';
 import { Analytics } from '@vercel/analytics/react';
@@ -46,8 +47,16 @@ export default function App() {
   // Theme state: Parchment Light Mode (#FAF6EE) vs Sanctum Dark Mode (#0D0C0B)
   const [isDark, setIsDark] = useState<boolean>(false);
 
-  // Active authenticated user state
-  const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
+  // Active authenticated user state from UserContext (real-time onSnapshot)
+  const {
+    currentUser,
+    setCurrentUser,
+    exploreMotif,
+    completeQuiz,
+    loginUser,
+    logoutUser,
+    toastMessage: userToastMessage,
+  } = useUser();
 
   // Local login screen / account drawer / feedback modal state
   const [isLoginView, setIsLoginView] = useState<boolean>(false);
@@ -152,39 +161,7 @@ export default function App() {
     };
   }, []);
 
-  // Auto-load session from localStorage and Firestore on mount
-  useEffect(() => {
-    const storedId = localStorage.getItem('kalakatha_explorer_id');
-    if (storedId) {
-      const fetchUser = async () => {
-        try {
-          const userDocRef = doc(db, 'users', storedId);
-          const docSnap = await getDoc(userDocRef);
-          if (docSnap.exists()) {
-            const data = docSnap.data();
-            setCurrentUser({
-              explorerId: storedId,
-              name: data.name || storedId,
-              grade: data.grade || 'Explorer',
-              motifsExplored: Array.from(new Set(data.motifsExplored || [])),
-              quizzes: data.quizzes || {},
-              feedbackSubmitted: !!data.feedbackSubmitted,
-            });
-            // Update last active timestamp silently
-            await updateDoc(userDocRef, {
-              lastActive: serverTimestamp(),
-            }).catch(() => { });
-          } else {
-            localStorage.removeItem('kalakatha_explorer_id');
-            setCurrentUser(null);
-          }
-        } catch (err) {
-          console.error('Failed to auto-load user session from Firestore:', err);
-        }
-      };
-      fetchUser();
-    }
-  }, []);
+  // User session & live Firestore onSnapshot listener managed by UserContext
 
   // Sync theme to root class
   useEffect(() => {
@@ -307,36 +284,14 @@ export default function App() {
   };
 
   // -------------------------------------------------------------
-  // Live Telemetry Handlers
+  // Live Telemetry & Explorer Handlers (synced to Firestore via UserContext)
   // -------------------------------------------------------------
   const handleExploreMotif = (motifId: string) => {
-    logMotifExplored(motifId);
-    setCurrentUser((prev) => {
-      if (!prev) return prev;
-      if (prev.motifsExplored && prev.motifsExplored.includes(motifId)) return prev;
-      return {
-        ...prev,
-        motifsExplored: Array.from(new Set([...(prev.motifsExplored || []), motifId])),
-      };
-    });
+    exploreMotif(motifId);
   };
 
   const handleCompleteQuiz = (traditionKey: string, score: number, total: number) => {
-    logQuizAttempt(traditionKey, score, total);
-    setCurrentUser((prev) => {
-      if (!prev) return prev;
-      return {
-        ...prev,
-        quizzes: {
-          ...(prev.quizzes || {}),
-          [traditionKey]: {
-            score,
-            total,
-            completedAt: new Date(),
-          },
-        },
-      };
-    });
+    completeQuiz(traditionKey, score, total);
   };
 
   // Determine current view from route
@@ -377,7 +332,7 @@ export default function App() {
       <>
         <LoginView
           onEnter={(user: UserProfile) => {
-            setCurrentUser(user);
+            loginUser(user);
             setIsLoginView(false);
             setHasEntered(true);
             handleNavigate('/');
@@ -433,6 +388,17 @@ export default function App() {
       {/* Sticky Top Announcement Ribbon */}
       <AnnouncementRibbon isDark={isDark} />
 
+      {/* Explorer Live Toast Notification */}
+      {userToastMessage && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed top-20 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-2xl border animate-fade-in bg-[#181614] text-[#EDE5D8] border-[#EBB146] max-w-md"
+        >
+          <span className="text-xs font-medium leading-snug">{userToastMessage}</span>
+        </div>
+      )}
+
       {/* Stitch-styled Navigation Header */}
       <Navbar
         currentPath={currentPath}
@@ -450,8 +416,7 @@ export default function App() {
         user={currentUser}
         onClose={() => setIsAccountOpen(false)}
         onSignOut={() => {
-          localStorage.removeItem('kalakatha_explorer_id');
-          setCurrentUser(null);
+          logoutUser();
           setIsAccountOpen(false);
           setHasEntered(false);
           setIsLoginView(false);

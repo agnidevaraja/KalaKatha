@@ -48,7 +48,7 @@ interface DraftPin {
   y: number;
 }
 
-type VerifyModalState = 'idle' | 'evaluating' | 'spam_blocked' | 'tradition_mismatch';
+type VerifyModalState = 'idle' | 'evaluating' | 'spam_blocked' | 'tradition_mismatch' | 'pending_submitted';
 
 const HEX_PATTERN = /^#[0-9A-Fa-f]{6}$/;
 
@@ -134,7 +134,8 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
   onSaveDraft,
 }) => {
   const formId = useId();
-  const { submissionsEnabled, autoApprove } = useSettings();
+  const { submissionsEnabled, autoApprove, requireTributeApproval } = useSettings();
+  const [pendingSuccessTribute, setPendingSuccessTribute] = useState<CommunityTribute | null>(null);
   const isSubmissionsPaused = !submissionsEnabled;
 
   // Active author identifier
@@ -486,11 +487,12 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
   const executePublish = async (finalTraditionId: TributeTraditionId) => {
     if (isSubmissionsPaused || !imageUrl || isPublishing) return;
 
+    const targetStatus = requireTributeApproval ? 'pending' : 'published';
     const tributeInput: Omit<CommunityTribute, 'id' | 'createdAt'> = {
       traditionId: finalTraditionId,
       artistName: artistName.trim(),
       authorId,
-      status: autoApprove ? 'approved' : 'pending',
+      status: targetStatus,
       title: title.trim(),
       description: description.trim(),
       statement: statement.trim(),
@@ -500,7 +502,6 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
       swatches,
     };
 
-    setVerifyModalState('idle');
     setIsPublishing(true);
     try {
       const createdAt = new Date().toISOString();
@@ -510,11 +511,20 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
       } else {
         docId = await saveCommunityTribute(tributeInput);
       }
-      onPublish({
+
+      const publishedRecord: CommunityTribute = {
         ...tributeInput,
         id: docId,
         createdAt,
-      });
+      };
+
+      if (requireTributeApproval) {
+        setPendingSuccessTribute(publishedRecord);
+        setVerifyModalState('pending_submitted');
+      } else {
+        setVerifyModalState('idle');
+        onPublish(publishedRecord);
+      }
     } catch (err) {
       console.error('Failed to publish tribute to Firestore:', err);
       setPublishError('Unable to publish your tribute right now. Please check your connection and try again.');
@@ -1656,6 +1666,41 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
             )}
 
             {/* State C: Tradition Mismatch Advisory (Non-Blocking) */}
+            {verifyModalState === 'pending_submitted' && (
+              <div className="p-6 sm:p-8 text-center space-y-4">
+                <div className="w-16 h-16 mx-auto rounded-full flex items-center justify-center bg-amber-500/10 text-amber-600 border border-amber-500/30">
+                  <Clock size={32} />
+                </div>
+                <div className="space-y-1">
+                  <span className="text-[10px] font-mono uppercase tracking-widest text-amber-600 font-bold block">
+                    Moderation Queue Active
+                  </span>
+                  <h3 className="font-serif text-2xl font-normal">
+                    Archival Review Ingress
+                  </h3>
+                </div>
+                <p className="text-sm opacity-80 leading-relaxed max-w-md mx-auto">
+                  Your tribute has been submitted to the archival queue and will appear in the Hall of Living Lineage once approved by a curator.
+                </p>
+                <div className="pt-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setVerifyModalState('idle');
+                      if (pendingSuccessTribute) {
+                        onPublish(pendingSuccessTribute);
+                      }
+                    }}
+                    className={`px-6 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${
+                      isDark ? 'bg-[#EBB146] text-[#0D0C0B] hover:bg-[#F2BE5E]' : 'bg-[#B33925] text-[#FAF6EE] hover:bg-[#C9422D]'
+                    }`}
+                  >
+                    Continue to Hall of Living Lineage
+                  </button>
+                </div>
+              </div>
+            )}
+
             {verifyModalState === 'tradition_mismatch' && detectedTraditionId && traditionId && (
               <div className="space-y-5">
                 <div className="flex items-start justify-between gap-3 border-b border-current/10 pb-4">

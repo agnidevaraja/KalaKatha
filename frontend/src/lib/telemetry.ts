@@ -5,6 +5,8 @@ import {
   collection,
   arrayUnion,
   serverTimestamp,
+  getDocs,
+  writeBatch,
 } from 'firebase/firestore';
 import { db } from './firebase';
 import { UserProfile } from '../types';
@@ -18,6 +20,25 @@ export interface FeedbackSubmissionData {
   additionalNotes?: string;
 }
 
+export interface TelemetryEventRecord {
+  id?: string;
+  event: string;
+  actorId?: string;
+  actorName?: string;
+  details?: string;
+  traditionId?: string;
+  traditionKey?: string;
+  artistName?: string;
+  authorId?: string | null;
+  tributeId?: string;
+  score?: number;
+  total?: number;
+  tier?: string;
+  timestamp?: any;
+  isoTimestamp?: string;
+  [key: string]: any;
+}
+
 /**
  * Resolves active explorer ID from localStorage safely.
  */
@@ -28,6 +49,28 @@ export const getActiveExplorerId = (): string | null => {
     return null;
   }
 };
+
+/**
+ * Generic telemetry event logger writing to 'telemetry' collection.
+ */
+export async function logTelemetryEvent(
+  event: string,
+  data: Record<string, any> = {}
+): Promise<string | null> {
+  try {
+    const telemRef = collection(db, 'telemetry');
+    const docRef = await addDoc(telemRef, {
+      event,
+      timestamp: serverTimestamp(),
+      isoTimestamp: new Date().toISOString(),
+      ...data,
+    });
+    return docRef.id;
+  } catch (err) {
+    console.warn('[Telemetry] Error recording telemetry event:', event, err);
+    return null;
+  }
+}
 
 /**
  * Logs a motif explored by adding motifId to motifsExplored array in Firestore.
@@ -52,12 +95,13 @@ export async function logMotifExplored(motifId: string): Promise<boolean> {
 }
 
 /**
- * Logs a tradition quiz attempt with score and total questions.
+ * Logs a tradition quiz attempt with score, total questions, and tier.
  */
 export async function logQuizAttempt(
   traditionKey: string,
   score: number,
-  totalQuestions: number = 5
+  totalQuestions: number = 5,
+  tier: string = 'Explorer'
 ): Promise<boolean> {
   const explorerId = getActiveExplorerId();
   if (!explorerId || !traditionKey) {
@@ -70,6 +114,7 @@ export async function logQuizAttempt(
       [`quizzes.${traditionKey}`]: {
         score,
         total: totalQuestions,
+        tier,
         completedAt: serverTimestamp(),
       },
       lastActive: serverTimestamp(),
@@ -78,6 +123,165 @@ export async function logQuizAttempt(
   } catch (error) {
     console.warn('[Telemetry] Error logging quiz attempt:', error);
     return false;
+  }
+}
+
+/**
+ * Logs Lineage Seal unlocked event.
+ */
+export async function logSealUnlocked(
+  explorerId: string,
+  name: string,
+  traditionKey: string
+): Promise<void> {
+  await logTelemetryEvent('seal_unlocked', {
+    actorId: explorerId,
+    actorName: name,
+    traditionKey,
+    details: `${name} unlocked the sacred ${traditionKey.toUpperCase()} Lineage Seal.`,
+  });
+}
+
+/**
+ * Logs Certificate generation / download event.
+ */
+export async function logCertificateGenerated(
+  explorerId: string,
+  name: string,
+  traditionKey: string,
+  score: number,
+  tier: string
+): Promise<void> {
+  await logTelemetryEvent('certificate_generated', {
+    actorId: explorerId,
+    actorName: name,
+    traditionKey,
+    score,
+    tier,
+    details: `${name} earned the ${traditionKey.toUpperCase()} Certificate of Knowledge (${tier} • ${score}/5).`,
+  });
+}
+
+/**
+ * Logs Rasayana Studio experiment milestone.
+ */
+export async function logRasayanaMilestone(
+  explorerId: string,
+  name: string,
+  traditionKey: string,
+  experimentKey: string
+): Promise<void> {
+  await logTelemetryEvent('rasayana_experiment', {
+    actorId: explorerId,
+    actorName: name,
+    traditionKey,
+    experimentKey,
+    details: `${name} synthesized authentic ${traditionKey} medium (${experimentKey}) in Rasāyana Studio.`,
+  });
+}
+
+/**
+ * Logs Parallel Canvases thematic comparison.
+ */
+export async function logParallelComparison(
+  explorerId: string,
+  name: string,
+  schoolA: string,
+  schoolB: string,
+  lensKey: string
+): Promise<void> {
+  await logTelemetryEvent('parallel_comparison', {
+    actorId: explorerId,
+    actorName: name,
+    schoolA,
+    schoolB,
+    lensKey,
+    details: `${name} compared ${schoolA} vs ${schoolB} through the ${lensKey} lens.`,
+  });
+}
+
+/**
+ * Logs dynamic tribute submission to moderation queue.
+ */
+export async function logTributePending(
+  tributeId: string,
+  title: string,
+  artistName: string,
+  authorId: string
+): Promise<void> {
+  await logTelemetryEvent('tribute_submitted_pending', {
+    tributeId,
+    title,
+    actorId: authorId,
+    actorName: artistName,
+    details: `Tribute "${title}" submitted by ${artistName} to the curatorial moderation queue.`,
+  });
+}
+
+/**
+ * Logs public tribute deletion by an admin moderator.
+ */
+export async function logTributeModeratorDeleted(
+  tributeId: string,
+  title: string,
+  moderatorId: string,
+  moderatorName: string
+): Promise<void> {
+  await logTelemetryEvent('tribute_deleted_by_moderator', {
+    tributeId,
+    title,
+    actorId: moderatorId,
+    actorName: moderatorName,
+    details: `Artwork "${title}" was permanently removed by moderator ${moderatorName}.`,
+  });
+}
+
+/**
+ * Logs role promotion / update.
+ */
+export async function logRoleUpdated(
+  targetExplorerId: string,
+  targetName: string,
+  newRole: string,
+  actor: string = 'Curator'
+): Promise<void> {
+  await logTelemetryEvent('role_updated', {
+    actorId: targetExplorerId,
+    actorName: targetName,
+    newRole,
+    details: `Role for ${targetName} (${targetExplorerId}) updated to ${newRole} by ${actor}.`,
+  });
+}
+
+/**
+ * Logs explorer account deletion.
+ */
+export async function logExplorerDeleted(
+  deletedExplorerId: string,
+  deletedName: string,
+  actor: string = 'Curator'
+): Promise<void> {
+  await logTelemetryEvent('explorer_deleted', {
+    actorId: deletedExplorerId,
+    actorName: deletedName,
+    details: `Explorer account ${deletedName} (${deletedExplorerId}) was deleted by ${actor}.`,
+  });
+}
+
+/**
+ * Clears old telemetry logs from Firestore (destructively / housekeeping).
+ */
+export async function clearTelemetryLogs(): Promise<number> {
+  try {
+    const snap = await getDocs(collection(db, 'telemetry'));
+    if (snap.empty) return 0;
+    const batch = writeBatch(db);
+    snap.docs.forEach((d) => batch.delete(d.ref));
+    await batch.commit();
+    return snap.size;
+  } catch (err) {
+    console.error('[Telemetry] Error clearing telemetry logs:', err);
+    throw err;
   }
 }
 

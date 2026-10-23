@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useUser } from '../context/UserContext';
 import {
   FlaskConical,
   Droplets,
@@ -213,6 +214,22 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
   const [selectedSurfaceId, setSelectedSurfaceId] = useState<string>('sub-mud');
   const [simulateMistake, setSimulateMistake] = useState<boolean>(false);
   const [isBreakdownExpanded, setIsBreakdownExpanded] = useState<boolean>(true);
+  const { recordRasayanaExperiment } = useUser();
+
+  useEffect(() => {
+    if (selectedRawId && selectedBinderId) {
+      const traditionMap: Record<string, string> = {
+        'tradition-1': 'warli',
+        'tradition-2': 'kalamkari',
+        'tradition-3': 'madhubani',
+        'tradition-4': 'gond',
+        'tradition-5': 'phad',
+      };
+      const traditionSlug = traditionMap[selectedContext] || 'general';
+      const experimentKey = `${selectedRawId}_${selectedBinderId}${simulateMistake ? '_mistake' : ''}`;
+      recordRasayanaExperiment(experimentKey, traditionSlug);
+    }
+  }, [selectedRawId, selectedBinderId, simulateMistake, selectedContext, recordRasayanaExperiment]);
 
   const filteredRawMaterials = RAW_MATERIALS.filter((item) =>
     item.traditions.includes(selectedContext)

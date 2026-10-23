@@ -138,15 +138,22 @@ export async function saveCommunityTribute(
 
   // Log telemetry event to 'telemetry' collection
   try {
+    const isPending = payload.status === 'pending';
     await addDoc(collection(db, 'telemetry'), {
-      event: 'tribute_published',
+      event: isPending ? 'tribute_submitted_pending' : 'tribute_published',
       traditionId: tributeData.traditionId,
       artistName: tributeData.artistName,
       authorId: tributeData.authorId || null,
-      timestamp: new Date().toISOString(),
+      tributeId: docId,
+      title: tributeData.title,
+      details: isPending
+        ? `Tribute "${tributeData.title}" submitted by ${tributeData.artistName} to the curation queue.`
+        : `Tribute "${tributeData.title}" published to the Hall of Living Lineage by ${tributeData.artistName}.`,
+      timestamp: serverTimestamp(),
+      isoTimestamp: new Date().toISOString(),
     });
   } catch (telemetryErr) {
-    console.warn('[TributeService] Could not log tribute_published telemetry event:', telemetryErr);
+    console.warn('[TributeService] Could not log telemetry event:', telemetryErr);
   }
 
   return docId;
