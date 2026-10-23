@@ -32,32 +32,19 @@ const GalleryCardImage: React.FC<{
   alt: string;
   isDark: boolean;
 }> = ({ src, alt, isDark }) => {
-  const [isLoaded, setIsLoaded] = useState(false);
-
-  React.useEffect(() => {
-    setIsLoaded(false);
-  }, [src]);
-
   return (
     <div
-      className={`w-full h-56 rounded-xl overflow-hidden mb-4 relative border bg-stone-200 dark:bg-stone-800 ${
+      className={`w-full h-56 rounded-xl overflow-hidden mb-4 relative border bg-stone-100 dark:bg-stone-900 ${
         isDark ? 'border-[#2C2621]' : 'border-[#E0D7C7]'
       }`}
     >
-      {!isLoaded && (
-        <div className="absolute inset-0 animate-pulse bg-stone-200 dark:bg-stone-800" aria-hidden="true" />
-      )}
       <img
         src={src}
         alt={alt}
-        loading="lazy"
-        onLoad={() => setIsLoaded(true)}
-        className={`w-full h-full object-cover group-hover:scale-105 transition-all duration-500 ${
-          isLoaded ? 'opacity-100' : 'opacity-0'
-        }`}
+        className="w-full h-full object-cover group-hover:scale-105 transition-all duration-500 block"
         referrerPolicy="no-referrer"
       />
-      <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
+      <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center pointer-events-none">
         <span className="opacity-0 group-hover:opacity-100 px-3 py-1.5 rounded-full text-xs font-semibold bg-black/75 text-white backdrop-blur-md transition-opacity flex items-center gap-1.5 shadow-lg">
           <ZoomIn size={13} />
           <span>Inspect Artwork</span>
@@ -103,17 +90,19 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
   // Select hotspot, record discovered state, and track telemetry
   const handleSelectHotspot = (hotspot: MotifHotspot) => {
     setSelectedHotspot(hotspot);
-    setDiscoveredMotifs((prev) => {
-      if (prev.includes(hotspot.id)) return prev;
-      const next = [...prev, hotspot.id];
-      try {
-        localStorage.setItem('kalakatha_discovered_motifs', JSON.stringify(next));
-      } catch {
-        // ignore storage errors
-      }
-      return next;
-    });
-    onExploreMotif?.(hotspot.id);
+    const isAlreadyDiscovered = discoveredMotifs.includes(hotspot.id);
+    if (!isAlreadyDiscovered) {
+      setDiscoveredMotifs((prev) => {
+        const next = Array.from(new Set([...prev, hotspot.id]));
+        try {
+          localStorage.setItem('kalakatha_discovered_motifs', JSON.stringify(next));
+        } catch {
+          // ignore storage errors
+        }
+        return next;
+      });
+      onExploreMotif?.(hotspot.id);
+    }
   };
 
   const totalCount = tradition.hotspots.length;
@@ -121,12 +110,9 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
     discoveredMotifs.includes(h.id)
   ).length;
 
-  // Inspect artwork and track motifs
+  // Inspect artwork
   const handleSelectArtwork = (artwork: GalleryItem) => {
     setSelectedArtwork(artwork);
-    if (artwork.motifs && artwork.motifs.length > 0) {
-      artwork.motifs.forEach((m) => onExploreMotif?.(m));
-    }
   };
 
   // Calculate Quiz Score from authentic tradition data
@@ -229,9 +215,31 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
             >
               {tradition.name}
             </h1>
+            {tradition.key === 'kalamkari' && (
+              <div className="flex flex-wrap items-center gap-2.5 mt-3">
+                <span
+                  className={`inline-flex items-center px-3.5 py-1 rounded-full text-xs font-mono font-semibold tracking-wide border shadow-xs ${
+                    isDark
+                      ? 'bg-[#181614] text-[#f5f0eb] border-[#EBB146]/45'
+                      : 'bg-[#FAF6EE] text-[#2c221e] border-[#B33925]/35'
+                  }`}
+                >
+                  Srikalahasti (Freehand Bamboo Kalam)
+                </span>
+                <span
+                  className={`inline-flex items-center px-3.5 py-1 rounded-full text-xs font-mono font-semibold tracking-wide border shadow-xs ${
+                    isDark
+                      ? 'bg-[#181614] text-[#f5f0eb] border-[#EBB146]/45'
+                      : 'bg-[#FAF6EE] text-[#2c221e] border-[#B33925]/35'
+                  }`}
+                >
+                  Machilipatnam (Carved Teak Block-Printing)
+                </span>
+              </div>
+            )}
             <p
               className={`text-base sm:text-lg max-w-4xl mt-3 font-serif italic leading-relaxed ${
-                isDark ? 'text-[#EDE5D8]/90' : 'text-[#181513]/90'
+                isDark ? 'text-[#f5f0eb]' : 'text-[#2c221e]'
               }`}
             >
               {tradition.summary}

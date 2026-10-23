@@ -3,8 +3,14 @@ import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { CommunityTribute } from '../types/communityTribute';
 
-const lineageApiKey = import.meta.env.VITE_GEMINI_LINEAGE_API_KEY || '';
-const introSupportApiKey = import.meta.env.VITE_GEMINI_INTRO_SUPPORT_API_KEY || '';
+const lineageApiKey =
+  import.meta.env.VITE_GEMINI_LINEAGE_API_KEY ||
+  import.meta.env.GEMINI_API_KEY ||
+  '';
+const introSupportApiKey =
+  import.meta.env.VITE_GEMINI_INTRO_SUPPORT_API_KEY ||
+  import.meta.env.GEMINI_API_KEY ||
+  '';
 
 // Diagnostic initialization logging
 console.log('[AI Diagnostics] VITE_GEMINI_LINEAGE_API_KEY is:', lineageApiKey ? 'DEFINED' : 'UNDEFINED');

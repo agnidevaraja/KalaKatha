@@ -164,7 +164,7 @@ export default function App() {
               explorerId: storedId,
               name: data.name || storedId,
               grade: data.grade || 'Explorer',
-              motifsExplored: data.motifsExplored || [],
+              motifsExplored: Array.from(new Set(data.motifsExplored || [])),
               quizzes: data.quizzes || {},
               feedbackSubmitted: !!data.feedbackSubmitted,
             });
@@ -314,7 +314,7 @@ export default function App() {
       if (prev.motifsExplored && prev.motifsExplored.includes(motifId)) return prev;
       return {
         ...prev,
-        motifsExplored: [...(prev.motifsExplored || []), motifId],
+        motifsExplored: Array.from(new Set([...(prev.motifsExplored || []), motifId])),
       };
     });
   };

@@ -44,9 +44,10 @@ export const AccountDrawer: React.FC<AccountDrawerProps> = ({
     { label: 'Grade / Role', value: user?.grade || 'Grade 10' },
   ];
 
-  // Live dynamic progress counters from active user state
-  const motifsCount = user?.motifsExplored ? user.motifsExplored.length : 0;
-  const traditionsCount = user?.quizzes ? Object.keys(user.quizzes).length : 0;
+  // Live dynamic progress counters from active user state (deduplicated & clamped)
+  const uniqueMotifs = user?.motifsExplored ? Array.from(new Set(user.motifsExplored)) : [];
+  const motifsCount = Math.min(uniqueMotifs.length, 15);
+  const traditionsCount = user?.quizzes ? Math.min(Object.keys(user.quizzes).length, 5) : 0;
 
   const stats = [
     { label: 'Motifs Explored', value: motifsCount, total: 15 },
@@ -123,14 +124,16 @@ export const AccountDrawer: React.FC<AccountDrawerProps> = ({
                   }`}
                 >
                   <div className="font-serif text-2xl leading-none mb-1.5">
-                    <span className={isDark ? 'text-[#EBB146]' : 'text-[#B33925]'}>{s.value}</span>
+                    <span className={isDark ? 'text-[#EBB146]' : 'text-[#B33925]'}>
+                      {Math.min(s.value, s.total)}
+                    </span>
                     <span className="opacity-40 text-lg"> / {s.total}</span>
                   </div>
                   <div className="text-[11px] leading-snug opacity-70">{s.label}</div>
                   <div className="mt-3 h-1 rounded-full bg-current/10 overflow-hidden">
                     <div
                       className={`h-full rounded-full ${isDark ? 'bg-[#EBB146]' : 'bg-[#B33925]'}`}
-                      style={{ width: `${(s.value / s.total) * 100}%` }}
+                      style={{ width: `${Math.min(100, Math.max(0, (s.value / s.total) * 100))}%` }}
                     />
                   </div>
                 </div>

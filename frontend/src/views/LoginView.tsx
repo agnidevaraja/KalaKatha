@@ -107,7 +107,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack }) => {
           explorerId: candidateId,
           name: data?.name || name,
           grade: data?.grade || grade,
-          motifsExplored: data?.motifsExplored || [],
+          motifsExplored: Array.from(new Set(data?.motifsExplored || [])),
           quizzes: data?.quizzes || {},
           feedbackSubmitted: !!data?.feedbackSubmitted,
         };
@@ -150,7 +150,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack }) => {
           explorerId: normalizedId,
           name: data?.name || normalizedId,
           grade: data?.grade || 'Explorer',
-          motifsExplored: data?.motifsExplored || [],
+          motifsExplored: Array.from(new Set(data?.motifsExplored || [])),
           quizzes: data?.quizzes || {},
           feedbackSubmitted: !!data?.feedbackSubmitted,
         };
@@ -235,7 +235,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack }) => {
       explorerId: candidateId,
       name,
       grade,
-      motifsExplored: data?.motifsExplored || [],
+      motifsExplored: Array.from(new Set(data?.motifsExplored || [])),
       quizzes: data?.quizzes || {},
       feedbackSubmitted: !!data?.feedbackSubmitted,
     };
