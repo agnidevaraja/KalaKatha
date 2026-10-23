@@ -537,6 +537,11 @@ Strict Rules:
     // Asynchronous telemetry logging safely isolated in its own try/catch
     (async () => {
       try {
+        const isGuest =
+          userId === 'guest_explorer' ||
+          (typeof localStorage !== 'undefined' && localStorage.getItem('kalakatha_is_guest') === 'true');
+        if (isGuest) return;
+
         const messagesRef = collection(db, 'chatbot_sessions', sessionId, 'messages');
         await addDoc(messagesRef, {
           sessionId,

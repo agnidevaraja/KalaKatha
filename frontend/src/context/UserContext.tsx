@@ -79,6 +79,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     (reason?: string) => {
       try {
         localStorage.removeItem(LOCAL_STORAGE_USER_KEY);
+        localStorage.removeItem('kalakatha_is_guest');
       } catch {
         // ignore
       }
@@ -112,6 +113,10 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       });
 
       if (newSeals.length > 0) {
+        if (profile.isGuest) {
+          showToast(`Sacred Lineage Seal Unlocked: ${newSeals.join(', ').toUpperCase()}!`);
+          return Array.from(new Set([...currentSeals, ...newSeals]));
+        }
         try {
           const docRef = doc(db, 'users', profile.explorerId);
           await updateDoc(docRef, {
@@ -144,6 +149,26 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     if (!explorerId) {
       setIsLoading(false);
+      return;
+    }
+
+    const isGuest = localStorage.getItem('kalakatha_is_guest') === 'true' || explorerId === 'guest_explorer';
+    if (isGuest) {
+      setIsLoading(false);
+      setUser((prev) => prev || {
+        explorerId: 'guest_explorer',
+        name: 'Guest Explorer',
+        grade: 'Guest',
+        role: 'explorer',
+        isGuest: true,
+        motifsExplored: [],
+        quizzes: {},
+        sealsEarned: [],
+        certificatesGenerated: {},
+        rasayanaExperiments: [],
+        parallelComparisons: [],
+        feedbackSubmitted: false,
+      });
       return;
     }
 
@@ -200,8 +225,19 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const loginUser = async (profile: UserProfile) => {
     try {
       localStorage.setItem(LOCAL_STORAGE_USER_KEY, profile.explorerId);
+      if (profile.isGuest) {
+        localStorage.setItem('kalakatha_is_guest', 'true');
+      }
     } catch {
       // ignore
+    }
+
+    if (profile.isGuest || profile.explorerId === 'guest_explorer') {
+      setUser({
+        ...profile,
+        isGuest: true,
+      });
+      return;
     }
 
     // Read any offline pre-login progress accumulated in localStorage
@@ -307,7 +343,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const refreshUser = async () => {
-    if (!user?.explorerId) return;
+    if (!user?.explorerId || user.isGuest) return;
     try {
       const docRef = doc(db, 'users', user.explorerId);
       const snap = await getDoc(docRef);
@@ -366,6 +402,22 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
   ) => {
     if (!traditionKey || !user?.explorerId) return;
 
+    if (user.isGuest) {
+      const nextQuizzes = {
+        ...(user.quizzes || {}),
+        [traditionKey]: {
+          score,
+          total,
+          tier,
+          completedAt: new Date().toISOString(),
+        },
+      };
+      const updated = { ...user, quizzes: nextQuizzes };
+      setUser(updated);
+      checkAndUnlockSealsForProfile(updated);
+      return;
+    }
+
     const nextQuizzes = {
       ...(user.quizzes || {}),
       [traditionKey]: {
@@ -394,6 +446,19 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     tier: string
   ) => {
     if (!traditionKey || !user?.explorerId) return;
+
+    if (user.isGuest) {
+      const nextCertificates = {
+        ...(user.certificatesGenerated || {}),
+        [traditionKey]: {
+          score,
+          tier,
+          downloadedAt: new Date().toISOString(),
+        },
+      };
+      setUser({ ...user, certificatesGenerated: nextCertificates });
+      return;
+    }
 
     const nextCertificates = {
       ...(user.certificatesGenerated || {}),

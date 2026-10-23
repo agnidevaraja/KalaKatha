@@ -16,6 +16,7 @@ import { CommunityTribute } from '../types/communityTribute';
 import { MOCK_TRIBUTES } from '../data/mockTributes';
 
 const LOCAL_DRAFTS_KEY = 'kalakatha_lineage_drafts';
+const LOCAL_GUEST_TRIBUTES_KEY = 'kalakatha_guest_tributes';
 
 /**
  * Safely saves to LocalStorage, catching QuotaExceededError without crashing.
@@ -95,7 +96,19 @@ export async function fetchCommunityTributes(traditionId?: string): Promise<Comm
     });
 
     const existingIds = new Set(firestoreTributes.map((t) => t.id));
+
+    let guestTributes: CommunityTribute[] = [];
+    try {
+      const rawGuest = localStorage.getItem(LOCAL_GUEST_TRIBUTES_KEY);
+      if (rawGuest) {
+        guestTributes = JSON.parse(rawGuest);
+      }
+    } catch {
+      // ignore
+    }
+
     const merged = [
+      ...guestTributes,
       ...firestoreTributes,
       ...MOCK_TRIBUTES.filter((m) => !existingIds.has(m.id)),
     ];
@@ -120,6 +133,29 @@ export async function fetchCommunityTributes(traditionId?: string): Promise<Comm
 export async function saveCommunityTribute(
   tributeData: Omit<CommunityTribute, 'id' | 'createdAt'> & { id?: string }
 ): Promise<string> {
+  const isGuestAuthor =
+    tributeData.authorId === 'guest_explorer' ||
+    (typeof localStorage !== 'undefined' && localStorage.getItem('kalakatha_is_guest') === 'true');
+
+  if (isGuestAuthor) {
+    const docId = tributeData.id || `guest-tribute-${Date.now()}`;
+    const guestTribute: CommunityTribute = {
+      ...tributeData,
+      id: docId,
+      artistName: tributeData.artistName || '',
+      status: 'approved',
+      createdAt: new Date().toISOString(),
+    };
+    try {
+      const raw = localStorage.getItem(LOCAL_GUEST_TRIBUTES_KEY);
+      const list: CommunityTribute[] = raw ? JSON.parse(raw) : [];
+      const updated = [guestTribute, ...list.filter((t) => t.id !== docId)];
+      safeSetLocalStorage(LOCAL_GUEST_TRIBUTES_KEY, JSON.stringify(updated));
+    } catch {
+      // ignore
+    }
+    return docId;
+  }
   const payload = {
     ...tributeData,
     status: tributeData.status || 'approved',
@@ -171,6 +207,35 @@ export async function saveLineageDraft(
   }
 ): Promise<string> {
   const targetUserId = draftData.userId || draftData.authorId || 'anonymous';
+  const isGuest = targetUserId === 'guest_explorer' || (typeof localStorage !== 'undefined' && localStorage.getItem('kalakatha_is_guest') === 'true');
+  if (isGuest) {
+    const draftId = draftData.id || `draft-guest-${Date.now()}`;
+    const guestDraft: CommunityTribute = {
+      id: draftId,
+      traditionId: draftData.traditionId || 'kalamkari',
+      artistName: draftData.artistName || '',
+      status: 'draft',
+      title: draftData.title || 'Untitled Draft',
+      description: draftData.description || '',
+      statement: draftData.statement || '',
+      mediumUsed: draftData.mediumUsed || '',
+      imageUrl: draftData.imageUrl || '',
+      motifs: draftData.motifs || [],
+      swatches: draftData.swatches || [],
+      createdAt: draftData.createdAt || new Date().toISOString(),
+      authorId: 'guest_explorer',
+      userId: 'guest_explorer',
+    };
+    try {
+      const raw = localStorage.getItem(LOCAL_DRAFTS_KEY);
+      const list: CommunityTribute[] = raw ? JSON.parse(raw) : [];
+      const updated = [guestDraft, ...list.filter((d) => d.id !== draftId)];
+      safeSetLocalStorage(LOCAL_DRAFTS_KEY, JSON.stringify(updated));
+    } catch {
+      // ignore
+    }
+    return draftId;
+  }
   const payload = {
     ...draftData,
     status: 'draft',
@@ -321,12 +386,26 @@ export async function fetchUserLineageDrafts(userId: string): Promise<CommunityT
 }
 
 /**
- * Updates an existing community tribute in Firestore.
+ * Updates an existing community tribute in Firestore (or localStorage for guests).
  */
 export async function updateCommunityTribute(
   id: string,
   updatedFields: Partial<Omit<CommunityTribute, 'id' | 'createdAt'>>
 ): Promise<void> {
+  if (id.startsWith('guest-') || (typeof localStorage !== 'undefined' && localStorage.getItem('kalakatha_is_guest') === 'true')) {
+    try {
+      const raw = localStorage.getItem(LOCAL_GUEST_TRIBUTES_KEY);
+      if (raw) {
+        const list: CommunityTribute[] = JSON.parse(raw);
+        const updated = list.map((t) => (t.id === id ? { ...t, ...updatedFields } : t));
+        safeSetLocalStorage(LOCAL_GUEST_TRIBUTES_KEY, JSON.stringify(updated));
+      }
+    } catch {
+      // ignore
+    }
+    return;
+  }
+
   const docRef = doc(db, 'community_tributes', id);
   await updateDoc(docRef, {
     ...updatedFields,
@@ -335,18 +414,33 @@ export async function updateCommunityTribute(
 }
 
 /**
- * Deletes a community tribute (or draft) from Firestore.
+ * Deletes a community tribute (or draft) from Firestore (or localStorage for guests).
  */
 export async function deleteCommunityTribute(id: string, userId?: string): Promise<void> {
+  // Always clean from local drafts and local guest tributes
   try {
-    const raw = localStorage.getItem(LOCAL_DRAFTS_KEY);
-    if (raw) {
-      const list: CommunityTribute[] = JSON.parse(raw);
-      const filtered = list.filter((d) => d.id !== id);
-      safeSetLocalStorage(LOCAL_DRAFTS_KEY, JSON.stringify(filtered));
+    const rawDrafts = localStorage.getItem(LOCAL_DRAFTS_KEY);
+    if (rawDrafts) {
+      const list: CommunityTribute[] = JSON.parse(rawDrafts);
+      safeSetLocalStorage(LOCAL_DRAFTS_KEY, JSON.stringify(list.filter((d) => d.id !== id)));
     }
   } catch {
     // ignore
+  }
+
+  try {
+    const rawGuest = localStorage.getItem(LOCAL_GUEST_TRIBUTES_KEY);
+    if (rawGuest) {
+      const list: CommunityTribute[] = JSON.parse(rawGuest);
+      safeSetLocalStorage(LOCAL_GUEST_TRIBUTES_KEY, JSON.stringify(list.filter((t) => t.id !== id)));
+    }
+  } catch {
+    // ignore
+  }
+
+  // If this was a guest item, do not touch Firestore
+  if (id.startsWith('guest-') || (typeof localStorage !== 'undefined' && localStorage.getItem('kalakatha_is_guest') === 'true')) {
+    return;
   }
 
   const docRef = doc(db, 'community_tributes', id);

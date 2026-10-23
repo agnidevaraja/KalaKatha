@@ -78,6 +78,7 @@ import {
   Check,
   Shield,
   ShieldCheck,
+  Clock,
   AlertTriangle,
   Activity,
   Layers,

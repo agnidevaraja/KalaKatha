@@ -13,6 +13,7 @@ import {
   ShieldAlert,
   AlertTriangle,
   X,
+  Clock,
 } from 'lucide-react';
 import { CustomSelect } from '../components/CustomSelect';
 import { CommunityTribute, TributeSwatch } from '../types/communityTribute';
@@ -151,7 +152,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
     initialDraft?.traditionId ? TRIBUTE_TRADITION_LABELS[initialDraft.traditionId] || '' : ''
   );
   const [artistName, setArtistName] = useState<string>(
-    () => initialDraft?.artistName || currentUser?.name || ''
+    () => initialDraft?.artistName || (currentUser?.isGuest ? '' : currentUser?.name || '')
   );
   const [title, setTitle] = useState<string>(() => initialDraft?.title || '');
   const [medium, setMedium] = useState<string>(() => initialDraft?.mediumUsed || '');
@@ -409,7 +410,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
   // Validation
   const errors = {
     tradition: !traditionId ? 'Choose a tradition.' : '',
-    artistName: !artistName.trim() ? 'Enter the artist’s name.' : '',
+    artistName: !artistName.trim() && !currentUser?.isGuest ? 'Enter the artist’s name.' : '',
     title: !title.trim() ? 'Enter a title for the work.' : '',
     medium: !medium.trim() ? 'Describe the medium used.' : '',
     description: !description.trim() ? 'Provide a description of what you have created.' : '',

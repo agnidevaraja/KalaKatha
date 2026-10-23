@@ -12,6 +12,7 @@ import {
   Search,
   X,
   Sparkles,
+  ShieldCheck,
 } from 'lucide-react';
 import { CommunityTribute } from '../types/communityTribute';
 import { searchGalleryWithAI } from '../services/curatorialAiService';
