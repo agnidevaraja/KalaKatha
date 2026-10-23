@@ -33,7 +33,11 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, isDark }) => {
                 Geographic Map of Living Traditions
               </h1>
             </div>
-            <p className="text-xs sm:text-sm text-current/75 max-w-md leading-relaxed">
+            <p
+              className={`text-xs sm:text-sm max-w-md leading-relaxed ${
+                isDark ? 'text-[#e0d8d0]' : 'text-[#4a3b32]'
+              }`}
+            >
               Hover over any regional zone to inspect indigenous art lineages, or click directly to
               open that tradition’s dedicated full archival page.
             </p>
@@ -57,18 +61,28 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, isDark }) => {
             {/* Right: Quick Direct Access Dossiers (5 Cols) */}
             <div
               className={`lg:col-span-5 rounded-2xl p-6 sm:p-7 border shadow-md flex flex-col justify-between ${
-                isDark ? 'bg-[#181614] border-[#2C2621]' : 'bg-[#FAF6EE] border-[#E0D7C7]'
+                isDark
+                  ? 'bg-[#181614] border-[#2C2621] text-[#f5f0eb]'
+                  : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#2c221e]'
               }`}
             >
               <div className="flex flex-col h-full justify-between">
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-current/10">
-                    <span className="text-xs uppercase tracking-widest font-bold text-current/60">
+                    <span
+                      className={`text-xs uppercase tracking-widest font-bold ${
+                        isDark ? 'text-[#e0d8d0]' : 'text-[#4a3b32]'
+                      }`}
+                    >
                       Direct Tradition Access
                     </span>
                   </div>
 
-                  <p className="text-xs sm:text-sm text-current/80 mb-5 leading-relaxed">
+                  <p
+                    className={`text-xs sm:text-sm mb-5 leading-relaxed ${
+                      isDark ? 'text-[#f5f0eb]' : 'text-[#2c221e]'
+                    }`}
+                  >
                     Each territorial tradition features a dedicated full-page monograph including visual
                     galleries, material substrates, clickable motif decoders, and a cultural mastery quiz.
                   </p>
@@ -91,11 +105,11 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, isDark }) => {
                         className={`w-full p-3 rounded-xl border text-left transition-all duration-200 flex items-center justify-between group cursor-pointer ${
                           isFeatured
                             ? isDark
-                              ? 'bg-[#181614] border-[#EBB146] shadow-[0_0_15px_rgba(235,177,70,0.15)]'
-                              : 'bg-[#FAF6EE] border-[#B33925] shadow-[0_0_15px_rgba(179,57,37,0.12)]'
+                              ? 'bg-[#181614] border-[#EBB146] text-[#f5f0eb] shadow-[0_0_15px_rgba(235,177,70,0.15)]'
+                              : 'bg-[#FAF6EE] border-[#B33925] text-[#2c221e] shadow-[0_0_15px_rgba(179,57,37,0.12)]'
                             : isDark
-                            ? 'bg-[#141210] border-[#2C2621] hover:border-[#EBB146]/50 hover:bg-[#1C1916]'
-                            : 'bg-[#F7F2E7] border-[#E0D7C7] hover:border-[#B33925]/40 hover:bg-[#FDFBF7]'
+                            ? 'bg-[#141210] border-[#2C2621] text-[#f5f0eb] hover:border-[#EBB146]/50 hover:bg-[#1C1916]'
+                            : 'bg-[#F7F2E7] border-[#E0D7C7] text-[#2c221e] hover:border-[#B33925]/40 hover:bg-[#FDFBF7]'
                         }`}
                       >
                         <div className="pr-2">
@@ -125,7 +139,11 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, isDark }) => {
                           >
                             {tradition.name}
                           </span>
-                          <span className="text-[11px] text-current/60 block line-clamp-1">
+                          <span
+                            className={`text-[11px] block line-clamp-1 ${
+                              isDark ? 'text-[#f5f0eb]' : 'text-[#2c221e]'
+                            }`}
+                          >
                             {tradition.summary}
                           </span>
                         </div>
@@ -172,7 +190,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, isDark }) => {
                   <h3 className="font-serif text-lg md:text-xl font-normal text-[#181513] dark:text-[#FAF6EE]">
                     Hall of Living Lineage
                   </h3>
-                  <p className="text-xs sm:text-sm text-[#181513]/70 dark:text-[#EDE5D8]/70 mt-1 leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[#2c221e] dark:text-[#f5f0eb] mt-1 leading-relaxed">
                     Community tributes, student creations, and living interpretations across our five sacred traditions.
                   </p>
                 </div>
@@ -199,7 +217,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, isDark }) => {
                   <h3 className="font-serif text-lg md:text-xl font-normal text-[#181513] dark:text-[#FAF6EE]">
                     Rasāyana Studio
                   </h3>
-                  <p className="text-xs sm:text-sm text-[#181513]/70 dark:text-[#EDE5D8]/70 mt-1 leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[#2c221e] dark:text-[#f5f0eb] mt-1 leading-relaxed">
                     Formulate traditional paints by pairing raw botanical extracts, weathered mineral ores, and forest biopolymer binders to test substrate adhesion.
                   </p>
                 </div>
@@ -226,7 +244,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, isDark }) => {
                   <h3 className="font-serif text-lg md:text-xl font-normal text-[#181513] dark:text-[#FAF6EE]">
                     Parallel Canvases
                   </h3>
-                  <p className="text-xs sm:text-sm text-[#181513]/70 dark:text-[#EDE5D8]/70 mt-1 leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[#2c221e] dark:text-[#f5f0eb] mt-1 leading-relaxed">
                     Inspect two indigenous traditions side-by-side across substrates, organic implements, natural chemistry, sacred liturgies, and geometric visual semiotics.
                   </p>
                 </div>

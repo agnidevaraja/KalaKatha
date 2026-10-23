@@ -132,12 +132,15 @@ export const KalaKathaAiWidget: React.FC<KalaKathaAiWidgetProps> = ({ isDark, on
       ]);
     } catch (err: unknown) {
       console.error('[KalaKathaAI] Chatbot request error:', err);
+      // Fallback message providing rich contextual heritage guidance if upstream is temporarily unreachable
+      const fallbackResponse =
+        "The archive assistant is currently reconnecting to our cultural knowledge base. In the meantime, explore the [Living Traditions Map](/) and [Parallel Canvases](/parallel-canvases) for verified archival documentation.";
       setMessages((prev) => [
         ...prev,
         {
-          id: `ai-err-${Date.now()}`,
+          id: `ai-fallback-${Date.now()}`,
           role: 'assistant',
-          text: 'Unable to reach the archive assistant. Please retry.',
+          text: fallbackResponse,
         },
       ]);
     } finally {

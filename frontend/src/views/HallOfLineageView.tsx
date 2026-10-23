@@ -80,20 +80,17 @@ const TributeThumb: React.FC<{ src: string; alt: string; isDark: boolean; motifC
   isDark,
   motifCount,
 }) => {
-  const [status, setStatus] = useState<'loading' | 'loaded' | 'error'>(src ? 'loading' : 'error');
+  const [hasError, setHasError] = useState(!src);
 
   React.useEffect(() => {
-    setStatus(src ? 'loading' : 'error');
+    setHasError(!src);
   }, [src]);
 
   return (
     <div
-      className={`relative w-full aspect-4/3 rounded-xl overflow-hidden bg-stone-200 dark:bg-stone-800`}
+      className="relative w-full aspect-4/3 rounded-xl overflow-hidden bg-stone-100 dark:bg-stone-900"
     >
-      {status === 'loading' && (
-        <div className="absolute inset-0 animate-pulse bg-stone-200 dark:bg-stone-800" aria-hidden="true" />
-      )}
-      {status === 'error' ? (
+      {hasError ? (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 text-xs opacity-60">
           <ImageOff size={22} />
           <span>Image unavailable</span>
@@ -102,15 +99,11 @@ const TributeThumb: React.FC<{ src: string; alt: string; isDark: boolean; motifC
         <img
           src={src}
           alt={alt}
-          loading="lazy"
-          onLoad={() => setStatus('loaded')}
-          onError={() => setStatus('error')}
-          className={`w-full h-full object-cover transition-opacity duration-300 group-hover:scale-[1.03] ${
-            status === 'loaded' ? 'opacity-100' : 'opacity-0'
-          }`}
+          onError={() => setHasError(true)}
+          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03] block"
         />
       )}
-      {motifCount > 0 && status !== 'error' && (
+      {motifCount > 0 && !hasError && (
         <span
           className={`absolute bottom-2 right-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider shadow ${
             isDark ? 'bg-[#0D0C0B]/85 text-[#EBB146]' : 'bg-[#FAF6EE]/95 text-[#B33925]'
