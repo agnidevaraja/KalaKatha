@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { X, ImageOff } from 'lucide-react';
+import { X, ImageOff, Trash2 } from 'lucide-react';
 import { CommunityTribute } from '../../types/communityTribute';
 import { TRIBUTE_TRADITION_LABELS } from '../../data/mockTributes';
 import { useModalBackdropLock } from '../../utils/adminSettings';
@@ -20,12 +20,16 @@ interface TributeDossierModalProps {
   tribute: CommunityTribute;
   isDark: boolean;
   onClose: () => void;
+  canDelete?: boolean;
+  onDelete?: () => void;
 }
 
 export const TributeDossierModal: React.FC<TributeDossierModalProps> = ({
   tribute,
   isDark,
   onClose,
+  canDelete = false,
+  onDelete,
 }) => {
   const [isBackdropLocked] = useModalBackdropLock();
   const [showMotifs, setShowMotifs] = useState<boolean>(true);
@@ -274,7 +278,20 @@ export const TributeDossierModal: React.FC<TributeDossierModalProps> = ({
             </div>
           )}
 
-          <div className="pt-4 border-t border-current/10 flex justify-end">
+          <div className="pt-4 border-t border-current/10 flex items-center justify-between gap-3">
+            {canDelete && onDelete ? (
+              <button
+                type="button"
+                onClick={() => {
+                  onDelete();
+                  onClose();
+                }}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-rose-500/40 text-rose-500 hover:bg-rose-500/10 text-xs uppercase tracking-wider font-semibold transition-colors cursor-pointer"
+              >
+                <Trash2 size={14} />
+                <span>Delete Artwork</span>
+              </button>
+            ) : <div />}
             <button
               onClick={onClose}
               type="button"

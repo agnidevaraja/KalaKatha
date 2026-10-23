@@ -27,6 +27,7 @@ import {
 import { EditTributeModal } from '../components/lineage/EditTributeModal';
 import { DeleteConfirmModal } from '../components/lineage/DeleteConfirmModal';
 import { deleteCommunityTribute } from '../services/tributeService';
+import { logTributeModeratorDeleted } from '../lib/telemetry';
 import { UserProfile } from '../types';
 
 interface HallOfLineageViewProps {
@@ -148,6 +149,9 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
   const activeUserName = (currentUser?.name || '').trim().toLowerCase();
 
   // Helper: does the active user own this tribute?
+  const isAdmin = currentUser?.role === 'admin';
+  const canDeleteTribute = (t: CommunityTribute) => isOwner(t) || isAdmin;
+
   const isOwner = (t: CommunityTribute) => {
     if (!activeExplorerId && !activeUserName) return false;
     if (t.authorId && activeExplorerId && t.authorId === activeExplorerId) return true;
@@ -277,8 +281,17 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
     if (!deletingTribute) return;
     setIsDeleting(true);
     try {
+      const isModeratorAction = isAdmin && !isOwner(deletingTribute);
       if (!deletingTribute.id.startsWith('draft-')) {
-        await deleteCommunityTribute(deletingTribute.id);
+        await deleteCommunityTribute(deletingTribute.id, deletingTribute.authorId || deletingTribute.userId);
+      }
+      if (isModeratorAction && currentUser) {
+        await logTributeModeratorDeleted(
+          deletingTribute.id,
+          deletingTribute.title,
+          currentUser.explorerId,
+          currentUser.name
+        );
       }
       if (onDeleteTribute) {
         onDeleteTribute(deletingTribute.id);
@@ -437,25 +450,27 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
                 )}
               </p>
 
-              {/* Ownership-protected Edit and Delete action buttons */}
-              {owned && (
+              {/* Ownership or Curator Action Buttons */}
+              {(owned || isAdmin) && (
                 <div
                   className="flex items-center gap-1"
                   onClick={(e) => e.stopPropagation()}
                   onKeyDown={(e) => e.stopPropagation()}
                 >
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setEditingTribute(t);
-                    }}
-                    aria-label={`Edit ${t.title}`}
-                    title="Edit Artwork"
-                    className="p-1.5 rounded-lg text-current/60 hover:text-amber-500 hover:bg-amber-500/10 transition-colors cursor-pointer"
-                  >
-                    <Edit3 size={15} />
-                  </button>
+                  {owned && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setEditingTribute(t);
+                      }}
+                      aria-label={`Edit ${t.title}`}
+                      title="Edit Artwork"
+                      className="p-1.5 rounded-lg text-current/60 hover:text-amber-500 hover:bg-amber-500/10 transition-colors cursor-pointer"
+                    >
+                      <Edit3 size={15} />
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={(e) => {
@@ -463,7 +478,7 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
                       setDeletingTribute(t);
                     }}
                     aria-label={`Delete ${t.title}`}
-                    title="Delete Artwork"
+                    title={isAdmin && !owned ? "Delete Artwork (Curator Privileges Active)" : "Delete Artwork"}
                     className="p-1.5 rounded-lg text-current/60 hover:text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
                   >
                     <Trash2 size={15} />
@@ -516,9 +531,17 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
 
         {/* Header */}
         <header className="space-y-3">
-          <span className={`text-xs uppercase tracking-widest font-bold block ${labelText}`}>
-            Community Artwork Gallery
-          </span>
+          <div className="flex flex-wrap items-center gap-3">
+            <span className={`text-xs uppercase tracking-widest font-bold ${labelText}`}>
+              Community Artwork Gallery
+            </span>
+            {isAdmin && (
+              <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+                <ShieldCheck size={13} />
+                Curator Privileges Active
+              </span>
+            )}
+          </div>
           <h1
             className={`font-serif text-4xl sm:text-5xl lg:text-6xl font-normal tracking-tight scroll-mt-24 ${
               isDark ? 'text-[#FAF6EE]' : 'text-[#181513]'
@@ -802,7 +825,13 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
 
       {/* Dossier Modal */}
       {selected && (
-        <TributeDossierModal tribute={selected} isDark={isDark} onClose={() => setSelected(null)} />
+        <TributeDossierModal
+          tribute={selected}
+          isDark={isDark}
+          canDelete={canDeleteTribute(selected)}
+          onDelete={() => setDeletingTribute(selected)}
+          onClose={() => setSelected(null)}
+        />
       )}
 
       {/* Edit Artwork Modal */}

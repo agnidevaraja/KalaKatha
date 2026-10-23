@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useUser } from '../context/UserContext';
 import {
   ArrowLeft,
   ArrowLeftRight,
@@ -532,6 +533,13 @@ export const ParallelCanvasesView: React.FC<ParallelCanvasesViewProps> = ({
   const [selectedSchoolA, setSelectedSchoolA] = useState<string>('school-1');
   const [selectedSchoolB, setSelectedSchoolB] = useState<string>('school-2');
   const [activeLensIdx, setActiveLensIdx] = useState<number>(0);
+  const { recordParallelComparison } = useUser();
+
+  useEffect(() => {
+    if (selectedSchoolA && selectedSchoolB && THEMATIC_LENSES[activeLensIdx]) {
+      recordParallelComparison(selectedSchoolA, selectedSchoolB, THEMATIC_LENSES[activeLensIdx].id);
+    }
+  }, [selectedSchoolA, selectedSchoolB, activeLensIdx, recordParallelComparison]);
 
   // Swap handler
   const handleSwap = () => {

@@ -81,10 +81,16 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack }) => {
           explorerId: candidateId,
           name,
           grade,
+          role: 'explorer',
           createdAt: serverTimestamp(),
           lastActive: serverTimestamp(),
           motifsExplored: [],
           quizzes: {},
+          sealsEarned: [],
+          certificatesGenerated: {},
+          rasayanaExperiments: [],
+          parallelComparisons: [],
+          feedbackSubmitted: false,
         }).catch((setErr) => {
           console.warn('[LoginView] Silent warning on setDoc:', setErr);
         });
@@ -93,8 +99,13 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack }) => {
           explorerId: candidateId,
           name,
           grade,
+          role: 'explorer',
           motifsExplored: [],
           quizzes: {},
+          sealsEarned: [],
+          certificatesGenerated: {},
+          rasayanaExperiments: [],
+          parallelComparisons: [],
           feedbackSubmitted: false,
         };
       } else {
@@ -107,8 +118,13 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack }) => {
           explorerId: candidateId,
           name: data?.name || name,
           grade: data?.grade || grade,
+          role: data?.role || 'explorer',
           motifsExplored: Array.from(new Set(data?.motifsExplored || [])),
           quizzes: data?.quizzes || {},
+          sealsEarned: data?.sealsEarned || [],
+          certificatesGenerated: data?.certificatesGenerated || {},
+          rasayanaExperiments: data?.rasayanaExperiments || [],
+          parallelComparisons: data?.parallelComparisons || [],
           feedbackSubmitted: !!data?.feedbackSubmitted,
         };
       }
@@ -150,8 +166,13 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack }) => {
           explorerId: normalizedId,
           name: data?.name || normalizedId,
           grade: data?.grade || 'Explorer',
+          role: data?.role || 'explorer',
           motifsExplored: Array.from(new Set(data?.motifsExplored || [])),
           quizzes: data?.quizzes || {},
+          sealsEarned: data?.sealsEarned || [],
+          certificatesGenerated: data?.certificatesGenerated || {},
+          rasayanaExperiments: data?.rasayanaExperiments || [],
+          parallelComparisons: data?.parallelComparisons || [],
           feedbackSubmitted: !!data?.feedbackSubmitted,
         };
         localStorage.setItem('kalakatha_explorer_id', normalizedId);
@@ -235,8 +256,13 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack }) => {
       explorerId: candidateId,
       name,
       grade,
+      role: data?.role || 'explorer',
       motifsExplored: Array.from(new Set(data?.motifsExplored || [])),
       quizzes: data?.quizzes || {},
+      sealsEarned: data?.sealsEarned || [],
+      certificatesGenerated: data?.certificatesGenerated || {},
+      rasayanaExperiments: data?.rasayanaExperiments || [],
+      parallelComparisons: data?.parallelComparisons || [],
       feedbackSubmitted: !!data?.feedbackSubmitted,
     };
     localStorage.setItem('kalakatha_explorer_id', candidateId);
