@@ -77,10 +77,28 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({ onNavigate, isDark }
             <ArrowLeft size={16} className="transition-transform group-hover:-translate-x-1" />
             <span>Back to Home</span>
           </button>
+
+          <span
+            className={`px-3 py-1 rounded text-xs font-mono font-semibold uppercase tracking-wider ${
+              isDark
+                ? 'bg-[#EBB146]/15 text-[#EBB146] border border-[#EBB146]/30'
+                : 'bg-[#B33925]/10 text-[#B33925] border border-[#B33925]/25'
+            }`}
+          >
+            Verified Living Archives
+          </span>
         </div>
 
         {/* Section Header */}
         <div className="max-w-3xl">
+          <div
+            className={`flex items-center gap-2 text-xs uppercase tracking-widest font-bold mb-2 ${
+              isDark ? 'text-[#E05A47]' : 'text-[#B33925]'
+            }`}
+          >
+            <ShieldCheck size={18} />
+            <span>Artisan Governance & GI Protection Registry</span>
+          </div>
           <h1
             className={`font-serif text-3xl sm:text-4xl md:text-5xl font-normal tracking-tight scroll-mt-24 ${
               isDark ? 'text-[#FAF6EE]' : 'text-[#181513]'

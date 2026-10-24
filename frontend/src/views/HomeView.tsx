@@ -25,6 +25,20 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, isDark }) => {
           {/* Header Bar */}
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
             <div>
+              <div className="flex items-center gap-2 mb-1">
+                <span
+                  className={`w-2 h-2 rounded-full ${
+                    isDark ? 'bg-[#EBB146] shadow-[0_0_8px_#EBB146]' : 'bg-[#B33925]'
+                  }`}
+                />
+                <span
+                  className={`text-xs uppercase tracking-widest font-bold ${
+                    isDark ? 'text-[#E05A47]' : 'text-[#B33925]'
+                  }`}
+                >
+                  Indigenous Subcontinental Cartography
+                </span>
+              </div>
               <h1
                 className={`font-serif text-3xl sm:text-4xl md:text-5xl font-normal tracking-tight scroll-mt-24 ${
                   isDark ? 'text-[#FAF6EE]' : 'text-[#181513]'
@@ -51,6 +65,18 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, isDark }) => {
                 isDark ? 'bg-[#141210] border-[#2C2621]' : 'bg-[#F6F1E8] border-[#E5DDD0]'
               }`}
             >
+              <div
+                className={`flex items-center justify-between text-xs uppercase tracking-wider font-sans mb-3 pb-3 border-b ${
+                  isDark ? 'border-[#2C2621] text-[#EDE5D8]/70' : 'border-[#E0D7C7] text-[#181513]/70'
+                }`}
+              >
+                <span className="flex items-center gap-1.5 font-semibold">
+                  <Compass size={15} className={isDark ? 'text-[#E05A47]' : 'text-[#B33925]'} />
+                  Subcontinental Projection (WGS-84)
+                </span>
+                <span className="text-[11px] font-mono opacity-80">5 REGIONAL ZONES</span>
+              </div>
+
               {/* The Interactive India Map */}
               <IndiaMap
                 onSelectTradition={(key) => onNavigate(`/tradition/${key}`)}
@@ -66,7 +92,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, isDark }) => {
                   : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#2c221e]'
               }`}
             >
-              <div className="flex flex-col h-full justify-between">
+<div className="flex flex-col h-full justify-between">
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-current/10">
                     <span

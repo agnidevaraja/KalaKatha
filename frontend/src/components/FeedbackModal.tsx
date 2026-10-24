@@ -95,8 +95,9 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
 
     const next: typeof errors = {};
     if (!category) next.category = 'Please choose a category.';
-    if (isOther && !otherCategory.trim()) next.other = 'Please specify the category.';
+    if (isOther && (!otherCategory.trim() || otherCategory.trim().length > 50)) next.other = 'Please specify a valid category (max 50 chars).';
     if (rating === 0) next.rating = 'Please select a rating.';
+    if (observations.trim().length > 500 || additional.trim().length > 500) next.category = 'Feedback exceeds maximum length limit (500 chars).';
     setErrors(next);
 
     if (Object.keys(next).length === 0) {
@@ -181,7 +182,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
               onClick={onClose}
               className={`px-8 py-3 rounded-lg text-xs uppercase tracking-widest font-bold transition-colors cursor-pointer ${primaryBtn}`}
             >
-              Return to KalāKathā
+              Return to Atlas
             </button>
           </div>
         ) : (
@@ -193,7 +194,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
                 Share Feedback &amp; Impressions
               </h2>
               <p className="text-sm leading-relaxed opacity-70">
-                Help refine KalāKathā with your observations and suggestions.
+                Help refine the living atlas with your observations and suggestions.
               </p>
             </div>
 

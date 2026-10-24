@@ -149,7 +149,7 @@ export default function App() {
 
   // Load community tributes from Firestore on mount
   useEffect(() => {
-    let active = true;
+let active = true;
     setIsTributesLoading(true);
     fetchCommunityTributes()
       .then((loaded) => {
@@ -368,7 +368,7 @@ export default function App() {
   };
 
   return (
-    <>
+<>
       {isAdminView ? (
         <AdminDashboardView
           isDark={isDark}
@@ -612,7 +612,7 @@ export default function App() {
         onSuccess={handleAdminSuccess}
       />
 
-      {/* Curatorial Time-Dilated Portal Transition Veil */}
+{/* Curatorial Time-Dilated Portal Transition Veil */}
       <div
         className={`fixed inset-0 z-100 pointer-events-none bg-[#0D0C0B] transition-opacity ${
           portalTransitionStage === 'dimming' || portalTransitionStage === 'holding'

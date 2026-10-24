@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { TraditionData, GalleryItem, MotifHotspot } from '../types';
 import {
   ArrowLeft,
-  Check,
   CheckCircle2,
   XCircle,
   RotateCcw,
@@ -73,16 +72,6 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
     return initial;
   });
 
-  // Discovered Hotspots state (persisted in localStorage)
-  const [discoveredMotifs, setDiscoveredMotifs] = useState<string[]>(() => {
-    try {
-      const saved = localStorage.getItem('kalakatha_discovered_motifs');
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
-
   // Selected Gallery Artwork for Modal Inspection
   const [selectedArtwork, setSelectedArtwork] = useState<GalleryItem | null>(null);
 
@@ -92,10 +81,10 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
   const [showResults, setShowResults] = useState<boolean>(false);
   const [copiedMilestone, setCopiedMilestone] = useState<boolean>(false);
 
-  // Select hotspot, record discovered state, and track telemetry
+  // Select hotspot and track telemetry
   const handleSelectHotspot = (hotspot: MotifHotspot) => {
     setSelectedHotspot(hotspot);
-    const isAlreadyDiscovered = discoveredMotifs.includes(hotspot.id);
+const isAlreadyDiscovered = discoveredMotifs.includes(hotspot.id);
     if (!isAlreadyDiscovered) {
       setDiscoveredMotifs((prev) => {
         const next = Array.from(new Set([...prev, hotspot.id]));
@@ -133,6 +122,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
   const currentQ = tradition.quiz[currentQuestionIdx];
 
   const handleSelectQuizOption = (optIdx: number) => {
+    if (optIdx < 0 || optIdx >= currentQ.options.length) return;
     if (quizAnswers[currentQuestionIdx] !== undefined) return;
     const nextAnswers = { ...quizAnswers, [currentQuestionIdx]: optIdx };
     setQuizAnswers(nextAnswers);
@@ -532,7 +522,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                 isDark ? 'bg-[#181614] border-[#2C2621]' : 'bg-[#FAF6EE] border-[#E0D7C7]'
               }`}
             >
-              {/* Discovery Progress Counter */}
+{/* Discovery Progress Counter */}
               <div className="flex items-center justify-between gap-4 mb-3">
                 <span className="text-xs font-medium text-current/80">
                   Explored{' '}
@@ -578,7 +568,6 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                 {/* Hotspot Pins */}
                 {tradition.hotspots.map((hotspot, idx) => {
                   const isSelected = selectedHotspot.id === hotspot.id;
-                  const isDiscovered = discoveredMotifs.includes(hotspot.id);
                   return (
                     <button
                       key={hotspot.id}
@@ -588,34 +577,17 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                         left: `clamp(4%, ${hotspot.pinX}%, 96%)`,
                       }}
                       className={`absolute -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs shadow-xl transition-all duration-300 z-20 cursor-pointer ${
-                        isDiscovered
-                          ? isSelected
-                            ? isDark
-                              ? 'bg-emerald-950/95 text-emerald-400 border-2 border-emerald-500 scale-125 ring-4 ring-emerald-500/30 shadow-lg'
-                              : 'bg-emerald-50/95 text-emerald-700 border-2 border-emerald-600 scale-125 ring-4 ring-emerald-500/30 shadow-lg'
-                            : isDark
-                            ? 'bg-[#181614]/90 text-emerald-400 border-2 border-emerald-500/60 hover:scale-110'
-                            : 'bg-white/95 text-emerald-700 border-2 border-emerald-600/60 hover:scale-110'
-                          : isSelected
+                        isSelected
                           ? isDark
                             ? 'bg-[#EBB146] text-[#0D0C0B] scale-125 ring-4 ring-[#EBB146]/50 shadow-[0_0_20px_#EBB146]'
                             : 'bg-[#B33925] text-white scale-125 ring-4 ring-[#B33925]/40 shadow-lg'
                           : isDark
-                          ? 'bg-[#EBB146] text-[#0D0C0B] border-2 border-[#0D0C0B]/40 hover:scale-110 shadow-[0_0_14px_rgba(235,177,70,0.45)]'
-                          : 'bg-[#B33925] text-white border-2 border-white/80 hover:scale-110 shadow-md'
+                          ? 'bg-[#0D0C0B]/90 text-[#EDE5D8] border-2 border-[#EBB146] hover:scale-110'
+                          : 'bg-white/95 text-[#181513] border-2 border-[#B33925] hover:scale-110'
                       }`}
-                      aria-label={`Inspect motif ${idx + 1}: ${hotspot.name}${isDiscovered ? ' (Explored)' : ''}`}
+                      aria-label={`Inspect motif ${idx + 1}: ${hotspot.name}`}
                     >
-                      {!isDiscovered && (
-                        <span
-                          className={`absolute inset-0 rounded-full animate-ping motion-reduce:animate-none opacity-45 pointer-events-none ${
-                            isDark ? 'bg-[#EBB146]' : 'bg-[#B33925]'
-                          }`}
-                        />
-                      )}
-                      <span className="relative z-10 flex items-center justify-center">
-                        {isDiscovered ? <Check size={14} strokeWidth={2.5} /> : idx + 1}
-                      </span>
+                      {idx + 1}
                     </button>
                   );
                 })}
@@ -626,34 +598,24 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                 <span className="text-xs uppercase tracking-wider font-semibold opacity-60 mr-1">
                   Select Motif:
                 </span>
-                {tradition.hotspots.map((hotspot, idx) => {
-                  const isDiscovered = discoveredMotifs.includes(hotspot.id);
-                  return (
-                    <button
-                      key={hotspot.id}
-                      onClick={() => handleSelectHotspot(hotspot)}
-                      type="button"
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold uppercase tracking-wider transition-all border inline-flex items-center gap-1.5 cursor-pointer ${
-                        selectedHotspot.id === hotspot.id
-                          ? isDark
-                            ? 'bg-[#EBB146] text-[#0D0C0B] border-[#EBB146] shadow-sm'
-                            : 'bg-[#B33925] text-[#FAF6EE] border-[#B33925] shadow-sm'
-                          : isDiscovered
-                          ? isDark
-                            ? 'border-emerald-500/40 text-emerald-400/90 hover:bg-[#221F1C]'
-                            : 'border-emerald-600/40 text-emerald-800 hover:bg-[#EAE2D4]'
-                          : isDark
-                          ? 'border-[#2C2621] text-[#EDE5D8]/70 hover:bg-[#221F1C]'
-                          : 'border-[#E0D7C7] text-[#181513]/70 hover:bg-[#EAE2D4]'
-                      }`}
-                    >
-                      {isDiscovered && <Check size={12} strokeWidth={2.5} />}
-                      <span>
-                        {idx + 1}. {hotspot.name}
-                      </span>
-                    </button>
-                  );
-                })}
+                {tradition.hotspots.map((hotspot, idx) => (
+                  <button
+                    key={hotspot.id}
+                    onClick={() => handleSelectHotspot(hotspot)}
+                    type="button"
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold uppercase tracking-wider transition-all border cursor-pointer ${
+                      selectedHotspot.id === hotspot.id
+                        ? isDark
+                          ? 'bg-[#EBB146] text-[#0D0C0B] border-[#EBB146] shadow-sm'
+                          : 'bg-[#B33925] text-[#FAF6EE] border-[#B33925] shadow-sm'
+                        : isDark
+                        ? 'border-[#2C2621] text-[#EDE5D8]/70 hover:bg-[#221F1C]'
+                        : 'border-[#E0D7C7] text-[#181513]/70 hover:bg-[#EAE2D4]'
+                    }`}
+                  >
+                    {idx + 1}. {hotspot.name}
+                  </button>
+                ))}
               </div>
             </div>
 
@@ -756,6 +718,9 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
               }`}
             >
               <div>
+                <span className="text-xs uppercase tracking-wider text-current/60 font-semibold block mb-0.5">
+                  Dynamic Mastery Score
+                </span>
                 <div className="flex items-baseline gap-2">
                   <span className="font-serif text-3xl font-normal">{scorePercent}%</span>
                   <span className="text-xs text-current/70">

@@ -1238,8 +1238,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                 </h1>
               </div>
             </div>
-
-            <div className="flex items-center gap-2 sm:gap-3">
+<div className="flex items-center gap-2 sm:gap-3">
               <button
                 type="button"
                 onClick={fetchData}
