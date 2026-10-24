@@ -47,7 +47,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           : 'bg-[#FAF6EE]/90 border-[#E2DACD] shadow-[0_1px_8px_rgba(24,21,19,0.04)]'
       }`}
     >
-      <div className="max-w-340 mx-auto px-4 sm:px-6 lg:px-12 h-20 flex items-center justify-between gap-4">
+      <div className="max-w-340 mx-auto px-4 sm:px-6 md:px-8 lg:px-12 h-20 flex items-center justify-between gap-4">
         {/* Left: Brand with official logo emblem and typography lockup */}
         <button
           onClick={() => onNavigate('/')}
@@ -104,7 +104,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         {/* Right: Sequence: 1. HOME, 2. TRADITIONS ▾, 3. PRAYOGA ▾, 4. PARALLEL CANVASES, 5. VERIFIED ARCHIVES + Theme/Account */}
         <div className="flex items-center gap-3 sm:gap-6 lg:gap-8">
-          <nav className="hidden xl:flex items-center gap-4 sm:gap-6 lg:gap-8 shrink-0 relative z-50">
+          <nav className="hidden lg:flex items-center gap-4 sm:gap-6 lg:gap-8 shrink-0 relative z-50">
             {/* 1. HOME */}
             <button
               onClick={() => onNavigate('/')}
@@ -317,11 +317,11 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
           )}
 
-          {/* Mobile & Tablet Hamburger Menu Button (under 1280px) */}
+          {/* Mobile & Tablet Hamburger Menu Button (under 1024px) */}
           <button
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             type="button"
-            className={`xl:hidden w-10 h-10 rounded-full flex items-center justify-center border transition-all duration-200 cursor-pointer shrink-0 ${
+            className={`lg:hidden w-10 h-10 rounded-full flex items-center justify-center border transition-all duration-200 cursor-pointer shrink-0 ${
               isDark
                 ? 'bg-[#181614] border-[#2C2621] text-[#EDE5D8] hover:bg-[#221F1C] hover:border-[#EBB146]/50'
                 : 'bg-[#F2ECE1] border-[#E0D7C7] text-[#181513] hover:bg-[#EAE2D4]'
@@ -335,10 +335,10 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
       </div>
 
-      {/* Mobile & Tablet Slide-Down Menu (screens < 1280px) */}
+      {/* Mobile & Tablet Slide-Down Menu (screens < 1024px) */}
       {isMobileMenuOpen && (
         <div
-          className={`xl:hidden border-t px-4 sm:px-6 py-4 max-h-[calc(100vh-5rem)] overflow-y-auto animate-fade-in ${
+          className={`lg:hidden border-t px-4 sm:px-6 md:px-8 py-4 max-h-[calc(100vh-5rem)] overflow-y-auto animate-fade-in ${
             isDark
               ? 'bg-[#0D0C0B]/98 border-[#2C2621] text-[#EDE5D8]'
               : 'bg-[#FAF6EE]/98 border-[#E2DACD] text-[#181513]'

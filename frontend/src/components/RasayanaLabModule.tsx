@@ -384,10 +384,10 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
       {/* ============================================================ */}
       {/* 2. DUAL INGREDIENT SELECTOR TRAYS                            */}
       {/* ============================================================ */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="flex flex-wrap gap-4 md:gap-6">
         {/* Column 1: Raw Source Materials */}
         <div
-          className={`p-6 sm:p-7 rounded-2xl border shadow-sm space-y-4 ${
+          className={`flex-1 min-w-[290px] p-6 sm:p-7 rounded-2xl border shadow-sm space-y-4 ${
             isDark
               ? 'bg-[#181614] border-[#2C2621] text-[#FAF6EE]'
               : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513]'
@@ -454,7 +454,7 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
 
         {/* Column 2: Natural Binders & Mordants */}
         <div
-          className={`p-6 sm:p-7 rounded-2xl border shadow-sm space-y-4 ${
+          className={`flex-1 min-w-[290px] p-6 sm:p-7 rounded-2xl border shadow-sm space-y-4 ${
             isDark
               ? 'bg-[#181614] border-[#2C2621] text-[#FAF6EE]'
               : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513]'
@@ -761,10 +761,10 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
         </button>
 
         {isBreakdownExpanded && (
-          <div className="p-5 sm:p-6 pt-0 border-t border-current/10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mt-5">
+          <div className="p-5 sm:p-6 pt-0 border-t border-current/10 flex flex-wrap gap-4 md:gap-5 mt-5">
             {/* Panel 1 */}
             <div
-              className={`p-5 rounded-xl border flex flex-col justify-between ${
+              className={`flex-1 min-w-[260px] p-5 rounded-xl border flex flex-col justify-between ${
                 isDark
                   ? 'bg-[#141210] border-[#2C2621]'
                   : 'bg-[#FDFBF7] border-[#E0D7C7]'
@@ -796,7 +796,7 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
 
             {/* Panel 2 */}
             <div
-              className={`p-5 rounded-xl border flex flex-col justify-between ${
+              className={`flex-1 min-w-[260px] p-5 rounded-xl border flex flex-col justify-between ${
                 isDark
                   ? 'bg-[#141210] border-[#2C2621]'
                   : 'bg-[#FDFBF7] border-[#E0D7C7]'
@@ -826,7 +826,7 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
 
             {/* Panel 3 */}
             <div
-              className={`p-5 rounded-xl border flex flex-col justify-between ${
+              className={`flex-1 min-w-[260px] p-5 rounded-xl border flex flex-col justify-between ${
                 isDark
                   ? 'bg-[#141210] border-[#2C2621]'
                   : 'bg-[#FDFBF7] border-[#E0D7C7]'

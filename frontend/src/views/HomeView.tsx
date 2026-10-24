@@ -21,7 +21,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, isDark }) => {
       {/* CARTOGRAPHY SECTION — INTERACTIVE INDIA MAP & DIRECT DOSSIERS   */}
       {/* ============================================================== */}
       <section className="w-full pt-6 md:pt-8 pb-12 md:pb-16">
-        <div className="max-w-340 mx-auto px-4 sm:px-6 lg:px-12">
+        <div className="max-w-340 mx-auto px-4 sm:px-6 md:px-8 lg:px-12">
           {/* Header Bar */}
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
             <div>
@@ -204,8 +204,8 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, isDark }) => {
             </div>
 
             {/* Banner 1: Hall of Living Lineage */}
-            <div className="rounded-2xl bg-[#FAF6EE] dark:bg-[#181614] border border-[#E0D7C7] dark:border-[#2C2621] p-5 md:p-6 mb-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 transition-all duration-300 hover:border-[#B33925]/40 dark:hover:border-[#EBB146]/40 shadow-xs">
-              <div className="flex items-center gap-4">
+            <div className="rounded-2xl bg-[#FAF6EE] dark:bg-[#181614] border border-[#E0D7C7] dark:border-[#2C2621] p-5 md:p-6 mb-4 flex flex-wrap items-center justify-between gap-4 transition-all duration-300 hover:border-[#B33925]/40 dark:hover:border-[#EBB146]/40 shadow-xs">
+              <div className="flex items-center gap-4 min-w-[280px] flex-1">
                 <div className="bg-[#B33925]/10 dark:bg-[#EBB146]/10 text-[#B33925] dark:text-[#EBB146] p-3 rounded-full shrink-0">
                   <Feather size={24} />
                 </div>
@@ -231,8 +231,8 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, isDark }) => {
             </div>
 
             {/* Banner 2: Rasāyana Studio */}
-            <div className="rounded-2xl bg-[#FAF6EE] dark:bg-[#181614] border border-[#E0D7C7] dark:border-[#2C2621] p-5 md:p-6 mb-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 transition-all duration-300 hover:border-[#B33925]/40 dark:hover:border-[#EBB146]/40 shadow-xs">
-              <div className="flex items-center gap-4">
+            <div className="rounded-2xl bg-[#FAF6EE] dark:bg-[#181614] border border-[#E0D7C7] dark:border-[#2C2621] p-5 md:p-6 mb-4 flex flex-wrap items-center justify-between gap-4 transition-all duration-300 hover:border-[#B33925]/40 dark:hover:border-[#EBB146]/40 shadow-xs">
+              <div className="flex items-center gap-4 min-w-[280px] flex-1">
                 <div className="bg-[#B33925]/10 dark:bg-[#EBB146]/10 text-[#B33925] dark:text-[#EBB146] p-3 rounded-full shrink-0">
                   <FlaskConical size={24} />
                 </div>
@@ -258,8 +258,8 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, isDark }) => {
             </div>
 
             {/* Banner 3: Parallel Canvases */}
-            <div className="rounded-2xl bg-[#FAF6EE] dark:bg-[#181614] border border-[#E0D7C7] dark:border-[#2C2621] p-5 md:p-6 mb-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 transition-all duration-300 hover:border-[#B33925]/40 dark:hover:border-[#EBB146]/40 shadow-xs">
-              <div className="flex items-center gap-4">
+            <div className="rounded-2xl bg-[#FAF6EE] dark:bg-[#181614] border border-[#E0D7C7] dark:border-[#2C2621] p-5 md:p-6 mb-4 flex flex-wrap items-center justify-between gap-4 transition-all duration-300 hover:border-[#B33925]/40 dark:hover:border-[#EBB146]/40 shadow-xs">
+              <div className="flex items-center gap-4 min-w-[280px] flex-1">
                 <div className="bg-[#B33925]/10 dark:bg-[#EBB146]/10 text-[#B33925] dark:text-[#EBB146] p-3 rounded-full shrink-0">
                   <Layers size={24} />
                 </div>

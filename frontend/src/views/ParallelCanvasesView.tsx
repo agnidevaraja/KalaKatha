@@ -566,7 +566,7 @@ export const ParallelCanvasesView: React.FC<ParallelCanvasesViewProps> = ({
 
   return (
     <div className="w-full pt-6 sm:pt-8 pb-16 md:pb-20">
-      <div className="max-w-340 mx-auto px-4 sm:px-6 lg:px-12 space-y-10 sm:space-y-12">
+      <div className="max-w-340 mx-auto px-4 sm:px-6 md:px-8 lg:px-12 space-y-10 sm:space-y-12">
         {/* ============================================================ */}
         {/* 1. VIEW HEADER & BREADCRUMB NAVIGATION                       */}
         {/* ============================================================ */}
@@ -754,10 +754,10 @@ export const ParallelCanvasesView: React.FC<ParallelCanvasesViewProps> = ({
         {/* ============================================================ */}
         {/* 4. SPLIT-COLUMN COMPARISON STAGE                              */}
         {/* ============================================================ */}
-        <section className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-start">
+        <section className="flex flex-wrap gap-6 lg:gap-8 items-start">
           {/* Card A: Selected Tradition A */}
           <div
-            className={`p-6 sm:p-7 rounded-2xl border shadow-sm flex flex-col justify-between transition-all ${
+            className={`flex-1 min-w-[320px] p-6 sm:p-7 rounded-2xl border shadow-sm flex flex-col justify-between transition-all ${
               isDark
                 ? 'bg-[#181614] border-[#2C2621] text-[#FAF6EE]'
                 : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513]'
@@ -864,7 +864,7 @@ export const ParallelCanvasesView: React.FC<ParallelCanvasesViewProps> = ({
 
           {/* Card B: Selected Tradition B */}
           <div
-            className={`p-6 sm:p-7 rounded-2xl border shadow-sm flex flex-col justify-between transition-all ${
+            className={`flex-1 min-w-[320px] p-6 sm:p-7 rounded-2xl border shadow-sm flex flex-col justify-between transition-all ${
               isDark
                 ? 'bg-[#181614] border-[#2C2621] text-[#FAF6EE]'
                 : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513]'

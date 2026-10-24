@@ -300,13 +300,13 @@ export const KalaKathaAiWidget: React.FC<KalaKathaAiWidgetProps> = ({ isDark, on
     : 'bg-[#B33925] text-[#FAF6EE] hover:bg-[#C9422D]';
 
   return (
-    <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end">
+    <div className="fixed bottom-3 sm:bottom-5 right-3 sm:right-5 z-50 flex flex-col items-end">
       {/* Expandable Chat Panel / Drawer */}
       {isOpen && (
         <aside
           role="dialog"
           aria-label="KalāKathā AI Curatorial Guide & Portal Navigator"
-          className={`fixed right-4 bottom-20 sm:static sm:inset-auto sm:mb-3 w-[calc(100vw-2rem)] sm:w-96 max-h-[78vh] sm:h-135 rounded-2xl border shadow-2xl flex flex-col overflow-hidden transition-all duration-200 ${
+          className={`fixed right-3 sm:right-4 bottom-18 sm:bottom-20 sm:static sm:inset-auto sm:mb-3 w-[92vw] sm:w-full max-w-md max-h-[78vh] sm:h-135 rounded-2xl border shadow-2xl flex flex-col overflow-hidden transition-all duration-200 ${
             isDark
               ? 'bg-[#181614] border-[#2C2621] text-[#EDE5D8]'
               : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513]'

@@ -606,7 +606,7 @@ export const IndiaMap: React.FC<IndiaMapProps> = ({ onSelectTradition, isDark })
       </div>
 
       {/* Accessible Quick Zone Selector Strip */}
-      <div className="w-full mt-4 pt-3 border-t border-current/10 flex flex-wrap lg:flex-nowrap items-center justify-center gap-1.5 sm:gap-2">
+      <div className="w-full mt-4 pt-3 border-t border-current/10 flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
         {zonesList.map((key) => {
           const meta = ZONE_METAS[key];
           const isHovered = hoveredZone === key;

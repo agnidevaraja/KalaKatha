@@ -171,7 +171,7 @@ const isAlreadyDiscovered = discoveredMotifs.includes(hotspot.id);
 
   return (
     <div className="w-full pt-6 sm:pt-8 pb-12 md:pb-16">
-      <div className="max-w-340 mx-auto px-4 sm:px-6 lg:px-12 space-y-16">
+      <div className="max-w-340 mx-auto px-4 sm:px-6 md:px-8 lg:px-12 space-y-16">
         {/* ============================================================ */}
         {/* 1. HEADER & OVERVIEW                                         */}
         {/* Breadcrumb, Tradition Title, 1-sentence cultural summary     */}
@@ -356,10 +356,10 @@ const isAlreadyDiscovered = discoveredMotifs.includes(hotspot.id);
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="flex flex-wrap gap-4 md:gap-6">
             {/* Card 1: Sacred Purpose */}
             <div
-              className={`p-6 sm:p-7 rounded-2xl border shadow-sm flex flex-col justify-between ${
+              className={`flex-1 min-w-[280px] p-6 sm:p-7 rounded-2xl border shadow-sm flex flex-col justify-between ${
                 isDark
                   ? 'bg-[#181614] border-[#2C2621]'
                   : 'bg-[#FAF6EE] border-[#E0D7C7]'
@@ -398,7 +398,7 @@ const isAlreadyDiscovered = discoveredMotifs.includes(hotspot.id);
 
             {/* Card 2: Oral & Musical Heritage */}
             <div
-              className={`p-6 sm:p-7 rounded-2xl border shadow-sm flex flex-col justify-between ${
+              className={`flex-1 min-w-[280px] p-6 sm:p-7 rounded-2xl border shadow-sm flex flex-col justify-between ${
                 isDark
                   ? 'bg-[#181614] border-[#2C2621]'
                   : 'bg-[#FAF6EE] border-[#E0D7C7]'
@@ -447,7 +447,7 @@ const isAlreadyDiscovered = discoveredMotifs.includes(hotspot.id);
 
             {/* Card 3: Indigenous Tools & Material Craft */}
             <div
-              className={`p-6 sm:p-7 rounded-2xl border shadow-sm flex flex-col justify-between ${
+              className={`flex-1 min-w-[280px] p-6 sm:p-7 rounded-2xl border shadow-sm flex flex-col justify-between ${
                 isDark
                   ? 'bg-[#181614] border-[#2C2621]'
                   : 'bg-[#FAF6EE] border-[#E0D7C7]'
@@ -1340,7 +1340,7 @@ const isAlreadyDiscovered = discoveredMotifs.includes(hotspot.id);
           onClick={() => setSelectedArtwork(null)}
         >
           <div
-            className={`relative my-4 sm:my-6 w-full max-w-3xl rounded-2xl border shadow-2xl overflow-hidden ${
+            className={`relative my-4 sm:my-6 w-11/12 max-w-3xl rounded-2xl border shadow-2xl overflow-hidden ${
               isDark
                 ? 'bg-[#141210] border-[#2C2621] text-[#EDE5D8]'
                 : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513]'
