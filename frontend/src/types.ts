@@ -1,14 +1,35 @@
 export type TraditionKey = 'kalamkari' | 'warli' | 'madhubani' | 'gond' | 'phad';
 
+export type UserRole = 'explorer' | 'admin';
+
+export interface QuizProgress {
+  score: number;
+  total: number;
+  tier?: string;
+  completedAt?: any;
+}
+
+export interface CertificateRecord {
+  score: number;
+  tier: string;
+  downloadedAt: string;
+}
+
 export interface UserProfile {
   explorerId: string;
   name: string;
   grade: string;
+  role?: UserRole;
+  isGuest?: boolean;
   createdAt?: any;
   lastActive?: any;
   motifsExplored?: string[];
-  quizzes?: Record<string, any>;
-  feedbackSubmitted?: boolean;
+  quizzes?: Record<string, QuizProgress>;
+  sealsEarned?: string[];
+  certificatesGenerated?: Record<string, CertificateRecord>;
+  rasayanaExperiments?: string[];
+  parallelComparisons?: string[];
+  feedbackSubmitted?: boolean | number;
 }
 
 export interface GalleryItem {

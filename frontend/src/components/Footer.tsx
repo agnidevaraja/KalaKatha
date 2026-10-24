@@ -14,7 +14,7 @@ export const Footer: React.FC<FooterProps> = ({ isDark, onNavigate }) => {
           : 'bg-[#F4EFE5] border-[#E2DACD] text-[#181513]'
       }`}
     >
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-12 flex flex-col items-center text-center space-y-6">
+      <div className="max-w-340 mx-auto px-4 sm:px-6 lg:px-12 flex flex-col items-center text-center space-y-6">
         {/* Brand Lockup with Logo */}
         <button
           onClick={() => onNavigate && onNavigate('/')}
@@ -53,7 +53,7 @@ export const Footer: React.FC<FooterProps> = ({ isDark, onNavigate }) => {
 
         {/* Archival Ethos */}
         <p className="text-xs max-w-xl text-current/70 leading-relaxed font-sans">
-          A museum-grade decolonial sanctuary and living archival atlas dedicated to the safeguarding, sacred contexts, and sovereign lineage transmission of five unsevered indigenous art traditions.
+A museum-grade decolonial sanctuary and living archival atlas dedicated to the safeguarding, sacred contexts, and sovereign lineage transmission of five unsevered indigenous art traditions.
         </p>
 
         {/* Lineage Tags */}
@@ -97,7 +97,7 @@ export const Footer: React.FC<FooterProps> = ({ isDark, onNavigate }) => {
         {/* Copyright */}
         <div className="pt-4 border-t border-current/10 w-full text-center">
           <p className="text-xs tracking-wider text-current/60">
-            &copy; {new Date().getFullYear()} KalāKathā. All rights reserved. Decolonial Cultural Sanctuary.
+            &copy; {new Date().getFullYear()} KalāKathā. All rights reserved. Living Cultural Archive.
           </p>
         </div>
       </div>

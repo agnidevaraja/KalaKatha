@@ -1,13 +1,57 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { ArrowRight } from 'lucide-react';
 
 interface LandingCoverViewProps {
   onOpen: () => void;
+  isOpening?: boolean;
 }
 
-export const LandingCoverView: React.FC<LandingCoverViewProps> = ({ onOpen }) => {
+export const LandingCoverView: React.FC<LandingCoverViewProps> = ({ onOpen, isOpening = false }) => {
+  const spotlightScrimRef = useRef<HTMLDivElement>(null);
+  const glowRef = useRef<HTMLDivElement>(null);
+  const isHoveringRef = useRef(false);
+
+  // High-performance pointer tracking without triggering React re-renders
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+
+    if (!isHoveringRef.current) {
+      isHoveringRef.current = true;
+      if (glowRef.current) glowRef.current.style.opacity = '1';
+    }
+
+    // Soft aperture mask that gently lifts the dark scrim and vignette around the cursor
+    if (spotlightScrimRef.current) {
+      const mask = `radial-gradient(circle 280px at ${x}px ${y}px, rgba(0,0,0,0.30) 0%, rgba(0,0,0,0.65) 45%, rgba(0,0,0,1) 85%, black 100%)`;
+      spotlightScrimRef.current.style.maskImage = mask;
+      spotlightScrimRef.current.style.webkitMaskImage = mask;
+    }
+
+    // Ambient warm golden spotlight halo around cursor
+    if (glowRef.current) {
+      glowRef.current.style.background = `radial-gradient(circle 280px at ${x}px ${y}px, rgba(235, 177, 70, 0.18) 0%, rgba(235, 177, 70, 0.06) 50%, transparent 80%)`;
+    }
+  };
+
+  const handlePointerLeave = () => {
+    isHoveringRef.current = false;
+    if (spotlightScrimRef.current) {
+      spotlightScrimRef.current.style.maskImage = 'none';
+      spotlightScrimRef.current.style.webkitMaskImage = 'none';
+    }
+    if (glowRef.current) {
+      glowRef.current.style.opacity = '0';
+    }
+  };
+
   return (
-    <div className="h-screen w-full overflow-hidden relative flex items-center justify-center select-none bg-[#0D0C0B]">
+    <div
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+      className="h-screen w-full overflow-hidden relative flex items-center justify-center select-none bg-[#0D0C0B]"
+    >
       {/* Background: Continuous slow horizontal looping pan marquee */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="flex w-[200%] h-full animate-panorama-loop will-change-transform">
@@ -21,13 +65,30 @@ export const LandingCoverView: React.FC<LandingCoverViewProps> = ({ onOpen }) =>
           />
         </div>
 
-        {/* Subtle dim scrim / overlay for high text contrast */}
-        <div className="absolute inset-0 bg-black/60 backdrop-blur-[2px]" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(13,12,11,0.3)_0%,rgba(13,12,11,0.75)_70%,rgba(13,12,11,0.95)_100%)]" />
+        {/* Darkening & vignette overlay wrapper with dynamic spotlight aperture mask */}
+        <div
+          ref={spotlightScrimRef}
+          className="absolute inset-0 pointer-events-none"
+        >
+          {/* Base dim scrim ensuring baseline high text readability */}
+          <div className="absolute inset-0 bg-black/55 backdrop-blur-[1.5px]" />
+          {/* Vignette edge gradient */}
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(13,12,11,0.2)_0%,rgba(13,12,11,0.70)_70%,rgba(13,12,11,0.95)_100%)]" />
+        </div>
+
+        {/* Interactive warm golden lantern halo following mouse */}
+        <div
+          ref={glowRef}
+          className="absolute inset-0 pointer-events-none opacity-0 transition-opacity duration-300 will-change-[background]"
+        />
       </div>
 
       {/* Centered Content Card */}
-      <div className="relative z-10 max-w-2xl mx-auto px-6 text-center flex flex-col items-center animate-fade-in">
+      <div
+        className={`relative z-10 max-w-2xl mx-auto px-6 text-center flex flex-col items-center pointer-events-auto transition-all duration-500 ease-in-out ${
+          isOpening ? 'opacity-40 scale-[0.98] blur-[1px]' : 'animate-fade-in'
+        }`}
+      >
         {/* Kalpavriksha logo mark */}
         <div className="relative w-28 h-28 sm:w-32 sm:h-32 rounded-2xl overflow-hidden border p-1 shadow-2xl mb-6 bg-[#FAF6EE] border-[#EBB146]/60 shadow-[0_0_35px_rgba(235,177,70,0.3)] flex items-center justify-center transition-transform hover:scale-105 duration-300">
           <img
@@ -58,11 +119,21 @@ export const LandingCoverView: React.FC<LandingCoverViewProps> = ({ onOpen }) =>
         {/* Button: "Open KalāKathā" */}
         <button
           onClick={onOpen}
+          disabled={isOpening}
           type="button"
-          className="group relative px-8 py-3.5 sm:px-10 sm:py-4 rounded-xl text-xs sm:text-sm uppercase tracking-widest font-bold transition-all duration-300 bg-[#B33925] text-[#FAF6EE] hover:bg-[#C9422D] shadow-[0_4px_24px_rgba(179,57,37,0.5)] hover:shadow-[0_8px_32px_rgba(179,57,37,0.7)] hover:scale-105 cursor-pointer flex items-center gap-3 border border-[#EBB146]/40"
+          className={`group relative px-8 py-3.5 sm:px-10 sm:py-4 rounded-xl text-xs sm:text-sm uppercase tracking-widest font-bold transition-all duration-500 bg-[#B33925] text-[#FAF6EE] border border-[#EBB146]/40 flex items-center gap-3 ${
+            isOpening
+              ? 'opacity-85 scale-95 pointer-events-none shadow-[0_0_30px_rgba(235,177,70,0.45)]'
+              : 'hover:bg-[#C9422D] shadow-[0_4px_24px_rgba(179,57,37,0.5)] hover:shadow-[0_8px_32px_rgba(179,57,37,0.7)] hover:scale-105 cursor-pointer'
+          }`}
         >
-          <span>Open KalāKathā</span>
-          <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
+          <span>{isOpening ? 'Entering KalāKathā...' : 'Open KalāKathā'}</span>
+          <ArrowRight
+            size={16}
+            className={`transition-transform duration-500 ${
+              isOpening ? 'translate-x-2' : 'group-hover:translate-x-1'
+            }`}
+          />
         </button>
       </div>
     </div>

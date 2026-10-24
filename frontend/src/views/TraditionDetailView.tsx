@@ -13,24 +13,59 @@ import {
   Feather,
   Flame,
   ZoomIn,
-  X
+  X,
+  Copy,
 } from 'lucide-react';
+import { CertificateModal } from '../components/CertificateModal';
+import { getScoreTier } from '../data/certificateData';
 
 interface TraditionDetailViewProps {
   tradition: TraditionData;
   onNavigateHome: () => void;
   isDark: boolean;
+  userName?: string;
   onExploreMotif?: (motifId: string) => void;
   onCompleteQuiz?: (traditionKey: string, score: number, total: number) => void;
+  onNavigateToLineage?: () => void;
 }
+
+const GalleryCardImage: React.FC<{
+  src: string;
+  alt: string;
+  isDark: boolean;
+}> = ({ src, alt, isDark }) => {
+  return (
+    <div
+      className={`w-full h-56 rounded-xl overflow-hidden mb-4 relative border bg-stone-100 dark:bg-stone-900 ${
+        isDark ? 'border-[#2C2621]' : 'border-[#E0D7C7]'
+      }`}
+    >
+      <img
+        src={src}
+        alt={alt}
+        className="w-full h-full object-cover group-hover:scale-105 transition-all duration-500 block"
+        referrerPolicy="no-referrer"
+      />
+      <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center pointer-events-none">
+        <span className="opacity-0 group-hover:opacity-100 px-3 py-1.5 rounded-full text-xs font-semibold bg-black/75 text-white backdrop-blur-md transition-opacity flex items-center gap-1.5 shadow-lg">
+          <ZoomIn size={13} />
+          <span>Inspect Artwork</span>
+        </span>
+      </div>
+    </div>
+  );
+};
 
 export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
   tradition,
   onNavigateHome,
   isDark,
+  userName,
   onExploreMotif,
   onCompleteQuiz,
+  onNavigateToLineage,
 }) => {
+  const [isCertificateOpen, setIsCertificateOpen] = useState(false);
   // Selected Hotspot for Motif Explorer
   const [selectedHotspot, setSelectedHotspot] = useState<MotifHotspot>(() => {
     const initial = tradition.hotspots[0];
@@ -43,24 +78,38 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
   // 5-Question Quiz State
   const [currentQuestionIdx, setCurrentQuestionIdx] = useState<number>(0);
   const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({});
-  const [quizCompleted, setQuizCompleted] = useState<boolean>(false);
   const [showResults, setShowResults] = useState<boolean>(false);
+  const [copiedMilestone, setCopiedMilestone] = useState<boolean>(false);
 
   // Select hotspot and track telemetry
   const handleSelectHotspot = (hotspot: MotifHotspot) => {
     setSelectedHotspot(hotspot);
-    onExploreMotif?.(hotspot.id);
-  };
-
-  // Inspect artwork and track motifs
-  const handleSelectArtwork = (artwork: GalleryItem) => {
-    setSelectedArtwork(artwork);
-    if (artwork.motifs && artwork.motifs.length > 0) {
-      artwork.motifs.forEach((m) => onExploreMotif?.(m));
+const isAlreadyDiscovered = discoveredMotifs.includes(hotspot.id);
+    if (!isAlreadyDiscovered) {
+      setDiscoveredMotifs((prev) => {
+        const next = Array.from(new Set([...prev, hotspot.id]));
+        try {
+          localStorage.setItem('kalakatha_discovered_motifs', JSON.stringify(next));
+        } catch {
+          // ignore storage errors
+        }
+        return next;
+      });
+      onExploreMotif?.(hotspot.id);
     }
   };
 
-  // Calculate Quiz Score
+  const totalCount = tradition.hotspots.length;
+  const discoveredCount = tradition.hotspots.filter((h) =>
+    discoveredMotifs.includes(h.id)
+  ).length;
+
+  // Inspect artwork
+  const handleSelectArtwork = (artwork: GalleryItem) => {
+    setSelectedArtwork(artwork);
+  };
+
+  // Calculate Quiz Score from authentic tradition data
   const totalQuestions = tradition.quiz.length;
   const answeredCount = Object.keys(quizAnswers).length;
   const correctCount = Object.entries(quizAnswers).reduce((acc, [qIdx, ansIdx]) => {
@@ -78,7 +127,6 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
     const nextAnswers = { ...quizAnswers, [currentQuestionIdx]: optIdx };
     setQuizAnswers(nextAnswers);
     if (Object.keys(nextAnswers).length === totalQuestions) {
-      setQuizCompleted(true);
       const finalCorrect = Object.entries(nextAnswers).reduce((acc, [qIdx, ansIdx]) => {
         const q = tradition.quiz[Number(qIdx)];
         return q && q.correctIndex === ansIdx ? acc + 1 : acc;
@@ -90,19 +138,29 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
   const handleResetQuiz = () => {
     setQuizAnswers({});
     setCurrentQuestionIdx(0);
-    setQuizCompleted(false);
     setShowResults(false);
+    setCopiedMilestone(false);
   };
 
   const handleEndQuiz = () => {
-    setQuizCompleted(true);
     setShowResults(true);
     onCompleteQuiz?.(tradition.key, correctCount, totalQuestions);
   };
 
+  const handleCopyMilestone = async () => {
+    const summary = `KalāKathā Mastery Quiz Achieved: ${tradition.name}! Score: ${scorePercent}% (${correctCount}/${totalQuestions} Correct). Certified knowledge in material culture and indigenous lineages.`;
+    try {
+      await navigator.clipboard.writeText(summary);
+      setCopiedMilestone(true);
+      setTimeout(() => setCopiedMilestone(false), 3000);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
+
   return (
-    <div className="w-full py-8 md:py-12">
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-12 space-y-16">
+    <div className="w-full pt-6 sm:pt-8 pb-12 md:pb-16">
+      <div className="max-w-340 mx-auto px-4 sm:px-6 lg:px-12 space-y-16">
         {/* ============================================================ */}
         {/* 1. HEADER & OVERVIEW                                         */}
         {/* Breadcrumb, Tradition Title, 1-sentence cultural summary     */}
@@ -112,12 +170,12 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
           <button
             onClick={onNavigateHome}
             type="button"
-            className={`inline-flex items-center gap-2 text-xs uppercase tracking-widest font-semibold transition-colors group ${
+            className={`inline-flex items-center gap-2 text-xs uppercase tracking-widest font-semibold transition-colors group cursor-pointer ${
               isDark ? 'text-[#EBB146] hover:text-[#FAF6EE]' : 'text-[#B33925] hover:text-[#181513]'
             }`}
           >
             <ArrowLeft size={16} className="transition-transform group-hover:-translate-x-1" />
-            <span>&larr; Back to Map</span>
+            <span>Back to Home</span>
           </button>
 
           {/* Region Lockup & GI Badge */}
@@ -146,15 +204,37 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
           {/* Title & Summary */}
           <div>
             <h1
-              className={`font-serif text-4xl sm:text-5xl lg:text-6xl font-normal tracking-tight mt-1 ${
+              className={`font-serif text-4xl sm:text-5xl lg:text-6xl font-normal tracking-tight mt-1 scroll-mt-24 ${
                 isDark ? 'text-[#FAF6EE]' : 'text-[#181513]'
               }`}
             >
               {tradition.name}
             </h1>
+            {tradition.key === 'kalamkari' && (
+              <div className="flex flex-wrap items-center gap-2.5 mt-3">
+                <span
+                  className={`inline-flex items-center px-3.5 py-1 rounded-full text-xs font-mono font-semibold tracking-wide border shadow-xs ${
+                    isDark
+                      ? 'bg-[#181614] text-[#f5f0eb] border-[#EBB146]/45'
+                      : 'bg-[#FAF6EE] text-[#2c221e] border-[#B33925]/35'
+                  }`}
+                >
+                  Srikalahasti (Freehand Bamboo Kalam)
+                </span>
+                <span
+                  className={`inline-flex items-center px-3.5 py-1 rounded-full text-xs font-mono font-semibold tracking-wide border shadow-xs ${
+                    isDark
+                      ? 'bg-[#181614] text-[#f5f0eb] border-[#EBB146]/45'
+                      : 'bg-[#FAF6EE] text-[#2c221e] border-[#B33925]/35'
+                  }`}
+                >
+                  Machilipatnam (Carved Teak Block-Printing)
+                </span>
+              </div>
+            )}
             <p
               className={`text-base sm:text-lg max-w-4xl mt-3 font-serif italic leading-relaxed ${
-                isDark ? 'text-[#EDE5D8]/90' : 'text-[#181513]/90'
+                isDark ? 'text-[#f5f0eb]' : 'text-[#2c221e]'
               }`}
             >
               {tradition.summary}
@@ -176,7 +256,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                 Archival Folio Collection
               </span>
               <h2
-                className={`font-serif text-2xl sm:text-3xl font-normal mt-0.5 ${
+                className={`font-serif text-2xl sm:text-3xl font-normal mt-0.5 scroll-mt-24 ${
                   isDark ? 'text-[#FAF6EE]' : 'text-[#181513]'
                 }`}
               >
@@ -204,24 +284,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                 onKeyDown={(e) => e.key === 'Enter' && handleSelectArtwork(artwork)}
               >
                 <div>
-                  <div
-                    className={`w-full h-56 rounded-xl overflow-hidden mb-4 relative border ${
-                      isDark ? 'border-[#2C2621] bg-[#141210]' : 'border-[#E0D7C7] bg-[#F2ECE1]'
-                    }`}
-                  >
-                    <img
-                      src={artwork.imageUrl}
-                      alt={artwork.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      referrerPolicy="no-referrer"
-                    />
-                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
-                      <span className="opacity-0 group-hover:opacity-100 px-3 py-1.5 rounded-full text-xs font-semibold bg-black/75 text-white backdrop-blur-md transition-opacity flex items-center gap-1.5 shadow-lg">
-                        <ZoomIn size={13} />
-                        <span>Inspect Artwork</span>
-                      </span>
-                    </div>
-                  </div>
+                  <GalleryCardImage src={artwork.imageUrl} alt={artwork.title} isDark={isDark} />
 
                   <span
                     className={`text-[10px] uppercase tracking-wider font-semibold block mb-1 ${
@@ -271,10 +334,10 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                 isDark ? 'text-[#E05A47]' : 'text-[#B33925]'
               }`}
             >
-              Curatorial Matrix
+              Context &amp; Material Culture
             </span>
             <h2
-              className={`font-serif text-2xl sm:text-3xl font-normal mt-0.5 ${
+              className={`font-serif text-2xl sm:text-3xl font-normal mt-0.5 scroll-mt-24 ${
                 isDark ? 'text-[#FAF6EE]' : 'text-[#181513]'
               }`}
             >
@@ -440,7 +503,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
               Visual Epistemology
             </span>
             <h2
-              className={`font-serif text-2xl sm:text-3xl font-normal mt-0.5 ${
+              className={`font-serif text-2xl sm:text-3xl font-normal mt-0.5 scroll-mt-24 ${
                 isDark ? 'text-[#FAF6EE]' : 'text-[#181513]'
               }`}
             >
@@ -459,11 +522,46 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                 isDark ? 'bg-[#181614] border-[#2C2621]' : 'bg-[#FAF6EE] border-[#E0D7C7]'
               }`}
             >
-              <div className="relative w-full rounded-xl overflow-hidden border border-current/10 bg-black/5 select-none shadow-inner">
+{/* Discovery Progress Counter */}
+              <div className="flex items-center justify-between gap-4 mb-3">
+                <span className="text-xs font-medium text-current/80">
+                  Explored{' '}
+                  <strong className={isDark ? 'text-[#EBB146]' : 'text-[#B33925]'}>
+                    {discoveredCount}
+                  </strong>{' '}
+                  of <strong>{totalCount}</strong> motifs
+                </span>
+                <div className="w-28 sm:w-36 h-1.5 rounded-full overflow-hidden bg-current/10">
+                  <div
+                    className={`h-full transition-all duration-300 ${
+                      discoveredCount === totalCount
+                        ? 'bg-emerald-500'
+                        : isDark
+                        ? 'bg-[#EBB146]'
+                        : 'bg-[#B33925]'
+                    }`}
+                    style={{
+                      width: `${totalCount > 0 ? (discoveredCount / totalCount) * 100 : 0}%`,
+                    }}
+                  />
+                </div>
+              </div>
+
+              <div
+                className="relative w-full rounded-xl overflow-hidden border border-current/10 bg-black/5 select-none shadow-inner"
+                style={{
+                  aspectRatio:
+                    tradition.key === 'gond'
+                      ? '1280 / 1707'
+                      : tradition.key === 'warli'
+                      ? '1280 / 960'
+                      : '1200 / 896',
+                }}
+              >
                 <img
                   src={tradition.hotspotArtworkImage}
                   alt={tradition.name}
-                  className="w-full h-auto block select-none"
+                  className="w-full h-full object-cover block select-none"
                   loading="eager"
                 />
 
@@ -474,7 +572,10 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                     <button
                       key={hotspot.id}
                       onClick={() => handleSelectHotspot(hotspot)}
-                      style={{ top: `${hotspot.pinY}%`, left: `${hotspot.pinX}%` }}
+                      style={{
+                        top: `clamp(4%, ${hotspot.pinY}%, 94%)`,
+                        left: `clamp(4%, ${hotspot.pinX}%, 96%)`,
+                      }}
                       className={`absolute -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs shadow-xl transition-all duration-300 z-20 cursor-pointer ${
                         isSelected
                           ? isDark
@@ -597,7 +698,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
               Knowledge Verification
             </span>
             <h2
-              className={`font-serif text-2xl sm:text-3xl font-normal mt-0.5 ${
+              className={`font-serif text-2xl sm:text-3xl font-normal mt-0.5 scroll-mt-24 ${
                 isDark ? 'text-[#FAF6EE]' : 'text-[#181513]'
               }`}
             >
@@ -621,7 +722,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                   Dynamic Mastery Score
                 </span>
                 <div className="flex items-baseline gap-2">
-                  <span className="font-serif text-3xl font-semibold">{scorePercent}%</span>
+                  <span className="font-serif text-3xl font-normal">{scorePercent}%</span>
                   <span className="text-xs text-current/70">
                     ({correctCount} / {totalQuestions} answered correctly)
                   </span>
@@ -658,7 +759,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                         : 'bg-[#B33925]/10 border-[#B33925]/30 text-[#B33925] hover:bg-[#B33925]/20'
                     }`}
                   >
-                    End Quiz & View Score
+                    End Quiz &amp; View Score
                   </button>
                 )}
 
@@ -735,7 +836,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                       />
                     </svg>
                     <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                      <span className="text-3xl font-serif font-bold tracking-tight">{scorePercent}%</span>
+                      <span className="text-3xl font-serif font-normal tracking-tight">{scorePercent}%</span>
                       <span className="text-[10px] uppercase font-mono tracking-wider opacity-70">
                         {correctCount}/{totalQuestions} Correct
                       </span>
@@ -743,7 +844,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                   </div>
 
                   {/* Summary Text & Benchmark Status */}
-                  <div className="space-y-3 flex-grow text-center md:text-left">
+                  <div className="space-y-3 grow text-center md:text-left">
                     <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
                       <span
                         className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider border ${
@@ -789,6 +890,43 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                       >
                         <RotateCcw size={14} />
                         <span>Retake Quiz</span>
+                      </button>
+
+                      {getScoreTier(correctCount, totalQuestions) && (
+                        <button
+                          onClick={() => setIsCertificateOpen(true)}
+                          type="button"
+                          className={`px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-all cursor-pointer ${
+                            isDark
+                              ? 'bg-[#EBB146] text-[#0D0C0B] hover:bg-[#EBB146]/90'
+                              : 'bg-[#B33925] text-[#FAF6EE] hover:bg-[#B33925]/90'
+                          }`}
+                        >
+                          <Award size={14} />
+                          <span>View Certificate</span>
+                        </button>
+                      )}
+
+                      <button
+                        onClick={handleCopyMilestone}
+                        type="button"
+                        className={`px-4 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider border flex items-center gap-2 transition-colors cursor-pointer ${
+                          isDark
+                            ? 'border-[#2C2621] text-[#EDE5D8] hover:bg-[#2C2621]'
+                            : 'border-[#E0D7C7] text-[#181513] hover:bg-[#EAE2D4]'
+                        }`}
+                      >
+                        {copiedMilestone ? (
+                          <>
+                            <Check size={14} className="text-emerald-500" />
+                            <span>Milestone Copied!</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy size={14} />
+                            <span>Copy Milestone</span>
+                          </>
+                        )}
                       </button>
 
                       <button
@@ -861,37 +999,57 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                             )}
                           </div>
 
-                          <h5 className="font-serif text-base sm:text-lg font-normal leading-snug">
+                          <h5 className="font-serif text-lg font-normal leading-snug">
                             {q.question}
                           </h5>
 
-                          {/* Options comparison */}
-                          <div className="space-y-2 text-xs sm:text-sm">
-                            {isAnswered && !isCorrect && (
-                              <div className="p-3 rounded-lg border bg-rose-500/10 border-rose-500/30 flex items-start gap-2.5">
-                                <XCircle size={16} className="text-rose-500 shrink-0 mt-0.5" />
-                                <div>
-                                  <span className="font-semibold block text-[11px] uppercase tracking-wider text-rose-500">
-                                    Your Answer:
-                                  </span>
-                                  <span>
-                                    {String.fromCharCode(65 + ans)}. {q.options[ans]}
-                                  </span>
-                                </div>
-                              </div>
-                            )}
+                          {/* Options Review */}
+                          <div className="space-y-1.5 pt-1">
+                            {q.options.map((opt, optIdx) => {
+                              const isSelectedByUser = ans === optIdx;
+                              const isCorrectOpt = optIdx === q.correctIndex;
 
-                            <div className="p-3 rounded-lg border bg-emerald-500/10 border-emerald-500/30 flex items-start gap-2.5">
-                              <CheckCircle2 size={16} className="text-emerald-500 shrink-0 mt-0.5" />
-                              <div>
-                                <span className="font-semibold block text-[11px] uppercase tracking-wider text-emerald-500">
-                                  {isCorrect ? 'Your Correct Answer:' : 'Authentic Traditional Canon:'}
-                                </span>
-                                <span>
-                                  {String.fromCharCode(65 + q.correctIndex)}. {q.options[q.correctIndex]}
-                                </span>
-                              </div>
-                            </div>
+                              let rowStyle = isDark ? 'text-current/60' : 'text-current/60';
+                              if (isCorrectOpt) {
+                                rowStyle = isDark
+                                  ? 'text-emerald-300 font-semibold'
+                                  : 'text-emerald-900 font-semibold';
+                              } else if (isSelectedByUser && !isCorrectOpt) {
+                                rowStyle = isDark
+                                  ? 'text-rose-300 line-through'
+                                  : 'text-rose-900 line-through';
+                              }
+
+                              return (
+                                <div
+                                  key={optIdx}
+                                  className={`text-xs p-2 rounded flex items-center justify-between ${rowStyle} ${
+                                    isCorrectOpt
+                                      ? isDark ? 'bg-emerald-950/40' : 'bg-emerald-100/60'
+                                      : isSelectedByUser
+                                      ? isDark ? 'bg-rose-950/40' : 'bg-rose-100/60'
+                                      : ''
+                                  }`}
+                                >
+                                  <div className="flex items-center gap-2">
+                                    <span className="opacity-70 font-mono">
+                                      {String.fromCharCode(65 + optIdx)}.
+                                    </span>
+                                    <span>{opt}</span>
+                                  </div>
+                                  {isCorrectOpt && (
+                                    <span className="text-[10px] uppercase font-bold tracking-wider text-emerald-500 shrink-0 ml-2">
+                                      Correct Lineage Answer
+                                    </span>
+                                  )}
+                                  {isSelectedByUser && !isCorrectOpt && (
+                                    <span className="text-[10px] uppercase font-bold tracking-wider text-rose-500 shrink-0 ml-2">
+                                      Your Answer
+                                    </span>
+                                  )}
+                                </div>
+                              );
+                            })}
                           </div>
 
                           {/* Lineage Clarification */}
@@ -989,8 +1147,8 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                           ? 'bg-emerald-950/20 border-emerald-800 text-emerald-200'
                           : 'bg-emerald-50/70 border-emerald-300 text-emerald-900'
                         : isDark
-                        ? 'bg-amber-950/20 border-amber-800 text-amber-200'
-                        : 'bg-amber-50/70 border-amber-300 text-amber-900'
+                        ? 'bg-[#141210] border-[#2C2621] text-current/80'
+                        : 'bg-[#F4EFE5] border-[#E2DACD] text-current/80'
                     }`}
                   >
                     <div className="font-semibold uppercase tracking-wider text-[11px] mb-1 flex items-center gap-1.5">
@@ -1005,15 +1163,13 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                   </div>
                 )}
 
-                {/* Paging Footer */}
-                <div className="flex items-center justify-between pt-3 border-t border-current/10">
+                {/* Question Navigation Controls */}
+                <div className="flex items-center justify-between pt-4 border-t border-current/10">
                   <button
                     onClick={() => setCurrentQuestionIdx(Math.max(0, currentQuestionIdx - 1))}
                     disabled={currentQuestionIdx === 0}
                     type="button"
-                    className={`px-4 py-2 rounded text-xs font-semibold uppercase tracking-wider transition-opacity cursor-pointer ${
-                      currentQuestionIdx === 0 ? 'opacity-30 cursor-not-allowed' : 'hover:bg-current/10'
-                    }`}
+                    className="px-3 py-2 rounded text-xs font-semibold uppercase tracking-wider disabled:opacity-30 border border-current/15 transition-opacity cursor-pointer"
                   >
                     &larr; Previous
                   </button>
@@ -1074,7 +1230,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                           : 'bg-[#B33925] text-[#FAF6EE] hover:bg-[#B33925]/90 shadow-[#B33925]/20'
                       }`}
                     >
-                      <span>End Quiz & View Score</span>
+                      <span>End Quiz &amp; View Score</span>
                       <span>&rarr;</span>
                     </button>
                   )}
@@ -1083,6 +1239,57 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
             )}
           </div>
         </section>
+
+        {/* ============================================================ */}
+        {/* 6. CONTINUE THE LINEAGE - Hall of Living Lineage callout     */}
+        {/* ============================================================ */}
+        {onNavigateToLineage && (
+          <section
+            className={`rounded-2xl border p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5 shadow-sm ${
+              isDark ? 'bg-[#181614] border-[#2C2621]' : 'bg-[#F4EFE5] border-[#E2DACD]'
+            }`}
+          >
+            <div className="flex items-start gap-4">
+              <div
+                className={`w-12 h-12 shrink-0 rounded-full flex items-center justify-center border ${
+                  isDark
+                    ? 'bg-[#EBB146]/10 border-[#EBB146]/30 text-[#EBB146]'
+                    : 'bg-[#B33925]/10 border-[#B33925]/25 text-[#B33925]'
+                }`}
+              >
+                <Feather size={22} />
+              </div>
+              <div>
+                <span
+                  className={`text-xs uppercase tracking-widest font-bold block ${
+                    isDark ? 'text-[#E05A47]' : 'text-[#B33925]'
+                  }`}
+                >
+                  Continue the Lineage
+                </span>
+                <p
+                  className={`font-serif text-lg sm:text-xl mt-1 leading-snug ${
+                    isDark ? 'text-[#FAF6EE]' : 'text-[#181513]'
+                  }`}
+                >
+                  Have you created your own tribute? Exhibit your work in the Hall of Living Lineage.
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={onNavigateToLineage}
+              type="button"
+              className={`shrink-0 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg text-xs font-bold uppercase tracking-wider transition-all shadow-md cursor-pointer ${
+                isDark
+                  ? 'bg-[#EBB146] text-[#0D0C0B] hover:bg-[#EBB146]/90 shadow-[#EBB146]/20'
+                  : 'bg-[#B33925] text-[#FAF6EE] hover:bg-[#B33925]/90 shadow-[#B33925]/20'
+              }`}
+            >
+              <span>Explore Lineage</span>
+              <span>&rarr;</span>
+            </button>
+          </section>
+        )}
       </div>
 
       {/* Artwork Modal Inspection Viewer */}
@@ -1199,6 +1406,17 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
           </div>
         </div>
       )}
+
+      <CertificateModal
+        isOpen={isCertificateOpen}
+        isDark={isDark}
+        onClose={() => setIsCertificateOpen(false)}
+        recipientName={userName}
+        traditionName={tradition.name}
+        traditionKey={tradition.key}
+        correctCount={correctCount}
+        totalQuestions={totalQuestions}
+      />
     </div>
   );
 };

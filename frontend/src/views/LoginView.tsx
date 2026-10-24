@@ -40,12 +40,62 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack }) => {
   const [tab, setTab] = useState<LoginTab>('create');
   const [fullName, setFullName] = useState('');
   const [role, setRole] = useState('Grade 10');
-  const [loginId, setLoginId] = useState('');
-  const [loginError, setLoginError] = useState<string | null>(null);
   const [createError, setCreateError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [verification, setVerification] = useState<VerificationState>({ status: 'idle' });
 
+  // Tab 2: Login with Explorer ID
+  const [loginId, setLoginId] = useState('');
+  const [loginError, setLoginError] = useState<string | null>(null);
+
+  // Helper to build safe candidate ID without illegal characters or slashes
+  const buildCandidateId = (name: string, grade: string) => {
+    const cleanName = name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+    const cleanGrade = grade.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+    return `${cleanName || 'explorer'}_${cleanGrade || 'grade'}`;
+  };
+
+  // Helper to construct fully hydrated UserProfile
+  const makeUserProfile = (id: string, name: string, grade: string, data?: any): UserProfile => ({
+    explorerId: id,
+    name: data?.name || name,
+    grade: data?.grade || grade,
+    role: data?.role || 'explorer',
+    motifsExplored: Array.from(new Set(data?.motifsExplored || [])),
+    quizzes: data?.quizzes || {},
+    sealsEarned: data?.sealsEarned || [],
+    certificatesGenerated: data?.certificatesGenerated || {},
+    rasayanaExperiments: data?.rasayanaExperiments || [],
+    parallelComparisons: data?.parallelComparisons || [],
+    feedbackSubmitted: !!data?.feedbackSubmitted,
+  });
+
+  // Immediate Guest Login: no credentials, zero Firebase recording
+  const handleGuestLogin = () => {
+    const guestUser: UserProfile = {
+      explorerId: 'guest_explorer',
+      name: 'Guest Explorer',
+      grade: 'Guest',
+      role: 'explorer',
+      isGuest: true,
+      motifsExplored: [],
+      quizzes: {},
+      sealsEarned: [],
+      certificatesGenerated: {},
+      rasayanaExperiments: [],
+      parallelComparisons: [],
+      feedbackSubmitted: false,
+    };
+    try {
+      localStorage.setItem('kalakatha_explorer_id', 'guest_explorer');
+      localStorage.setItem('kalakatha_is_guest', 'true');
+    } catch {
+      // ignore
+    }
+    onEnter(guestUser);
+  };
+
+  // Step 1: Check if Name + Grade exists in Firestore
   const handleCheckNameAndGrade = async (e: React.FormEvent) => {
     e.preventDefault();
     const name = fullName.trim();
@@ -65,7 +115,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack }) => {
     setIsLoading(true);
 
     try {
-      const candidateId = `${name.toLowerCase().replace(/\s+/g, '_')}_${grade.toLowerCase().replace(/\s+/g, '_')}`;
+      const candidateId = buildCandidateId(name, grade);
       const userDocRef = doc(db, 'users', candidateId);
       const docSnap = await getDoc(userDocRef);
 
@@ -86,13 +136,14 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack }) => {
         });
       }
     } catch (err: any) {
-      console.error('Error checking user profile in Firestore:', err);
+      console.error('[LoginView] Error checking user profile in Firestore:', err);
       setCreateError('Unable to connect to service. Please try again.');
     } finally {
       setIsLoading(false);
     }
   };
 
+  // Step 2a: Confirm existing user
   const handleConfirmExistingUser = async () => {
     if (verification.status !== 'exists') return;
     setIsLoading(true);
@@ -103,25 +154,22 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack }) => {
       const userDocRef = doc(db, 'users', candidateId);
       await updateDoc(userDocRef, {
         lastActive: serverTimestamp(),
+      }).catch((err) => {
+        console.warn('[LoginView] Silent warning on updateDoc lastActive:', err);
       });
-      const userProfile: UserProfile = {
-        explorerId: candidateId,
-        name: data?.name || name,
-        grade: data?.grade || grade,
-        motifsExplored: data?.motifsExplored || [],
-        quizzes: data?.quizzes || {},
-        feedbackSubmitted: !!data?.feedbackSubmitted,
-      };
+
+      const userProfile = makeUserProfile(candidateId, name, grade, data);
       localStorage.setItem('kalakatha_explorer_id', candidateId);
       onEnter(userProfile);
     } catch (err: any) {
-      console.error('Error confirming existing user session in Firestore:', err);
+      console.error('[LoginView] Error confirming existing user session in Firestore:', err);
       setCreateError('Unable to connect to service. Please try again.');
     } finally {
       setIsLoading(false);
     }
   };
 
+  // Step 2b: Create new user document in Firestore
   const handleCreateNewUser = async () => {
     if (verification.status !== 'not_found') return;
     setIsLoading(true);
@@ -132,25 +180,27 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack }) => {
       const userDocRef = doc(db, 'users', candidateId);
       await setDoc(userDocRef, {
         explorerId: candidateId,
-        name: name,
-        grade: grade,
+        name,
+        grade,
+        role: 'explorer',
         createdAt: serverTimestamp(),
         lastActive: serverTimestamp(),
         motifsExplored: [],
         quizzes: {},
-      });
-      const userProfile: UserProfile = {
-        explorerId: candidateId,
-        name,
-        grade,
-        motifsExplored: [],
-        quizzes: {},
+        sealsEarned: [],
+        certificatesGenerated: {},
+        rasayanaExperiments: [],
+        parallelComparisons: [],
         feedbackSubmitted: false,
-      };
+      }).catch((setErr) => {
+        console.warn('[LoginView] Silent warning on setDoc:', setErr);
+      });
+
+      const userProfile = makeUserProfile(candidateId, name, grade);
       localStorage.setItem('kalakatha_explorer_id', candidateId);
       onEnter(userProfile);
     } catch (err: any) {
-      console.error('Error creating new user in Firestore:', err);
+      console.error('[LoginView] Error creating new user in Firestore:', err);
       setCreateError('Unable to connect to service. Please try again.');
     } finally {
       setIsLoading(false);
@@ -169,12 +219,13 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack }) => {
     setCreateError(null);
   };
 
+  // Tab 2: Login directly with Explorer ID
   const handleLoginWithId = async (e: React.FormEvent) => {
     e.preventDefault();
     const normalizedId = loginId.trim().toLowerCase();
 
     if (!normalizedId) {
-      setLoginError('Please enter your Login ID.');
+      setLoginError('Please enter your Explorer ID.');
       return;
     }
 
@@ -188,22 +239,19 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack }) => {
       if (docSnap.exists()) {
         await updateDoc(userDocRef, {
           lastActive: serverTimestamp(),
+        }).catch((err) => {
+          console.warn('[LoginView] Silent warning on updateDoc lastActive:', err);
         });
+
         const data = docSnap.data();
-        const userProfile: UserProfile = {
-          explorerId: normalizedId,
-          name: data.name || normalizedId,
-          grade: data.grade || 'Explorer',
-          motifsExplored: data.motifsExplored || [],
-          quizzes: data.quizzes || {},
-        };
+        const userProfile = makeUserProfile(normalizedId, data?.name || normalizedId, data?.grade || 'Explorer', data);
         localStorage.setItem('kalakatha_explorer_id', normalizedId);
         onEnter(userProfile);
       } else {
-        setLoginError('Login ID not found. Please check spelling or create a new account.');
+        setLoginError('Explorer ID not found. Please check spelling or create an account.');
       }
     } catch (err: any) {
-      console.error('Error logging in with Firestore:', err);
+      console.error('[LoginView] Error logging in with Firestore:', err);
       setLoginError('Unable to connect to service. Please try again.');
     } finally {
       setIsLoading(false);
@@ -211,7 +259,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack }) => {
   };
 
   const tabClass = (active: boolean) =>
-    `flex-1 pb-3 text-xs uppercase tracking-widest font-semibold border-b-2 transition-colors cursor-pointer ${
+    `flex-1 pb-3 text-xs uppercase tracking-widest font-semibold border-b-2 transition-colors cursor-pointer text-center ${
       active
         ? 'border-[#B33925] text-[#181513]'
         : 'border-transparent text-[#181513]/50 hover:text-[#181513]/80'
@@ -226,7 +274,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack }) => {
           className="mb-5 inline-flex items-center gap-2 text-xs uppercase tracking-widest font-semibold text-[#181513]/60 hover:text-[#B33925] transition-colors cursor-pointer"
         >
           <ArrowLeft size={14} />
-          Back
+          <span>Back to Home</span>
         </button>
 
         <div className="rounded-2xl border border-[#E0D7C7] bg-[#FAF6EE] shadow-[0_8px_40px_rgba(24,21,19,0.08)] px-6 sm:px-9 py-9">
@@ -391,7 +439,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack }) => {
           ) : (
             <form onSubmit={handleLoginWithId} className="space-y-5" key="login">
               <div>
-                <label htmlFor="login-id" className={labelClass}>Login ID</label>
+                <label htmlFor="login-id" className={labelClass}>Explorer ID</label>
                 <input
                   id="login-id"
                   type="text"
@@ -400,7 +448,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack }) => {
                     setLoginId(e.target.value);
                     if (loginError) setLoginError(null);
                   }}
-                  placeholder="e.g., bhopa_grade_10"
+                  placeholder="e.g., bhopa_rathore_grade_10"
                   className={inputClass}
                 />
                 {loginError && (
@@ -419,6 +467,27 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack }) => {
               </button>
             </form>
           )}
+
+          {/* Guest Access Option */}
+          <div className="relative text-center my-6">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-[#E0D7C7]" />
+            </div>
+            <div className="relative flex justify-center">
+              <span className="bg-[#FAF6EE] px-3 text-[11px] uppercase tracking-wider font-semibold text-[#181513]/50">
+                — or explore as a guest —
+              </span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleGuestLogin}
+            className="group w-full px-6 py-3.5 rounded-lg text-xs uppercase tracking-widest font-bold border-2 border-[#181513]/25 hover:border-[#B33925] text-[#181513] hover:text-[#B33925] bg-[#FDFBF6] hover:bg-[#FAF6EE] transition-all cursor-pointer flex items-center justify-center gap-2 shadow-sm"
+          >
+            <span>Continue as Guest</span>
+            <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" />
+          </button>
         </div>
       </div>
     </div>
