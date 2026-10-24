@@ -53,7 +53,7 @@ export const Footer: React.FC<FooterProps> = ({ isDark, onNavigate }) => {
 
         {/* Archival Ethos */}
         <p className="text-xs max-w-xl text-current/70 leading-relaxed font-sans">
-A museum-grade decolonial sanctuary and living archival atlas dedicated to the safeguarding, sacred contexts, and sovereign lineage transmission of five unsevered indigenous art traditions.
+          An interactive living archival atlas exploring five unbroken indigenous Indian art lineages: Phad, Warli, Madhubani, Gond, and Srikalahasti Kalamkari. Centering ancestral community custody, empirical pigment science, ritual geometries, and living oral traditions.
         </p>
 
         {/* Lineage Tags */}

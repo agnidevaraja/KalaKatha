@@ -1,0 +1,57 @@
+KALAKATHA - WORKSPACE FOLDER GUIDE
+
+This guide explains what each folder in our workspace is for and what it contains, without listing individual files.
+
+
+1. .jules
+Purpose:
+  Security logs and architectural guidance.
+What is in here:
+  Contains learning notes on security audits, input sanitization rules, and guidelines for preventing client-side credential leaks.
+
+
+2. frontend
+Purpose:
+  The complete web application for Kalakatha.
+What is in here:
+  - src/views: The main pages of the website, including Home, the 5 Tradition pages, Rasayana Studio, Parallel Canvases, Hall of Living Lineage, Verified Archives, and Admin.
+  - src/components: Reusable interface pieces like the navbar, footer, India map, dropdowns, and popup modals.
+  - src/data: The core cultural data, tradition details, quiz questions, and curated exhibit information.
+  - src/services: Connections to Firebase Firestore, analytics, tribute handling, and AI services.
+  - src/context and src/types: Global app state, theme settings (light and dark mode), and data structure definitions.
+  - public: Site images, logos, and artwork photos shown in the app.
+  - scripts: Build and asset helper scripts.
+
+
+3. information platform
+Purpose:
+  Cultural and scientific research library.
+What is in here:
+  - Reference research on traditional paint chemistry, mineral stones, natural binders, and cloth preparation.
+  - Cross-tradition comparison notes on geometries, tools, and ritual practices.
+  - Specific research folders for each art form: Madhubani, Kalamkari, Warli, Gond, and Phad.
+  - Verified artisan cooperative records and GI craft certification details.
+
+
+4. scratch
+Purpose:
+  Temporary workspace for testing and preparation.
+What is in here:
+  Folder used for testing image crops, image downloads, and trying out scripts or files before adding anything to the main app.
+
+
+5. .vscode
+Purpose:
+  Editor configuration.
+What is in here:
+  Settings and preferences for the code editor.
+
+
+6. Root Files
+Purpose:
+  Project setup and governance.
+What is in here:
+  - AGENTS.md and PROJECT.md: Project rules, guidelines, and instructions.
+  - DESIGN.md: Design system, colors, and typography choices.
+  - firebase.json and firestore.rules: Firebase hosting settings and database security rules.
+

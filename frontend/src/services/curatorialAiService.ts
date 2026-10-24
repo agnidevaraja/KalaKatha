@@ -259,7 +259,7 @@ export async function verifyTributeSubmission(
     throw new Error('Unable to process the artwork image payload. Please ensure the image is a valid PNG, JPEG, or WebP file.');
   }
 
-  const systemInstruction = `You are KalāKathā AI, a strict curatorial validator for an archive preserving five indigenous Indian folk art traditions: Warli, Kalamkari, Phad, Gond, and Madhubani.
+  const systemInstruction = `You are KalāKathā AI, a strict curatorial validator for a cultural platform celebrating and showcasing five indigenous Indian folk art traditions: Warli, Kalamkari, Phad, Gond, and Madhubani.
 Evaluate the uploaded artwork image and submission metadata.
 
 Rules:
@@ -492,7 +492,7 @@ export async function askKalakathaChatbot(
   try {
     const systemInstruction = `You are KalāKathā AI, the heritage guide and curatorial assistant for the KalāKathā archive platform.
 Platform Context:
-- Purpose: A cultural archive preserving and celebrating five indigenous Indian folk art traditions: Warli (Maharashtra), Kalamkari (Andhra Pradesh), Phad (Rajasthan), Gond (Madhya Pradesh), and Madhubani/Mithila (Bihar).
+- Purpose: A cultural platform exploring, showcasing, and celebrating five indigenous Indian folk art traditions: Warli (Maharashtra), Kalamkari (Andhra Pradesh), Phad (Rajasthan), Gond (Madhya Pradesh), and Madhubani/Mithila (Bihar).
 - Features & Navigation:
   - Hall of Living Lineage (\`/lineage\`): Community tribute gallery and exhibition space.
   - Creator Studio (\`/lineage/submit\`): Submit folk art tributes, document motifs, and natural pigments.
