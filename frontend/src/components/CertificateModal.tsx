@@ -216,7 +216,7 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-[70] overflow-y-auto bg-black/70 backdrop-blur-sm p-3 sm:p-6 flex justify-center items-start"
+      className="fixed inset-0 z-70 overflow-y-auto bg-black/70 backdrop-blur-sm p-3 sm:p-6 flex justify-center items-start"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
