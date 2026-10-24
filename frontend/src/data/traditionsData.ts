@@ -170,15 +170,21 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
       },
       {
         id: 3,
-        question: 'What is the role of the woolen reservoir wound around the bamboo reed (Kalam)?',
+        question: 'Which sacred motif is highlighted in this cropped view of the Srikalahasti Kalamkari textile, and what does it embody?',
         options: [
-          'To provide a comfortable ergonomic grip for the painter',
-          'To absorb and store liquid dye, feeding the hollow reed slit via gentle capillary pressure when squeezed',
-          'To erase erroneous lines drawn on the cotton cloth',
-          'To dry the painted surface with heated wool friction'
+          'A court pheasant adapted from Mughal miniature painting conventions',
+          'Mayur (the celestial peacock guardian) perched in the Kalpavriksha branches, symbolizing divine vigilance, royal majesty, and immortality',
+          'A migratory waterbird representing the monsoon flooding of the sacred Swarnamukhi river',
+          'A mythical raptor depicted carrying offerings to Shaivite temple shrines'
         ],
         correctIndex: 1,
-        explanation: 'The felted sheep wool ball holds a reservoir of liquid dye; as the artisan presses their fingers, the dye is released by capillary action down to the split bamboo nib.'
+        explanation: 'In Srikalahasti temple hangings, paired Mayur (peacocks) with flowing tail feathers are hand-drawn in the canopy of the wish-fulfilling tree to embody spiritual vigilance and sacred immortality.',
+        motifCrop: {
+          imageSrc: '/images/kalamkari/decoder.jpg',
+          x: 61,
+          y: 20,
+          zoom: 2.8
+        }
       },
       {
         id: 4,
@@ -375,15 +381,21 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
       },
       {
         id: 3,
-        question: 'Why are traditional Warli murals drawn without preliminary sketches or pencil outlines?',
+        question: 'Which central motif is highlighted in this cropped detail of the Warli painting, and what role does it perform?',
         options: [
-          'Because charcoal was forbidden in the settlements',
-          'The painting is performed as an intuitive ritual ceremony (not commercial illustration) guided by ancestral memory and spontaneous chanting',
-          'Because rulers enforced rapid speed trials',
-          'To conserve bamboo paper sheets'
+          'A village headman presiding over an ancestral land settlement council',
+          'The Central Tarpa Musician whose wind instrument breathes the rhythm of life and guides the continuous spiral dance of the community',
+          'A hunter blowing an animal horn to signal the start of the forest deer expedition',
+          'A warrior sounding a battle horn to rally clan defense forces'
         ],
         correctIndex: 1,
-        explanation: 'Warli art is born from spontaneous ritual enactment where women paint directly on the wall using chewed bamboo twigs, translating mental song cadences into visual forms.'
+        explanation: 'The Tarpa player stands at the vortex of the spiral dance, blowing the sacred gourd-and-bamboo trumpet; dancers never turn their backs to him, honoring the vital breath of life and community harmony.',
+        motifCrop: {
+          imageSrc: '/images/warli/decoder.jpg',
+          x: 50.5,
+          y: 51.5,
+          zoom: 2.8
+        }
       },
       {
         id: 4,
@@ -580,15 +592,21 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
       },
       {
         id: 3,
-        question: 'Why do Mithila artists always render double contour lines before filling in motifs?',
+        question: 'Which auspicious motif is displayed in this cropped section of the Mithila Kohbar painting, and what does it symbolize?',
         options: [
-          'To correct initial drawing mistakes',
-          'To enclose the motif in a protective sacred boundary, followed by fine cross-hatching between the lines',
-          'To follow a British colonial drafting standard',
-          'To create a three-dimensional optical illusion'
+          'Garuda birds depicted with double outlines to shield the nuptial room from aerial demons',
+          'Matsya (paired swimming fish) rendered with double lines and fine Kachni hatching, symbolizing fertility, abundance, and the flow of life force (Prana)',
+          'River serpents painted to invoke seasonal rainfall across the northern plains of Bihar',
+          'Decorative river carp introduced during colonial-era aquatic documentation'
         ],
         correctIndex: 1,
-        explanation: 'The characteristic double line is a sacred boundary marker; the gap is often textured with minute cross-strokes to seal the figure with spiritual potency.'
+        explanation: 'In Mithila matrimonial art, Matsya (twin fish) swimming in the sacred waters signify fertility, marital harmony, and the uninterrupted flow of Prana (vital life energy).',
+        motifCrop: {
+          imageSrc: '/images/madhubani/decoder.jpg',
+          x: 39,
+          y: 51,
+          zoom: 2.8
+        }
       },
       {
         id: 4,
@@ -786,15 +804,21 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
       },
       {
         id: 3,
-        question: 'What is the traditional indigenous source of white pigment in Gond villages?',
+        question: 'Which sacred forest entity is depicted in this cropped view of the Gond painting, and what does it represent in tribal belief?',
         options: [
-          'Crushed sea shells from the Arabian Sea',
-          'Chui Mitti, a natural white kaolin clay found in local river ravines',
-          'Commercial whitewash powder',
-          'Bleached cotton ashes'
+          'A predatory beast painted as a cautionary warning for village travelers',
+          'Bara Dev manifested in feline form as the supreme forest guardian who maintains the ecological equilibrium of the Satpura woodland',
+          'A royal hunting emblem commissioned by regional Gondwana chieftains',
+          'A decorative village guardian figure devoid of animist spiritual meaning'
         ],
         correctIndex: 1,
-        explanation: 'Chui Mitti is a clean, natural kaolin clay dug from local embankments and mixed with water to produce a silky, opaque white.'
+        explanation: 'In Gond animist cosmology, Bara Dev is the supreme forest deity who manifests as the tiger—the apex guardian who preserves ecological equilibrium across the wilderness.',
+        motifCrop: {
+          imageSrc: '/images/gond/decoder.jpg',
+          x: 15,
+          y: 65,
+          zoom: 2.8
+        }
       },
       {
         id: 4,
@@ -992,15 +1016,21 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
       },
       {
         id: 3,
-        question: 'Why do Phad paintings employ a "Hierarchy of Scale"?',
+        question: 'Which revered narrative motif is shown in this cropped view of the Phad scroll, and what is its significance in the epic?',
         options: [
-          'Because the artists did not understand perspective drawing',
-          'Figure dimensions reflect spiritual and social importance: supreme folk deities like Pabuji are largest, while attendants and soldiers are smaller',
-          'To fit more figures onto the khadi cloth',
-          'Because British commissioners demanded larger central portraits'
+          'A royal warhorse seized from rival rulers during a cavalry battle',
+          'Kesar Kalmi, Pabuji’s mythic black mare whose unearthly neigh alerted him to defend the pastoralists’ sacred cattle herds',
+          'A desert pack-mare carrying supplies for the Rebari nomadic migration',
+          'A sacrificial horse consecrated during a Vedic royal coronation rite'
         ],
         correctIndex: 1,
-        explanation: 'In Phad visual cosmology, size signifies moral and spiritual authority; scale is theological rather than optical.'
+        explanation: 'Kesar Kalmi is Pabuji’s legendary jet-black mare gifted by the holy priestess Deval Charani; her neighing announced the raid on community cattle and summoned Pabuji to fulfill his sacred vow of protection.',
+        motifCrop: {
+          imageSrc: '/images/phad/decoder.jpg',
+          x: 58,
+          y: 56,
+          zoom: 2.8
+        }
       },
       {
         id: 4,

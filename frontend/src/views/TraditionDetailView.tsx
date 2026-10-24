@@ -1014,6 +1014,21 @@ const isAlreadyDiscovered = discoveredMotifs.includes(hotspot.id);
                             {q.question}
                           </h5>
 
+                          {/* Cropped Motif View (Review Mode) */}
+                          {q.motifCrop && (
+                            <div className="w-full max-w-md h-52 mx-auto my-3 overflow-hidden rounded-lg">
+                              <img
+                                src={q.motifCrop.imageSrc}
+                                alt="Cropped Motif View"
+                                className="w-full h-full object-cover"
+                                style={{
+                                  transform: `scale(${q.motifCrop.zoom || 2.8})`,
+                                  transformOrigin: `${q.motifCrop.x}% ${q.motifCrop.y}%`,
+                                }}
+                              />
+                            </div>
+                          )}
+
                           {/* Options Review */}
                           <div className="space-y-1.5 pt-1">
                             {q.options.map((opt, optIdx) => {
@@ -1096,6 +1111,21 @@ const isAlreadyDiscovered = discoveredMotifs.includes(hotspot.id);
                 <h4 className="font-serif text-xl sm:text-2xl font-normal leading-snug">
                   {currentQ.question}
                 </h4>
+
+                {/* Cropped Motif View (Visual Motif Identification) */}
+                {currentQ.motifCrop && (
+                  <div className="w-full max-w-md h-52 mx-auto my-3 overflow-hidden rounded-lg">
+                    <img
+                      src={currentQ.motifCrop.imageSrc}
+                      alt="Cropped Motif View"
+                      className="w-full h-full object-cover"
+                      style={{
+                        transform: `scale(${currentQ.motifCrop.zoom || 2.8})`,
+                        transformOrigin: `${currentQ.motifCrop.x}% ${currentQ.motifCrop.y}%`,
+                      }}
+                    />
+                  </div>
+                )}
 
                 {/* Options */}
                 <div className="space-y-3">

@@ -53,12 +53,20 @@ export interface MotifHotspot {
   cosmology: string;
 }
 
+export interface MotifCrop {
+  imageSrc: string;
+  x: number;
+  y: number;
+  zoom?: number;
+}
+
 export interface TraditionQuizQuestion {
   id: number;
   question: string;
   options: string[];
   correctIndex: number;
   explanation: string;
+  motifCrop?: MotifCrop;
 }
 
 export interface TraditionData {
