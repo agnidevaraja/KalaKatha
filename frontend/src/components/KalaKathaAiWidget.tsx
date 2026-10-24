@@ -306,7 +306,7 @@ export const KalaKathaAiWidget: React.FC<KalaKathaAiWidgetProps> = ({ isDark, on
         <aside
           role="dialog"
           aria-label="KalāKathā AI Curatorial Guide & Portal Navigator"
-          className={`fixed inset-x-3 bottom-20 sm:static sm:inset-auto sm:mb-3 w-auto sm:w-100 max-h-[78vh] sm:h-135 rounded-2xl border shadow-2xl flex flex-col overflow-hidden transition-all duration-200 ${
+          className={`fixed right-4 bottom-20 sm:static sm:inset-auto sm:mb-3 w-[calc(100vw-2rem)] sm:w-96 max-h-[78vh] sm:h-135 rounded-2xl border shadow-2xl flex flex-col overflow-hidden transition-all duration-200 ${
             isDark
               ? 'bg-[#181614] border-[#2C2621] text-[#EDE5D8]'
               : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513]'

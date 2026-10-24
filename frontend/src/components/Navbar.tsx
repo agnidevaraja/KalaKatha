@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Sun, Moon, ChevronDown, User } from 'lucide-react';
+import { Sun, Moon, ChevronDown, User, Menu, X } from 'lucide-react';
 import { TraditionKey } from '../types';
 
 interface NavbarProps {
@@ -27,6 +27,9 @@ export const Navbar: React.FC<NavbarProps> = ({
 }) => {
   const [isTraditionsOpen, setIsTraditionsOpen] = useState(false);
   const [isPrayogaOpen, setIsPrayogaOpen] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isMobileTraditionsOpen, setIsMobileTraditionsOpen] = useState(false);
+  const [isMobilePrayogaOpen, setIsMobilePrayogaOpen] = useState(false);
 
   const traditionLinks: { key: TraditionKey; name: string; zone: string; path: string }[] = [
     { key: 'kalamkari', name: 'Srikalahasti Kalamkari', zone: 'South', path: '/tradition/kalamkari' },
@@ -101,7 +104,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         {/* Right: Sequence: 1. HOME, 2. TRADITIONS ▾, 3. PRAYOGA ▾, 4. PARALLEL CANVASES, 5. VERIFIED ARCHIVES + Theme/Account */}
         <div className="flex items-center gap-3 sm:gap-6 lg:gap-8">
-          <nav className="flex items-center gap-4 sm:gap-6 lg:gap-8 shrink-0 relative z-50">
+          <nav className="hidden xl:flex items-center gap-4 sm:gap-6 lg:gap-8 shrink-0 relative z-50">
             {/* 1. HOME */}
             <button
               onClick={() => onNavigate('/')}
@@ -313,8 +316,206 @@ export const Navbar: React.FC<NavbarProps> = ({
               <User size={18} />
             </button>
           )}
+
+          {/* Mobile & Tablet Hamburger Menu Button (under 1280px) */}
+          <button
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            type="button"
+            className={`xl:hidden w-10 h-10 rounded-full flex items-center justify-center border transition-all duration-200 cursor-pointer shrink-0 ${
+              isDark
+                ? 'bg-[#181614] border-[#2C2621] text-[#EDE5D8] hover:bg-[#221F1C] hover:border-[#EBB146]/50'
+                : 'bg-[#F2ECE1] border-[#E0D7C7] text-[#181513] hover:bg-[#EAE2D4]'
+            }`}
+            aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={isMobileMenuOpen}
+            title={isMobileMenuOpen ? 'Close menu' : 'Open navigation menu'}
+          >
+            {isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+          </button>
         </div>
       </div>
+
+      {/* Mobile & Tablet Slide-Down Menu (screens < 1280px) */}
+      {isMobileMenuOpen && (
+        <div
+          className={`xl:hidden border-t px-4 sm:px-6 py-4 max-h-[calc(100vh-5rem)] overflow-y-auto animate-fade-in ${
+            isDark
+              ? 'bg-[#0D0C0B]/98 border-[#2C2621] text-[#EDE5D8]'
+              : 'bg-[#FAF6EE]/98 border-[#E2DACD] text-[#181513]'
+          }`}
+        >
+          <div className="flex flex-col space-y-2">
+            {/* 1. HOME */}
+            <button
+              onClick={() => {
+                onNavigate('/');
+                setIsMobileMenuOpen(false);
+              }}
+              className={`w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
+                currentPath === '/'
+                  ? isDark
+                    ? 'bg-[#EBB146]/15 text-[#EBB146]'
+                    : 'bg-[#B33925]/10 text-[#B33925]'
+                  : 'hover:bg-current/10'
+              }`}
+            >
+              Home
+            </button>
+
+            {/* 2. TRADITIONS */}
+            <div>
+              <button
+                onClick={() => setIsMobileTraditionsOpen(!isMobileTraditionsOpen)}
+                className={`w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold uppercase tracking-wider transition-colors flex items-center justify-between cursor-pointer ${
+                  currentPath.startsWith('/tradition')
+                    ? isDark
+                      ? 'bg-[#EBB146]/15 text-[#EBB146]'
+                      : 'bg-[#B33925]/10 text-[#B33925]'
+                    : 'hover:bg-current/10'
+                }`}
+              >
+                <span>Traditions</span>
+                <ChevronDown
+                  size={16}
+                  className={`transition-transform duration-200 ${
+                    isMobileTraditionsOpen ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+              {isMobileTraditionsOpen && (
+                <div className="pl-4 pr-1 py-1 space-y-1 mt-1 border-l-2 border-current/15 ml-3">
+                  {traditionLinks.map((t) => (
+                    <button
+                      key={`mob-${t.key}`}
+                      onClick={() => {
+                        onNavigate(t.path);
+                        setIsMobileMenuOpen(false);
+                      }}
+                      className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition-colors flex items-center justify-between cursor-pointer ${
+                        currentPath === t.path
+                          ? isDark
+                            ? 'bg-[#EBB146]/20 text-[#EBB146] font-semibold'
+                            : 'bg-[#B33925]/15 text-[#B33925] font-semibold'
+                          : 'hover:bg-current/10 opacity-80 hover:opacity-100'
+                      }`}
+                    >
+                      <span>{t.name}</span>
+                      <span className="text-[10px] uppercase opacity-60 font-mono">{t.zone}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* 3. PRAYOGA */}
+            <div>
+              <button
+                onClick={() => setIsMobilePrayogaOpen(!isMobilePrayogaOpen)}
+                className={`w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold uppercase tracking-wider transition-colors flex items-center justify-between cursor-pointer ${
+                  currentPath.startsWith('/lineage') || currentPath.startsWith('/prayoga')
+                    ? isDark
+                      ? 'bg-[#EBB146]/15 text-[#EBB146]'
+                      : 'bg-[#B33925]/10 text-[#B33925]'
+                    : 'hover:bg-current/10'
+                }`}
+              >
+                <span>Prayoga</span>
+                <ChevronDown
+                  size={16}
+                  className={`transition-transform duration-200 ${
+                    isMobilePrayogaOpen ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+              {isMobilePrayogaOpen && (
+                <div className="pl-4 pr-1 py-1 space-y-1 mt-1 border-l-2 border-current/15 ml-3">
+                  <button
+                    onClick={() => {
+                      onNavigate('/lineage');
+                      setIsMobileMenuOpen(false);
+                    }}
+                    className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                      currentPath === '/lineage' || currentPath.startsWith('/lineage')
+                        ? isDark
+                          ? 'bg-[#EBB146]/20 text-[#EBB146] font-semibold'
+                          : 'bg-[#B33925]/15 text-[#B33925] font-semibold'
+                        : 'hover:bg-current/10 opacity-80 hover:opacity-100'
+                    }`}
+                  >
+                    Hall of Living Lineage
+                  </button>
+                  <button
+                    onClick={() => {
+                      onNavigate('/prayoga/rasayana');
+                      setIsMobileMenuOpen(false);
+                    }}
+                    className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                      currentPath === '/prayoga/rasayana'
+                        ? isDark
+                          ? 'bg-[#EBB146]/20 text-[#EBB146] font-semibold'
+                          : 'bg-[#B33925]/15 text-[#B33925] font-semibold'
+                        : 'hover:bg-current/10 opacity-80 hover:opacity-100'
+                    }`}
+                  >
+                    Rasāyana Studio
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* 4. PARALLEL CANVASES */}
+            <button
+              onClick={() => {
+                onNavigate('/parallel-canvases');
+                setIsMobileMenuOpen(false);
+              }}
+              className={`w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
+                currentPath === '/parallel-canvases'
+                  ? isDark
+                    ? 'bg-[#EBB146]/15 text-[#EBB146]'
+                    : 'bg-[#B33925]/10 text-[#B33925]'
+                  : 'hover:bg-current/10'
+              }`}
+            >
+              Parallel Canvases
+            </button>
+
+            {/* 5. VERIFIED ARCHIVES */}
+            <button
+              onClick={() => {
+                onNavigate('/archives');
+                setIsMobileMenuOpen(false);
+              }}
+              className={`w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
+                currentPath === '/archives'
+                  ? isDark
+                    ? 'bg-[#EBB146]/15 text-[#EBB146]'
+                    : 'bg-[#B33925]/10 text-[#B33925]'
+                  : 'hover:bg-current/10'
+              }`}
+            >
+              Verified Archives
+            </button>
+
+            {/* 6. ABOUT */}
+            <button
+              onClick={() => {
+                onOpenAbout?.();
+                setIsMobileMenuOpen(false);
+              }}
+              className={`w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
+                isAboutOpen
+                  ? isDark
+                    ? 'bg-[#EBB146]/15 text-[#EBB146]'
+                    : 'bg-[#B33925]/10 text-[#B33925]'
+                  : 'hover:bg-current/10'
+              }`}
+            >
+              About
+            </button>
+          </div>
+        </div>
+      )}
     </header>
   );
 };

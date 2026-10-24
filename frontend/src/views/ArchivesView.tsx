@@ -250,7 +250,7 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({ onNavigate, isDark }
             >
               <button
                 onClick={() => setPreviewImage(null)}
-                className={`absolute top-4 right-4 p-2 rounded-full border transition-colors cursor-pointer ${
+                className={`absolute top-3 right-3 z-50 p-3 rounded-full border transition-colors cursor-pointer ${
                   isDark
                     ? 'bg-[#221F1C] border-[#2C2621] text-[#EDE5D8] hover:bg-[#2C2621]'
                     : 'bg-[#F2ECE1] border-[#E0D7C7] text-[#181513] hover:bg-[#E8E0D2]'

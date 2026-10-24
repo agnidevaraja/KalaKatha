@@ -471,6 +471,15 @@ export const IndiaMap: React.FC<IndiaMapProps> = ({ onSelectTradition, isDark })
                 }}
                 onMouseEnter={() => setHoveredZone(key)}
               >
+                {/* Touch-Friendly Tap Area (min-w-[44px] min-h-[44px], radius 22px) */}
+                <circle
+                  cx="0"
+                  cy="0"
+                  r="22"
+                  fill="transparent"
+                  className="cursor-pointer"
+                />
+
                 {/* Pulsing Beacon Radar Ring */}
                 <circle
                   cx="0"

@@ -754,7 +754,7 @@ export const ParallelCanvasesView: React.FC<ParallelCanvasesViewProps> = ({
         {/* ============================================================ */}
         {/* 4. SPLIT-COLUMN COMPARISON STAGE                              */}
         {/* ============================================================ */}
-        <section className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 items-start">
+        <section className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-start">
           {/* Card A: Selected Tradition A */}
           <div
             className={`p-6 sm:p-7 rounded-2xl border shadow-sm flex flex-col justify-between transition-all ${

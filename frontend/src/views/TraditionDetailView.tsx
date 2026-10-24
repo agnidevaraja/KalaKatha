@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { TraditionData, GalleryItem, MotifHotspot } from '../types';
 import {
   ArrowLeft,
+  Check,
   CheckCircle2,
   XCircle,
   RotateCcw,
@@ -70,6 +71,16 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
   const [selectedHotspot, setSelectedHotspot] = useState<MotifHotspot>(() => {
     const initial = tradition.hotspots[0];
     return initial;
+  });
+
+  // Discovered Motifs state (persisted in localStorage)
+  const [discoveredMotifs, setDiscoveredMotifs] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem('kalakatha_discovered_motifs');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
   });
 
   // Selected Gallery Artwork for Modal Inspection
@@ -345,7 +356,7 @@ const isAlreadyDiscovered = discoveredMotifs.includes(hotspot.id);
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {/* Card 1: Sacred Purpose */}
             <div
               className={`p-6 sm:p-7 rounded-2xl border shadow-sm flex flex-col justify-between ${
@@ -1310,7 +1321,7 @@ const isAlreadyDiscovered = discoveredMotifs.includes(hotspot.id);
             <button
               onClick={() => setSelectedArtwork(null)}
               type="button"
-              className={`absolute top-4 right-4 z-20 w-9 h-9 rounded-full flex items-center justify-center border shadow-lg transition-transform hover:scale-110 cursor-pointer ${
+              className={`absolute top-3 right-3 z-50 p-3 rounded-full flex items-center justify-center border shadow-lg transition-transform hover:scale-110 cursor-pointer ${
                 isDark
                   ? 'bg-[#181614]/90 text-[#EDE5D8] border-[#2C2621] hover:bg-[#2C2621]'
                   : 'bg-white/95 text-[#181513] border-[#E0D7C7] hover:bg-[#EAE2D4]'

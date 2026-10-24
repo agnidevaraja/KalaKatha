@@ -2,7 +2,7 @@ import React from 'react';
 import { IndiaMap } from '../components/IndiaMap';
 import { TRADITIONS } from '../data/traditionsData';
 import { TraditionKey } from '../types';
-import { ArrowRight, Sparkles, Feather, FlaskConical, Layers } from 'lucide-react';
+import { ArrowRight, Sparkles, Feather, FlaskConical, Layers, Compass } from 'lucide-react';
 import { useSettings } from '../context/SettingsContext';
 
 interface HomeViewProps {
