@@ -227,7 +227,7 @@ export const IndiaMap: React.FC<IndiaMapProps> = ({ onSelectTradition, isDark })
   const zonesList: TraditionKey[] = ['phad', 'warli', 'gond', 'madhubani', 'kalamkari'];
 
   return (
-    <div className="relative w-full flex flex-col items-center select-none">
+    <div className="relative w-full max-w-full overflow-x-hidden flex flex-col items-center select-none">
       {/* SVG Vector Canvas */}
       <div className="relative w-full aspect-[612/696] max-h-[660px]">
         <svg
@@ -622,7 +622,7 @@ export const IndiaMap: React.FC<IndiaMapProps> = ({ onSelectTradition, isDark })
               onClick={() => onSelectTradition(key)}
               onMouseEnter={() => setHoveredZone(key)}
               onMouseLeave={() => setHoveredZone(null)}
-              className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-sans font-medium transition-all duration-200 border flex items-center justify-center gap-1 sm:gap-1.5 shrink-0 whitespace-nowrap cursor-pointer ${
+              className={`px-2 py-1 sm:px-3 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-sans font-medium transition-all duration-200 border flex items-center justify-center gap-1 sm:gap-1.5 shrink-0 whitespace-normal sm:whitespace-nowrap break-words cursor-pointer ${
                 isHovered
                   ? isDark
                     ? 'bg-[#EBB146]/20 border-[#EBB146] text-[#EDE5D8] scale-105'

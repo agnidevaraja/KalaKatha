@@ -815,8 +815,8 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
         explanation: 'In Gond animist cosmology, Bara Dev is the supreme forest deity who manifests as the tiger—the apex guardian who preserves ecological equilibrium across the wilderness.',
         motifCrop: {
           imageSrc: '/images/gond/decoder.jpg',
-          x: 15,
-          y: 65,
+          x: 23,
+          y: 64,
           zoom: 2.8
         }
       },

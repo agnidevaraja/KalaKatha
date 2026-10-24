@@ -16,7 +16,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, isDark }) => {
   const traditionsList: TraditionKey[] = ['phad', 'warli', 'madhubani', 'gond', 'kalamkari'];
 
   return (
-    <div className="w-full">
+    <div className="w-full max-w-full overflow-x-hidden">
       {/* ============================================================== */}
       {/* CARTOGRAPHY SECTION — INTERACTIVE INDIA MAP & DIRECT DOSSIERS   */}
       {/* ============================================================== */}
@@ -224,7 +224,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, isDark }) => {
               <button
                 type="button"
                 onClick={() => onNavigate('/lineage')}
-                className="bg-[#B33925] hover:bg-[#8F2C1B] text-[#FAF6EE] dark:bg-[#EBB146] dark:hover:bg-[#D9A136] dark:text-[#181513] px-5 py-2.5 rounded-lg font-medium text-sm transition-colors whitespace-nowrap cursor-pointer shrink-0"
+                className="bg-[#B33925] hover:bg-[#8F2C1B] text-[#FAF6EE] dark:bg-[#EBB146] dark:hover:bg-[#D9A136] dark:text-[#181513] px-5 py-2.5 rounded-lg font-medium text-sm transition-colors whitespace-normal sm:whitespace-nowrap break-words cursor-pointer shrink-0"
               >
                 EXPLORE LINEAGE &rarr;
               </button>
@@ -251,7 +251,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, isDark }) => {
               <button
                 type="button"
                 onClick={() => onNavigate('/prayoga/rasayana')}
-                className="bg-[#B33925] hover:bg-[#8F2C1B] text-[#FAF6EE] dark:bg-[#EBB146] dark:hover:bg-[#D9A136] dark:text-[#181513] px-5 py-2.5 rounded-lg font-medium text-sm transition-colors whitespace-nowrap cursor-pointer shrink-0"
+                className="bg-[#B33925] hover:bg-[#8F2C1B] text-[#FAF6EE] dark:bg-[#EBB146] dark:hover:bg-[#D9A136] dark:text-[#181513] px-5 py-2.5 rounded-lg font-medium text-sm transition-colors whitespace-normal sm:whitespace-nowrap break-words cursor-pointer shrink-0"
               >
                 ENTER STUDIO &rarr;
               </button>
@@ -278,7 +278,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, isDark }) => {
               <button
                 type="button"
                 onClick={() => onNavigate('/parallel-canvases')}
-                className="bg-[#B33925] hover:bg-[#8F2C1B] text-[#FAF6EE] dark:bg-[#EBB146] dark:hover:bg-[#D9A136] dark:text-[#181513] px-5 py-2.5 rounded-lg font-medium text-sm transition-colors whitespace-nowrap cursor-pointer shrink-0 inline-block text-center"
+                className="bg-[#B33925] hover:bg-[#8F2C1B] text-[#FAF6EE] dark:bg-[#EBB146] dark:hover:bg-[#D9A136] dark:text-[#181513] px-5 py-2.5 rounded-lg font-medium text-sm transition-colors whitespace-normal sm:whitespace-nowrap break-words cursor-pointer shrink-0 inline-block text-center"
               >
                 COMPARE CANVASES &rarr;
               </button>

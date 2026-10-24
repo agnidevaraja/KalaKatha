@@ -671,8 +671,8 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
   );
 
   return (
-    <div className="w-full pt-6 sm:pt-8 pb-12 md:pb-16">
-      <div className="max-w-275 mx-auto px-4 sm:px-6 lg:px-12 space-y-8">
+    <div className="w-full max-w-full overflow-x-hidden pt-6 sm:pt-8 pb-12 md:pb-16">
+      <div className="max-w-275 mx-auto px-4 sm:px-6 md:px-8 lg:px-12 space-y-8">
         {/* Back navigation */}
         <button
           onClick={onCancel}

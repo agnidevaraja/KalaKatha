@@ -1,15 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useUser } from '../context/UserContext';
 import {
-  FlaskConical,
-  Droplets,
   RotateCcw,
-  AlertTriangle,
   Sparkles,
   ChevronDown,
   ChevronUp,
-  Layers,
-  CheckCircle2,
 } from 'lucide-react';
 
 interface RasayanaLabModuleProps {
@@ -23,7 +18,6 @@ interface RawMaterial {
   swatchColor: string;
   hexCode: string;
   traditions: string[];
-  activeChemical: string;
   description: string;
 }
 
@@ -32,16 +26,17 @@ interface NaturalBinder {
   title: string;
   mechanism: string;
   traditions: string[];
-  biopolymerClass: string;
-  stabilizationAction: string;
+  description: string;
 }
 
 interface SurfaceSubstrate {
   id: string;
   label: string;
   porosity: string;
-  physicsDescription: string;
+  description: string;
 }
+
+type BinderAmount = 'low' | 'balanced' | 'high';
 
 const CONTEXT_OPTIONS = [
   { id: 'sandbox', label: 'Pan-Indian Multi-Tradition Sandbox' },
@@ -55,134 +50,129 @@ const CONTEXT_OPTIONS = [
 const RAW_MATERIALS: RawMaterial[] = [
   {
     id: 'raw-geru',
-    title: 'Geru (Red Ochre / Terracotta)',
-    classification: 'Natural Ferric Oxide Earth • Hematite α-Fe₂O₃',
+    title: 'Geru (Red Ochre Earth)',
+    classification: 'Natural Earth Pigment',
     swatchColor: '#9E3B24',
     hexCode: '#9E3B24',
-    traditions: ['sandbox', 'tradition-1', 'tradition-4'],
-    activeChemical: 'Anhydrous Iron(III) Oxide (Hematite ~70% Fe₂O₃)',
-    description: 'Crushed and levigated sedimentary rock mined from Sahyadri and Narmada river basins; natural clay silicates deliver deep opacity.',
+    traditions: ['sandbox', 'tradition-1', 'tradition-4', 'tradition-5'],
+    description: 'Mined from hillside clay deposits and ground into a warm terracotta powder that gives deep, sunfast red tones.',
   },
   {
     id: 'raw-hartal',
-    title: 'Hartal (Orpiment Yellow Stone)',
-    classification: 'Heavy Sulfide Mineral • Arsenic Trisulfide As₂S₃',
+    title: 'Hartal (Golden Orpiment Stone)',
+    classification: 'Natural Mineral Crystal',
     swatchColor: '#E5B82C',
     hexCode: '#E5B82C',
     traditions: ['sandbox', 'tradition-5'],
-    activeChemical: 'Monoclinic Arsenic Trisulfide (Direct-bandgap semiconductor ~2.6 eV)',
-    description: 'Luminous volcanic mineral ground in granite mortars; highly toxic in raw state but imparts brilliant, unalterable gold-yellow.',
+    description: 'A volcanic stone crushed in granite mortars to produce a luminous, pest-resistant yellow that never fades with age.',
   },
   {
     id: 'raw-kasim',
-    title: 'Kasim Kaaram (Fermented Iron Rust)',
-    classification: 'Organometallic Ferrous Solution • Iron Acetate',
+    title: 'Kasim Kaaram (Fermented Iron Ink)',
+    classification: 'Fermented Iron Solution',
     swatchColor: '#1F1C1A',
     hexCode: '#1F1C1A',
     traditions: ['sandbox', 'tradition-2'],
-    activeChemical: 'Ferrous Acetate (Fe(CH₃COO)₂) + Tannin Complex',
-    description: 'Rusted wrought iron scrap fermented for 21 days with jaggery and palm water; reacts with cloth tannins to produce indelible black.',
+    description: 'Rusted iron fermented with jaggery and palm water to produce a dark liquor that reacts with cloth tannins to form permanent black.',
   },
   {
     id: 'raw-peeth',
-    title: 'Tandulache Peeth (Wet-Milled Rice Paste)',
-    classification: 'Indigenous Botanical Starch • Amylose / Amylopectin',
+    title: 'Tandulache Peeth (Rice Paste)',
+    classification: 'Ground Rice Starch',
     swatchColor: '#F5F2EB',
     hexCode: '#F5F2EB',
     traditions: ['sandbox', 'tradition-1'],
-    activeChemical: 'High-Amylose Rice Starch (Oryza sativa var. indica)',
-    description: 'Soaked polished rice milled with water on grinding stones; dries to a crystalline white film with high refractive index.',
+    description: 'Local unpolished rice soaked overnight and stone-ground with water into a smooth paste that dries into a luminous, sacred white.',
   },
   {
     id: 'raw-hinglu',
     title: 'Hinglu (Natural Cinnabar Ore)',
-    classification: 'Heavy Metal Sulfide Ore • Mercuric Sulfide α-HgS',
+    classification: 'Natural Mineral Ore',
     swatchColor: '#C4281C',
     hexCode: '#C4281C',
     traditions: ['sandbox', 'tradition-5'],
-    activeChemical: 'Mercuric Sulfide (α-HgS, Refractive Index n = 2.905)',
-    description: 'Natural scarlet cinnabar stone washed repeatedly in water to isolate dense direct-bandgap microcrystals with supreme lightfastness.',
+    description: 'Dense scarlet ore crushed in stone mortars and washed in water to yield a brilliant, eternal vermilion red.',
+  },
+  {
+    id: 'raw-neel',
+    title: 'Neel (Wild Indigo Leaves)',
+    classification: 'Botanical Leaf Dye',
+    swatchColor: '#26425A',
+    hexCode: '#26425A',
+    traditions: ['sandbox', 'tradition-2', 'tradition-3'],
+    description: 'Fermented leaves of the wild indigo plant yield a deep, cooling blue that sets permanently into natural fibers.',
   },
   {
     id: 'raw-haldi',
     title: 'Pili Haldi (Turmeric Rhizome)',
-    classification: 'Botanical Polyphenol • Diketone Curcuminoids',
+    classification: 'Botanical Root Dye',
     swatchColor: '#DDA022',
     hexCode: '#DDA022',
     traditions: ['sandbox', 'tradition-3'],
-    activeChemical: 'Curcumin ((1E,6E)-1,7-bis(4-hydroxy-3-methoxyphenyl)hepta-1,6-diene-3,5-dione)',
-    description: 'Boiled fresh turmeric roots yielding bright golden-yellow dye that exhibits reversible keto-enol tautomerism in alkaline conditions.',
+    description: 'Fresh turmeric roots boiled and ground into an aromatic paste that yields bright warm yellows and shifts to crimson when mixed with lime.',
   },
   {
     id: 'raw-manjistha',
     title: 'Manjistha (Indian Madder Root)',
-    classification: 'Botanical Anthraquinone • 1,2-Dihydroxyanthraquinone',
+    classification: 'Botanical Root Dye',
     swatchColor: '#8C2424',
     hexCode: '#8C2424',
-    traditions: ['sandbox', 'tradition-2'],
-    activeChemical: 'Alizarin (C₁₄H₈O₄) & Purpurin (C₁₄H₈O₅)',
-    description: 'Woody roots of Rubia cordifolia decocted in copper cauldrons to form insoluble, lightfast crimson-red coordination lakes with alum.',
+    traditions: ['sandbox', 'tradition-2', 'tradition-3'],
+    description: 'Woody climbing roots boiled in copper vessels to release a rich crimson that locks into cloth when mordanted with alum.',
   },
   {
     id: 'raw-chui',
-    title: 'Chui Mitti (Forest Stream White Clay)',
-    classification: 'Layered Aluminosilicate Clay • Kaolinite Al₂Si₂O₅(OH)₄',
+    title: 'Chui Mitti (White Forest Clay)',
+    classification: 'Riverbed White Clay',
     swatchColor: '#EBE7DE',
     hexCode: '#EBE7DE',
     traditions: ['sandbox', 'tradition-4'],
-    activeChemical: '1:1 Dioctahedral Kaolinite',
-    description: 'Harvested from dry riverbeds in Dindori and strained through cloth; high light-scattering platelet crystals provide opacity on mud walls.',
+    description: 'Soft white clay gathered from dry forest riverbeds, washed and strained through muslin cloth to provide clean, opaque grounds.',
   },
 ];
 
 const NATURAL_BINDERS: NaturalBinder[] = [
   {
     id: 'binder-babool',
-    title: 'Babool Gum / Dink (Acacia nilotica)',
-    mechanism: 'Arabinogalactan Hydrocolloid • Steric Plasticizer (~925 kDa)',
+    title: 'Babool Gum / Dink (Acacia)',
+    mechanism: 'Soluble Tree Gum',
     traditions: ['sandbox', 'tradition-1', 'tradition-3', 'tradition-5'],
-    biopolymerClass: '1,3-linked β-D-galactopyranosyl core substituted with L-arabinofuranosyl side chains',
-    stabilizationAction: 'Intercalates between linear starch and mineral particles, preventing retrogradation crystallization and flaking across monsoon humidity cycles.',
+    description: 'Gentle resin from the babool tree that holds pigment particles together, keeping dried paint flexible so it does not flake off.',
   },
   {
     id: 'binder-tamarind',
-    title: 'Tamarind Seed Xyloglucan (Tamarindus indica)',
-    mechanism: 'Seed Endosperm Polysaccharide • Crosslinking Mucilage (1,735 kDa)',
+    title: 'Tamarind Seed Paste',
+    mechanism: 'Seed Kernel Paste',
     traditions: ['sandbox', 'tradition-4'],
-    biopolymerClass: 'Cellulose-like β-(1→4)-D-glucan backbone heavily branched with α-D-xylose',
-    stabilizationAction: 'Exhibits 87% swelling index and 350 °C thermal stability; bridges heavy clay and ochre platelets into a flexible, non-chalking tempera film.',
+    description: 'Roasted and boiled tamarind seeds ground into a strong paste that binds heavy clay and mineral earth firmly to plaster and paper.',
   },
   {
     id: 'binder-milk',
-    title: 'Raw Buffalo Milk & Casein (Bubalus bubalis)',
-    mechanism: 'Lipid Emulsion (7-8% Fat) + Phosphoprotein Micelles',
+    title: 'Raw Buffalo Milk & Casein',
+    mechanism: 'Natural Milk Emulsion',
     traditions: ['sandbox', 'tradition-2'],
-    biopolymerClass: 'Triacylglycerols encapsulated in milk-fat globule membranes + amphoteric casein proteins',
-    stabilizationAction: 'Hydrophobic butterfat coats cotton microfibrils, raising surface tension to stop lateral capillary bleeding, while casein provides auxiliary dye-anchoring sites.',
+    description: 'Natural butterfats coat the cotton cloth to stop watery dyes from bleeding sideways, while milk proteins anchor colors to the fibers.',
   },
   {
     id: 'binder-neem',
-    title: 'Neem Bark Exudate Gum (Azadirachta indica)',
-    mechanism: 'Galactan Hetero-Polysaccharide with D-Glucosamine',
+    title: 'Neem Bark Gum',
+    mechanism: 'Protective Tree Resin',
     traditions: ['sandbox', 'tradition-3'],
-    biopolymerClass: 'Water-soluble galactan hetero-polysaccharide with glycoprotein fractions (70% water-holding)',
-    stabilizationAction: 'Glycoproteins adsorb onto hydrophobic carbon soot nanoparticles, providing an electrosteric colloidal barrier that prevents ink flocculation.',
+    description: 'Natural gum tapped from neem bark that keeps fine ink particles floating evenly so pen lines flow smoothly without clumping.',
   },
   {
     id: 'binder-kalp',
-    title: 'Kalp Starch Gel (Wheat/Barley Flour Paste)',
-    mechanism: 'Hydrated Starch Hydrocolloid Gel (~25% Amylose / 75% Amylopectin)',
+    title: 'Kalp Starch (Flour Paste)',
+    mechanism: 'Cooked Flour Paste',
     traditions: ['sandbox', 'tradition-5'],
-    biopolymerClass: 'Thermally ruptured starch granules gelatinized at 65–85 °C',
-    stabilizationAction: 'Forms a dense, flexible sizing layer forced deep into cotton interstices during cowrie-shell friction burnishing, preventing paint cracking when rolled.',
+    description: 'Slow-cooked wheat flour paste worked into cotton cloth to create a smooth, flexible foundation that cushions paint when scrolls are rolled.',
   },
   {
     id: 'binder-alum',
-    title: 'Potash Alum / Phitkari (KAl(SO₄)₂·12H₂O)',
-    mechanism: 'Trivalent Metallic Mordant • Hexaaquaaluminium(III) Cation',
+    title: 'Potash Alum / Phitkari',
+    mechanism: 'Natural Mineral Fixative',
     traditions: ['sandbox', 'tradition-2'],
-    biopolymerClass: 'Hydrated double sulfate salt crystalline mordant',
-    stabilizationAction: 'Forms octahedral coordination complexes with alizarin and purpurin dye hydroxyls, creating permanent insoluble lake pigments covalently bonded to cellulose.',
+    description: 'Natural salt that anchors vegetable dyes deep into cloth fibers, turning plant colors into permanent, wash-resistant shades.',
   },
 ];
 
@@ -190,20 +180,20 @@ const SURFACE_SUBSTRATES: SurfaceSubstrate[] = [
   {
     id: 'sub-mud',
     label: 'Wattle & Daub Mud Plaster',
-    porosity: 'High (Macro-porous capillary matrix)',
-    physicsDescription: 'Absorbs aqueous vehicles within seconds via capillary draw. Hydrocolloids must penetrate the porous cow-dung and geru lepan without shearing.',
+    porosity: 'High Absorption',
+    description: 'An earthen wall of clay and straw that drinks paint in quickly, needing a gentle natural gum so the dry color stays bonded.',
   },
   {
     id: 'sub-cloth',
     label: 'Handwoven Cotton Gada (Cloth)',
-    porosity: 'Medium (Inter-yarn micro-capillaries)',
-    physicsDescription: 'Unsized cotton induces severe lateral dye bleeding. Requires pre-treatment with buffalo milk fat and myrobalan tannins to plug inter-yarn capillary pores.',
+    porosity: 'Medium Absorption',
+    description: 'Pure unbleached cotton that readily pulls in liquids, needing milk fat or wheat starch sizing so delicate lines stay sharp.',
   },
   {
     id: 'sub-paper',
     label: 'Gobar-Primed Vasli (Paper)',
-    porosity: 'Low-Medium (Sized cellulosic sheet)',
-    physicsDescription: 'Handmade cotton rag paper treated with strained cow-dung wash; provides an antiseptic, semi-absorbent surface that anchors fine nib ink strokes.',
+    porosity: 'Low Absorption',
+    description: 'Layered handmade rag paper smoothed with a fine clay and dung wash, giving a matte surface ideal for fine pen and brush work.',
   },
 ];
 
@@ -212,7 +202,7 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
   const [selectedRawId, setSelectedRawId] = useState<string | null>(null);
   const [selectedBinderId, setSelectedBinderId] = useState<string | null>(null);
   const [selectedSurfaceId, setSelectedSurfaceId] = useState<string>('sub-mud');
-  const [simulateMistake, setSimulateMistake] = useState<boolean>(false);
+  const [binderAmount, setBinderAmount] = useState<BinderAmount>('balanced');
   const [isBreakdownExpanded, setIsBreakdownExpanded] = useState<boolean>(true);
   const { recordRasayanaExperiment } = useUser();
 
@@ -226,10 +216,10 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
         'tradition-5': 'phad',
       };
       const traditionSlug = traditionMap[selectedContext] || 'general';
-      const experimentKey = `${selectedRawId}_${selectedBinderId}${simulateMistake ? '_mistake' : ''}`;
+      const experimentKey = `${selectedRawId}_${selectedBinderId}_${selectedSurfaceId}_${binderAmount}`;
       recordRasayanaExperiment(experimentKey, traditionSlug);
     }
-  }, [selectedRawId, selectedBinderId, simulateMistake, selectedContext, recordRasayanaExperiment]);
+  }, [selectedRawId, selectedBinderId, selectedSurfaceId, binderAmount, selectedContext, recordRasayanaExperiment]);
 
   const filteredRawMaterials = RAW_MATERIALS.filter((item) =>
     item.traditions.includes(selectedContext)
@@ -248,7 +238,7 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
   const handleReset = () => {
     setSelectedRawId(null);
     setSelectedBinderId(null);
-    setSimulateMistake(false);
+    setBinderAmount('balanced');
   };
 
   const getBlendedFormulation = () => {
@@ -268,14 +258,21 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
     }
 
     const combinations: Record<string, { name: string; hex: string }> = {
-      'raw-geru_binder-babool': { name: 'Geru-Dink Terracotta Tempera', hex: '#A33D26' },
-      'raw-geru_binder-tamarind': { name: 'Gond Red Ochre Xyloglucan Paste', hex: '#94351F' },
-      'raw-hartal_binder-kalp': { name: 'Phad Sacred Orpiment Gold Tempera', hex: '#E5B82C' },
-      'raw-kasim_binder-milk': { name: 'Kalamkari Ferric-Tannate Black Ink', hex: '#1C1917' },
-      'raw-peeth_binder-babool': { name: 'Warli Sacred Rice Paste (Lagnachauk White)', hex: '#FAF6EE' },
-      'raw-hinglu_binder-babool': { name: 'Phad Cinnabar Vermilion Glaze', hex: '#C4281C' },
-      'raw-haldi_binder-neem': { name: 'Madhubani Curcumin-Neem Yellow Ink', hex: '#D99B1D' },
-      'raw-manjistha_binder-alum': { name: 'Srikalahasti Alizarin-Alum Crimson Lake', hex: '#872020' },
+      'raw-geru_binder-babool': { name: 'Geru Red Ochre Tempera', hex: '#A33D26' },
+      'raw-geru_binder-tamarind': { name: 'Gond Red Ochre Paste', hex: '#94351F' },
+      'raw-hartal_binder-kalp': { name: 'Phad Orpiment Gold Tempera', hex: '#E5B82C' },
+      'raw-hartal_binder-babool': { name: 'Phad Orpiment Gum Paint', hex: '#E5B82C' },
+      'raw-kasim_binder-milk': { name: 'Kalamkari Ferric-Tannate Black', hex: '#1C1917' },
+      'raw-peeth_binder-babool': { name: 'Warli Sacred Rice Paste', hex: '#FAF6EE' },
+      'raw-hinglu_binder-kalp': { name: 'Phad Cinnabar Vermilion Glaze', hex: '#C4281C' },
+      'raw-hinglu_binder-babool': { name: 'Phad Cinnabar Gum Paint', hex: '#C4281C' },
+      'raw-neel_binder-milk': { name: 'Kalamkari Wild Indigo Wash', hex: '#233B54' },
+      'raw-neel_binder-alum': { name: 'Srikalahasti Indigo Lake', hex: '#233B54' },
+      'raw-neel_binder-neem': { name: 'Mithila Indigo Ink', hex: '#233B54' },
+      'raw-haldi_binder-neem': { name: 'Mithila Curcumin Yellow Ink', hex: '#D99B1D' },
+      'raw-haldi_binder-babool': { name: 'Mithila Turmeric Tempera', hex: '#D99B1D' },
+      'raw-manjistha_binder-alum': { name: 'Srikalahasti Madder Red Lake', hex: '#872020' },
+      'raw-manjistha_binder-milk': { name: 'Kalamkari Madder Wash', hex: '#872020' },
       'raw-chui_binder-tamarind': { name: 'Pardhan Kaolinite White Mural Tempera', hex: '#F0EBE1' },
     };
 
@@ -297,22 +294,98 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
 
   const formulation = getBlendedFormulation();
 
-  const getMistakeAnalysis = () => {
+  // Tradition match detection
+  const getTraditionMatch = () => {
     if (!selectedRaw || !selectedBinder) return null;
-    if (selectedRaw.id === 'raw-peeth') {
-      return 'Omitting Babool gum induces rapid starch retrogradation. Unbound amylose chains recrystallize upon drying, causing white Warli wedding figures to crack, crumble, and flake off porous mud plaster within 48 hours.';
+
+    // 1. Warli: Rice Paste / Geru + Babool Gum + Mud Plaster
+    if (
+      selectedSurface.id === 'sub-mud' &&
+      (selectedRaw.id === 'raw-peeth' || selectedRaw.id === 'raw-geru') &&
+      selectedBinder.id === 'binder-babool'
+    ) {
+      return {
+        title: 'Traditional match — Warli wall painting',
+        description:
+          'Warli women paint ritual marriage chowks and spiral dances onto red ochre mud walls using chewed bamboo sticks.',
+      };
     }
-    if (selectedRaw.id === 'raw-kasim') {
-      return 'Applying fermented iron solution without buffalo milk pre-treatment causes aggressive lateral capillary bleed across cotton yarns and excess acetic acid damage, burning holes into the cloth fibers.';
+
+    // 2. Kalamkari: Fermented Iron / Madder / Indigo + Buffalo Milk / Alum + Cotton Cloth
+    if (
+      selectedSurface.id === 'sub-cloth' &&
+      (selectedRaw.id === 'raw-kasim' || selectedRaw.id === 'raw-manjistha' || selectedRaw.id === 'raw-neel') &&
+      (selectedBinder.id === 'binder-milk' || selectedBinder.id === 'binder-alum')
+    ) {
+      return {
+        title: 'Traditional match — Srikalahasti Kalamkari',
+        description:
+          'Artisans draw temple narratives onto buffalo-milk treated cotton cloth using hand-carved bamboo kalam pens.',
+      };
     }
-    if (selectedRaw.id === 'raw-hinglu') {
-      return 'Grinding cinnabar without protective arabinogalactan colloid leads to photochemical oxidation. Direct exposure to desert sunlight turns brilliant vermilion into dull gray-black metacinnabar.';
+
+    // 3. Madhubani / Mithila: Turmeric / Madder / Indigo / Geru + Neem Gum / Babool Gum + Paper / Mud Wall
+    if (
+      (selectedSurface.id === 'sub-paper' || selectedSurface.id === 'sub-mud') &&
+      (selectedRaw.id === 'raw-haldi' || selectedRaw.id === 'raw-manjistha' || selectedRaw.id === 'raw-neel' || selectedRaw.id === 'raw-geru') &&
+      (selectedBinder.id === 'binder-neem' || selectedBinder.id === 'binder-babool')
+    ) {
+      return {
+        title: 'Traditional match — Mithila Madhubani painting',
+        description:
+          'Mithila women paint sacred matrimonial Kohbar and cosmic symbols on treated paper or mud walls using fine bamboo twigs.',
+      };
     }
-    return 'Omitting the traditional biopolymer binder prevents mechanical anchoring. Without adhesive polymer chains bridging the pigment particles to surface micro-crevices, the color rubs away as dry powder upon touch.';
+
+    // 4. Gond: White Clay / Geru / Turmeric + Tamarind Seed Paste + Mud Wall / Paper
+    if (
+      (selectedSurface.id === 'sub-mud' || selectedSurface.id === 'sub-paper') &&
+      (selectedRaw.id === 'raw-chui' || selectedRaw.id === 'raw-geru' || selectedRaw.id === 'raw-haldi') &&
+      selectedBinder.id === 'binder-tamarind'
+    ) {
+      return {
+        title: 'Traditional match — Pardhan Gond forest art',
+        description:
+          'Pardhan Gond artists paint sacred nature deities and forest life across mud walls and paper using fine repetitive line-hatching.',
+      };
+    }
+
+    // 5. Phad: Cinnabar / Orpiment / Geru + Kalp Starch / Babool Gum + Cotton Cloth
+    if (
+      selectedSurface.id === 'sub-cloth' &&
+      (selectedRaw.id === 'raw-hinglu' || selectedRaw.id === 'raw-hartal' || selectedRaw.id === 'raw-geru') &&
+      (selectedBinder.id === 'binder-kalp' || selectedBinder.id === 'binder-babool')
+    ) {
+      return {
+        title: 'Traditional match — Mewar Phad scroll painting',
+        description:
+          'Chitera painters size long handwoven cotton scrolls with boiled flour paste and burnish them with cowrie shells before applying stone colors.',
+      };
+    }
+
+    // Cross-tradition mix fallback
+    const surfaceNotes: Record<string, string> = {
+      'raw-peeth': 'Rice paste is traditionally painted on earthen mud walls in Warli tribal homes.',
+      'raw-kasim': 'Fermented iron ink is traditionally painted on milk-treated cotton cloth in Kalamkari.',
+      'raw-neel': 'Wild indigo dye is traditionally mordanted with alum onto handwoven cotton in Kalamkari.',
+      'raw-hinglu': 'Natural cinnabar is traditionally applied to sized handwoven cotton scrolls in Phad art.',
+      'raw-hartal': 'Golden orpiment stone is traditionally painted onto starched cotton scrolls in Phad art.',
+      'raw-haldi': 'Turmeric yellow is traditionally applied with neem gum on paper or mud walls in Mithila art.',
+      'raw-manjistha': 'Indian madder root is traditionally mordanted with alum onto handwoven cotton in Kalamkari.',
+      'raw-chui': 'White river clay is traditionally bound with tamarind seed paste on mud walls in Gond art.',
+      'raw-geru': 'Red ochre earth is traditionally painted onto mud walls in Warli and Gond villages.',
+    };
+
+    return {
+      title: 'Cross-tradition mix',
+      description: surfaceNotes[selectedRaw.id] || 'This formulation blends materials from different traditional painting practices.',
+    };
   };
 
+  const traditionMatch = getTraditionMatch();
+
   return (
-    <div className="space-y-8">
+    <div className="w-full max-w-full overflow-x-hidden space-y-8">
       {/* ============================================================ */}
       {/* 1. STUDIO HEADER & CONTEXT FILTER                            */}
       {/* ============================================================ */}
@@ -326,17 +399,17 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
             <span
-              className={`text-xs uppercase tracking-widest font-bold block ${
+              className={`text-xs uppercase tracking-widest font-semibold block ${
                 isDark ? 'text-[#E05A47]' : 'text-[#B33925]'
               }`}
             >
-              MATERIAL SCIENCE &amp; SACRED ALCHEMY
+              MATERIAL SCIENCE &amp; SACRED CRAFT
             </span>
             <h2 className="font-serif text-3xl sm:text-4xl font-normal tracking-tight">
               Rasāyana Studio
             </h2>
             <p className="text-sm text-current/80 leading-relaxed">
-              Select one raw earth, mineral, or botanical chromophore alongside an indigenous natural binder to synthesize traditional paint. Test adhesion across authentic earthen, textile, and paper substrates, or toggle simulated preparation errors to inspect chemical failure modes.
+              Select an earth, mineral, or plant color alongside a traditional natural binder. Test how the paint behaves across earthen walls, woven cloth, and paper, and adjust the binder amount to see how the paint holds.
             </p>
           </div>
 
@@ -358,7 +431,7 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
                   setSelectedContext(e.target.value);
                   setSelectedRawId(null);
                   setSelectedBinderId(null);
-                  setSimulateMistake(false);
+                  setBinderAmount('balanced');
                 }}
                 className={`w-full appearance-none px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-medium pr-10 cursor-pointer transition-colors focus:outline-none focus:ring-2 ${
                   isDark
@@ -394,10 +467,8 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
           }`}
         >
           <div className="border-b pb-3 border-current/10">
-            <span
-              className={`text-[11px] uppercase tracking-wider font-semibold opacity-60 block mb-1`}
-            >
-              CHROMOPHORE SOURCE
+            <span className="text-[11px] uppercase tracking-wider font-semibold opacity-60 block mb-1">
+              RAW COLOR SOURCE
             </span>
             <h3 className="font-serif text-2xl font-normal">
               Raw Source Materials
@@ -412,7 +483,7 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
                   key={raw.id}
                   type="button"
                   onClick={() => setSelectedRawId(raw.id)}
-                  className={`w-full text-left p-3.5 rounded-xl border transition-all flex items-center gap-4 cursor-pointer ${
+                  className={`w-full text-left p-3.5 rounded-xl border transition-all flex items-start gap-3.5 cursor-pointer ${
                     isSelected
                       ? isDark
                         ? 'ring-2 ring-[#EBB146] bg-[#EBB146]/10 border-[#EBB146]'
@@ -422,28 +493,23 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
                       : 'bg-[#FDFBF7] border-[#E0D7C7] hover:border-[#B33925]/40 hover:bg-white'
                   }`}
                 >
-                  {/* Thumbnail Swatch Badge */}
-                  <div className="w-12 h-12 rounded-xl bg-stone-200/80 dark:bg-stone-800/80 border border-stone-300 dark:border-stone-700 shrink-0 flex items-center justify-center p-2 shadow-inner">
-                    <span
-                      className="w-7 h-7 rounded-full border border-black/25 shadow-sm"
-                      style={{ backgroundColor: raw.swatchColor }}
-                    />
-                  </div>
+                  {/* Swatch color chip */}
+                  <span
+                    className="w-5 h-5 rounded-full border border-black/20 shrink-0 mt-0.5 shadow-sm"
+                    style={{ backgroundColor: raw.swatchColor }}
+                  />
 
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
-                      <h4 className="font-serif text-lg font-normal text-current leading-snug truncate">
+                      <h4 className="font-serif text-base sm:text-lg font-normal text-current leading-snug">
                         {raw.title}
                       </h4>
-                      {isSelected && (
-                        <CheckCircle2
-                          size={18}
-                          className={`shrink-0 ${isDark ? 'text-[#EBB146]' : 'text-[#B33925]'}`}
-                        />
-                      )}
+                      <span className="text-[11px] font-sans opacity-60 shrink-0">
+                        {raw.classification}
+                      </span>
                     </div>
-                    <p className="text-xs text-current/75 mt-0.5 line-clamp-1 leading-relaxed">
-                      {raw.classification}
+                    <p className="text-xs text-current/75 mt-1 leading-relaxed">
+                      {raw.description}
                     </p>
                   </div>
                 </button>
@@ -461,10 +527,8 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
           }`}
         >
           <div className="border-b pb-3 border-current/10">
-            <span
-              className={`text-[11px] uppercase tracking-wider font-semibold opacity-60 block mb-1`}
-            >
-              FIXATIVE VEHICLE
+            <span className="text-[11px] uppercase tracking-wider font-semibold opacity-60 block mb-1">
+              NATURAL BINDER OR FIXATIVE
             </span>
             <h3 className="font-serif text-2xl font-normal">
               Natural Binders &amp; Mordants
@@ -479,7 +543,7 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
                   key={binder.id}
                   type="button"
                   onClick={() => setSelectedBinderId(binder.id)}
-                  className={`w-full text-left p-3.5 rounded-xl border transition-all flex items-center gap-4 cursor-pointer ${
+                  className={`w-full text-left p-3.5 rounded-xl border transition-all flex items-start gap-3.5 cursor-pointer ${
                     isSelected
                       ? isDark
                         ? 'ring-2 ring-[#EBB146] bg-[#EBB146]/10 border-[#EBB146]'
@@ -489,31 +553,17 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
                       : 'bg-[#FDFBF7] border-[#E0D7C7] hover:border-[#B33925]/40 hover:bg-white'
                   }`}
                 >
-                  {/* Thumbnail Binder Badge */}
-                  <div
-                    className={`w-12 h-12 rounded-xl border shrink-0 flex items-center justify-center shadow-inner ${
-                      isDark
-                        ? 'bg-[#0D0C0B] border-[#2C2621] text-[#EBB146]'
-                        : 'bg-[#F4EFE5] border-[#E0D7C7] text-[#B33925]'
-                    }`}
-                  >
-                    <Droplets size={20} className="opacity-85" />
-                  </div>
-
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
-                      <h4 className="font-serif text-lg font-normal text-current leading-snug truncate">
+                      <h4 className="font-serif text-base sm:text-lg font-normal text-current leading-snug">
                         {binder.title}
                       </h4>
-                      {isSelected && (
-                        <CheckCircle2
-                          size={18}
-                          className={`shrink-0 ${isDark ? 'text-[#EBB146]' : 'text-[#B33925]'}`}
-                        />
-                      )}
+                      <span className="text-[11px] font-sans opacity-60 shrink-0">
+                        {binder.mechanism}
+                      </span>
                     </div>
-                    <p className="text-xs text-current/75 mt-0.5 line-clamp-1 leading-relaxed">
-                      {binder.mechanism}
+                    <p className="text-xs text-current/75 mt-1 leading-relaxed">
+                      {binder.description}
                     </p>
                   </div>
                 </button>
@@ -536,14 +586,14 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
         <div className="flex flex-wrap items-center justify-between gap-4 border-b pb-4 border-current/10">
           <div>
             <span
-              className={`text-xs uppercase tracking-widest font-bold block ${
+              className={`text-xs uppercase tracking-widest font-semibold block ${
                 isDark ? 'text-[#E05A47]' : 'text-[#B33925]'
               }`}
             >
-              GRINDING &amp; ADHESION VIEWPORT
+              PAINT FORMULATION &amp; TESTING
             </span>
             <h2 className="font-serif text-2xl sm:text-3xl font-normal mt-0.5">
-              Dynamic Swatch Viewport &amp; Surface Testing Canvas
+              Paint Swatch &amp; Surface Readout
             </h2>
           </div>
 
@@ -558,7 +608,7 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
               }`}
             >
               <RotateCcw size={13} />
-              <span>Reset Mortar</span>
+              <span>Reset Selection</span>
             </button>
           )}
         </div>
@@ -566,66 +616,104 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
         {!isReady ? (
           /* Empty State */
           <div
-            className={`w-full py-14 px-6 rounded-xl border-2 border-dashed flex flex-col items-center justify-center text-center space-y-3 ${
+            className={`w-full py-12 px-6 rounded-xl border-2 border-dashed flex flex-col items-center justify-center text-center space-y-2.5 ${
               isDark
                 ? 'border-[#2C2621] bg-[#0D0C0B]/60'
                 : 'border-[#E0D7C7] bg-[#F4EFE5]/50'
             }`}
           >
-            <div
-              className={`w-12 h-12 rounded-full flex items-center justify-center ${
-                isDark
-                  ? 'bg-[#EBB146]/15 text-[#EBB146]'
-                  : 'bg-[#B33925]/10 text-[#B33925]'
-              }`}
-            >
-              <FlaskConical size={24} className="animate-pulse" />
-            </div>
-            <p className="font-serif text-base sm:text-lg italic text-current/80 max-w-lg leading-relaxed">
-              Select one raw source material and one natural binder above to initiate the grinding simulation.
+            <p className="font-serif text-base sm:text-lg text-current/80 max-w-lg leading-relaxed">
+              Select one raw source material and one natural binder above to formulate the paint.
             </p>
           </div>
         ) : (
           /* Active State */
           <div className="space-y-6">
-            {/* Simulated Color Swatch Block */}
-            <div className="space-y-3">
+            {/* Color Swatch Block */}
+            <div className="space-y-2">
               <div
-                className={`w-full h-32 rounded-xl border relative overflow-hidden flex items-end justify-between p-4 transition-all duration-500 shadow-md ${
+                className={`w-full h-32 rounded-xl border relative overflow-hidden transition-all duration-300 shadow-sm ${
                   isDark ? 'border-[#2C2621]' : 'border-[#E0D7C7]'
-                } ${simulateMistake ? 'opacity-40 grayscale-[50%]' : 'opacity-100'}`}
+                }`}
                 style={{
                   backgroundColor: formulation.color,
-                  backgroundImage: simulateMistake
-                    ? 'repeating-linear-gradient(45deg, rgba(0,0,0,0.25) 0px, rgba(0,0,0,0.25) 3px, transparent 3px, transparent 12px)'
-                    : undefined,
+                  opacity: binderAmount === 'low' ? 0.55 : 1,
                 }}
               >
-                <div className="px-3.5 py-1.5 rounded-lg bg-black/80 text-white backdrop-blur-md text-xs font-semibold tracking-wide shadow">
-                  {formulation.name}
-                </div>
-
-                <div className="px-3 py-1.5 rounded-lg bg-black/80 text-amber-300 font-mono text-xs backdrop-blur-md shadow">
-                  {formulation.hex}
-                </div>
+                {/* High Binder: Subtle cracked texture overlay */}
+                {binderAmount === 'high' && (
+                  <svg
+                    className="absolute inset-0 w-full h-full pointer-events-none opacity-45 mix-blend-multiply dark:mix-blend-screen"
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 400 128"
+                    preserveAspectRatio="none"
+                  >
+                    <path
+                      d="M30,0 L45,35 L38,60 L55,95 L50,128 M45,35 L75,45 M38,60 L20,75 L15,128 M140,0 L135,40 L150,70 L142,100 L148,128 M135,40 L115,55 L90,60 M150,70 L175,85 L190,128 M260,0 L250,30 L265,65 L255,90 L262,128 M250,30 L230,40 M265,65 L290,75 L300,128 M350,0 L360,45 L345,80 L355,128 M360,45 L385,55"
+                      fill="none"
+                      stroke={isDark ? '#FFFFFF' : '#000000'}
+                      strokeWidth="1.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                )}
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-current/75">
-                <span>
-                  Active Formulation: <strong className="font-semibold text-current">{selectedRaw?.title}</strong> +{' '}
-                  <strong className="font-semibold text-current">{selectedBinder?.title}</strong>
+              {/* Formulation Name & Hex - Clean Plain Text */}
+              <div className="flex flex-wrap items-baseline justify-between gap-2 pt-1">
+                <span className="font-serif text-lg font-normal text-current">
+                  {formulation.name}
                 </span>
-                <span>
-                  Active Substrate:{' '}
-                  <strong className="font-semibold text-current">{selectedSurface.label}</strong>
+                <span className="font-mono text-xs opacity-60">
+                  {formulation.hex}
                 </span>
               </div>
             </div>
 
+            {/* Simple, Calm Binder Amount Control */}
+            <div className="space-y-2">
+              <span className="text-xs font-semibold uppercase tracking-wider opacity-70 block">
+                Binder Amount:
+              </span>
+              <div className="inline-flex items-center gap-1 p-1 rounded-xl border border-current/15 bg-current/5">
+                {(['low', 'balanced', 'high'] as const).map((amt) => {
+                  const isSelected = binderAmount === amt;
+                  const labels = { low: 'Low', balanced: 'Balanced', high: 'High' };
+                  return (
+                    <button
+                      key={amt}
+                      type="button"
+                      onClick={() => setBinderAmount(amt)}
+                      className={`px-4 py-1.5 rounded-lg text-xs transition-all cursor-pointer ${
+                        isSelected
+                          ? isDark
+                            ? 'bg-[#EBB146] text-[#0D0C0B] font-semibold shadow-sm'
+                            : 'bg-[#B33925] text-white font-semibold shadow-sm'
+                          : 'opacity-70 hover:opacity-100'
+                      }`}
+                    >
+                      {labels[amt]}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Binder state description text */}
+              <p className="text-xs sm:text-sm text-current/80 leading-relaxed pt-0.5">
+                {binderAmount === 'low' &&
+                  'Without enough natural gum or milk fat, the dry pigment stays powdery and rubs off on touch.'}
+                {binderAmount === 'balanced' &&
+                  'The natural binder holds the pigment onto the surface while staying flexible.'}
+                {binderAmount === 'high' &&
+                  'Too much gum pulls tight as it dries, causing the paint to crack when a cloth scroll is rolled up.'}
+              </p>
+            </div>
+
             {/* Surface Substrate Toggle */}
             <div className="space-y-2.5">
-              <span className="text-xs font-bold uppercase tracking-wider opacity-75 block">
-                Surface Substrate Toggle (Test Adhesion):
+              <span className="text-xs font-semibold uppercase tracking-wider opacity-70 block">
+                Surface Substrate:
               </span>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 {SURFACE_SUBSTRATES.map((surface) => {
@@ -635,85 +723,37 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
                       key={surface.id}
                       type="button"
                       onClick={() => setSelectedSurfaceId(surface.id)}
-                      className={`px-4 py-3 rounded-xl border text-xs font-semibold text-left transition-all cursor-pointer flex items-center justify-between gap-2 ${
+                      className={`px-4 py-3 rounded-xl border text-xs text-left transition-all cursor-pointer ${
                         isActive
                           ? isDark
-                            ? 'bg-[#EBB146] text-[#0D0C0B] border-[#EBB146] shadow-sm font-bold'
-                            : 'bg-[#B33925] text-white border-[#B33925] shadow-sm font-bold'
+                            ? 'bg-[#EBB146] text-[#0D0C0B] border-[#EBB146] shadow-sm font-semibold'
+                            : 'bg-[#B33925] text-white border-[#B33925] shadow-sm font-semibold'
                           : isDark
                           ? 'bg-[#141210] border-[#2C2621] text-[#EDE5D8] hover:border-[#EBB146]/40'
                           : 'bg-[#FDFBF7] border-[#E0D7C7] text-[#181513] hover:border-[#B33925]/40'
                       }`}
                     >
-                      <span className="leading-snug">{surface.label}</span>
-                      {isActive && <Layers size={14} className="shrink-0" />}
+                      <span className="block leading-snug">{surface.label}</span>
+                      <span className="text-[10px] opacity-65 block mt-0.5">
+                        {surface.porosity}
+                      </span>
                     </button>
                   );
                 })}
               </div>
             </div>
 
-            {/* "Simulate Common Mistake" Toggle Switch */}
-            <div
-              className={`p-4 sm:p-5 rounded-xl border transition-colors ${
-                simulateMistake
-                  ? 'bg-rose-50 dark:bg-rose-950/30 border-rose-300 dark:border-rose-800/70'
-                  : isDark
-                  ? 'bg-[#141210] border-[#2C2621]'
-                  : 'bg-[#FDFBF7] border-[#E0D7C7]'
-              }`}
-            >
-              <div className="flex items-center justify-between gap-4">
-                <div className="space-y-0.5">
-                  <span className="text-xs font-bold uppercase tracking-wider text-rose-800 dark:text-rose-400 block">
-                    Simulate Common Mistake
-                  </span>
-                  <label
-                    htmlFor="mistake-toggle"
-                    className="font-serif text-base font-normal text-current cursor-pointer"
-                  >
-                    Omit Traditional Binder / Skip Mordant Preparation
-                  </label>
+            {/* Quiet Tradition Match Note at the Bottom */}
+            {traditionMatch && (
+              <div className="pt-4 border-t border-current/10 space-y-1">
+                <div className="font-serif text-base sm:text-lg font-normal text-current">
+                  {traditionMatch.title}
                 </div>
-
-                <button
-                  id="mistake-toggle"
-                  type="button"
-                  role="switch"
-                  aria-checked={simulateMistake}
-                  onClick={() => setSimulateMistake(!simulateMistake)}
-                  className={`relative inline-flex h-7 w-13 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 ${
-                    simulateMistake
-                      ? 'bg-rose-600'
-                      : isDark
-                      ? 'bg-[#2C2621]'
-                      : 'bg-stone-300'
-                  }`}
-                >
-                  <span
-                    className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
-                      simulateMistake ? 'translate-x-6' : 'translate-x-0'
-                    }`}
-                  />
-                </button>
+                <p className="text-xs sm:text-sm text-current/80 leading-relaxed">
+                  {traditionMatch.description}
+                </p>
               </div>
-
-              {/* Failure Alert Card when toggled ON */}
-              {simulateMistake && (
-                <div className="mt-4 pt-4 border-t border-rose-200 dark:border-rose-800/60 flex items-start gap-3 text-rose-950 dark:text-rose-200">
-                  <AlertTriangle
-                    size={18}
-                    className="text-rose-600 dark:text-rose-400 shrink-0 mt-0.5"
-                  />
-                  <div className="space-y-1 text-xs sm:text-sm leading-relaxed">
-                    <strong className="block font-semibold uppercase tracking-wider text-xs text-rose-700 dark:text-rose-300">
-                      Material Failure Detected (Faded / Cracked / Running Wash)
-                    </strong>
-                    <p>{getMistakeAnalysis()}</p>
-                  </div>
-                </div>
-              )}
-            </div>
+            )}
           </div>
         )}
       </div>
@@ -746,10 +786,10 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
             </div>
             <div>
               <span className="text-[11px] uppercase tracking-wider font-semibold opacity-60 block mb-0.5">
-                EPISTEMOLOGICAL &amp; CHEMICAL ANALYSIS
+                CRAFT SCIENCE &amp; ARCHIVAL KNOWLEDGE
               </span>
               <h3 className="font-serif text-2xl font-normal">
-                Reaction &amp; Material Science Breakdown
+                How the Paint Works
               </h3>
             </div>
           </div>
@@ -772,12 +812,12 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
             >
               <div>
                 <h4 className="font-serif text-xl font-normal mb-2 text-current">
-                  Chemical &amp; Physical Reaction
+                  Natural Paint Interaction
                 </h4>
                 <p className="text-xs sm:text-sm text-current/80 leading-relaxed mb-4">
                   {selectedRaw && selectedBinder
-                    ? `${selectedRaw.activeChemical} interacts with ${selectedBinder.biopolymerClass}. ${selectedBinder.stabilizationAction}`
-                    : 'Select an authentic chromophore and binder to inspect molecular chelation, hydrocolloid plasticization, and crystalline light reflectance mechanisms.'}
+                    ? `${selectedRaw.title} is blended with ${selectedBinder.title}. ${selectedBinder.description}`
+                    : 'Select a raw color source and a natural binder above to see how they work together.'}
                 </p>
               </div>
               <div
@@ -788,9 +828,11 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
                 }`}
               >
                 <strong className="block font-sans uppercase text-[10px] tracking-wider mb-0.5 opacity-70">
-                  Molecular Interaction:
+                  Binder Action:
                 </strong>
-                <span>{selectedRaw ? selectedRaw.activeChemical : 'Awaiting chromophore selection'}</span>
+                <span>
+                  {selectedBinder ? selectedBinder.mechanism : 'Awaiting selection'}
+                </span>
               </div>
             </div>
 
@@ -804,10 +846,10 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
             >
               <div>
                 <h4 className="font-serif text-xl font-normal mb-2 text-current">
-                  Substrate Bonding Mechanics
+                  Surface Adhesion
                 </h4>
                 <p className="text-xs sm:text-sm text-current/80 leading-relaxed mb-4">
-                  {selectedSurface.physicsDescription}
+                  {selectedSurface.description}
                 </p>
               </div>
               <div
@@ -818,7 +860,7 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
                 }`}
               >
                 <strong className="block font-sans uppercase text-[10px] tracking-wider mb-0.5 opacity-70">
-                  Substrate Porosity:
+                  Surface Character:
                 </strong>
                 <span>{selectedSurface.porosity}</span>
               </div>
@@ -834,10 +876,10 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
             >
               <div>
                 <h4 className="font-serif text-xl font-normal mb-2 text-current">
-                  Ecological &amp; Lineage Stewardship
+                  Traditional Wisdom &amp; Ecology
                 </h4>
                 <p className="text-xs sm:text-sm text-current/80 leading-relaxed mb-4">
-                  Hereditary guilds harvest these non-toxic forest gums, mineral stones, and plant extracts seasonally without synthetic petro-chemicals. When sacred scrolls or murals retire, their organic components return safely to the soil or sacred waters without toxic microplastics.
+                  Hereditary painters gather these gums, roots, and earth clays seasonally from surrounding forests. Free of artificial chemicals, the finished artworks age gracefully and can return to the earth without harming the soil.
                 </p>
               </div>
               <div
@@ -848,9 +890,9 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
                 }`}
               >
                 <strong className="block font-sans uppercase text-[10px] tracking-wider mb-0.5 opacity-70">
-                  Environmental Footprint:
+                  Ecological Practice:
                 </strong>
-                <span>100% Bio-Circular &amp; Biodegradable</span>
+                <span>100% Natural, Forest-Harvested &amp; Biodegradable</span>
               </div>
             </div>
           </div>

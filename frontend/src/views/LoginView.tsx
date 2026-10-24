@@ -266,7 +266,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack }) => {
     }`;
 
   return (
-    <div className="min-h-screen w-full flex items-center justify-center px-4 py-10 bg-[#FAF6EE] text-[#181513] parchment-grain font-sans selection:bg-[#B33925] selection:text-[#FAF6EE]">
+    <div className="min-h-screen w-full max-w-full overflow-x-hidden flex items-center justify-center px-4 py-10 bg-[#FAF6EE] text-[#181513] parchment-grain font-sans selection:bg-[#B33925] selection:text-[#FAF6EE]">
       <div className="w-full max-w-md animate-fade-in">
         <button
           type="button"

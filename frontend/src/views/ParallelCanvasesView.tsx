@@ -565,7 +565,7 @@ export const ParallelCanvasesView: React.FC<ParallelCanvasesViewProps> = ({
   const pairwiseTakeaway = getPairwiseTakeaway(selectedSchoolA, selectedSchoolB);
 
   return (
-    <div className="w-full pt-6 sm:pt-8 pb-16 md:pb-20">
+    <div className="w-full max-w-full overflow-x-hidden pt-6 sm:pt-8 pb-16 md:pb-20">
       <div className="max-w-340 mx-auto px-4 sm:px-6 md:px-8 lg:px-12 space-y-10 sm:space-y-12">
         {/* ============================================================ */}
         {/* 1. VIEW HEADER & BREADCRUMB NAVIGATION                       */}
@@ -712,7 +712,7 @@ export const ParallelCanvasesView: React.FC<ParallelCanvasesViewProps> = ({
         {/* ============================================================ */}
         {/* 3. THEMATIC LENS NAVIGATION BAR (5 COMPARATIVE LENSES)        */}
         {/* ============================================================ */}
-        <section className="space-y-3">
+        <section className="w-full max-w-full overflow-hidden space-y-3">
           <div className="border-b border-current/10 pb-2">
             <span
               className={`text-xs uppercase tracking-widest font-bold block ${

@@ -12,8 +12,8 @@ export const RasayanaStudioView: React.FC<RasayanaStudioViewProps> = ({
   onNavigateHome,
 }) => {
   return (
-    <div className="w-full pt-6 sm:pt-8 pb-16 md:pb-20">
-      <div className="max-w-340 mx-auto px-4 sm:px-6 lg:px-12 space-y-6">
+    <div className="w-full max-w-full overflow-x-hidden pt-6 sm:pt-8 pb-16 md:pb-20">
+      <div className="max-w-340 mx-auto px-4 sm:px-6 md:px-8 lg:px-12 space-y-6">
         {/* Top Breadcrumb Navigation */}
         <div>
           <button

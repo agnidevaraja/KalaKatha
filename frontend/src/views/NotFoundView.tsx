@@ -14,7 +14,7 @@ export const NotFoundView: React.FC<NotFoundViewProps> = ({ isDark, onNavigate }
   const labelColor = isDark ? 'text-[#E05A47]' : 'text-[#B33925]';
 
   return (
-    <div className="w-full min-h-[70vh] flex items-center justify-center py-16 px-4 sm:px-6 lg:px-8">
+    <div className="w-full max-w-full overflow-x-hidden min-h-[70vh] flex items-center justify-center py-16 px-4 sm:px-6 lg:px-8">
       <div
         className={`w-full max-w-lg mx-auto text-center p-8 sm:p-12 rounded-3xl border shadow-sm space-y-6 transition-colors ${
           isDark

@@ -386,7 +386,7 @@ let active = true;
         />
       ) : (
         <div
-      className={`min-h-screen transition-colors duration-300 font-sans flex flex-col justify-between selection:bg-[#B33925] selection:text-[#FAF6EE] ${isDark
+      className={`w-full max-w-full overflow-x-hidden min-h-screen transition-colors duration-300 font-sans flex flex-col justify-between selection:bg-[#B33925] selection:text-[#FAF6EE] ${isDark
         ? 'bg-[#0D0C0B] text-[#EDE5D8] sanctum-grain'
         : 'bg-[#FAF6EE] text-[#181513] parchment-grain'
         }`}
@@ -493,7 +493,7 @@ let active = true;
       />
 
       {/* Main Content Area: Routes to Tradition View, Dedicated Archives View, or Homepage */}
-      <main className="w-full grow">
+      <main className="w-full max-w-full overflow-x-hidden grow">
         {isLineageSubmit ? (
           <SubmitTributeView
             isDark={isDark}

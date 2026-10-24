@@ -170,7 +170,7 @@ const isAlreadyDiscovered = discoveredMotifs.includes(hotspot.id);
   };
 
   return (
-    <div className="w-full pt-6 sm:pt-8 pb-12 md:pb-16">
+    <div className="w-full max-w-full overflow-x-hidden pt-6 sm:pt-8 pb-12 md:pb-16">
       <div className="max-w-340 mx-auto px-4 sm:px-6 md:px-8 lg:px-12 space-y-16">
         {/* ============================================================ */}
         {/* 1. HEADER & OVERVIEW                                         */}
@@ -190,10 +190,10 @@ const isAlreadyDiscovered = discoveredMotifs.includes(hotspot.id);
           </button>
 
           {/* Region Lockup & GI Badge */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-            <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span
-                className={`px-3 py-1 rounded text-xs font-mono font-semibold uppercase tracking-wider ${
+                className={`px-2 py-0.5 sm:px-3 sm:py-1 rounded text-[11px] sm:text-xs font-mono font-semibold uppercase tracking-wider ${
                   isDark
                     ? 'bg-[#EBB146]/15 text-[#EBB146] border border-[#EBB146]/30'
                     : 'bg-[#B33925]/10 text-[#B33925] border border-[#B33925]/25'
@@ -201,12 +201,12 @@ const isAlreadyDiscovered = discoveredMotifs.includes(hotspot.id);
               >
                 {tradition.giStatus}
               </span>
-              <span className="text-xs uppercase tracking-widest font-medium opacity-70">
+              <span className="text-[11px] sm:text-xs uppercase tracking-widest font-medium opacity-70">
                 {tradition.zone}
               </span>
             </div>
 
-            <div className="flex items-center gap-1.5 text-xs opacity-75">
+            <div className="flex items-center gap-1.5 text-[11px] sm:text-xs opacity-75">
               <MapPin size={14} className={isDark ? 'text-[#EBB146]' : 'text-[#B33925]'} />
               <span>{tradition.state}</span>
             </div>
@@ -222,9 +222,9 @@ const isAlreadyDiscovered = discoveredMotifs.includes(hotspot.id);
               {tradition.name}
             </h1>
             {tradition.key === 'kalamkari' && (
-              <div className="flex flex-wrap items-center gap-2.5 mt-3">
+              <div className="flex flex-wrap items-center gap-2 mt-3">
                 <span
-                  className={`inline-flex items-center px-3.5 py-1 rounded-full text-xs font-mono font-semibold tracking-wide border shadow-xs ${
+                  className={`inline-flex items-center px-2.5 py-0.5 sm:px-3.5 sm:py-1 rounded-full text-[11px] sm:text-xs font-mono font-semibold tracking-wide border shadow-xs break-words ${
                     isDark
                       ? 'bg-[#181614] text-[#f5f0eb] border-[#EBB146]/45'
                       : 'bg-[#FAF6EE] text-[#2c221e] border-[#B33925]/35'
@@ -233,7 +233,7 @@ const isAlreadyDiscovered = discoveredMotifs.includes(hotspot.id);
                   Srikalahasti (Freehand Bamboo Kalam)
                 </span>
                 <span
-                  className={`inline-flex items-center px-3.5 py-1 rounded-full text-xs font-mono font-semibold tracking-wide border shadow-xs ${
+                  className={`inline-flex items-center px-2.5 py-0.5 sm:px-3.5 sm:py-1 rounded-full text-[11px] sm:text-xs font-mono font-semibold tracking-wide border shadow-xs break-words ${
                     isDark
                       ? 'bg-[#181614] text-[#f5f0eb] border-[#EBB146]/45'
                       : 'bg-[#FAF6EE] text-[#2c221e] border-[#B33925]/35'
@@ -579,6 +579,7 @@ const isAlreadyDiscovered = discoveredMotifs.includes(hotspot.id);
                 {/* Hotspot Pins */}
                 {tradition.hotspots.map((hotspot, idx) => {
                   const isSelected = selectedHotspot.id === hotspot.id;
+                  const isDiscovered = discoveredMotifs.includes(hotspot.id);
                   return (
                     <button
                       key={hotspot.id}
@@ -588,7 +589,15 @@ const isAlreadyDiscovered = discoveredMotifs.includes(hotspot.id);
                         left: `clamp(4%, ${hotspot.pinX}%, 96%)`,
                       }}
                       className={`absolute -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs shadow-xl transition-all duration-300 z-20 cursor-pointer ${
-                        isSelected
+                        isDiscovered
+                          ? isSelected
+                            ? isDark
+                              ? 'bg-emerald-950/95 text-emerald-400 border-2 border-emerald-500 scale-125 ring-4 ring-emerald-500/30 shadow-lg'
+                              : 'bg-emerald-50/95 text-emerald-700 border-2 border-emerald-600 scale-125 ring-4 ring-emerald-500/30 shadow-lg'
+                            : isDark
+                            ? 'bg-[#181614]/90 text-emerald-400 border-2 border-emerald-500/60 hover:scale-110'
+                            : 'bg-white/95 text-emerald-700 border-2 border-emerald-600/60 hover:scale-110'
+                          : isSelected
                           ? isDark
                             ? 'bg-[#EBB146] text-[#0D0C0B] scale-125 ring-4 ring-[#EBB146]/50 shadow-[0_0_20px_#EBB146]'
                             : 'bg-[#B33925] text-white scale-125 ring-4 ring-[#B33925]/40 shadow-lg'
@@ -596,9 +605,18 @@ const isAlreadyDiscovered = discoveredMotifs.includes(hotspot.id);
                           ? 'bg-[#0D0C0B]/90 text-[#EDE5D8] border-2 border-[#EBB146] hover:scale-110'
                           : 'bg-white/95 text-[#181513] border-2 border-[#B33925] hover:scale-110'
                       }`}
-                      aria-label={`Inspect motif ${idx + 1}: ${hotspot.name}`}
+                      aria-label={`Inspect motif ${idx + 1}: ${hotspot.name}${isDiscovered ? ' (Explored)' : ''}`}
                     >
-                      {idx + 1}
+                      {!isDiscovered && (
+                        <span
+                          className={`absolute inset-0 rounded-full animate-ping motion-reduce:animate-none opacity-45 pointer-events-none ${
+                            isDark ? 'bg-[#EBB146]' : 'bg-[#B33925]'
+                          }`}
+                        />
+                      )}
+                      <span className="relative z-10 flex items-center justify-center">
+                        {isDiscovered ? <Check size={14} strokeWidth={2.5} /> : idx + 1}
+                      </span>
                     </button>
                   );
                 })}
@@ -609,24 +627,34 @@ const isAlreadyDiscovered = discoveredMotifs.includes(hotspot.id);
                 <span className="text-xs uppercase tracking-wider font-semibold opacity-60 mr-1">
                   Select Motif:
                 </span>
-                {tradition.hotspots.map((hotspot, idx) => (
-                  <button
-                    key={hotspot.id}
-                    onClick={() => handleSelectHotspot(hotspot)}
-                    type="button"
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold uppercase tracking-wider transition-all border cursor-pointer ${
-                      selectedHotspot.id === hotspot.id
-                        ? isDark
-                          ? 'bg-[#EBB146] text-[#0D0C0B] border-[#EBB146] shadow-sm'
-                          : 'bg-[#B33925] text-[#FAF6EE] border-[#B33925] shadow-sm'
-                        : isDark
-                        ? 'border-[#2C2621] text-[#EDE5D8]/70 hover:bg-[#221F1C]'
-                        : 'border-[#E0D7C7] text-[#181513]/70 hover:bg-[#EAE2D4]'
-                    }`}
-                  >
-                    {idx + 1}. {hotspot.name}
-                  </button>
-                ))}
+                {tradition.hotspots.map((hotspot, idx) => {
+                  const isDiscovered = discoveredMotifs.includes(hotspot.id);
+                  return (
+                    <button
+                      key={hotspot.id}
+                      onClick={() => handleSelectHotspot(hotspot)}
+                      type="button"
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold uppercase tracking-wider transition-all border inline-flex items-center gap-1.5 cursor-pointer ${
+                        selectedHotspot.id === hotspot.id
+                          ? isDark
+                            ? 'bg-[#EBB146] text-[#0D0C0B] border-[#EBB146] shadow-sm'
+                            : 'bg-[#B33925] text-[#FAF6EE] border-[#B33925] shadow-sm'
+                          : isDiscovered
+                          ? isDark
+                            ? 'border-emerald-500/40 text-emerald-400/90 hover:bg-[#221F1C]'
+                            : 'border-emerald-600/40 text-emerald-800 hover:bg-[#EAE2D4]'
+                          : isDark
+                          ? 'border-[#2C2621] text-[#EDE5D8]/70 hover:bg-[#221F1C]'
+                          : 'border-[#E0D7C7] text-[#181513]/70 hover:bg-[#EAE2D4]'
+                      }`}
+                    >
+                      {isDiscovered && <Check size={12} strokeWidth={2.5} />}
+                      <span>
+                        {idx + 1}. {hotspot.name}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
@@ -1016,13 +1044,15 @@ const isAlreadyDiscovered = discoveredMotifs.includes(hotspot.id);
 
                           {/* Cropped Motif View (Review Mode) */}
                           {q.motifCrop && (
-                            <div className="w-full max-w-md h-52 mx-auto my-3 overflow-hidden rounded-lg">
+                            <div className="relative w-full max-w-md h-52 mx-auto my-3 overflow-hidden rounded-lg border border-black/10 dark:border-white/10 bg-black/5 dark:bg-black/30">
                               <img
                                 src={q.motifCrop.imageSrc}
                                 alt="Cropped Motif View"
-                                className="w-full h-full object-cover"
+                                className="absolute top-1/2 left-1/2 max-w-none pointer-events-none select-none"
                                 style={{
-                                  transform: `scale(${q.motifCrop.zoom || 2.8})`,
+                                  width: '100%',
+                                  height: 'auto',
+                                  transform: `translate(-${q.motifCrop.x}%, -${q.motifCrop.y}%) scale(${q.motifCrop.zoom || 2.8})`,
                                   transformOrigin: `${q.motifCrop.x}% ${q.motifCrop.y}%`,
                                 }}
                               />
@@ -1114,13 +1144,15 @@ const isAlreadyDiscovered = discoveredMotifs.includes(hotspot.id);
 
                 {/* Cropped Motif View (Visual Motif Identification) */}
                 {currentQ.motifCrop && (
-                  <div className="w-full max-w-md h-52 mx-auto my-3 overflow-hidden rounded-lg">
+                  <div className="relative w-full max-w-md h-52 mx-auto my-3 overflow-hidden rounded-lg border border-black/10 dark:border-white/10 bg-black/5 dark:bg-black/30">
                     <img
                       src={currentQ.motifCrop.imageSrc}
                       alt="Cropped Motif View"
-                      className="w-full h-full object-cover"
+                      className="absolute top-1/2 left-1/2 max-w-none pointer-events-none select-none"
                       style={{
-                        transform: `scale(${currentQ.motifCrop.zoom || 2.8})`,
+                        width: '100%',
+                        height: 'auto',
+                        transform: `translate(-${currentQ.motifCrop.x}%, -${currentQ.motifCrop.y}%) scale(${currentQ.motifCrop.zoom || 2.8})`,
                         transformOrigin: `${currentQ.motifCrop.x}% ${currentQ.motifCrop.y}%`,
                       }}
                     />

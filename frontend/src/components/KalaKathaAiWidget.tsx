@@ -306,7 +306,7 @@ export const KalaKathaAiWidget: React.FC<KalaKathaAiWidgetProps> = ({ isDark, on
         <aside
           role="dialog"
           aria-label="KalāKathā AI Curatorial Guide & Portal Navigator"
-          className={`fixed right-3 sm:right-4 bottom-18 sm:bottom-20 sm:static sm:inset-auto sm:mb-3 w-[92vw] sm:w-full max-w-md max-h-[78vh] sm:h-135 rounded-2xl border shadow-2xl flex flex-col overflow-hidden transition-all duration-200 ${
+          className={`fixed right-3 sm:right-4 bottom-18 sm:bottom-20 sm:static sm:inset-auto sm:mb-3 w-[92vw] sm:w-full max-w-md max-h-[78vh] sm:h-135 rounded-2xl border shadow-2xl flex flex-col overflow-hidden max-w-full overflow-x-hidden transition-all duration-200 ${
             isDark
               ? 'bg-[#181614] border-[#2C2621] text-[#EDE5D8]'
               : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513]'
@@ -356,7 +356,7 @@ export const KalaKathaAiWidget: React.FC<KalaKathaAiWidgetProps> = ({ isDark, on
                 <div key={msg.id} className="space-y-3">
                   <div className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}>
                     <div
-                      className={`max-w-[88%] rounded-2xl px-4 py-3 text-xs sm:text-sm leading-relaxed ${
+                      className={`max-w-[88%] rounded-2xl px-4 py-3 text-xs sm:text-sm leading-relaxed break-words ${
                         isUser
                           ? isDark
                             ? 'bg-[#2C2621] text-[#FAF6EE] border border-[#3E352F] rounded-br-xs whitespace-pre-wrap'

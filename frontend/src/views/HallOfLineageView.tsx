@@ -494,7 +494,7 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
   };
 
   return (
-    <div className="w-full pt-6 sm:pt-8 pb-12 md:pb-16 relative">
+    <div className="w-full max-w-full overflow-x-hidden pt-6 sm:pt-8 pb-12 md:pb-16 relative">
       {/* Toast Notification */}
       {toastMessage && (
         <div
@@ -507,7 +507,7 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
         </div>
       )}
 
-      <div className="max-w-340 mx-auto px-4 sm:px-6 lg:px-12 space-y-10">
+      <div className="max-w-340 mx-auto px-4 sm:px-6 md:px-8 lg:px-12 space-y-10">
         {/* Top action bar */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <button

@@ -41,17 +41,17 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <header
-      className={`sticky top-0 z-50 w-full relative transition-colors duration-300 backdrop-blur-xl border-b ${
+      className={`sticky top-0 z-50 w-full max-w-full overflow-x-hidden relative transition-colors duration-300 backdrop-blur-xl border-b ${
         isDark
           ? 'bg-[#0D0C0B]/90 border-[#2C2621] shadow-[0_4px_24px_rgba(0,0,0,0.7)]'
           : 'bg-[#FAF6EE]/90 border-[#E2DACD] shadow-[0_1px_8px_rgba(24,21,19,0.04)]'
       }`}
     >
-      <div className="max-w-340 mx-auto px-4 sm:px-6 md:px-8 lg:px-12 h-20 flex items-center justify-between gap-4">
+      <div className="max-w-340 mx-auto px-3 sm:px-6 md:px-8 lg:px-12 h-18 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
         {/* Left: Brand with official logo emblem and typography lockup */}
         <button
           onClick={() => onNavigate('/')}
-          className="flex items-center gap-3.5 text-left focus:outline-none group cursor-pointer shrink-0"
+          className="flex items-center gap-2 sm:gap-3.5 text-left focus:outline-none group cursor-pointer min-w-0"
           aria-label="Return to KalāKathā Home"
         >
           <div
@@ -60,7 +60,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onTapLogo();
               }
             }}
-            className={`relative w-11 h-11 sm:w-12 sm:h-12 rounded-xl overflow-hidden border transition-all duration-300 group-hover:scale-105 shrink-0 flex items-center justify-center p-0.5 shadow-sm ${
+            className={`relative w-9 h-9 sm:w-11 sm:h-11 md:w-12 md:h-12 rounded-xl overflow-hidden border transition-all duration-300 group-hover:scale-105 shrink-0 flex items-center justify-center p-0.5 shadow-sm ${
               isDark
                 ? 'bg-[#FAF6EE] border-[#EBB146]/50 shadow-[0_0_12px_rgba(235,177,70,0.18)]'
                 : 'bg-[#FAF6EE] border-[#E0D7C7] hover:border-[#B33925]/40'
@@ -72,28 +72,28 @@ export const Navbar: React.FC<NavbarProps> = ({
               className="w-full h-full object-contain rounded-lg"
             />
           </div>
-          <div className="flex flex-col">
-            <div className="flex items-baseline gap-1.5">
+          <div className="flex flex-col min-w-0">
+            <div className="flex items-baseline gap-1 sm:gap-1.5">
               <span
                 onClick={(e) => {
                   if (onTapName) {
                     onTapName();
                   }
                 }}
-                className={`font-serif text-2xl sm:text-3xl font-normal tracking-tight transition-colors ${
+                className={`font-serif text-xl sm:text-2xl md:text-3xl font-normal tracking-tight transition-colors truncate ${
                   isDark ? 'text-[#FAF6EE]' : 'text-[#181513]'
                 }`}
               >
                 KalāKathā
               </span>
               <span
-                className={`inline-block w-2 h-2 rounded-full mb-1 transition-transform group-hover:scale-125 ${
+                className={`inline-block w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full mb-0.5 sm:mb-1 shrink-0 transition-transform group-hover:scale-125 ${
                   isDark ? 'bg-[#EBB146] shadow-[0_0_8px_#EBB146]' : 'bg-[#B33925]'
                 }`}
               />
             </div>
             <span
-              className={`text-[11px] tracking-wide -mt-0.5 ${
+              className={`hidden sm:block text-[11px] tracking-wide -mt-0.5 truncate ${
                 isDark ? 'text-[#EDE5D8]/70' : 'text-[#181513]/70'
               }`}
             >
@@ -103,7 +103,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         </button>
 
         {/* Right: Sequence: 1. HOME, 2. TRADITIONS ▾, 3. PRAYOGA ▾, 4. PARALLEL CANVASES, 5. VERIFIED ARCHIVES + Theme/Account */}
-        <div className="flex items-center gap-3 sm:gap-6 lg:gap-8">
+        <div className="flex items-center gap-1.5 sm:gap-3 md:gap-6 lg:gap-8 shrink-0">
           <nav className="hidden lg:flex items-center gap-4 sm:gap-6 lg:gap-8 shrink-0 relative z-50">
             {/* 1. HOME */}
             <button
@@ -289,7 +289,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             onClick={onToggleTheme}
             type="button"
-            className={`w-10 h-10 rounded-full flex items-center justify-center border transition-all duration-200 shrink-0 ${
+            className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center border transition-all duration-200 shrink-0 ${
               isDark
                 ? 'bg-[#181614] border-[#2C2621] text-[#EBB146] hover:bg-[#221F1C] hover:border-[#EBB146]/50 shadow-[0_0_12px_rgba(235,177,70,0.2)]'
                 : 'bg-[#F2ECE1] border-[#E0D7C7] text-[#B33925] hover:bg-[#EAE2D4]'
@@ -297,7 +297,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             aria-label={isDark ? 'Switch to Parchment Light Mode' : 'Switch to Sanctum Dark Mode'}
             title={isDark ? 'Switch to Parchment Light Mode' : 'Switch to Sanctum Dark Mode'}
           >
-            {isDark ? <Sun size={18} /> : <Moon size={18} />}
+            {isDark ? <Sun className="w-4 h-4 sm:w-[18px] sm:h-[18px]" /> : <Moon className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />}
           </button>
 
           {/* Account Icon Button */}
@@ -305,7 +305,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               onClick={onOpenAccount}
               type="button"
-              className={`w-10 h-10 rounded-full flex items-center justify-center border transition-all duration-200 cursor-pointer shrink-0 ${
+              className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center border transition-all duration-200 cursor-pointer shrink-0 ${
                 isDark
                   ? 'bg-[#181614] border-[#2C2621] text-[#EDE5D8] hover:bg-[#221F1C] hover:border-[#EBB146]/50'
                   : 'bg-[#F2ECE1] border-[#E0D7C7] text-[#181513] hover:bg-[#EAE2D4]'
@@ -313,7 +313,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               aria-label="Open account profile"
               title="Account"
             >
-              <User size={18} />
+              <User className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
             </button>
           )}
 
@@ -321,7 +321,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             type="button"
-            className={`lg:hidden w-10 h-10 rounded-full flex items-center justify-center border transition-all duration-200 cursor-pointer shrink-0 ${
+            className={`lg:hidden w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center border transition-all duration-200 cursor-pointer shrink-0 ${
               isDark
                 ? 'bg-[#181614] border-[#2C2621] text-[#EDE5D8] hover:bg-[#221F1C] hover:border-[#EBB146]/50'
                 : 'bg-[#F2ECE1] border-[#E0D7C7] text-[#181513] hover:bg-[#EAE2D4]'
@@ -330,7 +330,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             aria-expanded={isMobileMenuOpen}
             title={isMobileMenuOpen ? 'Close menu' : 'Open navigation menu'}
           >
-            {isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+            {isMobileMenuOpen ? <X className="w-4 h-4 sm:w-5 sm:h-5" /> : <Menu className="w-4 h-4 sm:w-5 sm:h-5" />}
           </button>
         </div>
       </div>

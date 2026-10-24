@@ -1189,7 +1189,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
 
   return (
     <div
-      className={`min-h-screen w-full transition-colors duration-300 font-sans pb-24 ${
+      className={`min-h-screen w-full max-w-full overflow-x-hidden transition-colors duration-300 font-sans pb-24 ${
         isDark
           ? 'bg-[#0D0C0B] text-[#EDE5D8] sanctum-grain'
           : 'bg-[#FAF6EE] text-[#181513] parchment-grain'

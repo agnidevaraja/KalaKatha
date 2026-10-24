@@ -71,7 +71,7 @@ export const AccountDrawer: React.FC<AccountDrawerProps> = ({
       <aside
         role="dialog"
         aria-label="Account profile"
-        className={`absolute right-0 top-0 h-full w-full sm:w-11/12 max-w-md border-l shadow-2xl flex flex-col transition-transform duration-300 ease-out ${
+        className={`absolute right-0 top-0 h-full w-full max-w-full sm:w-11/12 sm:max-w-md overflow-x-hidden border-l shadow-2xl flex flex-col transition-transform duration-300 ease-out ${
           isOpen ? 'translate-x-0' : 'translate-x-full'
         } ${
           isDark
@@ -79,7 +79,7 @@ export const AccountDrawer: React.FC<AccountDrawerProps> = ({
             : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513]'
         }`}
       >
-        <div className="flex items-center justify-between px-6 h-20 border-b border-current/10">
+        <div className="flex items-center justify-between px-4 sm:px-6 h-20 border-b border-current/10">
           <h2 className="font-serif text-2xl">Your Profile</h2>
           <button
             type="button"
@@ -91,7 +91,7 @@ export const AccountDrawer: React.FC<AccountDrawerProps> = ({
           </button>
         </div>
 
-        <div className="flex-1 px-6 py-8 overflow-y-auto">
+        <div className="flex-1 px-4 sm:px-6 py-6 sm:py-8 overflow-y-auto overflow-x-hidden">
           <div className="flex justify-center mb-6">
             <div
               className={`w-20 h-20 rounded-full flex items-center justify-center border ${
