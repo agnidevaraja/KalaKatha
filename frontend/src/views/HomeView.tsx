@@ -2,7 +2,8 @@ import React from 'react';
 import { IndiaMap } from '../components/IndiaMap';
 import { TRADITIONS } from '../data/traditionsData';
 import { TraditionKey } from '../types';
-import { ArrowRight, Compass } from 'lucide-react';
+import { ArrowRight, Sparkles, Feather, FlaskConical, Layers } from 'lucide-react';
+import { useSettings } from '../context/SettingsContext';
 
 interface HomeViewProps {
   onNavigate: (path: string) => void;
@@ -10,6 +11,8 @@ interface HomeViewProps {
 }
 
 export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, isDark }) => {
+  const { spotlightTradition, featuredTradition } = useSettings();
+  const activeSpotlight = (spotlightTradition || featuredTradition || 'NONE').toUpperCase();
   const traditionsList: TraditionKey[] = ['phad', 'warli', 'madhubani', 'gond', 'kalamkari'];
 
   return (
@@ -17,8 +20,8 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, isDark }) => {
       {/* ============================================================== */}
       {/* CARTOGRAPHY SECTION — INTERACTIVE INDIA MAP & DIRECT DOSSIERS   */}
       {/* ============================================================== */}
-      <section className="w-full py-12 md:py-16">
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-12">
+      <section className="w-full pt-6 md:pt-8 pb-12 md:pb-16">
+        <div className="max-w-340 mx-auto px-4 sm:px-6 lg:px-12">
           {/* Header Bar */}
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
             <div>
@@ -37,21 +40,25 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, isDark }) => {
                 </span>
               </div>
               <h1
-                className={`font-serif text-3xl sm:text-4xl md:text-5xl font-normal tracking-tight ${
+                className={`font-serif text-3xl sm:text-4xl md:text-5xl font-normal tracking-tight scroll-mt-24 ${
                   isDark ? 'text-[#FAF6EE]' : 'text-[#181513]'
                 }`}
               >
                 Geographic Map of Living Traditions
               </h1>
             </div>
-            <p className="text-xs sm:text-sm text-current/75 max-w-md leading-relaxed">
+            <p
+              className={`text-xs sm:text-sm max-w-md leading-relaxed ${
+                isDark ? 'text-[#e0d8d0]' : 'text-[#4a3b32]'
+              }`}
+            >
               Hover over any regional zone to inspect indigenous art lineages, or click directly to
               open that tradition’s dedicated full archival page.
             </p>
           </div>
 
           {/* Side-by-Side Map Canvas & Quick Navigation Rail */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
             {/* Left: Geographically recognizable Map (7 Cols) */}
             <div
               className={`lg:col-span-7 rounded-2xl p-5 sm:p-7 border shadow-sm relative flex flex-col justify-between ${
@@ -80,40 +87,70 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, isDark }) => {
             {/* Right: Quick Direct Access Dossiers (5 Cols) */}
             <div
               className={`lg:col-span-5 rounded-2xl p-6 sm:p-7 border shadow-md flex flex-col justify-between ${
-                isDark ? 'bg-[#181614] border-[#2C2621]' : 'bg-[#FAF6EE] border-[#E0D7C7]'
+                isDark
+                  ? 'bg-[#181614] border-[#2C2621] text-[#f5f0eb]'
+                  : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#2c221e]'
               }`}
             >
-              <div>
-                <div className="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-current/10">
-                  <span className="text-xs uppercase tracking-widest font-bold text-current/60">
-                    Direct Tradition Access
-                  </span>
-                  <span className="text-xs uppercase tracking-wider font-mono opacity-70">
-                    5 Distinct Pages
-                  </span>
+<div className="flex flex-col h-full justify-between">
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-current/10">
+                    <span
+                      className={`text-xs uppercase tracking-widest font-bold ${
+                        isDark ? 'text-[#e0d8d0]' : 'text-[#4a3b32]'
+                      }`}
+                    >
+                      Direct Tradition Access
+                    </span>
+                  </div>
+
+                  <p
+                    className={`text-xs sm:text-sm mb-5 leading-relaxed ${
+                      isDark ? 'text-[#f5f0eb]' : 'text-[#2c221e]'
+                    }`}
+                  >
+                    Each territorial tradition features a dedicated full-page monograph including visual
+                    galleries, material substrates, clickable motif decoders, and a cultural mastery quiz.
+                  </p>
                 </div>
 
-                <p className="text-xs sm:text-sm text-current/80 mb-5 leading-relaxed">
-                  Each territorial tradition features a dedicated full-page monograph including visual
-                  galleries, material substrates, clickable motif decoders, and a cultural mastery quiz.
-                </p>
-
                 {/* 5 Tradition Fast Links */}
-                <div className="space-y-3">
+                <div className="space-y-2.5">
                   {traditionsList.map((key) => {
                     const tradition = TRADITIONS[key];
+                    const isFeatured =
+                      activeSpotlight !== 'NONE' &&
+                      (tradition.name.toUpperCase().includes(activeSpotlight) ||
+                        key.toUpperCase() === activeSpotlight);
+
                     return (
                       <button
                         key={key}
                         onClick={() => onNavigate(`/tradition/${key}`)}
                         type="button"
-                        className={`w-full p-3.5 rounded-xl border text-left transition-all duration-200 flex items-center justify-between group cursor-pointer ${
-                          isDark
-                            ? 'bg-[#141210] border-[#2C2621] hover:border-[#EBB146]/50 hover:bg-[#1C1916]'
-                            : 'bg-[#F7F2E7] border-[#E0D7C7] hover:border-[#B33925]/40 hover:bg-[#FDFBF7]'
+                        className={`w-full p-3 rounded-xl border text-left transition-all duration-200 flex items-center justify-between group cursor-pointer ${
+                          isFeatured
+                            ? isDark
+                              ? 'bg-[#181614] border-[#EBB146] text-[#f5f0eb] shadow-[0_0_15px_rgba(235,177,70,0.15)]'
+                              : 'bg-[#FAF6EE] border-[#B33925] text-[#2c221e] shadow-[0_0_15px_rgba(179,57,37,0.12)]'
+                            : isDark
+                            ? 'bg-[#141210] border-[#2C2621] text-[#f5f0eb] hover:border-[#EBB146]/50 hover:bg-[#1C1916]'
+                            : 'bg-[#F7F2E7] border-[#E0D7C7] text-[#2c221e] hover:border-[#B33925]/40 hover:bg-[#FDFBF7]'
                         }`}
                       >
                         <div className="pr-2">
+                          {isFeatured && (
+                            <span
+                              className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[9px] font-mono font-bold uppercase tracking-wider mb-1.5 border shadow-sm ${
+                                isDark
+                                  ? 'bg-[#EBB146] text-[#0D0C0B] border-[#EBB146]'
+                                  : 'bg-[#B33925] text-[#FAF6EE] border-[#B33925]'
+                              }`}
+                            >
+                              <Sparkles size={10} />
+                              <span>Featured Tradition</span>
+                            </span>
+                          )}
                           <span
                             className={`text-[10px] uppercase tracking-wider font-semibold block ${
                               isDark ? 'text-[#E05A47]' : 'text-[#B33925]'
@@ -122,13 +159,17 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, isDark }) => {
                             {tradition.zone}
                           </span>
                           <span
-                            className={`font-serif text-lg font-normal ${
+                            className={`font-serif text-base sm:text-lg font-normal ${
                               isDark ? 'text-[#FAF6EE]' : 'text-[#181513]'
                             }`}
                           >
                             {tradition.name}
                           </span>
-                          <span className="text-[11px] text-current/60 block line-clamp-1">
+                          <span
+                            className={`text-[11px] block line-clamp-1 ${
+                              isDark ? 'text-[#f5f0eb]' : 'text-[#2c221e]'
+                            }`}
+                          >
                             {tradition.summary}
                           </span>
                         </div>
@@ -146,6 +187,101 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, isDark }) => {
                   })}
                 </div>
               </div>
+            </div>
+          </div>
+
+          {/* ============================================================== */}
+          {/* DISCOVERY PORTALS CONTAINER — 3 STACKED DISCOVERY BANNERS      */}
+          {/* ============================================================== */}
+          <div className="mt-12 md:mt-16 space-y-4">
+            <div className="border-b border-current/10 pb-3 mb-6">
+              <span className="text-xs uppercase tracking-widest font-bold text-[#B33925] dark:text-[#E05A47] block">
+                Discovery Portals
+              </span>
+              <h2 className="font-serif text-2xl sm:text-3xl font-normal mt-0.5 text-[#181513] dark:text-[#FAF6EE]">
+                Explore Creative Studios &amp; Lineages
+              </h2>
+            </div>
+
+            {/* Banner 1: Hall of Living Lineage */}
+            <div className="rounded-2xl bg-[#FAF6EE] dark:bg-[#181614] border border-[#E0D7C7] dark:border-[#2C2621] p-5 md:p-6 mb-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 transition-all duration-300 hover:border-[#B33925]/40 dark:hover:border-[#EBB146]/40 shadow-xs">
+              <div className="flex items-center gap-4">
+                <div className="bg-[#B33925]/10 dark:bg-[#EBB146]/10 text-[#B33925] dark:text-[#EBB146] p-3 rounded-full shrink-0">
+                  <Feather size={24} />
+                </div>
+                <div className="flex flex-col">
+                  <span className="text-xs font-semibold text-[#B33925] dark:text-[#E05A47] uppercase tracking-widest">
+                    Community Artworks &amp; Student Tributes
+                  </span>
+                  <h3 className="font-serif text-lg md:text-xl font-normal text-[#181513] dark:text-[#FAF6EE]">
+                    Hall of Living Lineage
+                  </h3>
+                  <p className="text-xs sm:text-sm text-[#2c221e] dark:text-[#f5f0eb] mt-1 leading-relaxed">
+                    Community tributes, student creations, and living interpretations across our five sacred traditions.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate('/lineage')}
+                className="bg-[#B33925] hover:bg-[#8F2C1B] text-[#FAF6EE] dark:bg-[#EBB146] dark:hover:bg-[#D9A136] dark:text-[#181513] px-5 py-2.5 rounded-lg font-medium text-sm transition-colors whitespace-nowrap cursor-pointer shrink-0"
+              >
+                EXPLORE LINEAGE &rarr;
+              </button>
+            </div>
+
+            {/* Banner 2: Rasāyana Studio */}
+            <div className="rounded-2xl bg-[#FAF6EE] dark:bg-[#181614] border border-[#E0D7C7] dark:border-[#2C2621] p-5 md:p-6 mb-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 transition-all duration-300 hover:border-[#B33925]/40 dark:hover:border-[#EBB146]/40 shadow-xs">
+              <div className="flex items-center gap-4">
+                <div className="bg-[#B33925]/10 dark:bg-[#EBB146]/10 text-[#B33925] dark:text-[#EBB146] p-3 rounded-full shrink-0">
+                  <FlaskConical size={24} />
+                </div>
+                <div className="flex flex-col">
+                  <span className="text-xs font-semibold text-[#B33925] dark:text-[#E05A47] uppercase tracking-widest">
+                    Material Chemistry &amp; Natural Binders
+                  </span>
+                  <h3 className="font-serif text-lg md:text-xl font-normal text-[#181513] dark:text-[#FAF6EE]">
+                    Rasāyana Studio
+                  </h3>
+                  <p className="text-xs sm:text-sm text-[#2c221e] dark:text-[#f5f0eb] mt-1 leading-relaxed">
+                    Formulate traditional paints by pairing raw botanical extracts, weathered mineral ores, and forest biopolymer binders to test substrate adhesion.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate('/prayoga/rasayana')}
+                className="bg-[#B33925] hover:bg-[#8F2C1B] text-[#FAF6EE] dark:bg-[#EBB146] dark:hover:bg-[#D9A136] dark:text-[#181513] px-5 py-2.5 rounded-lg font-medium text-sm transition-colors whitespace-nowrap cursor-pointer shrink-0"
+              >
+                ENTER STUDIO &rarr;
+              </button>
+            </div>
+
+            {/* Banner 3: Parallel Canvases */}
+            <div className="rounded-2xl bg-[#FAF6EE] dark:bg-[#181614] border border-[#E0D7C7] dark:border-[#2C2621] p-5 md:p-6 mb-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 transition-all duration-300 hover:border-[#B33925]/40 dark:hover:border-[#EBB146]/40 shadow-xs">
+              <div className="flex items-center gap-4">
+                <div className="bg-[#B33925]/10 dark:bg-[#EBB146]/10 text-[#B33925] dark:text-[#EBB146] p-3 rounded-full shrink-0">
+                  <Layers size={24} />
+                </div>
+                <div className="flex flex-col">
+                  <span className="text-xs font-semibold text-[#B33925] dark:text-[#E05A47] uppercase tracking-widest">
+                    Cross-Tradition Comparative Study
+                  </span>
+                  <h3 className="font-serif text-lg md:text-xl font-normal text-[#181513] dark:text-[#FAF6EE]">
+                    Parallel Canvases
+                  </h3>
+                  <p className="text-xs sm:text-sm text-[#2c221e] dark:text-[#f5f0eb] mt-1 leading-relaxed">
+                    Inspect two indigenous traditions side-by-side across substrates, organic implements, natural chemistry, sacred liturgies, and geometric visual semiotics.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate('/parallel-canvases')}
+                className="bg-[#B33925] hover:bg-[#8F2C1B] text-[#FAF6EE] dark:bg-[#EBB146] dark:hover:bg-[#D9A136] dark:text-[#181513] px-5 py-2.5 rounded-lg font-medium text-sm transition-colors whitespace-nowrap cursor-pointer shrink-0 inline-block text-center"
+              >
+                COMPARE CANVASES &rarr;
+              </button>
             </div>
           </div>
         </div>

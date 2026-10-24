@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import IndiaMapData from '@svg-maps/india';
+import { Sparkles } from 'lucide-react';
 import { TraditionKey } from '../types';
+import { useSettings } from '../context/SettingsContext';
 
 interface IndiaMapProps {
   onSelectTradition: (key: TraditionKey) => void;
@@ -116,6 +118,8 @@ const STATE_ZONE_MAP: Record<string, TraditionKey> = {
 };
 
 export const IndiaMap: React.FC<IndiaMapProps> = ({ onSelectTradition, isDark }) => {
+  const { spotlightTradition, featuredTradition } = useSettings();
+  const activeSpotlight = (spotlightTradition || featuredTradition || 'NONE').toUpperCase();
   const [hoveredZone, setHoveredZone] = useState<TraditionKey | null>(null);
   const [cursorPos, setCursorPos] = useState<{ x: number; y: number } | null>(null);
 
@@ -530,52 +534,78 @@ export const IndiaMap: React.FC<IndiaMapProps> = ({ onSelectTradition, isDark })
         </svg>
 
         {/* Dynamic Cursor Tooltip */}
-        {activeZoneMeta && cursorPos && (
-          <div
-            className={`pointer-events-none absolute z-30 transform -translate-x-1/2 -translate-y-full mb-3 px-3.5 py-2.5 rounded-xl border shadow-xl backdrop-blur-md transition-all duration-150 max-w-xs ${
-              isDark
-                ? 'bg-[#181614]/95 border-[#EBB146]/50 text-[#EDE5D8]'
-                : 'bg-[#FAF6EE]/95 border-[#B33925]/40 text-[#181513]'
-            }`}
-            style={{
-              left: `${cursorPos.x}px`,
-              top: `${cursorPos.y}px`
-            }}
-          >
-            <div className="flex items-center justify-between gap-3 mb-1">
-              <span
-                className={`text-[10px] font-mono uppercase tracking-widest font-bold ${
+        {activeZoneMeta && cursorPos && (() => {
+          const isFeatured =
+            activeSpotlight !== 'NONE' &&
+            (activeZoneMeta.tradition.toUpperCase().includes(activeSpotlight) ||
+              activeZoneMeta.key.toUpperCase() === activeSpotlight);
+
+          return (
+            <div
+              className={`pointer-events-none absolute z-30 transform -translate-x-1/2 -translate-y-full mb-3 px-3.5 py-2.5 rounded-xl border shadow-xl backdrop-blur-md transition-all duration-150 max-w-xs ${
+                isDark
+                  ? 'bg-[#181614]/95 border-[#EBB146]/50 text-[#EDE5D8]'
+                  : 'bg-[#FAF6EE]/95 border-[#B33925]/40 text-[#181513]'
+              }`}
+              style={{
+                left: `${cursorPos.x}px`,
+                top: `${cursorPos.y}px`
+              }}
+            >
+              {isFeatured && (
+                <div className="mb-1.5">
+                  <span
+                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-mono font-bold uppercase tracking-wider border shadow-sm ${
+                      isDark
+                        ? 'bg-[#EBB146] text-[#0D0C0B] border-[#EBB146]'
+                        : 'bg-[#B33925] text-[#FAF6EE] border-[#B33925]'
+                    }`}
+                  >
+                    <Sparkles size={9} />
+                    <span>Featured Tradition</span>
+                  </span>
+                </div>
+              )}
+              <div className="flex items-center justify-between gap-3 mb-1">
+                <span
+                  className={`text-[10px] font-mono uppercase tracking-widest font-bold ${
+                    isDark ? 'text-[#EBB146]' : 'text-[#B33925]'
+                  }`}
+                >
+                  {activeZoneMeta.label}
+                </span>
+                <span className="text-[10px] opacity-60 font-sans">
+                  {activeZoneMeta.epicenter}
+                </span>
+              </div>
+              <p className="text-xs font-serif font-normal leading-tight mb-1">
+                {activeZoneMeta.tradition}
+              </p>
+              <p className="text-[11px] opacity-80 font-sans leading-snug mb-1.5">
+                {activeZoneMeta.state}
+              </p>
+              <div
+                className={`text-[10px] font-sans font-medium flex items-center gap-1 ${
                   isDark ? 'text-[#EBB146]' : 'text-[#B33925]'
                 }`}
               >
-                {activeZoneMeta.label}
-              </span>
-              <span className="text-[10px] opacity-60 font-sans">
-                {activeZoneMeta.epicenter}
-              </span>
+                Click zone to enter archive &rarr;
+              </div>
             </div>
-            <p className="text-xs font-serif font-bold leading-tight mb-1">
-              {activeZoneMeta.tradition}
-            </p>
-            <p className="text-[11px] opacity-80 font-sans leading-snug mb-1.5">
-              {activeZoneMeta.state}
-            </p>
-            <div
-              className={`text-[10px] font-sans font-medium flex items-center gap-1 ${
-                isDark ? 'text-[#EBB146]' : 'text-[#B33925]'
-              }`}
-            >
-              Click zone to enter archive &rarr;
-            </div>
-          </div>
-        )}
+          );
+        })()}
       </div>
 
       {/* Accessible Quick Zone Selector Strip */}
-      <div className="w-full mt-4 pt-3 border-t border-current/10 flex flex-wrap items-center justify-center gap-2">
+      <div className="w-full mt-4 pt-3 border-t border-current/10 flex flex-wrap lg:flex-nowrap items-center justify-center gap-1.5 sm:gap-2">
         {zonesList.map((key) => {
           const meta = ZONE_METAS[key];
           const isHovered = hoveredZone === key;
+          const isFeatured =
+            activeSpotlight !== 'NONE' &&
+            (meta.tradition.toUpperCase().includes(activeSpotlight) ||
+              key.toUpperCase() === activeSpotlight);
+
           return (
             <button
               key={`btn-${key}`}
@@ -583,18 +613,22 @@ export const IndiaMap: React.FC<IndiaMapProps> = ({ onSelectTradition, isDark })
               onClick={() => onSelectTradition(key)}
               onMouseEnter={() => setHoveredZone(key)}
               onMouseLeave={() => setHoveredZone(null)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-sans font-medium transition-all duration-200 border flex items-center gap-1.5 ${
+              className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-sans font-medium transition-all duration-200 border flex items-center justify-center gap-1 sm:gap-1.5 shrink-0 whitespace-nowrap cursor-pointer ${
                 isHovered
                   ? isDark
                     ? 'bg-[#EBB146]/20 border-[#EBB146] text-[#EDE5D8] scale-105'
                     : 'bg-[#B33925]/10 border-[#B33925] text-[#181513] scale-105'
+                  : isFeatured
+                  ? isDark
+                    ? 'bg-[#1C1A17] border-[#EBB146] text-[#EBB146] shadow-[0_0_8px_rgba(235,177,70,0.2)]'
+                    : 'bg-[#FAF6EE] border-[#B33925] text-[#B33925] shadow-[0_0_8px_rgba(179,57,37,0.15)]'
                   : isDark
                   ? 'bg-[#1C1A17] border-[#2C2621] text-[#EDE5D8]/70 hover:border-[#EDE5D8]/30'
                   : 'bg-[#F2ECE1] border-[#E0D7C7] text-[#181513]/70 hover:border-[#181513]/30'
               }`}
             >
               <span
-                className={`w-2 h-2 rounded-full ${
+                className={`w-2 h-2 rounded-full shrink-0 ${
                   key === 'phad'
                     ? 'bg-[#B33925]'
                     : key === 'warli'
@@ -608,6 +642,7 @@ export const IndiaMap: React.FC<IndiaMapProps> = ({ onSelectTradition, isDark })
               />
               <span className="font-semibold">{meta.label.replace(' Zone', '')}:</span>
               <span>{meta.tradition.split(' ')[0]}</span>
+              {isFeatured && <Sparkles size={11} className="shrink-0" />}
             </button>
           );
         })}

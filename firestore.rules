@@ -1,25 +1,466 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /users/{userId} {
+
+    // ===============================================================
+    // Assumed Data Model & Architecture
+    // ===============================================================
+    //
+    // Application: KalāKathā — Interactive Indigenous Indian Art Heritage Platform
+    // Authentication Architecture:
+    //   - User identity is managed client-side using unique explorer IDs (`explorerId`)
+    //     stored in localStorage and synchronized with Firestore `users/{explorerId}`.
+    //   - Standard Firebase Auth (`request.auth`) is NOT currently configured in the client;
+    //     requests arrive unauthenticated (`request.auth == null`).
+    //   - The Admin portal is protected on the client via passcode gatekeeper ('kk2026').
+    //   - Rules enforce strict data validation, schema integrity, CEL type safety, DoS string/list bounds,
+    //     and state transition controls to ensure data protection without blocking legitimate client operations.
+    //
+    // Collections:
+    // 1. app_settings/{document} (Primary: app_settings/global)
+    //    - preventModalBackdropClose: bool [optional]
+    //    - submissionsEnabled: bool [optional]
+    //    - autoApprove: bool [optional]
+    //    - requireTributeApproval: bool [optional]
+    //    - spotlightTradition: string (1..50) [optional]
+    //    - announcementBanner: map { enabled: bool, message: string (max 500) } [optional]
+    //    - appCacheVersion: number (min 1, max 100000) [optional]
+    //    - updatedAt: timestamp / string [optional]
+    //    - pauseTributeSubmissions: bool [optional]
+    //    - directArchivePublication: bool [optional]
+    //    - announcementEnabled: bool [optional]
+    //    - announcementText: string (max 500) [optional]
+    //    - featuredTradition: string (1..50) [optional]
+    //
+    // 2. community_tributes/{tributeId}
+    //    - title: string (1..150) [required]
+    //    - artistName: string (1..100) [required]
+    //    - traditionId: string (1..50) [required]
+    //    - motifs: list (max 50) [required]
+    //    - swatches: list (max 20) [required]
+    //    - status: string in ['pending', 'published', 'draft', 'approved', 'archived'] [required]
+    //    - id: string (1..100) [optional]
+    //    - artistRole: string (max 100) [optional]
+    //    - authorId: string (1..100) [optional]
+    //    - userId: string (1..100) [optional]
+    //    - featured: bool [optional]
+    //    - description: string (max 2000) [optional]
+    //    - statement: string (max 3000) [optional]
+    //    - mediumUsed: string (max 500) [optional]
+    //    - imageUrl: string (max 500000) [optional] - Base64 canvas data URI or image URL
+    //    - createdAt: timestamp / string [optional]
+    //    - updatedAt: timestamp / string [optional]
+    //
+    // 3. users/{userId}
+    //    - explorerId: string (1..100) [required, matches userId]
+    //    - name: string (1..100) [required]
+    //    - grade: string (1..100) [required]
+    //    - role: string in ['explorer', 'admin'] [optional]
+    //    - motifsExplored: list (max 200) [optional]
+    //    - quizzes: map [optional]
+    //    - sealsEarned: list (max 50) [optional]
+    //    - certificatesGenerated: map [optional]
+    //    - rasayanaExperiments: list (max 100) [optional]
+    //    - parallelComparisons: list (max 100) [optional]
+    //    - feedbackSubmitted: bool / number [optional]
+    //    - createdAt: timestamp / string [optional]
+    //    - lastActive: timestamp / string [optional]
+    //
+    //    Subcollections:
+    //    - users/{userId}/feedback_drafts/{draftId}
+    //    - users/{userId}/lineage_drafts/{draftId}
+    //
+    // 4. feedback/{feedbackId}
+    //    - explorerId: string (1..100) [required]
+    //    - name: string (1..100) [required]
+    //    - grade: string (max 100) [optional]
+    //    - category: string (1..100) [required]
+    //    - categoryOther: string / null (max 200) [optional]
+    //    - rating: number (1..10) [required]
+    //    - traditionFocus: string (max 100) [optional]
+    //    - primaryObservations: string (max 5000) [optional]
+    //    - additionalNotes: string (max 5000) [optional]
+    //    - submittedAt: timestamp / string [required]
+    //
+    // 5. telemetry/{logId}
+    //    - event: string (1..100) [required]
+    //    - timestamp: timestamp / string [required unless isoTimestamp present]
+    //    - isoTimestamp: string (max 100) [required unless timestamp present]
+    //    - [audit metadata fields]: strings (max 100-2000), numbers
+    //
+    // 6. chatbot_sessions/{sessionId}
+    //    - sessionId: string (1..100) [optional]
+    //    - userId: string (max 100) [optional]
+    //    - createdAt: timestamp / string [optional]
+    //    - updatedAt: timestamp / string [optional]
+    //    Subcollection: chatbot_sessions/{sessionId}/messages/{messageId}
+    //      - sessionId: string (1..100) [required]
+    //      - userQuery: string (1..2000) [required]
+    //      - botResponse: string (1..5000) [required]
+    //      - userId: string (max 100) [optional]
+    //      - timestamp: timestamp / string [optional]
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // General Helper Functions
+    // ===============================================================
+
+    function validRequiredString(data, field, minLen, maxLen) {
+      return (field in data) &&
+             data[field] is string &&
+             data[field].size() >= minLen &&
+             data[field].size() <= maxLen;
+    }
+
+    function validOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) ||
+             (data[field] is string &&
+              data[field].size() >= minLen &&
+              data[field].size() <= maxLen);
+    }
+
+    function validOptionalBool(data, field) {
+      return !(field in data) || data[field] is bool;
+    }
+
+    function validOptionalNumber(data, field, minVal, maxVal) {
+      return !(field in data) ||
+             (data[field] is number &&
+              data[field] >= minVal &&
+              data[field] <= maxVal);
+    }
+
+    function validOptionalList(data, field, maxSize) {
+      return !(field in data) ||
+             (data[field] is list && data[field].size() <= maxSize);
+    }
+
+    function validOptionalMap(data, field) {
+      return !(field in data) || data[field] is map;
+    }
+
+    function validTimestampOrString(data, field) {
+      return !(field in data) ||
+             data[field] is timestamp ||
+             (data[field] is string && data[field].size() <= 100);
+    }
+
+    // ===============================================================
+    // Domain Validator: app_settings
+    // ===============================================================
+
+    function isValidAnnouncementBanner(data) {
+      return !('announcementBanner' in data) || (
+        data.announcementBanner is map &&
+        data.announcementBanner.keys().hasOnly(['enabled', 'message']) &&
+        (!('enabled' in data.announcementBanner) || data.announcementBanner.enabled is bool) &&
+        (!('message' in data.announcementBanner) ||
+         (data.announcementBanner.message is string && data.announcementBanner.message.size() <= 500))
+      );
+    }
+
+    function isValidAppSettings(data) {
+      return data.keys().hasOnly([
+        'preventModalBackdropClose',
+        'submissionsEnabled',
+        'autoApprove',
+        'requireTributeApproval',
+        'spotlightTradition',
+        'announcementBanner',
+        'appCacheVersion',
+        'updatedAt',
+        'pauseTributeSubmissions',
+        'directArchivePublication',
+        'announcementEnabled',
+        'announcementText',
+        'featuredTradition'
+      ]) &&
+      validOptionalBool(data, 'preventModalBackdropClose') &&
+      validOptionalBool(data, 'submissionsEnabled') &&
+      validOptionalBool(data, 'autoApprove') &&
+      validOptionalBool(data, 'requireTributeApproval') &&
+      validOptionalBool(data, 'pauseTributeSubmissions') &&
+      validOptionalBool(data, 'directArchivePublication') &&
+      validOptionalBool(data, 'announcementEnabled') &&
+      validOptionalString(data, 'spotlightTradition', 1, 50) &&
+      validOptionalString(data, 'featuredTradition', 1, 50) &&
+      validOptionalString(data, 'announcementText', 0, 500) &&
+      validOptionalNumber(data, 'appCacheVersion', 1, 100000) &&
+      validTimestampOrString(data, 'updatedAt') &&
+      isValidAnnouncementBanner(data);
+    }
+
+    // ===============================================================
+    // Domain Validator: community_tributes
+    // ===============================================================
+
+    function isValidTribute(data) {
+      return data.keys().hasOnly([
+        'id', 'title', 'artistName', 'artistRole', 'authorId', 'userId',
+        'traditionId', 'motifs', 'swatches', 'status', 'featured',
+        'description', 'statement', 'mediumUsed', 'imageUrl',
+        'createdAt', 'updatedAt'
+      ]) &&
+      validRequiredString(data, 'title', 1, 150) &&
+      validRequiredString(data, 'artistName', 1, 100) &&
+      validRequiredString(data, 'traditionId', 1, 50) &&
+      ('status' in data && data.status is string &&
+       data.status in ['pending', 'published', 'draft', 'approved', 'archived']) &&
+      ('motifs' in data && data.motifs is list && data.motifs.size() <= 50) &&
+      ('swatches' in data && data.swatches is list && data.swatches.size() <= 20) &&
+      validOptionalString(data, 'id', 1, 100) &&
+      validOptionalString(data, 'artistRole', 0, 100) &&
+      validOptionalString(data, 'authorId', 1, 100) &&
+      validOptionalString(data, 'userId', 1, 100) &&
+      validOptionalBool(data, 'featured') &&
+      validOptionalString(data, 'description', 0, 2000) &&
+      validOptionalString(data, 'statement', 0, 3000) &&
+      validOptionalString(data, 'mediumUsed', 0, 500) &&
+      validOptionalString(data, 'imageUrl', 0, 500000) &&
+      validTimestampOrString(data, 'createdAt') &&
+      validTimestampOrString(data, 'updatedAt');
+    }
+
+    function isTributeUpdateValid() {
+      return (!('createdAt' in resource.data) || !('createdAt' in request.resource.data) ||
+              request.resource.data.createdAt == resource.data.createdAt) &&
+             (!('authorId' in resource.data) || !('authorId' in request.resource.data) ||
+              request.resource.data.authorId == resource.data.authorId);
+    }
+
+    // ===============================================================
+    // Domain Validator: users
+    // ===============================================================
+
+    function isValidUser(data) {
+      return data.keys().hasOnly([
+        'explorerId', 'name', 'grade', 'role', 'createdAt', 'lastActive',
+        'motifsExplored', 'quizzes', 'sealsEarned', 'certificatesGenerated',
+        'rasayanaExperiments', 'parallelComparisons', 'feedbackSubmitted'
+      ]) &&
+      validRequiredString(data, 'explorerId', 1, 100) &&
+      validRequiredString(data, 'name', 1, 100) &&
+      validRequiredString(data, 'grade', 1, 100) &&
+      (!('role' in data) || (data.role is string && data.role in ['explorer', 'admin'])) &&
+      validTimestampOrString(data, 'createdAt') &&
+      validTimestampOrString(data, 'lastActive') &&
+      validOptionalList(data, 'motifsExplored', 200) &&
+      validOptionalMap(data, 'quizzes') &&
+      validOptionalList(data, 'sealsEarned', 50) &&
+      validOptionalMap(data, 'certificatesGenerated') &&
+      validOptionalList(data, 'rasayanaExperiments', 100) &&
+      validOptionalList(data, 'parallelComparisons', 100) &&
+      (!('feedbackSubmitted' in data) || data.feedbackSubmitted is bool || data.feedbackSubmitted is number);
+    }
+
+    function isUserUpdateValid() {
+      return request.resource.data.explorerId == resource.data.explorerId &&
+             (!('createdAt' in resource.data) || !('createdAt' in request.resource.data) ||
+              request.resource.data.createdAt == resource.data.createdAt);
+    }
+
+    // ===============================================================
+    // Domain Validator: users/{userId} subcollections
+    // ===============================================================
+
+    function isValidFeedbackDraft(data) {
+      return data.keys().hasOnly([
+        'id', 'userId', 'category', 'otherCategory', 'rating',
+        'tradition', 'observations', 'additional', 'savedAt', 'updatedAt'
+      ]) &&
+      validOptionalString(data, 'id', 1, 100) &&
+      validOptionalString(data, 'userId', 1, 100) &&
+      validOptionalString(data, 'category', 1, 100) &&
+      validOptionalString(data, 'otherCategory', 0, 200) &&
+      (!('rating' in data) || (data.rating is number && data.rating >= 1 && data.rating <= 10)) &&
+      validOptionalString(data, 'tradition', 0, 100) &&
+      validOptionalString(data, 'observations', 0, 5000) &&
+      validOptionalString(data, 'additional', 0, 5000) &&
+      validTimestampOrString(data, 'savedAt') &&
+      validTimestampOrString(data, 'updatedAt');
+    }
+
+    function isValidLineageDraft(data) {
+      return data.keys().hasOnly([
+        'id', 'title', 'artistName', 'artistRole', 'authorId', 'userId',
+        'traditionId', 'motifs', 'swatches', 'status', 'featured',
+        'description', 'statement', 'mediumUsed', 'imageUrl',
+        'createdAt', 'updatedAt'
+      ]) &&
+      validOptionalString(data, 'title', 0, 150) &&
+      validOptionalString(data, 'artistName', 0, 100) &&
+      validOptionalString(data, 'traditionId', 0, 50) &&
+      validOptionalList(data, 'motifs', 50) &&
+      validOptionalList(data, 'swatches', 20) &&
+      validOptionalString(data, 'status', 1, 20) &&
+      validOptionalString(data, 'id', 1, 100) &&
+      validOptionalString(data, 'artistRole', 0, 100) &&
+      validOptionalString(data, 'authorId', 0, 100) &&
+      validOptionalString(data, 'userId', 0, 100) &&
+      validOptionalBool(data, 'featured') &&
+      validOptionalString(data, 'description', 0, 2000) &&
+      validOptionalString(data, 'statement', 0, 3000) &&
+      validOptionalString(data, 'mediumUsed', 0, 500) &&
+      validOptionalString(data, 'imageUrl', 0, 500000) &&
+      validTimestampOrString(data, 'createdAt') &&
+      validTimestampOrString(data, 'updatedAt');
+    }
+
+    // ===============================================================
+    // Domain Validator: feedback
+    // ===============================================================
+
+    function isValidFeedback(data) {
+      return data.keys().hasOnly([
+        'explorerId', 'name', 'grade', 'category', 'categoryOther',
+        'rating', 'traditionFocus', 'primaryObservations', 'additionalNotes', 'submittedAt'
+      ]) &&
+      validRequiredString(data, 'explorerId', 1, 100) &&
+      validRequiredString(data, 'name', 1, 100) &&
+      validRequiredString(data, 'category', 1, 100) &&
+      ('rating' in data && data.rating is number && data.rating >= 1 && data.rating <= 10) &&
+      ('submittedAt' in data &&
+       (data.submittedAt is timestamp || (data.submittedAt is string && data.submittedAt.size() <= 100))) &&
+      validOptionalString(data, 'grade', 0, 100) &&
+      (!('categoryOther' in data) || data.categoryOther == null ||
+       (data.categoryOther is string && data.categoryOther.size() <= 200)) &&
+      validOptionalString(data, 'traditionFocus', 0, 100) &&
+      validOptionalString(data, 'primaryObservations', 0, 5000) &&
+      validOptionalString(data, 'additionalNotes', 0, 5000);
+    }
+
+    // ===============================================================
+    // Domain Validator: telemetry
+    // ===============================================================
+
+    function isValidTelemetry(data) {
+      return data.keys().hasOnly([
+        'event', 'timestamp', 'isoTimestamp', 'actorId', 'actorName', 'authorId',
+        'details', 'traditionId', 'traditionKey', 'artistName', 'tributeId', 'title',
+        'score', 'total', 'tier', 'schoolA', 'schoolB', 'lensKey', 'experimentKey',
+        'moderatorId', 'moderatorName', 'targetExplorerId', 'targetName', 'newRole',
+        'actor', 'deletedExplorerId', 'deletedName'
+      ]) &&
+      validRequiredString(data, 'event', 1, 100) &&
+      (('timestamp' in data && (data.timestamp is timestamp || (data.timestamp is string && data.timestamp.size() <= 100))) ||
+       ('isoTimestamp' in data && data.isoTimestamp is string && data.isoTimestamp.size() <= 100)) &&
+      validOptionalString(data, 'actorId', 1, 100) &&
+      validOptionalString(data, 'actorName', 1, 100) &&
+      (!('authorId' in data) || data.authorId == null ||
+       (data.authorId is string && data.authorId.size() <= 100)) &&
+      validOptionalString(data, 'details', 0, 2000) &&
+      validOptionalString(data, 'traditionId', 1, 100) &&
+      validOptionalString(data, 'traditionKey', 1, 100) &&
+      validOptionalString(data, 'artistName', 1, 100) &&
+      validOptionalString(data, 'tributeId', 1, 100) &&
+      validOptionalString(data, 'title', 1, 200) &&
+      (!('score' in data) || data.score is number) &&
+      (!('total' in data) || data.total is number) &&
+      validOptionalString(data, 'tier', 1, 100) &&
+      validOptionalString(data, 'schoolA', 1, 100) &&
+      validOptionalString(data, 'schoolB', 1, 100) &&
+      validOptionalString(data, 'lensKey', 1, 100) &&
+      validOptionalString(data, 'experimentKey', 1, 100) &&
+      validOptionalString(data, 'moderatorId', 1, 100) &&
+      validOptionalString(data, 'moderatorName', 1, 100) &&
+      validOptionalString(data, 'targetExplorerId', 1, 100) &&
+      validOptionalString(data, 'targetName', 1, 100) &&
+      validOptionalString(data, 'newRole', 1, 50) &&
+      validOptionalString(data, 'actor', 1, 100) &&
+      validOptionalString(data, 'deletedExplorerId', 1, 100) &&
+      validOptionalString(data, 'deletedName', 1, 100);
+    }
+
+    // ===============================================================
+    // Domain Validator: chatbot_sessions & messages
+    // ===============================================================
+
+    function isValidChatbotSession(data) {
+      return data.keys().hasOnly(['sessionId', 'userId', 'createdAt', 'updatedAt']) &&
+             validOptionalString(data, 'sessionId', 1, 100) &&
+             validOptionalString(data, 'userId', 1, 100) &&
+             validTimestampOrString(data, 'createdAt') &&
+             validTimestampOrString(data, 'updatedAt');
+    }
+
+    function isValidChatMessage(data) {
+      return data.keys().hasOnly(['sessionId', 'userId', 'userQuery', 'botResponse', 'timestamp']) &&
+             validRequiredString(data, 'sessionId', 1, 100) &&
+             validRequiredString(data, 'userQuery', 1, 2000) &&
+             validRequiredString(data, 'botResponse', 1, 5000) &&
+             validOptionalString(data, 'userId', 1, 100) &&
+             validTimestampOrString(data, 'timestamp');
+    }
+
+    // ===============================================================
+    // Security Rules Definitions
+    // ===============================================================
+
+    // 1. App settings configuration & broadcast marquee
+    match /app_settings/{document} {
       allow read: if true;
-      allow create: if request.resource.data.name is string &&
-                       request.resource.data.name.size() > 0 &&
-                       request.resource.data.name.size() <= 50 &&
-                       request.resource.data.grade is string &&
-                       request.resource.data.grade.size() > 0 &&
-                       request.resource.data.grade.size() <= 50;
-      allow update: if false;
+      allow create, update: if isValidAppSettings(request.resource.data);
       allow delete: if false;
     }
+
+    // 2. Living Lineage community tributes & artwork submissions
+    match /community_tributes/{tributeId} {
+      allow read: if true;
+      allow create: if isValidTribute(request.resource.data);
+      allow update: if isValidTribute(request.resource.data) && isTributeUpdateValid();
+      allow delete: if true;
+    }
+
+    // 3. User explorer profiles and student draft subcollections
+    match /users/{userId} {
+      allow read: if true;
+      allow create: if isValidUser(request.resource.data) && request.resource.data.explorerId == userId;
+      allow update: if isValidUser(request.resource.data) && isUserUpdateValid();
+      allow delete: if true;
+
+      // User feedback drafts
+      match /feedback_drafts/{draftId} {
+        allow read, delete: if true;
+        allow create, update: if isValidFeedbackDraft(request.resource.data);
+      }
+
+      // User lineage tribute drafts
+      match /lineage_drafts/{draftId} {
+        allow read, delete: if true;
+        allow create, update: if isValidLineageDraft(request.resource.data);
+      }
+    }
+
+    // 4. User feedback reflections & ratings
     match /feedback/{feedbackId} {
-      allow create: if true;
-      allow read, update, delete: if false;
+      allow read: if true;
+      allow create: if isValidFeedback(request.resource.data);
+      allow update: if false;
+      allow delete: if true;
     }
-    match /telemetry/{telemetryId} {
-      allow create: if true;
-      allow read, update, delete: if false;
+
+    // 5. Audit & activity event telemetry stream
+    match /telemetry/{logId} {
+      allow read: if true;
+      allow create: if isValidTelemetry(request.resource.data);
+      allow update: if false;
+      allow delete: if true;
     }
+
+    // 6. AI Curatorial Assistant chatbot sessions and message history
+    match /chatbot_sessions/{sessionId} {
+      allow read, delete: if true;
+      allow create, update: if isValidChatbotSession(request.resource.data);
+
+      match /messages/{messageId} {
+        allow read, delete: if true;
+        allow create: if isValidChatMessage(request.resource.data);
+        allow update: if false;
+      }
+    }
+
+    // 7. Default Deny: all other paths are locked down
     match /{document=**} {
       allow read, write: if false;
     }

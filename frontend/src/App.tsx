@@ -3,6 +3,7 @@ import { doc, getDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
 import { db } from './lib/firebase';
 import { logMotifExplored, logQuizAttempt } from './lib/telemetry';
 import { Navbar } from './components/Navbar';
+import { AnnouncementRibbon } from './components/AnnouncementRibbon';
 import { Footer } from './components/Footer';
 import { HomeView } from './views/HomeView';
 import { ArchivesView } from './views/ArchivesView';
@@ -11,22 +12,103 @@ import { LandingCoverView } from './views/LandingCoverView';
 import { LoginView } from './views/LoginView';
 import { AdminDashboardView } from './views/AdminDashboardView';
 import { AccountDrawer } from './components/AccountDrawer';
-import { FeedbackModal } from './components/FeedbackModal';
+import { FeedbackModal, FeedbackDraft } from './components/FeedbackModal';
 import { AdminPasscodeModal } from './components/AdminPasscodeModal';
+import { AboutModal } from './components/AboutModal';
+import { KalaKathaAiWidget } from './components/KalaKathaAiWidget';
+import { HallOfLineageView } from './views/HallOfLineageView';
+import { SubmitTributeView } from './views/SubmitTributeView';
+import { ParallelCanvasesView } from './views/ParallelCanvasesView';
+import { RasayanaStudioView } from './views/RasayanaStudioView';
+import { NotFoundView } from './views/NotFoundView';
 import { TRADITIONS } from './data/traditionsData';
+import { MOCK_TRIBUTES } from './data/mockTributes';
+import { fetchCommunityTributes, fetchUserLineageDrafts, deleteCommunityTribute } from './services/tributeService';
+import { fetchUserFeedbackDrafts, saveUserFeedbackDraft, deleteUserFeedbackDraft } from './services/feedbackService';
+import { useUser } from './context/UserContext';
 import { TraditionKey, UserProfile } from './types';
+import { CommunityTribute } from './types/communityTribute';
+import { Analytics } from '@vercel/analytics/react';
+
+/**
+ * Configures browser history scroll restoration for back/forward navigation
+ * so scroll position is preserved when traversing history.
+ */
+function ScrollRestorationHandler() {
+  useEffect(() => {
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'auto';
+    }
+  }, []);
+
+  return null;
+}
 
 export default function App() {
   // Theme state: Parchment Light Mode (#FAF6EE) vs Sanctum Dark Mode (#0D0C0B)
   const [isDark, setIsDark] = useState<boolean>(false);
 
-  // Active authenticated user state
-  const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
+  // Active authenticated user state from UserContext (real-time onSnapshot)
+  const {
+    currentUser,
+    setCurrentUser,
+    exploreMotif,
+    completeQuiz,
+    loginUser,
+    logoutUser,
+    toastMessage: userToastMessage,
+  } = useUser();
 
   // Local login screen / account drawer / feedback modal state
   const [isLoginView, setIsLoginView] = useState<boolean>(false);
   const [isAccountOpen, setIsAccountOpen] = useState<boolean>(false);
   const [isFeedbackOpen, setIsFeedbackOpen] = useState<boolean>(false);
+  const [isAboutOpen, setIsAboutOpen] = useState<boolean>(false);
+
+  // Hall of Living Lineage: community tributes synced from Firestore + baseline exhibits
+  const [tributes, setTributes] = useState<CommunityTribute[]>(MOCK_TRIBUTES);
+  const [isTributesLoading, setIsTributesLoading] = useState<boolean>(true);
+  const [editingDraftTribute, setEditingDraftTribute] = useState<CommunityTribute | null>(null);
+
+  // User Feedback Drafts State (synced with Firestore and cached locally)
+  const [feedbackDrafts, setFeedbackDrafts] = useState<FeedbackDraft[]>(() => {
+    try {
+      const raw = localStorage.getItem('kalakatha_feedback_drafts');
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [activeFeedbackDraft, setActiveFeedbackDraft] = useState<FeedbackDraft | null>(null);
+
+  // Sync feedback drafts from Firestore for the current user session
+  useEffect(() => {
+    let active = true;
+    fetchUserFeedbackDrafts(currentUser?.explorerId).then((drafts) => {
+      if (active) setFeedbackDrafts(drafts);
+    });
+    return () => {
+      active = false;
+    };
+  }, [currentUser?.explorerId]);
+
+  // Sync user lineage drafts from Firestore and merge into tributes list for "My Submissions"
+  useEffect(() => {
+    if (!currentUser?.explorerId) return;
+    let active = true;
+    fetchUserLineageDrafts(currentUser.explorerId).then((userDrafts) => {
+      if (active && userDrafts.length > 0) {
+        setTributes((prev) => {
+          const draftIds = new Set(userDrafts.map((d) => d.id));
+          const filtered = prev.filter((t) => !draftIds.has(t.id));
+          return [...userDrafts, ...filtered];
+        });
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [currentUser?.explorerId]);
 
   // Admin Telemetry Portal State
   const [isAdminAuthenticated, setIsAdminAuthenticated] = useState<boolean>(() => {
@@ -40,6 +122,11 @@ export default function App() {
 
   // Standalone entry cover state
   const [hasEntered, setHasEntered] = useState<boolean>(() => {
+    const path = window.location.pathname;
+    if (path && path !== '/' && path !== '/cover') {
+      return true;
+    }
+    // Backward compatibility if someone enters with legacy #/path
     const hash = window.location.hash.replace(/^#/, '');
     if (hash && hash !== '/' && hash !== '/cover') {
       return true;
@@ -49,47 +136,34 @@ export default function App() {
 
   // Client-side route path: '/' | '/tradition/kalamkari' | '/tradition/warli' | etc.
   const [currentPath, setCurrentPath] = useState<string>(() => {
+    // Migrate legacy hash route if present
     const hash = window.location.hash.replace(/^#/, '');
     if (hash && hash !== '/') {
-      return hash.startsWith('/') ? hash : `/${hash}`;
+      const normalized = hash.startsWith('/') ? hash : `/${hash}`;
+      window.history.replaceState({}, '', normalized);
+      return normalized;
     }
     const path = window.location.pathname;
     return path || '/';
   });
 
-  // Auto-load session from localStorage and Firestore on mount
+  // Load community tributes from Firestore on mount
   useEffect(() => {
-    const storedId = localStorage.getItem('kalakatha_explorer_id');
-    if (storedId) {
-      const fetchUser = async () => {
-        try {
-          const userDocRef = doc(db, 'users', storedId);
-          const docSnap = await getDoc(userDocRef);
-          if (docSnap.exists()) {
-            const data = docSnap.data();
-            setCurrentUser({
-              explorerId: storedId,
-              name: data.name || storedId,
-              grade: data.grade || 'Explorer',
-              motifsExplored: data.motifsExplored || [],
-              quizzes: data.quizzes || {},
-              feedbackSubmitted: !!data.feedbackSubmitted,
-            });
-            // Update last active timestamp silently
-            await updateDoc(userDocRef, {
-              lastActive: serverTimestamp(),
-            }).catch(() => {});
-          } else {
-            localStorage.removeItem('kalakatha_explorer_id');
-            setCurrentUser(null);
-          }
-        } catch (err) {
-          console.error('Failed to auto-load user session from Firestore:', err);
-        }
-      };
-      fetchUser();
-    }
+let active = true;
+    setIsTributesLoading(true);
+    fetchCommunityTributes()
+      .then((loaded) => {
+        if (active) setTributes(loaded);
+      })
+      .finally(() => {
+        if (active) setIsTributesLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
+
+  // User session & live Firestore onSnapshot listener managed by UserContext
 
   // Sync theme to root class
   useEffect(() => {
@@ -105,25 +179,27 @@ export default function App() {
     const handlePopState = () => {
       const hash = window.location.hash.replace(/^#/, '');
       if (hash) {
-        setCurrentPath(hash.startsWith('/') ? hash : `/${hash}`);
+        const normalized = hash.startsWith('/') ? hash : `/${hash}`;
+        window.history.replaceState({}, '', normalized);
+        setCurrentPath(normalized);
       } else {
         setCurrentPath(window.location.pathname || '/');
       }
     };
 
     window.addEventListener('popstate', handlePopState);
-    window.addEventListener('hashchange', handlePopState);
     return () => {
       window.removeEventListener('popstate', handlePopState);
-      window.removeEventListener('hashchange', handlePopState);
     };
   }, []);
 
-  // Custom navigation handler
+  // Custom navigation handler (HTML5 BrowserRouter pushState)
   const handleNavigate = (path: string) => {
     setCurrentPath(path);
-    window.location.hash = path;
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (window.location.pathname !== path) {
+      window.history.pushState({}, '', path);
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
   };
 
   // -------------------------------------------------------------
@@ -176,13 +252,10 @@ export default function App() {
   };
 
   // -------------------------------------------------------------
-  // TRIGGER 3: Direct Route / State (/admin or #admin)
+  // TRIGGER 3: Direct Route / State (/admin)
   // -------------------------------------------------------------
   useEffect(() => {
-    const isAdminRoute =
-      currentPath === '/admin' ||
-      window.location.hash === '#admin' ||
-      window.location.hash === '#/admin';
+    const isAdminRoute = currentPath === '/admin' || window.location.pathname === '/admin';
 
     if (isAdminRoute && !isAdminAuthenticated) {
       setIsPasscodeModalOpen(true);
@@ -213,36 +286,14 @@ export default function App() {
   };
 
   // -------------------------------------------------------------
-  // Live Telemetry Handlers
+  // Live Telemetry & Explorer Handlers (synced to Firestore via UserContext)
   // -------------------------------------------------------------
   const handleExploreMotif = (motifId: string) => {
-    logMotifExplored(motifId);
-    setCurrentUser((prev) => {
-      if (!prev) return prev;
-      if (prev.motifsExplored && prev.motifsExplored.includes(motifId)) return prev;
-      return {
-        ...prev,
-        motifsExplored: [...(prev.motifsExplored || []), motifId],
-      };
-    });
+    exploreMotif(motifId);
   };
 
   const handleCompleteQuiz = (traditionKey: string, score: number, total: number) => {
-    logQuizAttempt(traditionKey, score, total);
-    setCurrentUser((prev) => {
-      if (!prev) return prev;
-      return {
-        ...prev,
-        quizzes: {
-          ...(prev.quizzes || {}),
-          [traditionKey]: {
-            score,
-            total,
-            completedAt: new Date(),
-          },
-        },
-      };
-    });
+    completeQuiz(traditionKey, score, total);
   };
 
   // Determine current view from route
@@ -257,78 +308,106 @@ export default function App() {
 
   const activeTraditionKey = getTraditionKeyFromPath(currentPath);
   const activeTradition = activeTraditionKey ? TRADITIONS[activeTraditionKey] : null;
-  const isArchives = currentPath === '/archives' || currentPath.includes('archive');
+  const isArchives = currentPath === '/archives' || currentPath === '/archive';
+  const isParallelCanvases = currentPath === '/parallel-canvases';
+  const isRasayanaStudio = currentPath === '/prayoga/rasayana';
+  const isLineageSubmit = currentPath === '/lineage/submit';
+  const isLineage = currentPath === '/lineage';
+  const isHome = currentPath === '/' || currentPath === '' || currentPath === '/cover';
   const isAdminView =
     isAdminAuthenticated &&
-    (currentPath === '/admin' || window.location.hash.includes('admin'));
+    (currentPath === '/admin' || window.location.pathname === '/admin');
 
-  // View: Admin Telemetry Portal View (Full Screen)
-  if (isAdminView) {
-    return (
-      <AdminDashboardView
-        isDark={isDark}
-        onExit={handleAdminExit}
-      />
-    );
-  }
+  // -------------------------------------------------------------
+  // Curatorial Time-Dilated Portal Transition
+  // 1. 'dimming': Slowly fades current view into sanctum black (#0D0C0B) over 500ms
+  // 2. 'holding': Swaps the underlying view seamlessly behind the opaque sanctum curtain
+  // 3. 'brightening': Gently dissolves the darkness over 700ms, slowly brightening the new view
+  // -------------------------------------------------------------
+  const [portalTransitionStage, setPortalTransitionStage] = useState<'idle' | 'dimming' | 'holding' | 'brightening'>('idle');
 
-  // View 1a: Intermediary Login screen
-  if (isLoginView) {
-    return (
-      <>
-        <LoginView
-          onEnter={(user: UserProfile) => {
-            setCurrentUser(user);
-            setIsLoginView(false);
-            setHasEntered(true);
-            handleNavigate('/');
-          }}
-          onBack={() => setIsLoginView(false)}
-        />
-        <AdminPasscodeModal
-          isDark={isDark}
-          isOpen={isPasscodeModalOpen}
-          onClose={() => setIsPasscodeModalOpen(false)}
-          onSuccess={handleAdminSuccess}
-        />
-      </>
-    );
-  }
+  const executePortalTransition = (onSwap: () => void) => {
+    if (portalTransitionStage !== 'idle') return;
+    setPortalTransitionStage('dimming');
 
-  // View 1b: Standalone Landing Cover Page (100vh, no scroll)
-  if ((!hasEntered && currentPath === '/') || currentPath === '/cover') {
-    return (
-      <>
-        <LandingCoverView
-          onOpen={() => {
-            const storedId = localStorage.getItem('kalakatha_explorer_id');
-            if (currentUser || storedId) {
-              setHasEntered(true);
-              handleNavigate('/');
-            } else {
-              setIsLoginView(true);
-              window.scrollTo({ top: 0 });
-            }
-          }}
-        />
-        <AdminPasscodeModal
-          isDark={isDark}
-          isOpen={isPasscodeModalOpen}
-          onClose={() => setIsPasscodeModalOpen(false)}
-          onSuccess={handleAdminSuccess}
-        />
-      </>
-    );
-  }
+    setTimeout(() => {
+      setPortalTransitionStage('holding');
+      onSwap();
+
+      // Brief tick for DOM reconciliation under 100% opaque veil
+      setTimeout(() => {
+        setPortalTransitionStage('brightening');
+
+        setTimeout(() => {
+          setPortalTransitionStage('idle');
+        }, 720);
+      }, 60);
+    }, 500);
+  };
+
+  const handleOpenFromCover = () => {
+    executePortalTransition(() => {
+      const storedId = localStorage.getItem('kalakatha_explorer_id');
+      if (currentUser || storedId) {
+        setHasEntered(true);
+        handleNavigate('/');
+      } else {
+        setIsLoginView(true);
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+      }
+    });
+  };
+
+  const handleEnterFromLogin = (user: UserProfile) => {
+    executePortalTransition(() => {
+      loginUser(user);
+      setIsLoginView(false);
+      setHasEntered(true);
+      handleNavigate('/');
+    });
+  };
 
   return (
-    <div
-      className={`min-h-screen transition-colors duration-300 font-sans flex flex-col justify-between selection:bg-[#B33925] selection:text-[#FAF6EE] ${
-        isDark
-          ? 'bg-[#0D0C0B] text-[#EDE5D8] sanctum-grain'
-          : 'bg-[#FAF6EE] text-[#181513] parchment-grain'
-      }`}
+<>
+      {isAdminView ? (
+        <AdminDashboardView
+          isDark={isDark}
+          onExit={handleAdminExit}
+        />
+      ) : isLoginView ? (
+        <LoginView
+          onEnter={handleEnterFromLogin}
+          onBack={() => setIsLoginView(false)}
+        />
+      ) : (!hasEntered && currentPath === '/') || currentPath === '/cover' ? (
+        <LandingCoverView
+          onOpen={handleOpenFromCover}
+          isOpening={portalTransitionStage !== 'idle'}
+        />
+      ) : (
+        <div
+      className={`min-h-screen transition-colors duration-300 font-sans flex flex-col justify-between selection:bg-[#B33925] selection:text-[#FAF6EE] ${isDark
+        ? 'bg-[#0D0C0B] text-[#EDE5D8] sanctum-grain'
+        : 'bg-[#FAF6EE] text-[#181513] parchment-grain'
+        }`}
     >
+      {/* History Scroll Restoration */}
+      <ScrollRestorationHandler />
+
+      {/* Sticky Top Announcement Ribbon */}
+      <AnnouncementRibbon isDark={isDark} />
+
+      {/* Explorer Live Toast Notification */}
+      {userToastMessage && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed top-20 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-2xl border animate-fade-in bg-[#181614] text-[#EDE5D8] border-[#EBB146] max-w-md"
+        >
+          <span className="text-xs font-medium leading-snug">{userToastMessage}</span>
+        </div>
+      )}
+
       {/* Stitch-styled Navigation Header */}
       <Navbar
         currentPath={currentPath}
@@ -336,6 +415,8 @@ export default function App() {
         isDark={isDark}
         onToggleTheme={() => setIsDark(!isDark)}
         onOpenAccount={() => setIsAccountOpen(true)}
+        onOpenAbout={() => setIsAboutOpen(true)}
+        isAboutOpen={isAboutOpen}
         onTapLogo={() => handleRhythmicTap('logo')}
         onTapName={() => handleRhythmicTap('name')}
       />
@@ -346,16 +427,29 @@ export default function App() {
         user={currentUser}
         onClose={() => setIsAccountOpen(false)}
         onSignOut={() => {
-          localStorage.removeItem('kalakatha_explorer_id');
-          setCurrentUser(null);
+          logoutUser();
           setIsAccountOpen(false);
           setHasEntered(false);
           setIsLoginView(false);
           handleNavigate('/');
         }}
         onOpenFeedback={() => {
+          setActiveFeedbackDraft(null);
           setIsAccountOpen(false);
           setIsFeedbackOpen(true);
+        }}
+        feedbackDrafts={feedbackDrafts}
+        onResumeFeedbackDraft={(draft) => {
+          setActiveFeedbackDraft(draft);
+          setIsAccountOpen(false);
+          setIsFeedbackOpen(true);
+        }}
+        onDiscardFeedbackDraft={(id) => {
+          setFeedbackDrafts((prev) => prev.filter((d) => d.id !== id));
+          if (activeFeedbackDraft?.id === id) {
+            setActiveFeedbackDraft(null);
+          }
+          deleteUserFeedbackDraft(currentUser?.explorerId, id);
         }}
       />
 
@@ -363,11 +457,146 @@ export default function App() {
         <FeedbackModal
           isDark={isDark}
           currentUser={currentUser}
-          onClose={() => setIsFeedbackOpen(false)}
+          initialDraft={activeFeedbackDraft}
+          onClose={() => {
+            setIsFeedbackOpen(false);
+            setActiveFeedbackDraft(null);
+          }}
+          onSaveDraft={(draft) => {
+            setFeedbackDrafts((prev) => {
+              const exists = prev.some((d) => d.id === draft.id);
+              if (exists) {
+                return prev.map((d) => (d.id === draft.id ? draft : d));
+              }
+              return [draft, ...prev];
+            });
+            setActiveFeedbackDraft(draft);
+            saveUserFeedbackDraft(currentUser?.explorerId || 'anonymous', draft);
+          }}
           onSuccess={() => {
+            if (activeFeedbackDraft) {
+              const discardId = activeFeedbackDraft.id;
+              setFeedbackDrafts((prev) => prev.filter((d) => d.id !== discardId));
+              setActiveFeedbackDraft(null);
+              deleteUserFeedbackDraft(currentUser?.explorerId, discardId);
+            }
             setCurrentUser((prev) => (prev ? { ...prev, feedbackSubmitted: true } : prev));
           }}
         />
+      )}
+
+      {/* About KalāKathā: Curator's Note Modal */}
+      <AboutModal
+        isOpen={isAboutOpen}
+        onClose={() => setIsAboutOpen(false)}
+        isDark={isDark}
+      />
+
+      {/* Main Content Area: Routes to Tradition View, Dedicated Archives View, or Homepage */}
+      <main className="w-full grow">
+        {isLineageSubmit ? (
+          <SubmitTributeView
+            isDark={isDark}
+            currentUser={currentUser}
+            initialDraft={editingDraftTribute}
+            onCancel={() => {
+              setEditingDraftTribute(null);
+              handleNavigate('/lineage');
+            }}
+            onSaveDraft={(draftTribute) => {
+              setTributes((prev) => {
+                const exists = prev.some((t) => t.id === draftTribute.id);
+                if (exists) {
+                  return prev.map((t) => (t.id === draftTribute.id ? draftTribute : t));
+                }
+                return [draftTribute, ...prev];
+              });
+              setEditingDraftTribute(draftTribute);
+            }}
+            onPublish={(tribute) => {
+              setTributes((prev) => {
+                const exists = prev.some((t) => t.id === tribute.id);
+                if (exists) {
+                  return prev.map((t) => (t.id === tribute.id ? tribute : t));
+                }
+                return [tribute, ...prev];
+              });
+              setEditingDraftTribute(null);
+              handleNavigate('/lineage');
+            }}
+          />
+        ) : isLineage ? (
+          <HallOfLineageView
+            tributes={tributes}
+            isLoading={isTributesLoading}
+            isDark={isDark}
+            currentUser={currentUser}
+            onNavigateHome={() => handleNavigate('/')}
+            onAddTribute={() => {
+              setEditingDraftTribute(null);
+              handleNavigate('/lineage/submit');
+            }}
+            onEditDraft={(draftTribute) => {
+              setEditingDraftTribute(draftTribute);
+              handleNavigate('/lineage/submit');
+            }}
+            onUpdateTribute={(updated) => {
+              setTributes((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
+            }}
+            onDeleteTribute={(id) => {
+              setTributes((prev) => prev.filter((t) => t.id !== id));
+              if (editingDraftTribute?.id === id) {
+                setEditingDraftTribute(null);
+              }
+              deleteCommunityTribute(id, currentUser?.explorerId);
+            }}
+          />
+        ) : isParallelCanvases ? (
+          <ParallelCanvasesView
+            isDark={isDark}
+            onNavigateHome={() => handleNavigate('/')}
+          />
+        ) : isRasayanaStudio ? (
+          <RasayanaStudioView
+            isDark={isDark}
+            onNavigateHome={() => handleNavigate('/')}
+          />
+        ) : activeTradition ? (
+          <TraditionDetailView
+            key={activeTradition.key}
+            tradition={activeTradition}
+            onNavigateHome={() => handleNavigate('/')}
+            onNavigateToLineage={() => handleNavigate('/lineage')}
+            isDark={isDark}
+            onExploreMotif={handleExploreMotif}
+            userName={currentUser?.name}
+            onCompleteQuiz={handleCompleteQuiz}
+          />
+        ) : isArchives ? (
+          <ArchivesView
+            onNavigate={handleNavigate}
+            isDark={isDark}
+          />
+        ) : isHome ? (
+          <HomeView
+            onNavigate={handleNavigate}
+            isDark={isDark}
+          />
+        ) : (
+          <NotFoundView
+            onNavigate={handleNavigate}
+            isDark={isDark}
+          />
+        )}
+      </main>
+
+      {/* KalāKathā AI Curatorial Assistant Widget */}
+      <KalaKathaAiWidget isDark={isDark} onNavigate={handleNavigate} userId={currentUser?.explorerId || null} />
+
+      {/* Footer with official logo lockup and archival links */}
+          <Footer isDark={isDark} onNavigate={handleNavigate} />
+          <Analytics />
+        </div>
       )}
 
       {/* Admin Passcode Modal (accessible everywhere via shortcut, tap, or /admin) */}
@@ -376,39 +605,24 @@ export default function App() {
         isOpen={isPasscodeModalOpen}
         onClose={() => {
           setIsPasscodeModalOpen(false);
-          if (currentPath === '/admin' || window.location.hash.includes('admin')) {
+          if (currentPath === '/admin' || window.location.pathname === '/admin') {
             handleNavigate('/');
           }
         }}
         onSuccess={handleAdminSuccess}
       />
 
-      {/* Main Content Area: Routes to Tradition View, Dedicated Archives View, or Homepage */}
-      <main className="w-full flex-grow">
-        {activeTradition ? (
-          <TraditionDetailView
-            key={activeTradition.key}
-            tradition={activeTradition}
-            onNavigateHome={() => handleNavigate('/')}
-            isDark={isDark}
-            onExploreMotif={handleExploreMotif}
-            onCompleteQuiz={handleCompleteQuiz}
-          />
-        ) : isArchives ? (
-          <ArchivesView
-            onNavigate={handleNavigate}
-            isDark={isDark}
-          />
-        ) : (
-          <HomeView
-            onNavigate={handleNavigate}
-            isDark={isDark}
-          />
-        )}
-      </main>
-
-      {/* Footer with official logo lockup and archival links */}
-      <Footer isDark={isDark} onNavigate={handleNavigate} />
-    </div>
+{/* Curatorial Time-Dilated Portal Transition Veil */}
+      <div
+        className={`fixed inset-0 z-100 pointer-events-none bg-[#0D0C0B] transition-opacity ${
+          portalTransitionStage === 'dimming' || portalTransitionStage === 'holding'
+            ? 'duration-500 ease-in-out opacity-100'
+            : portalTransitionStage === 'brightening'
+            ? 'duration-700 ease-out opacity-0'
+            : 'opacity-0 duration-300'
+        }`}
+        aria-hidden="true"
+      />
+    </>
   );
 }

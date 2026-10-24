@@ -827,7 +827,7 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
     key: 'phad',
     route: '/tradition/phad',
     name: 'Phad (Scroll Painting) of Rajasthan',
-    zone: 'West Zone • Rajasthan',
+    zone: 'North Zone • Rajasthan',
     state: 'Rajasthan (Bhilwara district — Shahpura)',
     summary: 'Consecrated 15-to-30-foot portable khadi scroll shrines painted by the Joshi family of Shahpura, unfurled at night by itinerant Bhopa priest-singers to perform epic ballads with the Rawanhattha fiddle.',
     heroImage: '/images/phad/bhopa.jpg',

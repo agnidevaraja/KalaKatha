@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { X, Lock, ArrowRight, ShieldCheck } from 'lucide-react';
+import { useModalBackdropLock } from '../utils/adminSettings';
 
 interface AdminPasscodeModalProps {
   isDark: boolean;
@@ -17,6 +18,7 @@ export const AdminPasscodeModal: React.FC<AdminPasscodeModalProps> = ({
   const [passcode, setPasscode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const [isBackdropLocked] = useModalBackdropLock();
 
   useEffect(() => {
     if (isOpen) {
@@ -31,13 +33,13 @@ export const AdminPasscodeModal: React.FC<AdminPasscodeModalProps> = ({
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      if (e.key === 'Escape' && !isBackdropLocked) {
         onClose();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+  }, [isOpen, isBackdropLocked, onClose]);
 
   if (!isOpen) return null;
 
@@ -79,8 +81,12 @@ export const AdminPasscodeModal: React.FC<AdminPasscodeModalProps> = ({
     <div className="fixed inset-0 z-[80] flex items-center justify-center p-4">
       {/* Backdrop */}
       <div
-        onClick={onClose}
-        className="absolute inset-0 bg-black/60 backdrop-blur-[2px] animate-fade-in"
+        onClick={() => {
+          if (!isBackdropLocked) onClose();
+        }}
+        className={`absolute inset-0 bg-black/60 backdrop-blur-[2px] animate-fade-in ${
+          isBackdropLocked ? 'cursor-not-allowed' : 'cursor-pointer'
+        }`}
       />
 
       {/* Modal Dialog */}
