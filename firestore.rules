@@ -86,6 +86,7 @@ service cloud.firestore {
     //    - event: string (1..100) [required]
     //    - timestamp: timestamp / string [required unless isoTimestamp present]
     //    - isoTimestamp: string (max 100) [required unless timestamp present]
+    //    - motifId, category, rating, status, userId, userName [optional]
     //    - [audit metadata fields]: strings (max 100-2000), numbers
     //
     // 6. chatbot_sessions/{sessionId}
@@ -340,7 +341,8 @@ service cloud.firestore {
         'details', 'traditionId', 'traditionKey', 'artistName', 'tributeId', 'title',
         'score', 'total', 'tier', 'schoolA', 'schoolB', 'lensKey', 'experimentKey',
         'moderatorId', 'moderatorName', 'targetExplorerId', 'targetName', 'newRole',
-        'actor', 'deletedExplorerId', 'deletedName'
+        'actor', 'deletedExplorerId', 'deletedName',
+        'motifId', 'category', 'rating', 'status', 'userId', 'userName'
       ]) &&
       validRequiredString(data, 'event', 1, 100) &&
       (('timestamp' in data && (data.timestamp is timestamp || (data.timestamp is string && data.timestamp.size() <= 100))) ||
@@ -369,7 +371,13 @@ service cloud.firestore {
       validOptionalString(data, 'newRole', 1, 50) &&
       validOptionalString(data, 'actor', 1, 100) &&
       validOptionalString(data, 'deletedExplorerId', 1, 100) &&
-      validOptionalString(data, 'deletedName', 1, 100);
+      validOptionalString(data, 'deletedName', 1, 100) &&
+      validOptionalString(data, 'motifId', 1, 100) &&
+      validOptionalString(data, 'category', 1, 100) &&
+      (!('rating' in data) || (data.rating is number && data.rating >= 1 && data.rating <= 10)) &&
+      validOptionalString(data, 'status', 1, 50) &&
+      validOptionalString(data, 'userId', 1, 100) &&
+      validOptionalString(data, 'userName', 1, 100);
     }
 
     // ===============================================================

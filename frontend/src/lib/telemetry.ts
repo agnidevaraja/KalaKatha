@@ -92,7 +92,7 @@ export async function logTelemetryEvent(
 /**
  * Logs a motif explored by adding motifId to motifsExplored array in Firestore.
  */
-export async function logMotifExplored(motifId: string): Promise<boolean> {
+export async function logMotifExplored(motifId: string, actorName?: string): Promise<boolean> {
   if (isGuestUser()) {
     return true;
   }
@@ -107,6 +107,14 @@ export async function logMotifExplored(motifId: string): Promise<boolean> {
       motifsExplored: arrayUnion(motifId),
       lastActive: serverTimestamp(),
     });
+
+    await logTelemetryEvent('motif_explored', {
+      actorId: explorerId,
+      actorName: actorName || explorerId,
+      motifId,
+      details: `${actorName || explorerId} decoded motif "${motifId}".`,
+    });
+
     return true;
   } catch (error) {
     console.warn('[Telemetry] Error logging motif explored:', error);
@@ -121,7 +129,8 @@ export async function logQuizAttempt(
   traditionKey: string,
   score: number,
   totalQuestions: number = 5,
-  tier: string = 'Explorer'
+  tier: string = 'Explorer',
+  actorName?: string
 ): Promise<boolean> {
   if (isGuestUser()) {
     return true;
@@ -142,6 +151,17 @@ export async function logQuizAttempt(
       },
       lastActive: serverTimestamp(),
     });
+
+    await logTelemetryEvent('quiz_completed', {
+      actorId: explorerId,
+      actorName: actorName || explorerId,
+      traditionKey,
+      score,
+      total: totalQuestions,
+      tier,
+      details: `${actorName || explorerId} completed ${traditionKey.toUpperCase()} quiz (${tier} • ${score}/${totalQuestions}).`,
+    });
+
     return true;
   } catch (error) {
     console.warn('[Telemetry] Error logging quiz attempt:', error);
@@ -349,9 +369,48 @@ export async function submitFeedbackEntry(
       }
     }
 
+    await logTelemetryEvent('feedback_submitted', {
+      actorId: explorerId,
+      actorName: name,
+      rating: Number(feedbackData.rating),
+      category: feedbackData.category,
+      traditionKey: feedbackData.traditionFocus || 'General',
+      details: `${name} submitted curatorial feedback (${feedbackData.rating}/10 • ${feedbackData.category}).`,
+    });
+
     return true;
   } catch (error) {
     console.warn('[Telemetry] Error submitting feedback entry:', error);
     return false;
   }
+}
+
+/**
+ * Logs a new user account registration event.
+ */
+export async function logUserRegistered(
+  explorerId: string,
+  name: string,
+  grade: string
+): Promise<void> {
+  await logTelemetryEvent('user_registered', {
+    actorId: explorerId,
+    actorName: name,
+    details: `New explorer registered: ${name} (${grade}) [${explorerId}].`,
+  });
+}
+
+/**
+ * Logs an explorer login session event.
+ */
+export async function logUserLogin(
+  explorerId: string,
+  name: string,
+  grade: string
+): Promise<void> {
+  await logTelemetryEvent('user_login', {
+    actorId: explorerId,
+    actorName: name,
+    details: `Explorer logged in: ${name} (${grade}).`,
+  });
 }

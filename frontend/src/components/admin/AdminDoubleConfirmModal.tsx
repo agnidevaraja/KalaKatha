@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { AlertTriangle, ShieldAlert, X, RefreshCw } from 'lucide-react';
 
 export interface AdminDestructiveAction {
-  id: 'clear_cache' | 'purge_sessions' | 'reset_firestore' | 'purge_test_tributes' | 'reset_quiz_telemetry' | 'invalidate_cache';
+  id: 'clear_cache' | 'purge_sessions' | 'reset_firestore' | 'purge_test_tributes' | 'reset_quiz_telemetry' | 'invalidate_cache' | 'purge_all_firestore_data';
   title: string;
   badge: string;
   description: string;

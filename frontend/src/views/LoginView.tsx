@@ -5,6 +5,7 @@ import { db } from '../lib/firebase';
 import { UserProfile } from '../types';
 import { CustomSelect } from '../components/CustomSelect';
 import { GRADE_ROLE_OPTIONS } from '../data/formOptions';
+import { logUserRegistered, logUserLogin } from '../lib/telemetry';
 
 interface LoginViewProps {
   onEnter: (user: UserProfile) => void;
@@ -160,6 +161,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack }) => {
 
       const userProfile = makeUserProfile(candidateId, name, grade, data);
       localStorage.setItem('kalakatha_explorer_id', candidateId);
+      logUserLogin(candidateId, name, grade).catch(() => {});
       onEnter(userProfile);
     } catch (err: any) {
       console.error('[LoginView] Error confirming existing user session in Firestore:', err);
@@ -198,6 +200,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack }) => {
 
       const userProfile = makeUserProfile(candidateId, name, grade);
       localStorage.setItem('kalakatha_explorer_id', candidateId);
+      logUserRegistered(candidateId, name, grade).catch(() => {});
       onEnter(userProfile);
     } catch (err: any) {
       console.error('[LoginView] Error creating new user in Firestore:', err);
@@ -246,6 +249,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack }) => {
         const data = docSnap.data();
         const userProfile = makeUserProfile(normalizedId, data?.name || normalizedId, data?.grade || 'Explorer', data);
         localStorage.setItem('kalakatha_explorer_id', normalizedId);
+        logUserLogin(normalizedId, data?.name || normalizedId, data?.grade || 'Explorer').catch(() => {});
         onEnter(userProfile);
       } else {
         setLoginError('Explorer ID not found. Please check spelling or create an account.');

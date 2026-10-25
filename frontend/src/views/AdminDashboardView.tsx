@@ -10,6 +10,7 @@ import {
   orderBy,
   limit,
   deleteDoc,
+  setDoc,
   updateDoc,
   serverTimestamp,
 } from 'firebase/firestore';
@@ -141,6 +142,15 @@ Object.values(TRADITIONS).forEach((tradition) => {
 });
 
 const DESTRUCTIVE_ACTIONS: AdminDestructiveAction[] = [
+  {
+    id: 'purge_all_firestore_data',
+    title: 'Confirm Complete Firestore Data Purge',
+    badge: 'TOTAL ARCHIVAL RESET · DESTRUCTIVE',
+    description: 'Purge All Accumulated Firestore Data',
+    warningDetail:
+      'Permanently deletes all accumulated accounts (users & draft subcollections), community tributes, written feedback reflections, telemetry event logs, and chatbot message histories stored in Cloud Firestore. Administrative app settings will be preserved/reset to pristine defaults.',
+    confirmButtonLabel: 'Purge All Data…',
+  },
   {
     id: 'purge_test_tributes',
     title: 'Confirm Test Tribute Purge',
@@ -487,9 +497,23 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       });
       fetchedTributes.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
 
+      const fetchedTelemetry: TelemetryEventRecord[] = [];
+      if (telemetrySnap) {
+        telemetrySnap.forEach((d) => {
+          fetchedTelemetry.push({
+            id: d.id,
+            ...(d.data() as TelemetryEventRecord),
+          });
+        });
+        fetchedTelemetry.sort(
+          (a, b) => toMillis(b.timestamp || b.isoTimestamp) - toMillis(a.timestamp || a.isoTimestamp)
+        );
+      }
+
       setUsersList(fetchedUsers);
       setFeedbackList(fetchedFeedback);
       setTributesList(fetchedTributes);
+      setTelemetryLogs(fetchedTelemetry);
     } catch (err: any) {
       console.error('Error querying live Firestore telemetry collections:', err);
       setError('Unable to load live telemetry from Firestore. Please check your network connection and refresh.');
@@ -593,28 +617,17 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
     // 4. Live Telemetry Stream
     let unsubTelemetry: () => void = () => {};
     try {
-      const telemQuery = query(collection(db, 'telemetry'), orderBy('timestamp', 'desc'), limit(100));
       unsubTelemetry = onSnapshot(
-        telemQuery,
+        collection(db, 'telemetry'),
         (snap) => {
           const logs: TelemetryEventRecord[] = [];
           snap.forEach((d) => {
             logs.push({ id: d.id, ...(d.data() as TelemetryEventRecord) });
           });
+          logs.sort((a, b) => toMillis(b.timestamp || b.isoTimestamp) - toMillis(a.timestamp || a.isoTimestamp));
           setTelemetryLogs(logs);
         },
-        (err) => {
-          console.warn('[AdminDashboard] Telemetry query failed, falling back to simple limit:', err);
-          const fallbackQuery = query(collection(db, 'telemetry'), limit(100));
-          unsubTelemetry = onSnapshot(fallbackQuery, (fSnap) => {
-            const logs: TelemetryEventRecord[] = [];
-            fSnap.forEach((d) => {
-              logs.push({ id: d.id, ...(d.data() as TelemetryEventRecord) });
-            });
-            logs.sort((a, b) => toMillis(b.timestamp || b.isoTimestamp) - toMillis(a.timestamp || a.isoTimestamp));
-            setTelemetryLogs(logs);
-          });
-        }
+        (err) => console.warn('[AdminDashboard] Telemetry onSnapshot error:', err)
       );
     } catch (err) {
       console.warn('[AdminDashboard] Telemetry listener setup error:', err);
@@ -1100,7 +1113,140 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   const handleExecuteDestructiveAction = async (action: AdminDestructiveAction) => {
     setIsExecutingAction(true);
     try {
-      if (action.id === 'purge_test_tributes') {
+      if (action.id === 'purge_all_firestore_data') {
+        let deletedCount = 0;
+
+        // A. Delete users and their subcollections (feedback_drafts, lineage_drafts)
+        try {
+          const usersSnap = await getDocs(collection(db, 'users'));
+          for (const userDoc of usersSnap.docs) {
+            try {
+              const fbDrafts = await getDocs(collection(db, 'users', userDoc.id, 'feedback_drafts'));
+              if (!fbDrafts.empty) {
+                const b = writeBatch(db);
+                fbDrafts.docs.forEach((d) => b.delete(d.ref));
+                await b.commit();
+                deletedCount += fbDrafts.size;
+              }
+            } catch { /* ignore */ }
+
+            try {
+              const linDrafts = await getDocs(collection(db, 'users', userDoc.id, 'lineage_drafts'));
+              if (!linDrafts.empty) {
+                const b = writeBatch(db);
+                linDrafts.docs.forEach((d) => b.delete(d.ref));
+                await b.commit();
+                deletedCount += linDrafts.size;
+              }
+            } catch { /* ignore */ }
+          }
+
+          if (!usersSnap.empty) {
+            const batch = writeBatch(db);
+            usersSnap.docs.forEach((d) => batch.delete(d.ref));
+            await batch.commit();
+            deletedCount += usersSnap.size;
+          }
+        } catch (err) {
+          console.warn('[Admin] Error deleting users:', err);
+        }
+
+        // B. Delete community_tributes
+        try {
+          const tributesSnap = await getDocs(collection(db, 'community_tributes'));
+          if (!tributesSnap.empty) {
+            const batch = writeBatch(db);
+            tributesSnap.docs.forEach((d) => batch.delete(d.ref));
+            await batch.commit();
+            deletedCount += tributesSnap.size;
+          }
+        } catch (err) {
+          console.warn('[Admin] Error deleting tributes:', err);
+        }
+
+        // C. Delete feedback
+        try {
+          const fbSnap = await getDocs(collection(db, 'feedback'));
+          if (!fbSnap.empty) {
+            const batch = writeBatch(db);
+            fbSnap.docs.forEach((d) => batch.delete(d.ref));
+            await batch.commit();
+            deletedCount += fbSnap.size;
+          }
+        } catch (err) {
+          console.warn('[Admin] Error deleting feedback:', err);
+        }
+
+        // D. Delete telemetry
+        try {
+          const telemSnap = await getDocs(collection(db, 'telemetry'));
+          if (!telemSnap.empty) {
+            const docs = telemSnap.docs;
+            for (let i = 0; i < docs.length; i += 400) {
+              const batch = writeBatch(db);
+              docs.slice(i, i + 400).forEach((d) => batch.delete(d.ref));
+              await batch.commit();
+            }
+            deletedCount += telemSnap.size;
+          }
+        } catch (err) {
+          console.warn('[Admin] Error deleting telemetry:', err);
+        }
+
+        // E. Delete chatbot_sessions and subcollection messages
+        try {
+          const chatSnap = await getDocs(collection(db, 'chatbot_sessions'));
+          for (const sessionDoc of chatSnap.docs) {
+            try {
+              const msgSnap = await getDocs(collection(db, 'chatbot_sessions', sessionDoc.id, 'messages'));
+              if (!msgSnap.empty) {
+                const b = writeBatch(db);
+                msgSnap.docs.forEach((d) => b.delete(d.ref));
+                await b.commit();
+                deletedCount += msgSnap.size;
+              }
+            } catch { /* ignore */ }
+          }
+          if (!chatSnap.empty) {
+            const batch = writeBatch(db);
+            chatSnap.docs.forEach((d) => batch.delete(d.ref));
+            await batch.commit();
+            deletedCount += chatSnap.size;
+          }
+        } catch (err) {
+          console.warn('[Admin] Error deleting chatbot sessions:', err);
+        }
+
+        // F. Reset app_settings/global to clean default configuration
+        try {
+          const globalRef = doc(db, 'app_settings', 'global');
+          await setDoc(globalRef, {
+            submissionsEnabled: true,
+            preventModalBackdropClose: false,
+            requireTributeApproval: false,
+            spotlightTradition: 'NONE',
+            featuredTradition: 'NONE',
+            announcementBanner: { enabled: false, message: '' },
+            appCacheVersion: 1,
+            updatedAt: serverTimestamp(),
+          }, { merge: true });
+        } catch (err) {
+          console.warn('[Admin] Error resetting app_settings:', err);
+        }
+
+        // G. Clear local user progress tokens (preserve admin authentication)
+        try {
+          localStorage.removeItem('kalakatha_explorer_id');
+          localStorage.removeItem('kalakatha_is_guest');
+          localStorage.removeItem('kalakatha_discovered_motifs');
+          localStorage.removeItem('kalakatha_lineage_drafts');
+          localStorage.removeItem('kalakatha_rasayana_experiments');
+          localStorage.removeItem('kalakatha_parallel_comparisons');
+        } catch { /* ignore */ }
+
+        await fetchData();
+        showToast(`Complete Firestore purge successful (${deletedCount} records deleted). Firestore is clean.`);
+      } else if (action.id === 'purge_test_tributes') {
         const snap = await getDocs(collection(db, 'community_tributes'));
         if (!snap.empty) {
           const batch = writeBatch(db);

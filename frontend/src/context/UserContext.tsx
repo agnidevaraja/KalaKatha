@@ -386,7 +386,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setUser(updated);
 
     try {
-      await logMotifExplored(motifId);
+      await logMotifExplored(motifId, user.name);
       await checkAndUnlockSealsForProfile(updated);
     } catch (err) {
       console.warn('[UserContext] exploreMotif error:', err);
@@ -432,7 +432,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setUser(updated);
 
     try {
-      await logQuizAttempt(traditionKey, score, total, tier);
+      await logQuizAttempt(traditionKey, score, total, tier, user.name);
       await checkAndUnlockSealsForProfile(updated);
     } catch (err) {
       console.warn('[UserContext] completeQuiz error:', err);
