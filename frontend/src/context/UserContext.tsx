@@ -80,6 +80,11 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       try {
         localStorage.removeItem(LOCAL_STORAGE_USER_KEY);
         localStorage.removeItem('kalakatha_is_guest');
+        localStorage.removeItem(LOCAL_STORAGE_MOTIFS_KEY);
+        localStorage.removeItem(LOCAL_STORAGE_RASAYANA_KEY);
+        localStorage.removeItem(LOCAL_STORAGE_PARALLEL_KEY);
+        localStorage.removeItem('kalakatha_feedback_drafts');
+        localStorage.removeItem('kalakatha_lineage_drafts');
       } catch {
         // ignore
       }
@@ -221,12 +226,14 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return () => unsubscribe();
   }, [logoutUser, showToast]);
 
-  // Login & Pre-Login Progress Merging
+  // Login & Session Initialization
   const loginUser = async (profile: UserProfile) => {
     try {
       localStorage.setItem(LOCAL_STORAGE_USER_KEY, profile.explorerId);
       if (profile.isGuest) {
         localStorage.setItem('kalakatha_is_guest', 'true');
+      } else {
+        localStorage.removeItem('kalakatha_is_guest');
       }
     } catch {
       // ignore
@@ -240,88 +247,60 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return;
     }
 
-    // Read any offline pre-login progress accumulated in localStorage
-    const localMotifs: string[] = (() => {
-      try {
-        const raw = localStorage.getItem(LOCAL_STORAGE_MOTIFS_KEY);
-        return raw ? JSON.parse(raw) : [];
-      } catch {
-        return [];
-      }
-    })();
-
-    const localRasayana: string[] = (() => {
-      try {
-        const raw = localStorage.getItem(LOCAL_STORAGE_RASAYANA_KEY);
-        return raw ? JSON.parse(raw) : [];
-      } catch {
-        return [];
-      }
-    })();
-
-    const localParallel: string[] = (() => {
-      try {
-        const raw = localStorage.getItem(LOCAL_STORAGE_PARALLEL_KEY);
-        return raw ? JSON.parse(raw) : [];
-      } catch {
-        return [];
-      }
-    })();
-
     try {
       const docRef = doc(db, 'users', profile.explorerId);
       const docSnap = await getDoc(docRef);
 
       if (docSnap.exists()) {
         const cloudData = docSnap.data();
-        const mergedMotifs = Array.from(
-          new Set([...(cloudData.motifsExplored || []), ...localMotifs, ...(profile.motifsExplored || [])])
-        );
-        const mergedRasayana = Array.from(
-          new Set([...(cloudData.rasayanaExperiments || []), ...localRasayana, ...(profile.rasayanaExperiments || [])])
-        );
-        const mergedParallel = Array.from(
-          new Set([...(cloudData.parallelComparisons || []), ...localParallel, ...(profile.parallelComparisons || [])])
-        );
-        const mergedQuizzes = {
-          ...(cloudData.quizzes || {}),
-          ...(profile.quizzes || {}),
-        };
-
-        const mergedProfile: UserProfile = {
+        const activeProfile: UserProfile = {
           ...profile,
+          name: cloudData.name || profile.name,
+          grade: cloudData.grade || profile.grade,
           role: (cloudData.role as UserRole) || profile.role || 'explorer',
-          motifsExplored: mergedMotifs,
-          quizzes: mergedQuizzes,
-          sealsEarned: cloudData.sealsEarned || profile.sealsEarned || [],
-          certificatesGenerated: cloudData.certificatesGenerated || profile.certificatesGenerated || {},
-          rasayanaExperiments: mergedRasayana,
-          parallelComparisons: mergedParallel,
-          feedbackSubmitted: cloudData.feedbackSubmitted || profile.feedbackSubmitted || false,
+          motifsExplored: Array.isArray(cloudData.motifsExplored)
+            ? Array.from(new Set(cloudData.motifsExplored))
+            : [],
+          quizzes: cloudData.quizzes || {},
+          sealsEarned: Array.isArray(cloudData.sealsEarned) ? cloudData.sealsEarned : [],
+          certificatesGenerated: cloudData.certificatesGenerated || {},
+          rasayanaExperiments: Array.isArray(cloudData.rasayanaExperiments)
+            ? Array.from(new Set(cloudData.rasayanaExperiments))
+            : [],
+          parallelComparisons: Array.isArray(cloudData.parallelComparisons)
+            ? Array.from(new Set(cloudData.parallelComparisons))
+            : [],
+          feedbackSubmitted: cloudData.feedbackSubmitted || false,
+          createdAt: cloudData.createdAt,
           lastActive: serverTimestamp(),
         };
 
         await updateDoc(docRef, {
-          motifsExplored: mergedMotifs,
-          rasayanaExperiments: mergedRasayana,
-          parallelComparisons: mergedParallel,
-          quizzes: mergedQuizzes,
           lastActive: serverTimestamp(),
         });
 
-        setUser(mergedProfile);
-        await checkAndUnlockSealsForProfile(mergedProfile);
+        // Keep local cache strictly in sync with user's genuine cloud profile
+        try {
+          localStorage.setItem(LOCAL_STORAGE_MOTIFS_KEY, JSON.stringify(activeProfile.motifsExplored));
+          localStorage.setItem(LOCAL_STORAGE_RASAYANA_KEY, JSON.stringify(activeProfile.rasayanaExperiments));
+          localStorage.setItem(LOCAL_STORAGE_PARALLEL_KEY, JSON.stringify(activeProfile.parallelComparisons));
+        } catch {
+          // ignore
+        }
+
+        setUser(activeProfile);
+        await checkAndUnlockSealsForProfile(activeProfile);
       } else {
-        // Create new user profile document
+        // Create pristine new user profile document with 0 prior progress
         const newProfile: UserProfile = {
           ...profile,
           role: profile.role || 'explorer',
-          motifsExplored: Array.from(new Set([...localMotifs, ...(profile.motifsExplored || [])])),
-          rasayanaExperiments: Array.from(new Set([...localRasayana, ...(profile.rasayanaExperiments || [])])),
-          parallelComparisons: Array.from(new Set([...localParallel, ...(profile.parallelComparisons || [])])),
-          quizzes: profile.quizzes || {},
-          sealsEarned: profile.sealsEarned || [],
-          certificatesGenerated: profile.certificatesGenerated || {},
+          motifsExplored: [],
+          rasayanaExperiments: [],
+          parallelComparisons: [],
+          quizzes: {},
+          sealsEarned: [],
+          certificatesGenerated: {},
           feedbackSubmitted: false,
           createdAt: serverTimestamp(),
           lastActive: serverTimestamp(),
@@ -333,8 +312,15 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
           lastActive: serverTimestamp(),
         });
 
+        try {
+          localStorage.setItem(LOCAL_STORAGE_MOTIFS_KEY, JSON.stringify([]));
+          localStorage.setItem(LOCAL_STORAGE_RASAYANA_KEY, JSON.stringify([]));
+          localStorage.setItem(LOCAL_STORAGE_PARALLEL_KEY, JSON.stringify([]));
+        } catch {
+          // ignore
+        }
+
         setUser(newProfile);
-        await checkAndUnlockSealsForProfile(newProfile);
       }
     } catch (err) {
       console.error('[UserContext] Error during loginUser Firestore sync:', err);
@@ -363,20 +349,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Explore motif
   const exploreMotif = async (motifId: string) => {
-    if (!motifId) return;
-
-    // Cache locally for offline resilience
-    try {
-      const raw = localStorage.getItem(LOCAL_STORAGE_MOTIFS_KEY);
-      const list: string[] = raw ? JSON.parse(raw) : [];
-      if (!list.includes(motifId)) {
-        localStorage.setItem(LOCAL_STORAGE_MOTIFS_KEY, JSON.stringify([...list, motifId]));
-      }
-    } catch {
-      // ignore
-    }
-
-    if (!user?.explorerId) return;
+    if (!motifId || !user?.explorerId) return;
 
     const currentExplored = user.motifsExplored || [];
     if (currentExplored.includes(motifId)) return;
@@ -384,6 +357,12 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const nextExplored = Array.from(new Set([...currentExplored, motifId]));
     const updated = { ...user, motifsExplored: nextExplored };
     setUser(updated);
+
+    try {
+      localStorage.setItem(LOCAL_STORAGE_MOTIFS_KEY, JSON.stringify(nextExplored));
+    } catch {
+      // ignore
+    }
 
     try {
       await logMotifExplored(motifId, user.name);
@@ -495,17 +474,6 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
   ) => {
     if (!experimentKey) return;
 
-    // Cache locally
-    try {
-      const raw = localStorage.getItem(LOCAL_STORAGE_RASAYANA_KEY);
-      const list: string[] = raw ? JSON.parse(raw) : [];
-      if (!list.includes(experimentKey)) {
-        localStorage.setItem(LOCAL_STORAGE_RASAYANA_KEY, JSON.stringify([...list, experimentKey]));
-      }
-    } catch {
-      // ignore
-    }
-
     if (!user?.explorerId) return;
 
     const currentList = user.rasayanaExperiments || [];
@@ -514,6 +482,12 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const nextList = Array.from(new Set([...currentList, experimentKey]));
     setUser({ ...user, rasayanaExperiments: nextList });
+
+    try {
+      localStorage.setItem(LOCAL_STORAGE_RASAYANA_KEY, JSON.stringify(nextList));
+    } catch {
+      // ignore
+    }
 
     try {
       const docRef = doc(db, 'users', user.explorerId);
@@ -533,27 +507,20 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     schoolB: string,
     lensKey: string
   ) => {
-    if (!schoolA || !schoolB || !lensKey) return;
+    if (!schoolA || !schoolB || !lensKey || !user?.explorerId) return;
     const pairKey = `${schoolA}_vs_${schoolB}:${lensKey}`;
-
-    // Cache locally
-    try {
-      const raw = localStorage.getItem(LOCAL_STORAGE_PARALLEL_KEY);
-      const list: string[] = raw ? JSON.parse(raw) : [];
-      if (!list.includes(pairKey)) {
-        localStorage.setItem(LOCAL_STORAGE_PARALLEL_KEY, JSON.stringify([...list, pairKey]));
-      }
-    } catch {
-      // ignore
-    }
-
-    if (!user?.explorerId) return;
 
     const currentList = user.parallelComparisons || [];
     if (currentList.includes(pairKey)) return;
 
     const nextList = Array.from(new Set([...currentList, pairKey]));
     setUser({ ...user, parallelComparisons: nextList });
+
+    try {
+      localStorage.setItem(LOCAL_STORAGE_PARALLEL_KEY, JSON.stringify(nextList));
+    } catch {
+      // ignore
+    }
 
     try {
       const docRef = doc(db, 'users', user.explorerId);

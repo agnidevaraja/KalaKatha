@@ -90,6 +90,11 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack }) => {
     try {
       localStorage.setItem('kalakatha_explorer_id', 'guest_explorer');
       localStorage.setItem('kalakatha_is_guest', 'true');
+      localStorage.removeItem('kalakatha_discovered_motifs');
+      localStorage.removeItem('kalakatha_rasayana_experiments');
+      localStorage.removeItem('kalakatha_parallel_comparisons');
+      localStorage.removeItem('kalakatha_feedback_drafts');
+      localStorage.removeItem('kalakatha_lineage_drafts');
     } catch {
       // ignore
     }
@@ -198,8 +203,20 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack }) => {
         console.warn('[LoginView] Silent warning on setDoc:', setErr);
       });
 
+      // Clean all local caches so the new profile starts completely brand new
+      try {
+        localStorage.removeItem('kalakatha_discovered_motifs');
+        localStorage.removeItem('kalakatha_rasayana_experiments');
+        localStorage.removeItem('kalakatha_parallel_comparisons');
+        localStorage.removeItem('kalakatha_feedback_drafts');
+        localStorage.removeItem('kalakatha_lineage_drafts');
+        localStorage.removeItem('kalakatha_is_guest');
+        localStorage.setItem('kalakatha_explorer_id', candidateId);
+      } catch {
+        // ignore
+      }
+
       const userProfile = makeUserProfile(candidateId, name, grade);
-      localStorage.setItem('kalakatha_explorer_id', candidateId);
       logUserRegistered(candidateId, name, grade).catch(() => {});
       onEnter(userProfile);
     } catch (err: any) {

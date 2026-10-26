@@ -24,42 +24,184 @@ const STARTER_CHIPS = [
   'How do I submit artwork?',
 ];
 
-const ROUTE_LOOKUP: Record<string, string> = {
+export const ROUTE_LOOKUP: Record<string, string> = {
+  // Hall of Living Lineage
   'hall of living lineage': '/lineage',
   'living lineage': '/lineage',
+  'lineage': '/lineage',
   'community gallery': '/lineage',
+  'community tributes': '/lineage',
+  'tributes': '/lineage',
+
+  // Creator Studio
+  'creator studio': '/lineage/submit',
+  'submit artwork': '/lineage/submit',
+  'submit tribute': '/lineage/submit',
+  'submit a tribute': '/lineage/submit',
+  'submit': '/lineage/submit',
+  'create tribute': '/lineage/submit',
+
+  // Living Traditions Map
   'living traditions map': '/',
   'traditions map': '/',
   'interactive map': '/',
   'map view': '/',
-  'submit artwork': '/lineage/submit',
-  'creator studio': '/lineage/submit',
-  'submit tribute': '/lineage/submit',
+  'map': '/',
+  'home': '/',
+
+  // Traditions
+  'warli tradition': '/tradition/warli',
+  'explore warli tradition': '/tradition/warli',
+  'explore warli': '/tradition/warli',
+  'warli': '/tradition/warli',
+
+  'kalamkari tradition': '/tradition/kalamkari',
+  'explore kalamkari tradition': '/tradition/kalamkari',
+  'explore kalamkari': '/tradition/kalamkari',
+  'kalamkari': '/tradition/kalamkari',
+
+  'phad tradition': '/tradition/phad',
+  'explore phad tradition': '/tradition/phad',
+  'explore phad': '/tradition/phad',
+  'phad': '/tradition/phad',
+
+  'gond tradition': '/tradition/gond',
+  'explore gond tradition': '/tradition/gond',
+  'explore gond': '/tradition/gond',
+  'gond': '/tradition/gond',
+
+  'madhubani tradition': '/tradition/madhubani',
+  'explore madhubani tradition': '/tradition/madhubani',
+  'explore madhubani': '/tradition/madhubani',
+  'madhubani': '/tradition/madhubani',
+  'mithila tradition': '/tradition/madhubani',
+  'mithila': '/tradition/madhubani',
+
+  // Parallel Canvases
+  'parallel canvases': '/parallel-canvases',
+  'compare parallel canvases': '/parallel-canvases',
+  'parallel': '/parallel-canvases',
+  'canvas comparison': '/parallel-canvases',
+
+  // Rasāyana Studio
+  'rasāyana studio': '/prayoga/rasayana',
+  'rasayana studio': '/prayoga/rasayana',
+  'enter rasāyana studio': '/prayoga/rasayana',
+  'enter rasayana studio': '/prayoga/rasayana',
+  'rasāyana': '/prayoga/rasayana',
+  'rasayana': '/prayoga/rasayana',
+  'material science studio': '/prayoga/rasayana',
+
+  // Verified Archives
+  'verified archives': '/archives',
+  'open verified archives': '/archives',
   'curatorial archives': '/archives',
   'archives': '/archives',
-  'warli tradition': '/tradition/warli',
-  'warli': '/tradition/warli',
-  'kalamkari tradition': '/tradition/kalamkari',
-  'kalamkari': '/tradition/kalamkari',
-  'phad tradition': '/tradition/phad',
-  'phad': '/tradition/phad',
-  'gond tradition': '/tradition/gond',
-  'gond': '/tradition/gond',
-  'madhubani tradition': '/tradition/madhubani',
-  'madhubani': '/tradition/madhubani',
-  'mithila': '/tradition/madhubani',
 };
 
-function resolveInternalPath(label: string, explicitPath?: string): string | null {
-  if (explicitPath && explicitPath.startsWith('/')) {
-    return explicitPath;
+export function resolveInternalPath(label: string, explicitPath?: string): string | null {
+  if (explicitPath) {
+    const trimmed = explicitPath.trim();
+    if (trimmed.startsWith('/')) {
+      if (trimmed === '/parallel') return '/parallel-canvases';
+      return trimmed;
+    }
+    try {
+      if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+        const url = new URL(trimmed);
+        if (url.pathname) {
+          if (url.pathname === '/parallel') return '/parallel-canvases';
+          return url.pathname;
+        }
+      }
+    } catch {
+      // not a url
+    }
+    if (
+      trimmed.startsWith('tradition/') ||
+      trimmed.startsWith('lineage') ||
+      trimmed.startsWith('archives') ||
+      trimmed.startsWith('parallel') ||
+      trimmed.startsWith('prayoga')
+    ) {
+      return `/${trimmed}`;
+    }
   }
-  const clean = label.trim().toLowerCase();
+
+  const clean = label.trim().toLowerCase().replace(/[*_`]/g, '');
   if (ROUTE_LOOKUP[clean]) return ROUTE_LOOKUP[clean];
+
   for (const [key, route] of Object.entries(ROUTE_LOOKUP)) {
     if (clean.includes(key)) return route;
   }
   return null;
+}
+
+export function getAssistantMessageActions(text: string): { label: string; route: string }[] {
+  const lower = text.toLowerCase();
+  const actions: { label: string; route: string }[] = [];
+
+  if (lower.includes('warli')) {
+    actions.push({ label: 'Explore Warli', route: '/tradition/warli' });
+  }
+  if (lower.includes('kalamkari')) {
+    actions.push({ label: 'Explore Kalamkari', route: '/tradition/kalamkari' });
+  }
+  if (lower.includes('phad')) {
+    actions.push({ label: 'Explore Phad', route: '/tradition/phad' });
+  }
+  if (lower.includes('gond')) {
+    actions.push({ label: 'Explore Gond', route: '/tradition/gond' });
+  }
+  if (lower.includes('madhubani') || lower.includes('mithila')) {
+    actions.push({ label: 'Explore Madhubani', route: '/tradition/madhubani' });
+  }
+  if (
+    lower.includes('lineage') ||
+    lower.includes('community') ||
+    lower.includes('tribute') ||
+    lower.includes('exhibit') ||
+    lower.includes('gallery')
+  ) {
+    actions.push({ label: 'Hall of Lineage', route: '/lineage' });
+  }
+  if (
+    lower.includes('submit') ||
+    lower.includes('upload') ||
+    lower.includes('creator') ||
+    lower.includes('contribute')
+  ) {
+    actions.push({ label: 'Submit Artwork', route: '/lineage/submit' });
+  }
+  if (
+    lower.includes('rasayana') ||
+    lower.includes('pigment') ||
+    lower.includes('binder') ||
+    lower.includes('chemistry') ||
+    lower.includes('mineral')
+  ) {
+    actions.push({ label: 'Rasāyana Studio', route: '/prayoga/rasayana' });
+  }
+  if (lower.includes('parallel') || lower.includes('compare') || lower.includes('matrix')) {
+    actions.push({ label: 'Parallel Canvases', route: '/parallel-canvases' });
+  }
+  if (lower.includes('archive') || lower.includes('gi registry') || lower.includes('cooperative')) {
+    actions.push({ label: 'Verified Archives', route: '/archives' });
+  }
+
+  if (actions.length === 0) {
+    actions.push(
+      { label: 'Living Traditions Map', route: '/' },
+      { label: 'Hall of Living Lineage', route: '/lineage' }
+    );
+  }
+
+  const seen = new Set<string>();
+  return actions.filter((a) => {
+    if (seen.has(a.route)) return false;
+    seen.add(a.route);
+    return true;
+  }).slice(0, 3);
 }
 
 export const KalaKathaAiWidget: React.FC<KalaKathaAiWidgetProps> = ({ isDark, onNavigate, userId }) => {
@@ -379,22 +521,42 @@ export const KalaKathaAiWidget: React.FC<KalaKathaAiWidgetProps> = ({ isDark, on
                     </div>
                   </div>
 
-                  {/* Quick-prompt starter chips right below initial greeting */}
-                  {idx === 0 && msg.role === 'assistant' && (
+                  {/* Contextual navigation action clickables for EVERY assistant message */}
+                  {!isUser && (
                     <div className="flex flex-wrap gap-1.5 pt-1">
-                      {STARTER_CHIPS.map((chip) => (
+                      {/* For greeting, also show starter conversational prompts */}
+                      {idx === 0 &&
+                        STARTER_CHIPS.map((chip) => (
+                          <button
+                            key={chip}
+                            type="button"
+                            disabled={isTyping}
+                            onClick={() => handleSend(chip)}
+                            className={`px-3 py-1.5 rounded-full border text-[11px] font-medium transition-colors cursor-pointer disabled:opacity-50 ${
+                              isDark
+                                ? 'bg-[#141210] border-[#2C2621] text-[#EDE5D8]/90 hover:border-[#EBB146]/50 hover:text-[#EBB146]'
+                                : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513]/85 hover:border-[#B33925]/40 hover:text-[#B33925]'
+                            }`}
+                          >
+                            {chip}
+                          </button>
+                        ))}
+
+                      {/* Always show direct page navigation clickables */}
+                      {getAssistantMessageActions(msg.text).map((action) => (
                         <button
-                          key={chip}
+                          key={`${msg.id}-${action.route}`}
                           type="button"
-                          disabled={isTyping}
-                          onClick={() => handleSend(chip)}
-                          className={`px-3 py-1.5 rounded-full border text-[11px] font-medium transition-colors cursor-pointer disabled:opacity-50 ${
+                          onClick={() => onNavigate(action.route)}
+                          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-[11px] font-medium transition-colors cursor-pointer shadow-xs ${
                             isDark
-                              ? 'bg-[#141210] border-[#2C2621] text-[#EDE5D8]/90 hover:border-[#EBB146]/50 hover:text-[#EBB146]'
-                              : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513]/85 hover:border-[#B33925]/40 hover:text-[#B33925]'
+                              ? 'bg-[#141210] border-[#EBB146]/40 text-[#EBB146] hover:bg-[#EBB146]/20'
+                              : 'bg-[#FAF6EE] border-[#B33925]/35 text-[#B33925] hover:bg-[#B33925]/15'
                           }`}
                         >
-                          {chip}
+                          <Compass size={11} className="shrink-0" />
+                          <span>{action.label}</span>
+                          <ArrowUpRight size={11} className="shrink-0" />
                         </button>
                       ))}
                     </div>

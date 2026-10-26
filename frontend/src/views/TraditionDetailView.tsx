@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useUser } from '../context/UserContext';
 import { TraditionData, GalleryItem, MotifHotspot } from '../types';
 import {
   ArrowLeft,
@@ -73,8 +74,13 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
     return initial;
   });
 
-  // Discovered Motifs state (persisted in localStorage)
+  const { currentUser, exploreMotif } = useUser();
+
+  // Discovered Motifs state: strictly driven by active user's authenticated profile
   const [discoveredMotifs, setDiscoveredMotifs] = useState<string[]>(() => {
+    if (currentUser?.motifsExplored) {
+      return currentUser.motifsExplored;
+    }
     try {
       const saved = localStorage.getItem('kalakatha_discovered_motifs');
       return saved ? JSON.parse(saved) : [];
@@ -82,6 +88,15 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
       return [];
     }
   });
+
+  // Keep discovered motifs in sync whenever active user's motifsExplored changes
+  useEffect(() => {
+    if (currentUser?.motifsExplored) {
+      setDiscoveredMotifs(currentUser.motifsExplored);
+    } else if (!currentUser) {
+      setDiscoveredMotifs([]);
+    }
+  }, [currentUser?.motifsExplored, currentUser]);
 
   // Selected Gallery Artwork for Modal Inspection
   const [selectedArtwork, setSelectedArtwork] = useState<GalleryItem | null>(null);
@@ -95,18 +110,11 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
   // Select hotspot and track telemetry
   const handleSelectHotspot = (hotspot: MotifHotspot) => {
     setSelectedHotspot(hotspot);
-const isAlreadyDiscovered = discoveredMotifs.includes(hotspot.id);
+    const isAlreadyDiscovered = discoveredMotifs.includes(hotspot.id);
     if (!isAlreadyDiscovered) {
-      setDiscoveredMotifs((prev) => {
-        const next = Array.from(new Set([...prev, hotspot.id]));
-        try {
-          localStorage.setItem('kalakatha_discovered_motifs', JSON.stringify(next));
-        } catch {
-          // ignore storage errors
-        }
-        return next;
-      });
+      setDiscoveredMotifs((prev) => Array.from(new Set([...prev, hotspot.id])));
       onExploreMotif?.(hotspot.id);
+      exploreMotif?.(hotspot.id);
     }
   };
 
