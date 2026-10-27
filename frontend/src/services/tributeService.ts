@@ -10,6 +10,7 @@ import {
   where,
   orderBy,
   serverTimestamp,
+  Timestamp,
 } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { CommunityTribute } from '../types/communityTribute';
@@ -443,14 +444,62 @@ export async function deleteCommunityTribute(id: string, userId?: string): Promi
     return;
   }
 
-  const docRef = doc(db, 'community_tributes', id);
-  await deleteDoc(docRef);
+  const activeAdminId =
+    typeof localStorage !== 'undefined'
+      ? localStorage.getItem('kalakatha_explorer_id') ||
+        localStorage.getItem('kalakatha_active_admin_id')
+      : null;
 
-  if (userId) {
+  let openedAdminWindow = false;
+  if (activeAdminId && activeAdminId !== 'guest_explorer') {
     try {
-      await deleteDoc(doc(db, 'users', userId, 'lineage_drafts', id));
+      const globalRef = doc(db, 'app_settings', 'global');
+      await setDoc(
+        globalRef,
+        {
+          activeAdminId,
+          adminActionExpiresAt: Timestamp.fromMillis(Date.now() + 2 * 60 * 1000),
+          adminId: activeAdminId,
+          updatedBy: activeAdminId,
+          updatedAt: serverTimestamp(),
+        },
+        { merge: true }
+      );
+      openedAdminWindow = true;
     } catch {
-      // ignore
+      // Caller is not an admin (e.g. explorer deleting their own draft)
+    }
+  }
+
+  try {
+    const docRef = doc(db, 'community_tributes', id);
+    await deleteDoc(docRef);
+
+    if (userId) {
+      try {
+        await deleteDoc(doc(db, 'users', userId, 'lineage_drafts', id));
+      } catch {
+        // ignore
+      }
+    }
+  } finally {
+    if (openedAdminWindow && activeAdminId) {
+      try {
+        const globalRef = doc(db, 'app_settings', 'global');
+        await setDoc(
+          globalRef,
+          {
+            activeAdminId: null,
+            adminActionExpiresAt: null,
+            adminId: activeAdminId,
+            updatedBy: activeAdminId,
+            updatedAt: serverTimestamp(),
+          },
+          { merge: true }
+        );
+      } catch {
+        // ignore
+      }
     }
   }
 

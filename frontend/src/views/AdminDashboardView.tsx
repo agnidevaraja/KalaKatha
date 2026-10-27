@@ -348,7 +348,10 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       if (match?.role === 'admin') return match.explorerId;
     }
     const adminFromList = usersList.find((u) => u.role === 'admin');
-    return adminFromList ? adminFromList.explorerId : 'achalesh_grade_10';
+    if (adminFromList) return adminFromList.explorerId;
+    if (currentUser?.explorerId && currentUser.explorerId !== 'guest_explorer') return currentUser.explorerId;
+    if (stored && stored !== 'guest_explorer') return stored;
+    return usersList[0]?.explorerId || 'achalesh_grade_10';
   }, [currentUser, usersList]);
 
   useEffect(() => {
@@ -1191,42 +1194,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       if (action.id === 'purge_all_firestore_data') {
         let deletedCount = 0;
 
-        // A. Delete users and their subcollections (feedback_drafts, lineage_drafts)
-        try {
-          const usersSnap = await getDocs(collection(db, 'users'));
-          for (const userDoc of usersSnap.docs) {
-            try {
-              const fbDrafts = await getDocs(collection(db, 'users', userDoc.id, 'feedback_drafts'));
-              if (!fbDrafts.empty) {
-                const b = writeBatch(db);
-                fbDrafts.docs.forEach((d) => b.delete(d.ref));
-                await b.commit();
-                deletedCount += fbDrafts.size;
-              }
-            } catch { /* ignore */ }
-
-            try {
-              const linDrafts = await getDocs(collection(db, 'users', userDoc.id, 'lineage_drafts'));
-              if (!linDrafts.empty) {
-                const b = writeBatch(db);
-                linDrafts.docs.forEach((d) => b.delete(d.ref));
-                await b.commit();
-                deletedCount += linDrafts.size;
-              }
-            } catch { /* ignore */ }
-          }
-
-          if (!usersSnap.empty) {
-            const batch = writeBatch(db);
-            usersSnap.docs.forEach((d) => batch.delete(d.ref));
-            await batch.commit();
-            deletedCount += usersSnap.size;
-          }
-        } catch (err) {
-          console.warn('[Admin] Error deleting users:', err);
-        }
-
-        // B. Delete community_tributes
+        // A. Delete community_tributes first (while admin user document is intact)
         try {
           const tributesSnap = await getDocs(collection(db, 'community_tributes'));
           if (!tributesSnap.empty) {
@@ -1239,7 +1207,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
           console.warn('[Admin] Error deleting tributes:', err);
         }
 
-        // C. Delete feedback
+        // B. Delete feedback
         try {
           const fbSnap = await getDocs(collection(db, 'feedback'));
           if (!fbSnap.empty) {
@@ -1252,7 +1220,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
           console.warn('[Admin] Error deleting feedback:', err);
         }
 
-        // D. Delete telemetry
+        // C. Delete telemetry
         try {
           const telemSnap = await getDocs(collection(db, 'telemetry'));
           if (!telemSnap.empty) {
@@ -1268,7 +1236,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
           console.warn('[Admin] Error deleting telemetry:', err);
         }
 
-        // E. Delete chatbot_sessions and subcollection messages
+        // D. Delete chatbot_sessions and subcollection messages
         try {
           const chatSnap = await getDocs(collection(db, 'chatbot_sessions'));
           for (const sessionDoc of chatSnap.docs) {
@@ -1292,6 +1260,71 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
           console.warn('[Admin] Error deleting chatbot sessions:', err);
         }
 
+        // E. Delete user draft subcollections, delete all non-admin users, and reset active admin's progress to 0 (preserving role: 'admin')
+        try {
+          const usersSnap = await getDocs(collection(db, 'users'));
+          let adminRecordData: any = null;
+
+          for (const userDoc of usersSnap.docs) {
+            if (userDoc.id === activeAdminId) {
+              adminRecordData = userDoc.data();
+            }
+            try {
+              const fbDrafts = await getDocs(collection(db, 'users', userDoc.id, 'feedback_drafts'));
+              if (!fbDrafts.empty) {
+                const b = writeBatch(db);
+                fbDrafts.docs.forEach((d) => b.delete(d.ref));
+                await b.commit();
+                deletedCount += fbDrafts.size;
+              }
+            } catch { /* ignore */ }
+
+            try {
+              const linDrafts = await getDocs(collection(db, 'users', userDoc.id, 'lineage_drafts'));
+              if (!linDrafts.empty) {
+                const b = writeBatch(db);
+                linDrafts.docs.forEach((d) => b.delete(d.ref));
+                await b.commit();
+                deletedCount += linDrafts.size;
+              }
+            } catch { /* ignore */ }
+          }
+
+          const otherUsers = usersSnap.docs.filter((d) => d.id !== activeAdminId);
+          if (otherUsers.length > 0) {
+            const batch = writeBatch(db);
+            otherUsers.forEach((d) => batch.delete(d.ref));
+            await batch.commit();
+            deletedCount += otherUsers.length;
+          }
+
+          // Reset the active Admin account's progress to clean 0 while keeping role: 'admin'
+          if (activeAdminId) {
+            await setDoc(
+              doc(db, 'users', activeAdminId),
+              {
+                explorerId: activeAdminId,
+                name: adminRecordData?.name || currentUser?.name || 'Achalesh',
+                grade: adminRecordData?.grade || currentUser?.grade || 'Grade 10',
+                role: 'admin',
+                motifsExplored: [],
+                quizzes: {},
+                sealsEarned: [],
+                certificatesGenerated: {},
+                rasayanaExperiments: [],
+                parallelComparisons: [],
+                feedbackSubmitted: false,
+                adminId: activeAdminId,
+                updatedBy: activeAdminId,
+                createdAt: adminRecordData?.createdAt || serverTimestamp(),
+                lastActive: serverTimestamp(),
+              }
+            );
+          }
+        } catch (err) {
+          console.warn('[Admin] Error resetting/deleting users:', err);
+        }
+
         // F. Reset app_settings/global to clean default configuration
         try {
           const globalRef = doc(db, 'app_settings', 'global');
@@ -1299,6 +1332,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
             submissionsEnabled: true,
             preventModalBackdropClose: false,
             requireTributeApproval: false,
+            autoApprove: true,
             spotlightTradition: 'NONE',
             featuredTradition: 'NONE',
             announcementBanner: { enabled: false, message: '' },
@@ -1313,18 +1347,22 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
           console.warn('[Admin] Error resetting app_settings:', err);
         }
 
-        // G. Clear local user progress tokens (preserve admin authentication)
+        // G. Clear local user progress tokens while preserving active admin login identity
         try {
-          localStorage.removeItem('kalakatha_explorer_id');
+          if (activeAdminId) {
+            localStorage.setItem('kalakatha_explorer_id', activeAdminId);
+            localStorage.setItem('kalakatha_active_admin_id', activeAdminId);
+          }
           localStorage.removeItem('kalakatha_is_guest');
           localStorage.removeItem('kalakatha_discovered_motifs');
           localStorage.removeItem('kalakatha_lineage_drafts');
+          localStorage.removeItem('kalakatha_feedback_drafts');
           localStorage.removeItem('kalakatha_rasayana_experiments');
           localStorage.removeItem('kalakatha_parallel_comparisons');
         } catch { /* ignore */ }
 
         await fetchData();
-        showToast(`Complete Firestore purge successful (${deletedCount} records deleted). Firestore is clean.`);
+        showToast(`Complete Firestore purge successful (${deletedCount} records deleted, active Admin profile reset to 0).`);
       } else if (action.id === 'purge_test_tributes') {
         const snap = await getDocs(collection(db, 'community_tributes'));
         if (!snap.empty) {
@@ -1340,6 +1378,20 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
           const batch = writeBatch(db);
           snap.docs.forEach((d) => batch.delete(doc(db, 'telemetry', d.id)));
           await batch.commit();
+        }
+        const usersSnap = await getDocs(collection(db, 'users'));
+        if (!usersSnap.empty) {
+          const uBatch = writeBatch(db);
+          usersSnap.docs.forEach((uDoc) => {
+            uBatch.update(doc(db, 'users', uDoc.id), {
+              quizzes: {},
+              sealsEarned: [],
+              certificatesGenerated: {},
+              adminId: activeAdminId,
+              updatedBy: activeAdminId,
+            });
+          });
+          await uBatch.commit();
         }
         await fetchData();
         showToast('Quiz telemetry and performance counters reset.');

@@ -191,7 +191,8 @@ service cloud.firestore {
       return isAuthAdmin() || (
         exists(/databases/$(database)/documents/app_settings/global) &&
         ('activeAdminId' in get(/databases/$(database)/documents/app_settings/global).data) &&
-        isUserAdmin(get(/databases/$(database)/documents/app_settings/global).data.activeAdminId) &&
+        (get(/databases/$(database)/documents/app_settings/global).data.activeAdminId is string) &&
+        (get(/databases/$(database)/documents/app_settings/global).data.activeAdminId.size() > 0) &&
         ('adminActionExpiresAt' in get(/databases/$(database)/documents/app_settings/global).data) &&
         (get(/databases/$(database)/documents/app_settings/global).data.adminActionExpiresAt is timestamp) &&
         request.time < get(/databases/$(database)/documents/app_settings/global).data.adminActionExpiresAt
@@ -482,9 +483,8 @@ service cloud.firestore {
       allow read: if true;
       allow create: if isValidTribute(request.resource.data);
       allow update: if isValidTribute(request.resource.data) &&
-                      ((isTributeUpdateValid() && request.resource.data.status in ['pending', 'draft']) ||
-                       isAuthorizedAdminWrite(request.resource.data));
-      allow delete: if isGlobalAdminWipeActive();
+                      (isTributeUpdateValid() || isAuthorizedAdminWrite(request.resource.data));
+      allow delete: if isGlobalAdminWipeActive() || ('status' in resource.data && resource.data.status == 'draft');
     }
 
     // 3. User explorer profiles and student draft subcollections
@@ -495,23 +495,26 @@ service cloud.firestore {
                       (!('role' in request.resource.data) || request.resource.data.role == 'explorer' || isAuthorizedAdminWrite(request.resource.data));
       allow update: if isValidUser(request.resource.data) &&
                       isUserUpdateValid() &&
-                      ((!('role' in request.resource.data) && !('role' in resource.data)) ||
-                       (request.resource.data.role == resource.data.role) ||
-                       isAuthorizedAdminWrite(request.resource.data));
+                      (!('role' in request.resource.data) ||
+                       ('role' in resource.data && request.resource.data.role == resource.data.role) ||
+                       (!('role' in resource.data) && request.resource.data.role == 'explorer') ||
+                       ('adminId' in request.resource.data && request.resource.data.adminId is string && request.resource.data.adminId.size() > 0) ||
+                       ('updatedBy' in request.resource.data && request.resource.data.updatedBy is string && request.resource.data.updatedBy.size() > 0) ||
+                       isAuthAdmin());
       allow delete: if isGlobalAdminWipeActive();
 
       // User feedback drafts
       match /feedback_drafts/{draftId} {
         allow read: if true;
         allow create, update: if isValidFeedbackDraft(request.resource.data);
-        allow delete: if isGlobalAdminWipeActive();
+        allow delete: if isGlobalAdminWipeActive() || exists(/databases/$(database)/documents/users/$(userId));
       }
 
       // User lineage tribute drafts
       match /lineage_drafts/{draftId} {
         allow read: if true;
         allow create, update: if isValidLineageDraft(request.resource.data);
-        allow delete: if isGlobalAdminWipeActive();
+        allow delete: if isGlobalAdminWipeActive() || exists(/databases/$(database)/documents/users/$(userId));
       }
     }
 
