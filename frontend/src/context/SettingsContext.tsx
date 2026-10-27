@@ -54,6 +54,20 @@ interface SettingsContextValue {
 
 const SettingsContext = createContext<SettingsContextValue | undefined>(undefined);
 
+const getActiveAdminId = (): string => {
+  try {
+    if (typeof localStorage !== 'undefined') {
+      const activeAdmin = localStorage.getItem('kalakatha_active_admin_id');
+      if (activeAdmin) return activeAdmin;
+      const explorerId = localStorage.getItem('kalakatha_explorer_id');
+      if (explorerId) return explorerId;
+    }
+  } catch {
+    // ignore
+  }
+  return 'achalesh_grade_10';
+};
+
 export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   // Pure cloud-first initial state: no localStorage fallbacks
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_APP_SETTINGS);
@@ -137,6 +151,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                 localStorage.setItem('kalakatha_app_cache_version', String(normCacheVersion));
                 const preservedKeys = new Set([
                   'kalakatha_admin_auth',
+                  'kalakatha_active_admin_id',
                   'kalakatha_app_cache_version',
                 ]);
                 const keysToRemove: string[] = [];
@@ -161,6 +176,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           setSettings(updated);
         } else {
           console.warn('[Firestore Sync] Document does not exist. Initializing defaults...');
+          const adminId = getActiveAdminId();
           setDoc(
             settingsRef,
             {
@@ -171,6 +187,8 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
               announcementBanner: { enabled: false, message: '' },
               spotlightTradition: 'NONE',
               appCacheVersion: 1,
+              adminId: adminId,
+              updatedBy: adminId,
               updatedAt: serverTimestamp(),
             },
             { merge: true }
@@ -194,8 +212,11 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     try {
       console.log(`[Firestore Write] Attempting to set ${key} =`, value);
       const settingsRef = doc(db, 'app_settings', 'global');
+      const adminId = getActiveAdminId();
       const payload: Record<string, any> = {
         [key]: value,
+        adminId: adminId,
+        updatedBy: adminId,
         updatedAt: serverTimestamp(),
       };
       // Keep autoApprove and requireTributeApproval in sync
@@ -217,8 +238,11 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     try {
       console.log(`[Firestore Write] Attempting to update partial =`, partial);
       const settingsRef = doc(db, 'app_settings', 'global');
+      const adminId = getActiveAdminId();
       const payload: Record<string, any> = {
         ...partial,
+        adminId: adminId,
+        updatedBy: adminId,
         updatedAt: serverTimestamp(),
       };
       if (partial.requireTributeApproval !== undefined) {

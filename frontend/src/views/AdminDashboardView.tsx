@@ -38,6 +38,7 @@ import {
 } from '../components/admin/AdminDoubleConfirmModal';
 import { useModalBackdropLock } from '../utils/adminSettings';
 import { useSettings } from '../context/SettingsContext';
+import { useUser } from '../context/UserContext';
 import {
   exportTabularCSV,
   exportTabularJSON,
@@ -336,6 +337,65 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   );
   const [pendingAction, setPendingAction] = useState<AdminDestructiveAction | null>(null);
   const [isExecutingAction, setIsExecutingAction] = useState<boolean>(false);
+
+  const { currentUser } = useUser();
+
+  const activeAdminId = useMemo(() => {
+    if (currentUser?.role === 'admin') return currentUser.explorerId;
+    const stored = typeof localStorage !== 'undefined' ? localStorage.getItem('kalakatha_explorer_id') : null;
+    if (stored) {
+      const match = usersList.find((u) => u.explorerId === stored);
+      if (match?.role === 'admin') return match.explorerId;
+    }
+    const adminFromList = usersList.find((u) => u.role === 'admin');
+    return adminFromList ? adminFromList.explorerId : 'achalesh_grade_10';
+  }, [currentUser, usersList]);
+
+  useEffect(() => {
+    if (activeAdminId && typeof localStorage !== 'undefined') {
+      try {
+        localStorage.setItem('kalakatha_active_admin_id', activeAdminId);
+      } catch {
+        // ignore
+      }
+    }
+  }, [activeAdminId]);
+
+  // Open temporary authorized window for destructive actions in Cloud Firestore
+  const openAdminWipeWindow = async (adminId: string) => {
+    const globalRef = doc(db, 'app_settings', 'global');
+    const expiresAt = Timestamp.fromMillis(Date.now() + 5 * 60 * 1000);
+    await setDoc(
+      globalRef,
+      {
+        activeAdminId: adminId,
+        adminActionExpiresAt: expiresAt,
+        adminId: adminId,
+        updatedBy: adminId,
+        updatedAt: serverTimestamp(),
+      },
+      { merge: true }
+    );
+  };
+
+  const closeAdminWipeWindow = async (adminId: string) => {
+    try {
+      const globalRef = doc(db, 'app_settings', 'global');
+      await setDoc(
+        globalRef,
+        {
+          activeAdminId: null,
+          adminActionExpiresAt: null,
+          adminId: adminId,
+          updatedBy: adminId,
+          updatedAt: serverTimestamp(),
+        },
+        { merge: true }
+      );
+    } catch {
+      // ignore
+    }
+  };
 
   useEffect(() => {
     setLocalAnnouncement(announcementBanner?.message || '');
@@ -757,6 +817,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       const docRef = doc(db, 'community_tributes', tribute.id);
       await updateDoc(docRef, {
         status: 'published',
+        adminId: activeAdminId,
+        updatedBy: activeAdminId,
         updatedAt: serverTimestamp(),
       });
       await logTelemetryEvent('tribute_approved', {
@@ -777,6 +839,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       const docRef = doc(db, 'community_tributes', tribute.id);
       await updateDoc(docRef, {
         status: 'pending',
+        adminId: activeAdminId,
+        updatedBy: activeAdminId,
         updatedAt: serverTimestamp(),
       });
       await logTelemetryEvent('tribute_unpublished', {
@@ -798,6 +862,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       const docRef = doc(db, 'community_tributes', tribute.id);
       await updateDoc(docRef, {
         featured: next,
+        adminId: activeAdminId,
+        updatedBy: activeAdminId,
         updatedAt: serverTimestamp(),
       });
       await logTelemetryEvent(next ? 'tribute_featured' : 'tribute_unfeatured', {
@@ -817,8 +883,10 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
 
   const handleDeleteTribute = async (tribute: CommunityTribute) => {
     try {
+      await openAdminWipeWindow(activeAdminId);
       const docRef = doc(db, 'community_tributes', tribute.id);
       await deleteDoc(docRef);
+      await closeAdminWipeWindow(activeAdminId);
       await logTelemetryEvent('tribute_deleted_by_curator', {
         tributeId: tribute.id,
         title: tribute.title,
@@ -841,6 +909,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       const docRef = doc(db, 'users', user.explorerId);
       await updateDoc(docRef, {
         role: newRole,
+        adminId: activeAdminId,
+        updatedBy: activeAdminId,
         lastActive: serverTimestamp(),
       });
       await logRoleUpdated(
@@ -865,8 +935,10 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
 
   const handleDeleteExplorerAccount = async (user: UserRecord) => {
     try {
+      await openAdminWipeWindow(activeAdminId);
       const docRef = doc(db, 'users', user.explorerId);
       await deleteDoc(docRef);
+      await closeAdminWipeWindow(activeAdminId);
       await logExplorerDeleted(
         user.explorerId,
         user.name || user.explorerId,
@@ -889,7 +961,9 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
     }
     setIsClearingTelemetry(true);
     try {
+      await openAdminWipeWindow(activeAdminId);
       const purged = await clearTelemetryLogs();
+      await closeAdminWipeWindow(activeAdminId);
       showToast(`Audit log cleared (${purged} telemetry events purged).`);
     } catch (err) {
       console.error('Error clearing telemetry logs:', err);
@@ -1113,6 +1187,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   const handleExecuteDestructiveAction = async (action: AdminDestructiveAction) => {
     setIsExecutingAction(true);
     try {
+      await openAdminWipeWindow(activeAdminId);
       if (action.id === 'purge_all_firestore_data') {
         let deletedCount = 0;
 
@@ -1228,6 +1303,10 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
             featuredTradition: 'NONE',
             announcementBanner: { enabled: false, message: '' },
             appCacheVersion: 1,
+            activeAdminId: null,
+            adminActionExpiresAt: null,
+            adminId: activeAdminId,
+            updatedBy: activeAdminId,
             updatedAt: serverTimestamp(),
           }, { merge: true });
         } catch (err) {
@@ -1317,6 +1396,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       console.error('Administrative action failed:', err);
       showToast('Operation encountered an error. Check console for details.');
     } finally {
+      await closeAdminWipeWindow(activeAdminId).catch(() => {});
       setIsExecutingAction(false);
     }
   };

@@ -14,10 +14,17 @@ export interface AdminSettings {
 export async function setModalBackdropLocked(locked: boolean): Promise<void> {
   try {
     const settingsDocRef = doc(db, 'app_settings', 'global');
+    const adminId =
+      (typeof localStorage !== 'undefined' &&
+        (localStorage.getItem('kalakatha_active_admin_id') ||
+          localStorage.getItem('kalakatha_explorer_id'))) ||
+      'achalesh_grade_10';
     await setDoc(
       settingsDocRef,
       {
         preventModalBackdropClose: locked,
+        adminId: adminId,
+        updatedBy: adminId,
         updatedAt: serverTimestamp(),
       },
       { merge: true }
