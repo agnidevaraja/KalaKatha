@@ -47,11 +47,30 @@ export async function saveUserFeedbackDraft(
   if (userId && userId !== 'anonymous') {
     try {
       const draftDocRef = doc(db, 'users', userId, 'feedback_drafts', draft.id);
+      const observationsString = typeof draft.observations === 'string'
+        ? draft.observations
+        : JSON.stringify(draft.observations || []);
+
+      const avgRating = Math.round(
+        (((draft.culturalAestheticRating || 5) +
+          (draft.navigationUsabilityRating || 5) +
+          (draft.interactiveLearningRating || 5)) /
+          15) *
+          10
+      );
+
       await setDoc(
         draftDocRef,
         {
-          ...draft,
+          id: draft.id,
           userId,
+          category: draft.category || (Array.isArray(draft.observations) && draft.observations[0]?.category) || 'General Impression',
+          otherCategory: draft.otherCategory || '',
+          rating: draft.rating || avgRating || 5,
+          tradition: draft.tradition || '',
+          observations: observationsString,
+          additional: draft.additional || '',
+          savedAt: draft.savedAt,
           updatedAt: serverTimestamp(),
         },
         { merge: true }

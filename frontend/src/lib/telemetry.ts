@@ -11,10 +11,23 @@ import {
 import { db } from './firebase';
 import { UserProfile } from '../types';
 
-export interface FeedbackSubmissionData {
+export interface FeedbackObservationItem {
   category: string;
+  text: string;
+}
+
+export interface FeedbackSubmissionData {
+  culturalAestheticRating?: number;
+  navigationUsabilityRating?: number;
+  interactiveLearningRating?: number;
+  tradition?: string;
+  observations?: FeedbackObservationItem[];
+  additionalFeedback?: string;
+
+  // Legacy/fallback properties
+  category?: string;
   categoryOther?: string;
-  rating: number;
+  rating?: number;
   traditionFocus?: string;
   primaryObservations?: string;
   additionalNotes?: string;
@@ -342,18 +355,35 @@ export async function submitFeedbackEntry(
   const name = currentUser?.name || 'Explorer';
   const grade = currentUser?.grade || 'General Explorer';
 
+  const aesthetic = feedbackData.culturalAestheticRating ?? 5;
+  const navigation = feedbackData.navigationUsabilityRating ?? 5;
+  const learning = feedbackData.interactiveLearningRating ?? 5;
+  const avg5 = (aesthetic + navigation + learning) / 3;
+  const rating10 = feedbackData.rating ?? Math.min(10, Math.max(1, Math.round(avg5 * 2)));
+
+  const primaryCategory = feedbackData.observations?.[0]?.category || feedbackData.category || 'General Impression';
+  const traditionFocus = feedbackData.tradition || feedbackData.traditionFocus || 'All 5 Traditions';
+
+  const formattedObservations = feedbackData.observations && feedbackData.observations.length > 0
+    ? feedbackData.observations.map((o) => `[${o.category}] ${o.text}`).join('\n\n')
+    : (feedbackData.primaryObservations || '');
+
+  const additionalNotes = feedbackData.additionalFeedback !== undefined
+    ? feedbackData.additionalFeedback
+    : (feedbackData.additionalNotes || '');
+
   try {
     const feedbackRef = collection(db, 'feedback');
     await addDoc(feedbackRef, {
       explorerId,
       name,
       grade,
-      category: feedbackData.category,
+      category: primaryCategory,
       categoryOther: feedbackData.categoryOther || null,
-      rating: Number(feedbackData.rating),
-      traditionFocus: feedbackData.traditionFocus || 'General',
-      primaryObservations: feedbackData.primaryObservations || '',
-      additionalNotes: feedbackData.additionalNotes || '',
+      rating: rating10,
+      traditionFocus,
+      primaryObservations: formattedObservations,
+      additionalNotes,
       submittedAt: serverTimestamp(),
     });
 
@@ -372,10 +402,13 @@ export async function submitFeedbackEntry(
     await logTelemetryEvent('feedback_submitted', {
       actorId: explorerId,
       actorName: name,
-      rating: Number(feedbackData.rating),
-      category: feedbackData.category,
-      traditionKey: feedbackData.traditionFocus || 'General',
-      details: `${name} submitted curatorial feedback (${feedbackData.rating}/10 • ${feedbackData.category}).`,
+      rating: rating10,
+      culturalAestheticRating: feedbackData.culturalAestheticRating,
+      navigationUsabilityRating: feedbackData.navigationUsabilityRating,
+      interactiveLearningRating: feedbackData.interactiveLearningRating,
+      category: primaryCategory,
+      traditionKey: traditionFocus,
+      details: `${name} submitted curatorial feedback (Aesthetics: ${aesthetic}/5, Usability: ${navigation}/5, Learning: ${learning}/5).`,
     });
 
     return true;
