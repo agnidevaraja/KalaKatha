@@ -17,17 +17,21 @@ import { AdminPasscodeModal } from './components/AdminPasscodeModal';
 import { AboutModal } from './components/AboutModal';
 import { KalaKathaAiWidget } from './components/KalaKathaAiWidget';
 import { HallOfLineageView } from './views/HallOfLineageView';
+import { HallOfPerspectivesView } from './views/HallOfPerspectivesView';
 import { SubmitTributeView } from './views/SubmitTributeView';
 import { ParallelCanvasesView } from './views/ParallelCanvasesView';
 import { RasayanaStudioView } from './views/RasayanaStudioView';
 import { NotFoundView } from './views/NotFoundView';
 import { TRADITIONS } from './data/traditionsData';
 import { MOCK_TRIBUTES } from './data/mockTributes';
+import { MOCK_PERSPECTIVES } from './data/mockPerspectives';
 import { fetchCommunityTributes, fetchUserLineageDrafts, deleteCommunityTribute } from './services/tributeService';
+import { fetchLivingPerspectives } from './services/perspectiveService';
 import { fetchUserFeedbackDrafts, saveUserFeedbackDraft, deleteUserFeedbackDraft } from './services/feedbackService';
 import { useUser } from './context/UserContext';
 import { TraditionKey, UserProfile } from './types';
 import { CommunityTribute } from './types/communityTribute';
+import { LivingPerspective } from './types/livingPerspective';
 import { Analytics } from '@vercel/analytics/react';
 
 /**
@@ -69,6 +73,10 @@ export default function App() {
   const [tributes, setTributes] = useState<CommunityTribute[]>(MOCK_TRIBUTES);
   const [isTributesLoading, setIsTributesLoading] = useState<boolean>(true);
   const [editingDraftTribute, setEditingDraftTribute] = useState<CommunityTribute | null>(null);
+
+  // Hall of Living Perspectives: community stories & drafts synced from Firestore + baseline reflections
+  const [perspectives, setPerspectives] = useState<LivingPerspective[]>(MOCK_PERSPECTIVES);
+  const [isPerspectivesLoading, setIsPerspectivesLoading] = useState<boolean>(true);
 
   // User Feedback Drafts State (synced with Firestore and cached locally)
   const [feedbackDrafts, setFeedbackDrafts] = useState<FeedbackDraft[]>(() => {
@@ -149,7 +157,7 @@ export default function App() {
 
   // Load community tributes from Firestore on mount
   useEffect(() => {
-let active = true;
+    let active = true;
     setIsTributesLoading(true);
     fetchCommunityTributes()
       .then((loaded) => {
@@ -162,6 +170,25 @@ let active = true;
       active = false;
     };
   }, []);
+
+  // Load living perspectives (published stories + active user's drafts) from Firestore
+  useEffect(() => {
+    let active = true;
+    setIsPerspectivesLoading(true);
+    const activeId =
+      currentUser?.explorerId ||
+      (typeof localStorage !== 'undefined' ? localStorage.getItem('kalakatha_explorer_id') || undefined : undefined);
+    fetchLivingPerspectives(activeId)
+      .then((loaded) => {
+        if (active) setPerspectives(loaded);
+      })
+      .finally(() => {
+        if (active) setIsPerspectivesLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [currentUser?.explorerId]);
 
   // User session & live Firestore onSnapshot listener managed by UserContext
 
@@ -311,6 +338,10 @@ let active = true;
   const isArchives = currentPath === '/archives' || currentPath === '/archive';
   const isParallelCanvases = currentPath === '/parallel-canvases' || currentPath === '/parallel';
   const isRasayanaStudio = currentPath === '/prayoga/rasayana' || currentPath === '/rasayana';
+  const isPerspectives =
+    currentPath === '/prayoga/perspectives' ||
+    currentPath === '/hall-of-perspectives' ||
+    currentPath === '/perspectives';
   const isLineageSubmit = currentPath === '/lineage/submit';
   const isLineage = currentPath === '/lineage';
   const isHome = currentPath === '/' || currentPath === '' || currentPath === '/cover';
@@ -549,6 +580,26 @@ let active = true;
                 setEditingDraftTribute(null);
               }
               deleteCommunityTribute(id, currentUser?.explorerId);
+            }}
+          />
+        ) : isPerspectives ? (
+          <HallOfPerspectivesView
+            perspectives={perspectives}
+            isLoading={isPerspectivesLoading}
+            isDark={isDark}
+            currentUser={currentUser}
+            onNavigateHome={() => handleNavigate('/')}
+            onUpsertPerspective={(saved) => {
+              setPerspectives((prev) => {
+                const exists = prev.some((p) => p.id === saved.id);
+                if (exists) {
+                  return prev.map((p) => (p.id === saved.id ? saved : p));
+                }
+                return [saved, ...prev];
+              });
+            }}
+            onDeletePerspective={(id) => {
+              setPerspectives((prev) => prev.filter((p) => p.id !== id));
             }}
           />
         ) : isParallelCanvases ? (

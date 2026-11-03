@@ -447,3 +447,22 @@ export async function logUserLogin(
     details: `Explorer logged in: ${name} (${grade}).`,
   });
 }
+
+
+/**
+ * Logs public perspective deletion by an admin moderator.
+ */
+export async function logPerspectiveModeratorDeleted(
+  perspectiveId: string,
+  contributorName: string,
+  category: string,
+  moderatorId: string,
+  moderatorName: string
+): Promise<void> {
+  await logTelemetryEvent('perspective_deleted_by_moderator', {
+    actorId: moderatorId,
+    actorName: moderatorName,
+    category,
+    details: `Perspective by ${contributorName} (${category}) [${perspectiveId}] was permanently removed by moderator ${moderatorName}.`,
+  });
+}

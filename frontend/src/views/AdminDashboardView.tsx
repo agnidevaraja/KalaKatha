@@ -27,11 +27,14 @@ import { TRADITIONS } from '../data/traditionsData';
 import { GRADE_ROLE_OPTIONS } from '../data/formOptions';
 import { CustomSelect } from '../components/CustomSelect';
 import { CommunityTribute } from '../types/communityTribute';
+import { LivingPerspective, LivingPerspectiveCategory, LivingPerspectiveStatus } from '../types/livingPerspective';
 import { TRIBUTE_TRADITION_LABELS } from '../data/mockTributes';
 import {
   TributeDossierModal,
   formatTributeDate,
 } from '../components/lineage/TributeDossierModal';
+import { PerspectiveReaderModal } from '../components/perspectives/PerspectiveReaderModal';
+import { normalizeTimestampToIso } from '../services/perspectiveService';
 import {
   AdminDoubleConfirmModal,
   AdminDestructiveAction,
@@ -160,6 +163,15 @@ const DESTRUCTIVE_ACTIONS: AdminDestructiveAction[] = [
     warningDetail:
       'All community tributes currently stored in Firestore will be permanently deleted. This action cannot be undone.',
     confirmButtonLabel: 'Purge Records…',
+  },
+  {
+    id: 'purge_living_perspectives',
+    title: 'Confirm Living Perspectives Purge',
+    badge: 'LIVING PERSPECTIVES · DESTRUCTIVE',
+    description: 'Purge Living Perspectives',
+    warningDetail:
+      'All community stories and drafts currently stored in the living_perspectives Firestore collection will be permanently deleted. This action cannot be undone.',
+    confirmButtonLabel: 'Purge Perspectives…',
   },
   {
     id: 'reset_quiz_telemetry',
@@ -304,16 +316,20 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   const [primaryTab, setPrimaryTab] = useState<'telemetry' | 'controls'>('telemetry');
 
   // Sub-filter within Tab 1 ("User Data & Telemetry")
-  const [telemetrySection, setTelemetrySection] = useState<'all' | 'tributes' | 'cohorts' | 'feedback' | 'stream'>('all');
+  const [telemetrySection, setTelemetrySection] = useState<'all' | 'tributes' | 'perspectives' | 'cohorts' | 'feedback' | 'stream'>('all');
 
   const [usersList, setUsersList] = useState<UserRecord[]>([]);
   const [feedbackList, setFeedbackList] = useState<FeedbackRecord[]>([]);
   const [tributesList, setTributesList] = useState<CommunityTribute[]>([]);
+  const [perspectivesList, setPerspectivesList] = useState<LivingPerspective[]>([]);
   const [telemetryLogs, setTelemetryLogs] = useState<TelemetryEventRecord[]>([]);
   const [telemetryFilter, setTelemetryFilter] = useState<'all' | 'auth' | 'quizzes' | 'lineage' | 'lab'>('all');
   const [tributesFilter, setTributesFilter] = useState<'all' | 'pending' | 'published' | 'featured'>('all');
+  const [perspectivesFilter, setPerspectivesFilter] = useState<'all' | 'published' | 'draft'>('all');
   const [studentToDelete, setStudentToDelete] = useState<UserRecord | null>(null);
   const [tributeToDelete, setTributeToDelete] = useState<CommunityTribute | null>(null);
+  const [perspectiveToDelete, setPerspectiveToDelete] = useState<LivingPerspective | null>(null);
+  const [selectedPerspective, setSelectedPerspective] = useState<LivingPerspective | null>(null);
   const [isClearingTelemetry, setIsClearingTelemetry] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -459,10 +475,11 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
     setIsLoading(true);
     setError(null);
     try {
-      const [usersSnap, feedbackSnap, tributesSnap, telemetrySnap] = await Promise.all([
+      const [usersSnap, feedbackSnap, tributesSnap, perspectivesSnap, telemetrySnap] = await Promise.all([
         getDocs(collection(db, 'users')),
         getDocs(collection(db, 'feedback')),
         getDocs(collection(db, 'community_tributes')),
+        getDocs(collection(db, 'living_perspectives')).catch(() => null),
         getDocs(collection(db, 'telemetry')).catch(() => null),
       ]);
 
@@ -560,6 +577,29 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       });
       fetchedTributes.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
 
+      const fetchedPerspectives: LivingPerspective[] = [];
+      if (perspectivesSnap) {
+        perspectivesSnap.forEach((d) => {
+          const data = d.data();
+          const createdAtStr = normalizeTimestampToIso(data.createdAt);
+          const updatedAtStr = data.updatedAt ? normalizeTimestampToIso(data.updatedAt) : createdAtStr;
+          fetchedPerspectives.push({
+            id: d.id,
+            userId: data.userId || data.authorId || 'anonymous_explorer',
+            contributorName: data.contributorName || 'Explorer',
+            location: data.location || '',
+            category: (data.category as LivingPerspectiveCategory) || 'Other Reflections',
+            tradition: data.tradition || 'Warli',
+            story: data.story || '',
+            status: (data.status === 'draft' ? 'draft' : 'published') as LivingPerspectiveStatus,
+            featured: !!data.featured,
+            createdAt: createdAtStr,
+            updatedAt: updatedAtStr,
+          });
+        });
+        fetchedPerspectives.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+      }
+
       const fetchedTelemetry: TelemetryEventRecord[] = [];
       if (telemetrySnap) {
         telemetrySnap.forEach((d) => {
@@ -576,6 +616,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       setUsersList(fetchedUsers);
       setFeedbackList(fetchedFeedback);
       setTributesList(fetchedTributes);
+      setPerspectivesList(fetchedPerspectives);
       setTelemetryLogs(fetchedTelemetry);
     } catch (err: any) {
       console.error('Error querying live Firestore telemetry collections:', err);
@@ -677,6 +718,40 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       (err) => console.warn('[AdminDashboard] Tributes onSnapshot error:', err)
     );
 
+    // 3B. Live Living Perspectives
+    let unsubPerspectives: () => void = () => {};
+    try {
+      unsubPerspectives = onSnapshot(
+        collection(db, 'living_perspectives'),
+        (snap) => {
+          const list: LivingPerspective[] = [];
+          snap.forEach((d) => {
+            const data = d.data();
+            const createdAtStr = normalizeTimestampToIso(data.createdAt);
+            const updatedAtStr = data.updatedAt ? normalizeTimestampToIso(data.updatedAt) : createdAtStr;
+            list.push({
+              id: d.id,
+              userId: data.userId || data.authorId || 'anonymous_explorer',
+              contributorName: data.contributorName || 'Explorer',
+              location: data.location || '',
+              category: (data.category as LivingPerspectiveCategory) || 'Other Reflections',
+              tradition: data.tradition || 'Warli',
+              story: data.story || '',
+              status: (data.status === 'draft' ? 'draft' : 'published') as LivingPerspectiveStatus,
+              featured: !!data.featured,
+              createdAt: createdAtStr,
+              updatedAt: updatedAtStr,
+            });
+          });
+          list.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+          setPerspectivesList(list);
+        },
+        (err) => console.warn('[AdminDashboard] Perspectives onSnapshot error:', err)
+      );
+    } catch (err) {
+      console.warn('[AdminDashboard] Perspectives listener setup error:', err);
+    }
+
     // 4. Live Telemetry Stream
     let unsubTelemetry: () => void = () => {};
     try {
@@ -700,6 +775,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       unsubUsers();
       unsubFeedback();
       unsubTributes();
+      unsubPerspectives();
       unsubTelemetry();
     };
   }, []);
@@ -905,6 +981,72 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
     }
   };
 
+  // ACTION HANDLERS: Living Perspectives Moderation & Deletion
+  const handleTogglePerspectiveStatus = async (perspective: LivingPerspective) => {
+    const nextStatus: LivingPerspectiveStatus =
+      perspective.status === 'published' ? 'draft' : 'published';
+    try {
+      const docRef = doc(db, 'living_perspectives', perspective.id);
+      await updateDoc(docRef, {
+        status: nextStatus,
+        adminId: activeAdminId,
+        updatedBy: activeAdminId,
+        updatedAt: serverTimestamp(),
+      });
+      await logTelemetryEvent(
+        nextStatus === 'published' ? 'perspective_published_by_curator' : 'perspective_unpublished_by_curator',
+        {
+          actorId: activeAdminId,
+          actorName: currentUser?.name || 'Curator Admin',
+          category: perspective.category,
+          traditionKey: perspective.tradition,
+          status: nextStatus,
+          details:
+            nextStatus === 'published'
+              ? `Curator published perspective by ${perspective.contributorName} (${perspective.location}).`
+              : `Curator moved perspective by ${perspective.contributorName} (${perspective.location}) to draft status.`,
+        }
+      );
+      showToast(
+        nextStatus === 'published'
+          ? `Published story by ${perspective.contributorName}.`
+          : `Moved story by ${perspective.contributorName} to draft.`
+      );
+    } catch (err) {
+      console.error('Error moderating perspective status:', err);
+      showToast('Failed to update perspective status.');
+    }
+  };
+
+  const handleDeletePerspective = async (perspective: LivingPerspective) => {
+    try {
+      await openAdminWipeWindow(activeAdminId);
+      const docRef = doc(db, 'living_perspectives', perspective.id);
+      await deleteDoc(docRef);
+      if (perspective.userId && perspective.userId !== 'anonymous_explorer') {
+        try {
+          await deleteDoc(doc(db, 'users', perspective.userId, 'perspective_drafts', perspective.id));
+        } catch {
+          // ignore
+        }
+      }
+      await closeAdminWipeWindow(activeAdminId);
+      await logTelemetryEvent('perspective_deleted_by_curator', {
+        actorId: activeAdminId,
+        actorName: currentUser?.name || 'Curator Admin',
+        category: perspective.category,
+        traditionKey: perspective.tradition,
+        details: `Curator permanently deleted perspective by ${perspective.contributorName} (${perspective.location}).`,
+      });
+      setPerspectiveToDelete(null);
+      if (selectedPerspective?.id === perspective.id) setSelectedPerspective(null);
+      showToast(`Perspective by ${perspective.contributorName} permanently deleted.`);
+    } catch (err) {
+      console.error('Error deleting perspective:', err);
+      showToast('Failed to delete perspective.');
+    }
+  };
+
   // ACTION HANDLERS: Explorer Role Toggle & Account Deletion
   const handleToggleAdminRole = async (user: UserRecord) => {
     const newRole = user.role === 'admin' ? 'explorer' : 'admin';
@@ -986,6 +1128,15 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
     });
   }, [tributesList, tributesFilter]);
 
+  // Filtered Living Perspectives based on status filter
+  const displayedPerspectives = useMemo(() => {
+    return perspectivesList.filter((p) => {
+      if (perspectivesFilter === 'published') return p.status === 'published';
+      if (perspectivesFilter === 'draft') return p.status === 'draft';
+      return true;
+    });
+  }, [perspectivesList, perspectivesFilter]);
+
   // Filtered Telemetry Stream
   const displayedTelemetry = useMemo(() => {
     return telemetryLogs.filter((log) => {
@@ -997,7 +1148,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         return ev.includes('quiz') || ev.includes('seal') || ev.includes('certificate');
       }
       if (telemetryFilter === 'lineage') {
-        return ev.includes('tribute');
+        return ev.includes('tribute') || ev.includes('perspective');
       }
       if (telemetryFilter === 'lab') {
         return ev.includes('motif') || ev.includes('rasayana') || ev.includes('parallel');
@@ -1039,8 +1190,43 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
     return { completedCount, avgScore, motifsCount };
   };
 
-  // Context-Aware Tabular Export Handler (Tributes & Quiz Telemetry)
-  const handleStructuredExport = async (source: 'tributes' | 'quizzes', format: string) => {
+  // Context-Aware Tabular Export Handler (Tributes, Perspectives & Quiz Telemetry)
+  const handleStructuredExport = async (source: 'tributes' | 'perspectives' | 'quizzes', format: string) => {
+    if (source === 'perspectives') {
+      const headers = [
+        'ID',
+        'Date',
+        'Contributor Name',
+        'Location / Region',
+        'Category / Lens',
+        'Tradition / Subject',
+        'Status',
+        'User ID',
+      ];
+      const rows = perspectivesList.map((p) => [
+        p.id,
+        formatTributeDate(p.createdAt),
+        p.contributorName || '',
+        p.location || '',
+        p.category || '',
+        p.tradition || '',
+        p.status || 'published',
+        p.userId || '',
+      ]);
+
+      if (format === 'json') {
+        exportTabularJSON('kalakatha_living_perspectives', perspectivesList);
+        showToast('Exported Living Perspectives dataset as JSON.');
+      } else if (format === 'sheets') {
+        await exportTabularGoogleSheets('kalakatha_living_perspectives', headers, rows);
+        showToast('CSV downloaded, TSV copied to clipboard, and Google Sheets opened (press Ctrl+V / Cmd+V).');
+      } else {
+        exportTabularCSV('kalakatha_living_perspectives', headers, rows);
+        showToast('Downloaded Living Perspectives CSV.');
+      }
+      return;
+    }
+
     if (source === 'tributes') {
       const headers = [
         'ID',
@@ -1112,8 +1298,42 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
     }
   };
 
-  // Context-Aware Written / Long-Form Export Handler (Feedback & Curatorial Reflections)
-  const handleWrittenExport = async (source: 'feedback' | 'tributes_text', format: string) => {
+  // Context-Aware Written / Long-Form Export Handler (Feedback, Tributes & Living Perspectives)
+  const handleWrittenExport = async (source: 'feedback' | 'tributes_text' | 'perspectives_text', format: string) => {
+    if (source === 'perspectives_text') {
+      const documentTitle = 'KalāKathā — Hall of Living Perspectives Storytelling Archive';
+      const subtitle = 'Personal Encounters, Living Practices & Cultural Reflections';
+      const baseFilename = 'kalakatha_living_perspectives_stories';
+      const sections: WrittenExportSection[] = perspectivesList.map((p, i) => ({
+        heading: `${i + 1}. ${p.contributorName} (${p.location})`,
+        metadata: [
+          { label: 'Category Lens', value: p.category },
+          { label: 'Tradition / Subject', value: p.tradition },
+          { label: 'Status', value: p.status },
+          { label: 'Date', value: formatTributeDate(p.createdAt) || '—' },
+        ],
+        blocks: [
+          {
+            label: 'Story & Cultural Reflection',
+            text: p.story || 'No story text recorded.',
+            isQuote: true,
+          },
+        ],
+      }));
+
+      if (format === 'markdown') {
+        exportWrittenMarkdown(baseFilename, documentTitle, subtitle, sections);
+        showToast('Exported Living Perspectives archive as Plain Text / Markdown (.md).');
+      } else if (format === 'docx') {
+        exportWrittenWordDoc(baseFilename, documentTitle, subtitle, sections);
+        showToast('Downloaded formatted Word Document (.doc).');
+      } else if (format === 'gdocs') {
+        await exportWrittenGoogleDocs(baseFilename, documentTitle, subtitle, sections);
+        showToast('Formatted document copied to clipboard & Google Docs opened (press Ctrl+V / Cmd+V).');
+      }
+      return;
+    }
+
     const documentTitle =
       source === 'feedback'
         ? 'KalāKathā — Written User Reflections & Feedback Archive'
@@ -1194,7 +1414,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       if (action.id === 'purge_all_firestore_data') {
         let deletedCount = 0;
 
-        // A. Delete community_tributes first (while admin user document is intact)
+        // A. Delete community_tributes and living_perspectives first (while admin user document is intact)
         try {
           const tributesSnap = await getDocs(collection(db, 'community_tributes'));
           if (!tributesSnap.empty) {
@@ -1205,6 +1425,18 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
           }
         } catch (err) {
           console.warn('[Admin] Error deleting tributes:', err);
+        }
+
+        try {
+          const perspSnap = await getDocs(collection(db, 'living_perspectives'));
+          if (!perspSnap.empty) {
+            const batch = writeBatch(db);
+            perspSnap.docs.forEach((d) => batch.delete(d.ref));
+            await batch.commit();
+            deletedCount += perspSnap.size;
+          }
+        } catch (err) {
+          console.warn('[Admin] Error deleting living_perspectives:', err);
         }
 
         // B. Delete feedback
@@ -1288,6 +1520,16 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                 deletedCount += linDrafts.size;
               }
             } catch { /* ignore */ }
+
+            try {
+              const perspDrafts = await getDocs(collection(db, 'users', userDoc.id, 'perspective_drafts'));
+              if (!perspDrafts.empty) {
+                const b = writeBatch(db);
+                perspDrafts.docs.forEach((d) => b.delete(d.ref));
+                await b.commit();
+                deletedCount += perspDrafts.size;
+              }
+            } catch { /* ignore */ }
           }
 
           const otherUsers = usersSnap.docs.filter((d) => d.id !== activeAdminId);
@@ -1356,6 +1598,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
           localStorage.removeItem('kalakatha_is_guest');
           localStorage.removeItem('kalakatha_discovered_motifs');
           localStorage.removeItem('kalakatha_lineage_drafts');
+          localStorage.removeItem('kalakatha_perspective_drafts');
+          localStorage.removeItem('kalakatha_guest_perspectives');
           localStorage.removeItem('kalakatha_feedback_drafts');
           localStorage.removeItem('kalakatha_rasayana_experiments');
           localStorage.removeItem('kalakatha_parallel_comparisons');
@@ -1372,6 +1616,19 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         }
         await fetchData();
         showToast('All community tributes purged successfully.');
+      } else if (action.id === 'purge_living_perspectives') {
+        const snap = await getDocs(collection(db, 'living_perspectives'));
+        if (!snap.empty) {
+          const batch = writeBatch(db);
+          snap.docs.forEach((d) => batch.delete(doc(db, 'living_perspectives', d.id)));
+          await batch.commit();
+        }
+        try {
+          localStorage.removeItem('kalakatha_perspective_drafts');
+          localStorage.removeItem('kalakatha_guest_perspectives');
+        } catch { /* ignore */ }
+        await fetchData();
+        showToast('All living perspectives purged successfully.');
       } else if (action.id === 'reset_quiz_telemetry') {
         const snap = await getDocs(collection(db, 'telemetry'));
         if (!snap.empty) {
@@ -1423,7 +1680,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         sessionStorage.removeItem('kalakatha_explorer_banner_dismissed');
         showToast('Local test sessions and active explorer tokens purged.');
       } else if (action.id === 'reset_firestore') {
-        const collectionsToReset = ['community_tributes', 'feedback', 'telemetry'];
+        const collectionsToReset = ['community_tributes', 'living_perspectives', 'feedback', 'telemetry'];
         let deletedCount = 0;
         for (const colName of collectionsToReset) {
           try {
@@ -1709,6 +1966,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                       metrics.pendingTributesCount > 0 ? ` · ${metrics.pendingTributesCount} Pending` : ''
                     }`,
                   },
+                  { id: 'perspectives', label: `Living Perspectives (${perspectivesList.length})` },
                   { id: 'cohorts', label: `Explorers & Quiz Logs (${usersList.length})` },
                   { id: 'feedback', label: `Written Reflections (${feedbackList.length})` },
                   { id: 'stream', label: `Live Audit Stream (${telemetryLogs.length})` },
@@ -1951,6 +2209,207 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                                   type="button"
                                   onClick={() => setTributeToDelete(tribute)}
                                   title="Permanently delete tribute"
+                                  className="inline-flex items-center justify-center p-1.5 rounded-lg border border-rose-500/40 text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                                >
+                                  <Trash2 size={13} />
+                                </button>
+                              </td>
+                            </tr>
+                          );
+                        })
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            )}
+
+            {/* ------------------------------------------------------------ */}
+            {/* DATA CARD 1B: LIVING PERSPECTIVES MODERATION & ARCHIVE       */}
+            {/* ------------------------------------------------------------ */}
+            {(telemetrySection === 'all' || telemetrySection === 'perspectives') && (
+              <section className={`rounded-2xl border p-6 shadow-sm space-y-5 ${cardSurface}`}>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-current/10 pb-4">
+                  <div>
+                    <span className={`text-[10px] font-mono uppercase tracking-widest font-bold block ${accentText}`}>
+                      Community Cultural Exchange &amp; Reflections
+                    </span>
+                    <h2 className="font-serif text-2xl font-normal mt-0.5">
+                      Hall of Living Perspectives ({perspectivesList.length})
+                    </h2>
+                    <p className="text-xs opacity-65 mt-0.5">
+                      Text-based cultural encounters, perspective shifts, and living tradition reflections submitted by the community.
+                    </p>
+                  </div>
+
+                  {/* Contextual Export Actions */}
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <ContextualExportDropdown
+                      mode="data"
+                      label="Export Data"
+                      isDark={isDark}
+                      onSelect={(fmt) => handleStructuredExport('perspectives', fmt)}
+                    />
+                    <ContextualExportDropdown
+                      mode="text"
+                      label="Export Reflections"
+                      isDark={isDark}
+                      onSelect={(fmt) => handleWrittenExport('perspectives_text', fmt)}
+                    />
+                  </div>
+                </div>
+
+                {/* Status Filter Pills */}
+                <div className="flex flex-wrap items-center gap-2">
+                  {[
+                    { id: 'all', label: `All Perspectives (${perspectivesList.length})` },
+                    {
+                      id: 'published',
+                      label: `Published (${perspectivesList.filter((p) => p.status !== 'draft').length})`,
+                    },
+                    {
+                      id: 'draft',
+                      label: `Drafts (${perspectivesList.filter((p) => p.status === 'draft').length})`,
+                    },
+                  ].map((f) => {
+                    const active = perspectivesFilter === f.id;
+                    return (
+                      <button
+                        key={f.id}
+                        type="button"
+                        onClick={() => setPerspectivesFilter(f.id as any)}
+                        className={`px-3 py-1.5 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1.5 ${
+                          active
+                            ? isDark
+                              ? 'bg-[#EBB146] border-[#EBB146] text-[#0D0C0B]'
+                              : 'bg-[#B33925] border-[#B33925] text-white'
+                            : isDark
+                            ? 'bg-[#181614] border-[#2C2621] text-[#EDE5D8] hover:border-[#EBB146]/50'
+                            : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513] hover:border-[#B33925]/40'
+                        }`}
+                      >
+                        <span>{f.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                    <thead>
+                      <tr
+                        className={`border-b text-[11px] uppercase tracking-wider font-bold ${
+                          isDark
+                            ? 'bg-[#141210] border-[#2C2621] text-[#EDE5D8]/70'
+                            : 'bg-[#F4EFE5] border-[#E0D7C7] text-[#181513]/70'
+                        }`}
+                      >
+                        <th className="py-3.5 px-3">Date</th>
+                        <th className="py-3.5 px-3">Category Lens</th>
+                        <th className="py-3.5 px-3">Tradition / Subject</th>
+                        <th className="py-3.5 px-3">Status</th>
+                        <th className="py-3.5 px-3">Contributor &amp; Region</th>
+                        <th className="py-3.5 px-3">Story Excerpt</th>
+                        <th className="py-3.5 px-3 text-right">Moderation Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-current/10">
+                      {displayedPerspectives.length === 0 ? (
+                        <tr>
+                          <td colSpan={7} className="py-10 text-center opacity-60">
+                            {isLoading
+                              ? 'Loading live community perspectives from Firestore...'
+                              : 'No perspectives match the selected filter.'}
+                          </td>
+                        </tr>
+                      ) : (
+                        displayedPerspectives.map((p) => {
+                          const isDraft = p.status === 'draft';
+                          return (
+                            <tr
+                              key={p.id}
+                              className={`transition-colors ${
+                                isDark ? 'hover:bg-[#1E1B18]' : 'hover:bg-[#F5EFE4]/60'
+                              }`}
+                            >
+                              <td className="py-3.5 px-3 whitespace-nowrap text-xs opacity-75">
+                                {formatTributeDate(p.createdAt) || '—'}
+                              </td>
+                              <td className="py-3.5 px-3 whitespace-nowrap">
+                                <span
+                                  className={`px-2 py-0.5 rounded text-[10px] font-mono font-semibold uppercase tracking-wider ${
+                                    isDark
+                                      ? 'bg-[#EBB146]/15 text-[#EBB146] border border-[#EBB146]/30'
+                                      : 'bg-[#B33925]/10 text-[#B33925] border border-[#B33925]/25'
+                                  }`}
+                                >
+                                  {p.category}
+                                </span>
+                              </td>
+                              <td className="py-3.5 px-3 whitespace-nowrap text-xs font-mono opacity-85">
+                                {p.tradition}
+                              </td>
+                              <td className="py-3.5 px-3 whitespace-nowrap">
+                                <span
+                                  className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider border ${
+                                    isDraft
+                                      ? isDark
+                                        ? 'bg-amber-950/40 text-amber-300 border-amber-600/40'
+                                        : 'bg-amber-100 text-amber-800 border-amber-300'
+                                      : isDark
+                                      ? 'bg-emerald-950/40 text-emerald-300 border-emerald-600/40'
+                                      : 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                                  }`}
+                                >
+                                  {isDraft ? <Clock size={11} /> : <CheckCircle2 size={11} />}
+                                  <span>{p.status || 'published'}</span>
+                                </span>
+                              </td>
+                              <td className="py-3.5 px-3 font-medium">
+                                <div>{p.contributorName}</div>
+                                <span className="text-[11px] opacity-65 block">{p.location}</span>
+                                {p.userId && (
+                                  <span className="text-[10px] font-mono opacity-45 block">{p.userId}</span>
+                                )}
+                              </td>
+                              <td
+                                className="py-3.5 px-3 text-xs opacity-80 max-w-[260px] truncate"
+                                title={p.story}
+                              >
+                                {p.story}
+                              </td>
+                              <td className="py-3.5 px-3 text-right whitespace-nowrap space-x-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => handleTogglePerspectiveStatus(p)}
+                                  title={isDraft ? 'Publish story to public hall' : 'Unpublish to draft'}
+                                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-all cursor-pointer ${
+                                    isDraft
+                                      ? 'bg-emerald-600 hover:bg-emerald-700 border-emerald-600 text-white shadow-sm'
+                                      : 'border-amber-600/40 text-amber-600 hover:bg-amber-600/10'
+                                  }`}
+                                >
+                                  {isDraft ? <Check size={12} /> : <EyeOff size={12} />}
+                                  <span>{isDraft ? 'Publish' : 'Unpublish'}</span>
+                                </button>
+
+                                <button
+                                  type="button"
+                                  onClick={() => setSelectedPerspective(p)}
+                                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
+                                    isDark
+                                      ? 'border-[#EBB146]/50 text-[#EBB146] hover:bg-[#EBB146]/10'
+                                      : 'border-[#B33925]/50 text-[#B33925] hover:bg-[#B33925]/10'
+                                  }`}
+                                >
+                                  <Eye size={12} />
+                                  <span>Inspect</span>
+                                </button>
+
+                                <button
+                                  type="button"
+                                  onClick={() => setPerspectiveToDelete(p)}
+                                  title="Permanently delete perspective"
                                   className="inline-flex items-center justify-center p-1.5 rounded-lg border border-rose-500/40 text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
                                 >
                                   <Trash2 size={13} />
@@ -2892,6 +3351,63 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
           }}
           onClose={() => setSelectedTribute(null)}
         />
+      )}
+
+      {/* Living Perspective Inspection Modal */}
+      {selectedPerspective && (
+        <PerspectiveReaderModal
+          isDark={isDark}
+          perspective={selectedPerspective}
+          canDelete={true}
+          onClose={() => setSelectedPerspective(null)}
+          onDelete={() => {
+            const p = selectedPerspective;
+            setSelectedPerspective(null);
+            setPerspectiveToDelete(p);
+          }}
+        />
+      )}
+
+      {/* Delete Perspective Confirmation Dialog */}
+      {perspectiveToDelete && (
+        <div className="fixed inset-0 z-60 flex items-center justify-center p-4">
+          <div
+            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+            onClick={() => setPerspectiveToDelete(null)}
+          />
+          <div
+            className={`relative w-full max-w-md rounded-2xl border p-6 shadow-2xl space-y-4 animate-fade-in z-10 ${
+              isDark ? 'bg-[#181614] border-[#2C2621] text-[#EDE5D8]' : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513]'
+            }`}
+          >
+            <div className="flex items-center gap-3 text-rose-500">
+              <Trash2 size={24} />
+              <h3 className="font-serif text-xl font-normal">Delete Community Story</h3>
+            </div>
+            <p className="text-sm opacity-80 leading-relaxed">
+              Are you sure you want to permanently delete the story by <strong className="font-semibold">{perspectiveToDelete.contributorName}</strong> ({perspectiveToDelete.location})?
+            </p>
+            <p className="text-xs opacity-60">
+              This will remove the story from Firestore and the Hall of Living Perspectives across all connected devices.
+            </p>
+            <div className="flex items-center justify-end gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => setPerspectiveToDelete(null)}
+                className="px-4 py-2 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDeletePerspective(perspectiveToDelete)}
+                className="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer"
+              >
+                Delete Story
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       {/* Delete Explorer Confirmation Dialog */}

@@ -1,0 +1,506 @@
+import {
+  collection,
+  doc,
+  addDoc,
+  setDoc,
+  getDocs,
+  deleteDoc,
+  query,
+  where,
+  orderBy,
+  serverTimestamp,
+  Timestamp,
+} from 'firebase/firestore';
+import { db } from '../lib/firebase';
+import {
+  LivingPerspective,
+  LivingPerspectiveCategory,
+  LivingPerspectiveStatus,
+} from '../types/livingPerspective';
+import { MOCK_PERSPECTIVES } from '../data/mockPerspectives';
+
+const LOCAL_PERSPECTIVE_DRAFTS_KEY = 'kalakatha_perspective_drafts';
+const LOCAL_GUEST_PERSPECTIVES_KEY = 'kalakatha_guest_perspectives';
+
+function safeSetLocalStorage(key: string, value: string): boolean {
+  try {
+    localStorage.setItem(key, value);
+    return true;
+  } catch (err: unknown) {
+    console.warn('[PerspectiveService] Could not write to LocalStorage:', err);
+    return false;
+  }
+}
+
+export function normalizeTimestampToIso(val: any): string {
+  if (!val) return new Date().toISOString();
+  if (typeof val === 'string') return val;
+  if (val instanceof Timestamp) return val.toDate().toISOString();
+  if (typeof val?.toDate === 'function') return val.toDate().toISOString();
+  if (typeof val === 'object' && typeof val.seconds === 'number') {
+    return new Date(val.seconds * 1000).toISOString();
+  }
+  const parsed = new Date(val);
+  return Number.isNaN(parsed.getTime()) ? new Date().toISOString() : parsed.toISOString();
+}
+
+function docToPerspective(docId: string, data: Record<string, any>): LivingPerspective {
+  const createdAtIso = normalizeTimestampToIso(data.createdAt);
+  const updatedAtIso = data.updatedAt ? normalizeTimestampToIso(data.updatedAt) : createdAtIso;
+  const validCategories: LivingPerspectiveCategory[] = [
+    'Perspective Shifts',
+    'Living Traditions',
+    'Global Parallels',
+    'Hands-on Memories',
+    'Other Reflections',
+  ];
+  const category: LivingPerspectiveCategory = validCategories.includes(data.category)
+    ? data.category
+    : 'Other Reflections';
+  const status: LivingPerspectiveStatus = data.status === 'draft' ? 'draft' : 'published';
+
+  return {
+    id: docId,
+    userId: data.userId || data.authorId || 'anonymous_explorer',
+    contributorName: data.contributorName || 'Explorer',
+    location: data.location || '',
+    category,
+    tradition: data.tradition || 'Warli',
+    story: data.story || '',
+    status,
+    featured: !!data.featured,
+    createdAt: createdAtIso,
+    updatedAt: updatedAtIso,
+  };
+}
+
+/**
+ * Fetches published perspectives from Firestore `living_perspectives` plus
+ * all submissions (published & drafts) belonging to `currentUserId` (`userId == auth.uid / explorerId`).
+ */
+export async function fetchLivingPerspectives(currentUserId?: string): Promise<LivingPerspective[]> {
+  const perspectiveMap = new Map<string, LivingPerspective>();
+
+  try {
+    const colRef = collection(db, 'living_perspectives');
+
+    // 1. Fetch all published stories
+    try {
+      const qPublished = query(colRef, where('status', '==', 'published'), orderBy('createdAt', 'desc'));
+      const pubSnap = await getDocs(qPublished);
+      pubSnap.forEach((d) => {
+        perspectiveMap.set(d.id, docToPerspective(d.id, d.data()));
+      });
+    } catch {
+      // Fallback if composite index is still building
+      const qAll = query(colRef, where('status', '==', 'published'));
+      const pubSnap = await getDocs(qAll);
+      pubSnap.forEach((d) => {
+        perspectiveMap.set(d.id, docToPerspective(d.id, d.data()));
+      });
+    }
+
+    // 2. Fetch current user's own submissions (published and drafts) by userId
+    if (currentUserId && currentUserId !== 'guest_explorer') {
+      try {
+        const qMine = query(colRef, where('userId', '==', currentUserId));
+        const mineSnap = await getDocs(qMine);
+        mineSnap.forEach((d) => {
+          perspectiveMap.set(d.id, docToPerspective(d.id, d.data()));
+        });
+      } catch (mineErr) {
+        console.warn('[PerspectiveService] Could not query user perspectives by userId:', mineErr);
+      }
+
+      // Check user's perspective_drafts subcollection as backup sync
+      try {
+        const subSnap = await getDocs(collection(db, 'users', currentUserId, 'perspective_drafts'));
+        subSnap.forEach((d) => {
+          if (!perspectiveMap.has(d.id)) {
+            perspectiveMap.set(d.id, docToPerspective(d.id, { ...d.data(), status: 'draft' }));
+          }
+        });
+      } catch {
+        // ignore
+      }
+    }
+  } catch (err) {
+    console.warn('[PerspectiveService] Error fetching living_perspectives from Firestore, using baseline stories:', err);
+  }
+
+  // 3. Merge local guest published stories
+  try {
+    const rawGuest = localStorage.getItem(LOCAL_GUEST_PERSPECTIVES_KEY);
+    if (rawGuest) {
+      const guestList: LivingPerspective[] = JSON.parse(rawGuest);
+      guestList.forEach((gp) => {
+        if (!perspectiveMap.has(gp.id)) {
+          perspectiveMap.set(gp.id, gp);
+        }
+      });
+    }
+  } catch {
+    // ignore
+  }
+
+  // 4. Merge local drafts for active user
+  if (currentUserId) {
+    try {
+      const rawDrafts = localStorage.getItem(LOCAL_PERSPECTIVE_DRAFTS_KEY);
+      if (rawDrafts) {
+        const localDrafts: LivingPerspective[] = JSON.parse(rawDrafts);
+        localDrafts.forEach((ld) => {
+          if (
+            (ld.userId === currentUserId || ld.userId === 'anonymous_explorer') &&
+            !perspectiveMap.has(ld.id)
+          ) {
+            perspectiveMap.set(ld.id, { ...ld, status: 'draft' });
+          }
+        });
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  // 5. Merge seed stories
+  MOCK_PERSPECTIVES.forEach((seed) => {
+    if (!perspectiveMap.has(seed.id)) {
+      perspectiveMap.set(seed.id, seed);
+    }
+  });
+
+  return Array.from(perspectiveMap.values()).sort((a, b) =>
+    (b.createdAt || '').localeCompare(a.createdAt || '')
+  );
+}
+
+/**
+ * Fetches only the current user's perspective drafts from Firestore and local cache.
+ */
+export async function fetchUserPerspectiveDrafts(userId?: string): Promise<LivingPerspective[]> {
+  if (!userId) return [];
+  const draftsMap = new Map<string, LivingPerspective>();
+
+  if (userId !== 'guest_explorer') {
+    try {
+      const qDrafts = query(
+        collection(db, 'living_perspectives'),
+        where('userId', '==', userId),
+        where('status', '==', 'draft')
+      );
+      const snap = await getDocs(qDrafts);
+      snap.forEach((d) => {
+        draftsMap.set(d.id, docToPerspective(d.id, d.data()));
+      });
+    } catch {
+      // ignore
+    }
+
+    try {
+      const subSnap = await getDocs(collection(db, 'users', userId, 'perspective_drafts'));
+      subSnap.forEach((d) => {
+        if (!draftsMap.has(d.id)) {
+          draftsMap.set(d.id, docToPerspective(d.id, { ...d.data(), status: 'draft' }));
+        }
+      });
+    } catch {
+      // ignore
+    }
+  }
+
+  try {
+    const raw = localStorage.getItem(LOCAL_PERSPECTIVE_DRAFTS_KEY);
+    if (raw) {
+      const localList: LivingPerspective[] = JSON.parse(raw);
+      localList.forEach((ld) => {
+        if ((ld.userId === userId || ld.userId === 'anonymous_explorer') && !draftsMap.has(ld.id)) {
+          draftsMap.set(ld.id, { ...ld, status: 'draft' });
+        }
+      });
+    }
+  } catch {
+    // ignore
+  }
+
+  return Array.from(draftsMap.values());
+}
+
+/**
+ * Creates or updates a story or draft in `living_perspectives`.
+ */
+export async function saveLivingPerspective(
+  input: {
+    id?: string;
+    userId: string;
+    contributorName: string;
+    location: string;
+    category: LivingPerspectiveCategory;
+    tradition: string;
+    story: string;
+    status: LivingPerspectiveStatus;
+    createdAt?: string;
+  }
+): Promise<LivingPerspective> {
+  const nowIso = new Date().toISOString();
+  const effectiveUserId = input.userId || 'anonymous_explorer';
+  const isGuest =
+    effectiveUserId === 'guest_explorer' ||
+    (typeof localStorage !== 'undefined' && localStorage.getItem('kalakatha_is_guest') === 'true');
+
+  if (isGuest) {
+    const docId =
+      input.id ||
+      (input.status === 'draft'
+        ? `draft-perspective-guest-${Date.now()}`
+        : `guest-perspective-${Date.now()}`);
+    const record: LivingPerspective = {
+      id: docId,
+      userId: 'guest_explorer',
+      contributorName: input.contributorName.trim() || 'Guest Explorer',
+      location: input.location.trim() || 'Global',
+      category: input.category,
+      tradition: input.tradition.trim() || 'Warli',
+      story: input.story.trim(),
+      status: input.status,
+      createdAt: input.createdAt || nowIso,
+      updatedAt: nowIso,
+    };
+
+    const storageKey =
+      input.status === 'draft' ? LOCAL_PERSPECTIVE_DRAFTS_KEY : LOCAL_GUEST_PERSPECTIVES_KEY;
+    try {
+      const raw = localStorage.getItem(storageKey);
+      const list: LivingPerspective[] = raw ? JSON.parse(raw) : [];
+      const updated = [record, ...list.filter((item) => item.id !== docId)];
+      safeSetLocalStorage(storageKey, JSON.stringify(updated));
+
+      if (input.status === 'published') {
+        const rawDrafts = localStorage.getItem(LOCAL_PERSPECTIVE_DRAFTS_KEY);
+        if (rawDrafts) {
+          const drafts: LivingPerspective[] = JSON.parse(rawDrafts);
+          safeSetLocalStorage(
+            LOCAL_PERSPECTIVE_DRAFTS_KEY,
+            JSON.stringify(drafts.filter((d) => d.id !== docId))
+          );
+        }
+      }
+    } catch {
+      // ignore
+    }
+    return record;
+  }
+
+  const firestorePayload = {
+    userId: effectiveUserId,
+    contributorName: input.contributorName.trim() || 'Explorer',
+    location: input.location.trim() || 'India',
+    category: input.category,
+    tradition: input.tradition.trim() || 'Warli',
+    story: input.story.trim(),
+    status: input.status,
+    updatedAt: serverTimestamp(),
+  };
+
+  let docId = input.id;
+  if (docId && !docId.startsWith('local-')) {
+    const docRef = doc(db, 'living_perspectives', docId);
+    await setDoc(
+      docRef,
+      {
+        ...firestorePayload,
+        id: docId,
+        ...(input.createdAt ? {} : { createdAt: serverTimestamp() }),
+      },
+      { merge: true }
+    );
+  } else {
+    const addedRef = await addDoc(collection(db, 'living_perspectives'), {
+      ...firestorePayload,
+      createdAt: serverTimestamp(),
+    });
+    docId = addedRef.id;
+  }
+
+  const savedRecord: LivingPerspective = {
+    id: docId,
+    userId: effectiveUserId,
+    contributorName: firestorePayload.contributorName,
+    location: firestorePayload.location,
+    category: firestorePayload.category,
+    tradition: firestorePayload.tradition,
+    story: firestorePayload.story,
+    status: firestorePayload.status,
+    createdAt: input.createdAt || nowIso,
+    updatedAt: nowIso,
+  };
+
+  // Sync draft state with user subcollection and localStorage cache
+  if (input.status === 'draft') {
+    if (effectiveUserId !== 'anonymous_explorer') {
+      try {
+        const userDraftRef = doc(db, 'users', effectiveUserId, 'perspective_drafts', docId);
+        await setDoc(
+          userDraftRef,
+          {
+            ...firestorePayload,
+            id: docId,
+            createdAt: savedRecord.createdAt,
+          },
+          { merge: true }
+        );
+      } catch (subErr) {
+        console.warn('[PerspectiveService] Could not mirror draft to user subcollection:', subErr);
+      }
+    }
+
+    try {
+      const raw = localStorage.getItem(LOCAL_PERSPECTIVE_DRAFTS_KEY);
+      const list: LivingPerspective[] = raw ? JSON.parse(raw) : [];
+      const filtered = list.filter((d) => d.id !== docId && d.id !== input.id);
+      safeSetLocalStorage(LOCAL_PERSPECTIVE_DRAFTS_KEY, JSON.stringify([savedRecord, ...filtered]));
+    } catch {
+      // ignore
+    }
+  } else {
+    // If publishing an existing draft, clean up the draft copy from subcollection & local cache
+    if (effectiveUserId !== 'anonymous_explorer' && (input.id || docId)) {
+      try {
+        await deleteDoc(doc(db, 'users', effectiveUserId, 'perspective_drafts', input.id || docId));
+      } catch {
+        // ignore
+      }
+    }
+    try {
+      const raw = localStorage.getItem(LOCAL_PERSPECTIVE_DRAFTS_KEY);
+      if (raw) {
+        const list: LivingPerspective[] = JSON.parse(raw);
+        safeSetLocalStorage(
+          LOCAL_PERSPECTIVE_DRAFTS_KEY,
+          JSON.stringify(list.filter((d) => d.id !== docId && d.id !== input.id))
+        );
+      }
+    } catch {
+      // ignore
+    }
+
+    // Log telemetry event for published story
+    try {
+      await addDoc(collection(db, 'telemetry'), {
+        event: 'perspective_published',
+        actorId: effectiveUserId,
+        actorName: savedRecord.contributorName,
+        userId: effectiveUserId,
+        userName: savedRecord.contributorName,
+        category: savedRecord.category,
+        traditionKey: savedRecord.tradition,
+        status: 'published',
+        details: `${savedRecord.contributorName} (${savedRecord.location}) shared a story in Hall of Living Perspectives [${savedRecord.category} • ${savedRecord.tradition}].`,
+        timestamp: serverTimestamp(),
+        isoTimestamp: nowIso,
+      });
+    } catch (telemErr) {
+      console.warn('[PerspectiveService] Could not log perspective telemetry:', telemErr);
+    }
+  }
+
+  return savedRecord;
+}
+
+/**
+ * Deletes a perspective or draft from Firestore `living_perspectives` and local storage.
+ */
+export async function deleteLivingPerspective(id: string, userId?: string): Promise<void> {
+  // 1. Clean from local caches
+  try {
+    const rawDrafts = localStorage.getItem(LOCAL_PERSPECTIVE_DRAFTS_KEY);
+    if (rawDrafts) {
+      const list: LivingPerspective[] = JSON.parse(rawDrafts);
+      safeSetLocalStorage(
+        LOCAL_PERSPECTIVE_DRAFTS_KEY,
+        JSON.stringify(list.filter((d) => d.id !== id))
+      );
+    }
+  } catch {
+    // ignore
+  }
+
+  try {
+    const rawGuest = localStorage.getItem(LOCAL_GUEST_PERSPECTIVES_KEY);
+    if (rawGuest) {
+      const list: LivingPerspective[] = JSON.parse(rawGuest);
+      safeSetLocalStorage(
+        LOCAL_GUEST_PERSPECTIVES_KEY,
+        JSON.stringify(list.filter((p) => p.id !== id))
+      );
+    }
+  } catch {
+    // ignore
+  }
+
+  if (
+    id.startsWith('guest-') ||
+    id.startsWith('draft-perspective-guest-') ||
+    (typeof localStorage !== 'undefined' && localStorage.getItem('kalakatha_is_guest') === 'true')
+  ) {
+    return;
+  }
+
+  const activeAdminId =
+    typeof localStorage !== 'undefined'
+      ? localStorage.getItem('kalakatha_explorer_id') ||
+        localStorage.getItem('kalakatha_active_admin_id')
+      : null;
+
+  let openedAdminWindow = false;
+  if (activeAdminId && activeAdminId !== 'guest_explorer') {
+    try {
+      const globalRef = doc(db, 'app_settings', 'global');
+      await setDoc(
+        globalRef,
+        {
+          activeAdminId,
+          adminActionExpiresAt: Timestamp.fromMillis(Date.now() + 2 * 60 * 1000),
+          adminId: activeAdminId,
+          updatedBy: activeAdminId,
+          updatedAt: serverTimestamp(),
+        },
+        { merge: true }
+      );
+      openedAdminWindow = true;
+    } catch {
+      // Caller is not an admin (e.g. contributor deleting their own story/draft)
+    }
+  }
+
+  try {
+    await deleteDoc(doc(db, 'living_perspectives', id));
+    if (userId) {
+      try {
+        await deleteDoc(doc(db, 'users', userId, 'perspective_drafts', id));
+      } catch {
+        // ignore
+      }
+    }
+  } finally {
+    if (openedAdminWindow && activeAdminId) {
+      try {
+        const globalRef = doc(db, 'app_settings', 'global');
+        await setDoc(
+          globalRef,
+          {
+            activeAdminId: null,
+            adminActionExpiresAt: null,
+            adminId: activeAdminId,
+            updatedBy: activeAdminId,
+            updatedAt: serverTimestamp(),
+          },
+          { merge: true }
+        );
+      } catch {
+        // ignore
+      }
+    }
+  }
+}
+

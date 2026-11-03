@@ -183,7 +183,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                 }}
                 onBlur={() => setTimeout(() => setIsPrayogaOpen(false), 200)}
                 className={`text-xs uppercase tracking-widest font-semibold transition-colors pb-1 flex items-center gap-1 border-b-2 text-stone-800 dark:text-stone-100 hover:text-[#B33925] dark:hover:text-[#EBB146] cursor-pointer ${
-                  currentPath.startsWith('/lineage') || currentPath.startsWith('/prayoga')
+                  currentPath.startsWith('/lineage') ||
+                  currentPath.startsWith('/prayoga') ||
+                  currentPath === '/hall-of-perspectives'
                     ? isDark
                       ? 'border-[#EBB146] text-[#FAF6EE]'
                       : 'border-[#B33925] text-[#181513]'
@@ -220,6 +222,22 @@ export const Navbar: React.FC<NavbarProps> = ({
                     }`}
                   >
                     <span>Hall of Living Lineage</span>
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      onNavigate('/prayoga/perspectives');
+                      setIsPrayogaOpen(false);
+                    }}
+                    className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition-colors flex items-center justify-between cursor-pointer ${
+                      currentPath === '/prayoga/perspectives' || currentPath === '/hall-of-perspectives'
+                        ? isDark
+                          ? 'bg-[#EBB146]/15 text-[#EBB146] font-semibold'
+                          : 'bg-[#B33925]/10 text-[#B33925] font-semibold'
+                        : 'text-stone-800 dark:text-stone-100 hover:text-[#B33925] dark:hover:text-[#EBB146] hover:bg-current/10'
+                    }`}
+                  >
+                    <span>Hall of Living Perspectives</span>
                   </button>
 
                   <button
@@ -412,7 +430,9 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 onClick={() => setIsMobilePrayogaOpen(!isMobilePrayogaOpen)}
                 className={`w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold uppercase tracking-wider transition-colors flex items-center justify-between cursor-pointer ${
-                  currentPath.startsWith('/lineage') || currentPath.startsWith('/prayoga')
+                  currentPath.startsWith('/lineage') ||
+                  currentPath.startsWith('/prayoga') ||
+                  currentPath === '/hall-of-perspectives'
                     ? isDark
                       ? 'bg-[#EBB146]/15 text-[#EBB146]'
                       : 'bg-[#B33925]/10 text-[#B33925]'
@@ -443,6 +463,21 @@ export const Navbar: React.FC<NavbarProps> = ({
                     }`}
                   >
                     Hall of Living Lineage
+                  </button>
+                  <button
+                    onClick={() => {
+                      onNavigate('/prayoga/perspectives');
+                      setIsMobileMenuOpen(false);
+                    }}
+                    className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                      currentPath === '/prayoga/perspectives' || currentPath === '/hall-of-perspectives'
+                        ? isDark
+                          ? 'bg-[#EBB146]/20 text-[#EBB146] font-semibold'
+                          : 'bg-[#B33925]/15 text-[#B33925] font-semibold'
+                        : 'hover:bg-current/10 opacity-80 hover:opacity-100'
+                    }`}
+                  >
+                    Hall of Living Perspectives
                   </button>
                   <button
                     onClick={() => {

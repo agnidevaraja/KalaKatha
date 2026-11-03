@@ -79,27 +79,49 @@ service cloud.firestore {
     //    Subcollections:
     //    - users/{userId}/feedback_drafts/{draftId}
     //    - users/{userId}/lineage_drafts/{draftId}
+    //    - users/{userId}/perspective_drafts/{draftId}
     //
-    // 4. feedback/{feedbackId}
+    // 4. living_perspectives/{perspectiveId}
+    //    - userId: string (1..100) [required, immutable]
+    //    - contributorName: string (1..120, or 0..120 for draft) [required]
+    //    - location: string (1..150, or 0..150 for draft) [required]
+    //    - category: string in ['Perspective Shifts', 'Living Traditions', 'Global Parallels', 'Hands-on Memories', 'Other Reflections'] [required]
+    //    - tradition: string (1..120, or 0..120 for draft) [required]
+    //    - story: string (1..50000 for published, 0..50000 for draft) [required]
+    //    - status: string in ['published', 'draft', 'pending', 'approved', 'archived'] [required]
+    //    - id: string (1..100) [optional]
+    //    - authorId: string (1..100) [optional, immutable]
+    //    - featured: bool [optional]
+    //    - createdAt: timestamp / string [optional, immutable]
+    //    - updatedAt: timestamp / string [optional]
+    //    - adminId: string (1..100) [optional]
+    //    - updatedBy: string (1..100) [optional]
+    //
+    // 5. feedback/{feedbackId}
     //    - explorerId: string (1..100) [required]
     //    - name: string (1..100) [required]
     //    - grade: string (max 100) [optional]
     //    - category: string (1..100) [required]
     //    - categoryOther: string / null (max 200) [optional]
     //    - rating: number (1..10) [required]
+    //    - culturalAestheticRating: number (1..5) [optional]
+    //    - navigationUsabilityRating: number (1..5) [optional]
+    //    - interactiveLearningRating: number (1..5) [optional]
     //    - traditionFocus: string (max 100) [optional]
     //    - primaryObservations: string (max 5000) [optional]
     //    - additionalNotes: string (max 5000) [optional]
     //    - submittedAt: timestamp / string [required]
     //
-    // 5. telemetry/{logId}
+    // 6. telemetry/{logId}
     //    - event: string (1..100) [required]
     //    - timestamp: timestamp / string [required unless isoTimestamp present]
     //    - isoTimestamp: string (max 100) [required unless timestamp present]
     //    - motifId, category, rating, status, userId, userName [optional]
+    //    - perspectiveId, contributorName, location [optional]
+    //    - culturalAestheticRating, navigationUsabilityRating, interactiveLearningRating [optional]
     //    - [audit metadata fields]: strings (max 100-2000), numbers
     //
-    // 6. chatbot_sessions/{sessionId}
+    // 7. chatbot_sessions/{sessionId}
     //    - sessionId: string (1..100) [optional]
     //    - userId: string (max 100) [optional]
     //    - createdAt: timestamp / string [optional]
@@ -294,6 +316,57 @@ service cloud.firestore {
     }
 
     // ===============================================================
+    // Domain Validator: living_perspectives
+    // ===============================================================
+
+    function isValidLivingPerspective(data) {
+      return data.keys().hasOnly([
+        'id', 'userId', 'authorId', 'contributorName', 'location',
+        'category', 'tradition', 'story', 'status', 'featured',
+        'createdAt', 'updatedAt', 'adminId', 'updatedBy'
+      ]) &&
+      validRequiredString(data, 'userId', 1, 100) &&
+      ('status' in data && data.status is string &&
+       data.status in ['published', 'draft', 'pending', 'approved', 'archived']) &&
+      ('category' in data && data.category is string &&
+       data.category in [
+         'Perspective Shifts',
+         'Living Traditions',
+         'Global Parallels',
+         'Hands-on Memories',
+         'Other Reflections'
+       ]) &&
+      ('contributorName' in data && data.contributorName is string &&
+       data.contributorName.size() <= 120 &&
+       (data.status == 'draft' || data.contributorName.size() >= 1)) &&
+      ('location' in data && data.location is string &&
+       data.location.size() <= 150 &&
+       (data.status == 'draft' || data.location.size() >= 1)) &&
+      ('tradition' in data && data.tradition is string &&
+       data.tradition.size() <= 120 &&
+       (data.status == 'draft' || data.tradition.size() >= 1)) &&
+      ('story' in data && data.story is string &&
+       data.story.size() <= 50000 &&
+       (data.status == 'draft' || data.story.size() >= 1)) &&
+      validOptionalString(data, 'id', 1, 100) &&
+      validOptionalString(data, 'authorId', 1, 100) &&
+      validOptionalBool(data, 'featured') &&
+      validTimestampOrString(data, 'createdAt') &&
+      validTimestampOrString(data, 'updatedAt') &&
+      validOptionalString(data, 'adminId', 1, 100) &&
+      validOptionalString(data, 'updatedBy', 1, 100);
+    }
+
+    function isLivingPerspectiveUpdateValid() {
+      return (!('createdAt' in resource.data) || !('createdAt' in request.resource.data) ||
+              request.resource.data.createdAt == resource.data.createdAt) &&
+             (!('userId' in resource.data) || !('userId' in request.resource.data) ||
+              request.resource.data.userId == resource.data.userId) &&
+             (!('authorId' in resource.data) || !('authorId' in request.resource.data) ||
+              request.resource.data.authorId == resource.data.authorId);
+    }
+
+    // ===============================================================
     // Domain Validator: users
     // ===============================================================
 
@@ -334,6 +407,7 @@ service cloud.firestore {
     function isValidFeedbackDraft(data) {
       return data.keys().hasOnly([
         'id', 'userId', 'category', 'otherCategory', 'rating',
+        'culturalAestheticRating', 'navigationUsabilityRating', 'interactiveLearningRating',
         'tradition', 'observations', 'additional', 'savedAt', 'updatedAt'
       ]) &&
       validOptionalString(data, 'id', 1, 100) &&
@@ -341,6 +415,9 @@ service cloud.firestore {
       validOptionalString(data, 'category', 1, 100) &&
       validOptionalString(data, 'otherCategory', 0, 200) &&
       (!('rating' in data) || (data.rating is number && data.rating >= 1 && data.rating <= 10)) &&
+      validOptionalNumber(data, 'culturalAestheticRating', 0, 5) &&
+      validOptionalNumber(data, 'navigationUsabilityRating', 0, 5) &&
+      validOptionalNumber(data, 'interactiveLearningRating', 0, 5) &&
       validOptionalString(data, 'tradition', 0, 100) &&
       validOptionalString(data, 'observations', 0, 5000) &&
       validOptionalString(data, 'additional', 0, 5000) &&
@@ -374,6 +451,27 @@ service cloud.firestore {
       validTimestampOrString(data, 'updatedAt');
     }
 
+    function isValidPerspectiveDraft(data) {
+      return data.keys().hasOnly([
+        'id', 'userId', 'authorId', 'contributorName', 'location',
+        'category', 'tradition', 'story', 'status', 'featured',
+        'createdAt', 'updatedAt', 'savedAt'
+      ]) &&
+      validOptionalString(data, 'id', 1, 100) &&
+      validOptionalString(data, 'userId', 0, 100) &&
+      validOptionalString(data, 'authorId', 0, 100) &&
+      validOptionalString(data, 'contributorName', 0, 120) &&
+      validOptionalString(data, 'location', 0, 150) &&
+      validOptionalString(data, 'category', 0, 100) &&
+      validOptionalString(data, 'tradition', 0, 120) &&
+      validOptionalString(data, 'story', 0, 50000) &&
+      validOptionalString(data, 'status', 1, 20) &&
+      validOptionalBool(data, 'featured') &&
+      validTimestampOrString(data, 'createdAt') &&
+      validTimestampOrString(data, 'updatedAt') &&
+      validTimestampOrString(data, 'savedAt');
+    }
+
     // ===============================================================
     // Domain Validator: feedback
     // ===============================================================
@@ -381,12 +479,16 @@ service cloud.firestore {
     function isValidFeedback(data) {
       return data.keys().hasOnly([
         'explorerId', 'name', 'grade', 'category', 'categoryOther',
-        'rating', 'traditionFocus', 'primaryObservations', 'additionalNotes', 'submittedAt'
+        'rating', 'culturalAestheticRating', 'navigationUsabilityRating', 'interactiveLearningRating',
+        'traditionFocus', 'primaryObservations', 'additionalNotes', 'submittedAt'
       ]) &&
       validRequiredString(data, 'explorerId', 1, 100) &&
       validRequiredString(data, 'name', 1, 100) &&
       validRequiredString(data, 'category', 1, 100) &&
       ('rating' in data && data.rating is number && data.rating >= 1 && data.rating <= 10) &&
+      validOptionalNumber(data, 'culturalAestheticRating', 1, 5) &&
+      validOptionalNumber(data, 'navigationUsabilityRating', 1, 5) &&
+      validOptionalNumber(data, 'interactiveLearningRating', 1, 5) &&
       ('submittedAt' in data &&
        (data.submittedAt is timestamp || (data.submittedAt is string && data.submittedAt.size() <= 100))) &&
       validOptionalString(data, 'grade', 0, 100) &&
@@ -408,7 +510,9 @@ service cloud.firestore {
         'score', 'total', 'tier', 'schoolA', 'schoolB', 'lensKey', 'experimentKey',
         'moderatorId', 'moderatorName', 'targetExplorerId', 'targetName', 'newRole',
         'actor', 'deletedExplorerId', 'deletedName',
-        'motifId', 'category', 'rating', 'status', 'userId', 'userName'
+        'motifId', 'category', 'rating', 'status', 'userId', 'userName',
+        'perspectiveId', 'contributorName', 'location',
+        'culturalAestheticRating', 'navigationUsabilityRating', 'interactiveLearningRating'
       ]) &&
       validRequiredString(data, 'event', 1, 100) &&
       (('timestamp' in data && (data.timestamp is timestamp || (data.timestamp is string && data.timestamp.size() <= 100))) ||
@@ -443,7 +547,13 @@ service cloud.firestore {
       (!('rating' in data) || (data.rating is number && data.rating >= 1 && data.rating <= 10)) &&
       validOptionalString(data, 'status', 1, 50) &&
       validOptionalString(data, 'userId', 1, 100) &&
-      validOptionalString(data, 'userName', 1, 100);
+      validOptionalString(data, 'userName', 1, 100) &&
+      validOptionalString(data, 'perspectiveId', 1, 100) &&
+      validOptionalString(data, 'contributorName', 1, 120) &&
+      validOptionalString(data, 'location', 1, 150) &&
+      validOptionalNumber(data, 'culturalAestheticRating', 1, 5) &&
+      validOptionalNumber(data, 'navigationUsabilityRating', 1, 5) &&
+      validOptionalNumber(data, 'interactiveLearningRating', 1, 5);
     }
 
     // ===============================================================
@@ -487,7 +597,27 @@ service cloud.firestore {
       allow delete: if isGlobalAdminWipeActive() || ('status' in resource.data && resource.data.status == 'draft');
     }
 
-    // 3. User explorer profiles and student draft subcollections
+    // 3. Living Perspectives — Voices & Reflections From Around the World
+    match /living_perspectives/{perspectiveId} {
+      allow read: if resource.data.status == 'published' ||
+                     (request.auth != null && resource.data.userId == request.auth.uid) ||
+                     isAuthAdmin() ||
+                     ('userId' in resource.data && resource.data.userId is string && resource.data.userId.size() > 0);
+      allow create: if isValidLivingPerspective(request.resource.data) &&
+                       ((request.auth != null && request.resource.data.userId == request.auth.uid) ||
+                        request.resource.data.userId.size() >= 1);
+      allow update: if isValidLivingPerspective(request.resource.data) &&
+                       (((request.auth != null && resource.data.userId == request.auth.uid) && isLivingPerspectiveUpdateValid()) ||
+                        isLivingPerspectiveUpdateValid() ||
+                        isAuthorizedAdminWrite(request.resource.data));
+      allow delete: if isGlobalAdminWipeActive() ||
+                       isAuthAdmin() ||
+                       (request.auth != null && resource.data.userId == request.auth.uid) ||
+                       ('status' in resource.data && resource.data.status == 'draft') ||
+                       ('userId' in resource.data && exists(/databases/$(database)/documents/users/$(resource.data.userId)));
+    }
+
+    // 4. User explorer profiles and student draft subcollections
     match /users/{userId} {
       allow read: if true;
       allow create: if isValidUser(request.resource.data) &&
@@ -516,9 +646,16 @@ service cloud.firestore {
         allow create, update: if isValidLineageDraft(request.resource.data);
         allow delete: if isGlobalAdminWipeActive() || exists(/databases/$(database)/documents/users/$(userId));
       }
+
+      // User living perspective drafts
+      match /perspective_drafts/{draftId} {
+        allow read: if true;
+        allow create, update: if isValidPerspectiveDraft(request.resource.data);
+        allow delete: if isGlobalAdminWipeActive() || exists(/databases/$(database)/documents/users/$(userId));
+      }
     }
 
-    // 4. User feedback reflections & ratings
+    // 5. User feedback reflections & ratings
     match /feedback/{feedbackId} {
       allow read: if true;
       allow create: if isValidFeedback(request.resource.data);
@@ -526,7 +663,7 @@ service cloud.firestore {
       allow delete: if isGlobalAdminWipeActive();
     }
 
-    // 5. Audit & activity event telemetry stream
+    // 6. Audit & activity event telemetry stream
     match /telemetry/{logId} {
       allow read: if true;
       allow create: if isValidTelemetry(request.resource.data);
@@ -534,7 +671,7 @@ service cloud.firestore {
       allow delete: if isGlobalAdminWipeActive();
     }
 
-    // 6. AI Curatorial Assistant chatbot sessions and message history
+    // 7. AI Curatorial Assistant chatbot sessions and message history
     match /chatbot_sessions/{sessionId} {
       allow read: if true;
       allow create, update: if isValidChatbotSession(request.resource.data);
@@ -548,7 +685,7 @@ service cloud.firestore {
       }
     }
 
-    // 7. Default Deny: all other paths are locked down
+    // 8. Default Deny: all other paths are locked down
     match /{document=**} {
       allow read, write: if false;
     }
