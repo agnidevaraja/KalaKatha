@@ -163,11 +163,9 @@ export async function fetchLivingPerspectives(currentUserId?: string): Promise<L
     }
   }
 
-  // 5. Merge seed stories
+  // 5. Merge canonical seed stories
   MOCK_PERSPECTIVES.forEach((seed) => {
-    if (!perspectiveMap.has(seed.id)) {
-      perspectiveMap.set(seed.id, seed);
-    }
+    perspectiveMap.set(seed.id, seed);
   });
 
   return Array.from(perspectiveMap.values()).sort((a, b) =>

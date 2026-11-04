@@ -401,7 +401,7 @@ export const CommunityShowcaseSection: React.FC<CommunityShowcaseSectionProps> =
             </button>
             <button
               type="button"
-              onClick={() => onNavigate('/prayoga/perspectives')}
+              onClick={() => onNavigate('/prayoga/perspectives/submit')}
               className={`px-4 py-2 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
                 isDark
                   ? 'border-[#EBB146]/50 text-[#EBB146] hover:bg-[#EBB146]/10'
@@ -569,7 +569,7 @@ export const CommunityShowcaseSection: React.FC<CommunityShowcaseSectionProps> =
             onClick={() => onNavigate('/prayoga/perspectives')}
             className={`inline-flex items-center gap-1.5 text-xs uppercase tracking-widest font-semibold transition-colors cursor-pointer shrink-0 ${accentText} hover:underline`}
           >
-            <span>Open Hall of Perspectives</span>
+            <span>Visit Stories</span>
             <ArrowRight size={14} />
           </button>
         </div>
@@ -658,7 +658,7 @@ export const CommunityShowcaseSection: React.FC<CommunityShowcaseSectionProps> =
                     <span
                       className={`text-[11px] font-mono uppercase tracking-wider font-semibold inline-flex items-center gap-1 ${accentText}`}
                     >
-                      <span>Read Full Reflection</span>
+                      <span>Visit Stories</span>
                       <ArrowRight
                         size={12}
                         className="transition-transform group-hover:translate-x-0.5"

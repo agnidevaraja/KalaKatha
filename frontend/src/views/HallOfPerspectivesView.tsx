@@ -27,12 +27,8 @@ import {
   PerspectiveTraditionFilter,
 } from '../data/mockPerspectives';
 import { ExampleEntryNotice, isExampleEntry } from '../components/ExampleEntryNotice';
-import { ShareStoryModal } from '../components/perspectives/ShareStoryModal';
 import { PerspectiveReaderModal } from '../components/perspectives/PerspectiveReaderModal';
-import {
-  saveLivingPerspective,
-  deleteLivingPerspective,
-} from '../services/perspectiveService';
+import { deleteLivingPerspective } from '../services/perspectiveService';
 import { logPerspectiveModeratorDeleted } from '../lib/telemetry';
 import { formatTributeDate } from '../components/lineage/TributeDossierModal';
 import { useModalBackdropLock } from '../utils/adminSettings';
@@ -44,6 +40,8 @@ interface HallOfPerspectivesViewProps {
   isDark: boolean;
   currentUser?: UserProfile | null;
   onNavigateHome: () => void;
+  onShareStory: () => void;
+  onEditStory?: (story: LivingPerspective) => void;
   onUpsertPerspective: (saved: LivingPerspective) => void;
   onDeletePerspective: (id: string) => void;
 }
@@ -88,6 +86,8 @@ export const HallOfPerspectivesView: React.FC<HallOfPerspectivesViewProps> = ({
   isDark,
   currentUser,
   onNavigateHome,
+  onShareStory,
+  onEditStory,
   onUpsertPerspective,
   onDeletePerspective,
 }) => {
@@ -99,9 +99,7 @@ export const HallOfPerspectivesView: React.FC<HallOfPerspectivesViewProps> = ({
   const [searchInput, setSearchInput] = useState<string>('');
   const [activeSearchQuery, setActiveSearchQuery] = useState<string>('');
 
-  // Share / Edit / Delete modal states
-  const [isShareModalOpen, setIsShareModalOpen] = useState<boolean>(false);
-  const [editingStory, setEditingStory] = useState<LivingPerspective | null>(null);
+  // Delete modal states
   const [deletingStory, setDeletingStory] = useState<LivingPerspective | null>(null);
   const [isDeleting, setIsDeleting] = useState<boolean>(false);
   const [toastMessage, setToastMessage] = useState<string>('');
@@ -238,32 +236,6 @@ export const HallOfPerspectivesView: React.FC<HallOfPerspectivesViewProps> = ({
     setActiveSearchQuery('');
   };
 
-  const handleSaveStory = async (input: {
-    id?: string;
-    userId: string;
-    contributorName: string;
-    location: string;
-    category: LivingPerspectiveCategory;
-    tradition: string;
-    story: string;
-    status: LivingPerspectiveStatus;
-    createdAt?: string;
-  }) => {
-    const saved = await saveLivingPerspective(input);
-    onUpsertPerspective(saved);
-    if (input.status === 'published') {
-      showToast(
-        input.id
-          ? 'Your story has been updated and published.'
-          : 'Your story is now live in the Hall of Living Perspectives!'
-      );
-      setEditingStory(null);
-    } else {
-      setEditingStory(saved);
-      showToast('Draft saved to your profile under MY SUBMISSIONS.');
-    }
-  };
-
   const handleConfirmDelete = async () => {
     if (!deletingStory) return;
     setIsDeleting(true);
@@ -314,11 +286,21 @@ export const HallOfPerspectivesView: React.FC<HallOfPerspectivesViewProps> = ({
     return (
       <div
         key={p.id}
-        onClick={() => setSelectedStory(p)}
+        onClick={() => {
+          if (isDraft && onEditStory) {
+            onEditStory(p);
+          } else {
+            setSelectedStory(p);
+          }
+        }}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
-            setSelectedStory(p);
+            if (isDraft && onEditStory) {
+              onEditStory(p);
+            } else {
+              setSelectedStory(p);
+            }
           }
         }}
         role="button"
@@ -403,7 +385,7 @@ export const HallOfPerspectivesView: React.FC<HallOfPerspectivesViewProps> = ({
             }`}
           >
             <BookOpen size={13} />
-            <span>Read Full Story</span>
+            <span>Visit Stories</span>
           </span>
 
           {(owned || isAdmin) && (
@@ -417,8 +399,7 @@ export const HallOfPerspectivesView: React.FC<HallOfPerspectivesViewProps> = ({
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
-                    setEditingStory(p);
-                    setIsShareModalOpen(true);
+                    onEditStory?.(p);
                   }}
                   aria-label={`Edit story by ${p.contributorName}`}
                   title={isDraft ? 'Resume & Edit Draft' : 'Edit Story'}
@@ -481,10 +462,7 @@ export const HallOfPerspectivesView: React.FC<HallOfPerspectivesViewProps> = ({
           </button>
 
           <button
-            onClick={() => {
-              setEditingStory(null);
-              setIsShareModalOpen(true);
-            }}
+            onClick={onShareStory}
             type="button"
             className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${secondaryBtn}`}
           >
@@ -719,10 +697,7 @@ export const HallOfPerspectivesView: React.FC<HallOfPerspectivesViewProps> = ({
               </button>
             ) : (
               <button
-                onClick={() => {
-                  setEditingStory(null);
-                  setIsShareModalOpen(true);
-                }}
+                onClick={onShareStory}
                 type="button"
                 className={`mt-1 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${secondaryBtn}`}
               >
@@ -750,10 +725,7 @@ export const HallOfPerspectivesView: React.FC<HallOfPerspectivesViewProps> = ({
             </p>
           </div>
           <button
-            onClick={() => {
-              setEditingStory(null);
-              setIsShareModalOpen(true);
-            }}
+            onClick={onShareStory}
             type="button"
             className={`shrink-0 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg text-xs font-bold uppercase tracking-wider transition-all shadow-md cursor-pointer ${primaryBtn}`}
           >
@@ -771,26 +743,14 @@ export const HallOfPerspectivesView: React.FC<HallOfPerspectivesViewProps> = ({
           isOwner={isOwner(selectedStory)}
           canDelete={canModifyOrDelete(selectedStory)}
           onEdit={() => {
-            setEditingStory(selectedStory);
-            setIsShareModalOpen(true);
+            const storyToEdit = selectedStory;
+            setSelectedStory(null);
+            onEditStory?.(storyToEdit);
           }}
           onDelete={() => setDeletingStory(selectedStory)}
           onClose={() => setSelectedStory(null)}
         />
       )}
-
-      {/* Share / Edit Story Modal */}
-      <ShareStoryModal
-        isOpen={isShareModalOpen}
-        isDark={isDark}
-        currentUser={currentUser}
-        initialStory={editingStory}
-        onClose={() => {
-          setIsShareModalOpen(false);
-          setEditingStory(null);
-        }}
-        onSave={handleSaveStory}
-      />
 
       {/* Delete Confirmation Dialog */}
       {deletingStory && (

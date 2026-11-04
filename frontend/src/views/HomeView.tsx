@@ -263,7 +263,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 onClick={() => onNavigate('/prayoga/perspectives')}
                 className="bg-[#B33925] hover:bg-[#8F2C1B] text-[#FAF6EE] dark:bg-[#EBB146] dark:hover:bg-[#D9A136] dark:text-[#181513] px-5 py-2.5 rounded-lg font-medium text-sm transition-colors whitespace-normal sm:whitespace-nowrap break-words cursor-pointer shrink-0"
               >
-                EXPLORE PERSPECTIVES &rarr;
+                VISIT STORIES &rarr;
               </button>
             </div>
 

@@ -48,8 +48,8 @@ export const MOCK_PERSPECTIVES: LivingPerspective[] = [
   {
     id: 'perspective-seed-1',
     userId: 'seed_curator_1',
-    contributorName: 'Ananya Deshmukh',
-    location: 'Pune, Maharashtra',
+    contributorName: 'KalaKatha Studio Artist',
+    location: 'KalāKathā Studio Archive',
     category: 'Perspective Shifts',
     tradition: 'Warli',
     story:
@@ -61,8 +61,8 @@ export const MOCK_PERSPECTIVES: LivingPerspective[] = [
   {
     id: 'perspective-seed-2',
     userId: 'seed_curator_2',
-    contributorName: 'Liam O’Connor',
-    location: 'Galway, Ireland',
+    contributorName: 'KalaKatha Studio Artist',
+    location: 'KalāKathā Studio Archive',
     category: 'Global Parallels',
     tradition: 'Phad',
     story:
@@ -74,8 +74,8 @@ export const MOCK_PERSPECTIVES: LivingPerspective[] = [
   {
     id: 'perspective-seed-3',
     userId: 'seed_curator_3',
-    contributorName: 'Meenakshi Sundaram',
-    location: 'Chennai, Tamil Nadu',
+    contributorName: 'KalaKatha Studio Artist',
+    location: 'KalāKathā Studio Archive',
     category: 'Hands-on Memories',
     tradition: 'Kalamkari',
     story:
@@ -87,8 +87,8 @@ export const MOCK_PERSPECTIVES: LivingPerspective[] = [
   {
     id: 'perspective-seed-4',
     userId: 'seed_curator_4',
-    contributorName: 'Priyanka Jha',
-    location: 'Darbhanga, Bihar',
+    contributorName: 'KalaKatha Studio Artist',
+    location: 'KalāKathā Studio Archive',
     category: 'Living Traditions',
     tradition: 'Madhubani',
     story:
@@ -100,8 +100,8 @@ export const MOCK_PERSPECTIVES: LivingPerspective[] = [
   {
     id: 'perspective-seed-5',
     userId: 'seed_curator_5',
-    contributorName: 'Siddharth Tekam',
-    location: 'Bhopal, Madhya Pradesh',
+    contributorName: 'KalaKatha Studio Artist',
+    location: 'KalāKathā Studio Archive',
     category: 'Other Reflections',
     tradition: 'Gond',
     story:

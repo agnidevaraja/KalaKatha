@@ -19,6 +19,7 @@ import { KalaKathaAiWidget } from './components/KalaKathaAiWidget';
 import { HallOfLineageView } from './views/HallOfLineageView';
 import { HallOfPerspectivesView } from './views/HallOfPerspectivesView';
 import { SubmitTributeView } from './views/SubmitTributeView';
+import { SubmitPerspectiveView } from './views/SubmitPerspectiveView';
 import { ParallelCanvasesView } from './views/ParallelCanvasesView';
 import { RasayanaStudioView } from './views/RasayanaStudioView';
 import { NotFoundView } from './views/NotFoundView';
@@ -26,7 +27,7 @@ import { TRADITIONS } from './data/traditionsData';
 import { MOCK_TRIBUTES } from './data/mockTributes';
 import { MOCK_PERSPECTIVES } from './data/mockPerspectives';
 import { fetchCommunityTributes, fetchUserLineageDrafts, deleteCommunityTribute } from './services/tributeService';
-import { fetchLivingPerspectives } from './services/perspectiveService';
+import { fetchLivingPerspectives, deleteLivingPerspective } from './services/perspectiveService';
 import { fetchUserFeedbackDrafts, saveUserFeedbackDraft, deleteUserFeedbackDraft } from './services/feedbackService';
 import { useUser } from './context/UserContext';
 import { TraditionKey, UserProfile } from './types';
@@ -77,6 +78,7 @@ export default function App() {
   // Hall of Living Perspectives: community stories & drafts synced from Firestore + baseline reflections
   const [perspectives, setPerspectives] = useState<LivingPerspective[]>(MOCK_PERSPECTIVES);
   const [isPerspectivesLoading, setIsPerspectivesLoading] = useState<boolean>(true);
+  const [editingDraftPerspective, setEditingDraftPerspective] = useState<LivingPerspective | null>(null);
 
   // User Feedback Drafts State (synced with Firestore and cached locally)
   const [feedbackDrafts, setFeedbackDrafts] = useState<FeedbackDraft[]>(() => {
@@ -342,6 +344,10 @@ export default function App() {
     currentPath === '/prayoga/perspectives' ||
     currentPath === '/hall-of-perspectives' ||
     currentPath === '/perspectives';
+  const isPerspectivesSubmit =
+    currentPath === '/prayoga/perspectives/submit' ||
+    currentPath === '/hall-of-perspectives/submit' ||
+    currentPath === '/perspectives/submit';
   const isLineageSubmit = currentPath === '/lineage/submit';
   const isLineage = currentPath === '/lineage';
   const isHome = currentPath === '/' || currentPath === '' || currentPath === '/cover';
@@ -582,6 +588,37 @@ export default function App() {
               deleteCommunityTribute(id, currentUser?.explorerId);
             }}
           />
+        ) : isPerspectivesSubmit ? (
+          <SubmitPerspectiveView
+            isDark={isDark}
+            currentUser={currentUser}
+            initialDraft={editingDraftPerspective}
+            onCancel={() => {
+              setEditingDraftPerspective(null);
+              handleNavigate('/prayoga/perspectives');
+            }}
+            onSaveDraft={(draftPerspective) => {
+              setPerspectives((prev) => {
+                const exists = prev.some((p) => p.id === draftPerspective.id);
+                if (exists) {
+                  return prev.map((p) => (p.id === draftPerspective.id ? draftPerspective : p));
+                }
+                return [draftPerspective, ...prev];
+              });
+              setEditingDraftPerspective(draftPerspective);
+            }}
+            onPublish={(savedPerspective) => {
+              setPerspectives((prev) => {
+                const exists = prev.some((p) => p.id === savedPerspective.id);
+                if (exists) {
+                  return prev.map((p) => (p.id === savedPerspective.id ? savedPerspective : p));
+                }
+                return [savedPerspective, ...prev];
+              });
+              setEditingDraftPerspective(null);
+              handleNavigate('/prayoga/perspectives');
+            }}
+          />
         ) : isPerspectives ? (
           <HallOfPerspectivesView
             perspectives={perspectives}
@@ -589,6 +626,14 @@ export default function App() {
             isDark={isDark}
             currentUser={currentUser}
             onNavigateHome={() => handleNavigate('/')}
+            onShareStory={() => {
+              setEditingDraftPerspective(null);
+              handleNavigate('/prayoga/perspectives/submit');
+            }}
+            onEditStory={(draft) => {
+              setEditingDraftPerspective(draft);
+              handleNavigate('/prayoga/perspectives/submit');
+            }}
             onUpsertPerspective={(saved) => {
               setPerspectives((prev) => {
                 const exists = prev.some((p) => p.id === saved.id);
@@ -600,6 +645,10 @@ export default function App() {
             }}
             onDeletePerspective={(id) => {
               setPerspectives((prev) => prev.filter((p) => p.id !== id));
+              if (editingDraftPerspective?.id === id) {
+                setEditingDraftPerspective(null);
+              }
+              deleteLivingPerspective(id, currentUser?.explorerId);
             }}
           />
         ) : isParallelCanvases ? (
