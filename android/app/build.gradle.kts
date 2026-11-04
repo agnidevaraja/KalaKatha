@@ -53,12 +53,11 @@ android {
         compose = true
         buildConfig = true
     }
-}
 
-androidComponents {
-    onVariants(selector().withBuildType("debug")) { variant ->
-        variant.outputs.forEach { output ->
-            output.outputFileName.set("kala-katha.apk")
+    applicationVariants.all {
+        outputs.all {
+            val output = this as? com.android.build.gradle.internal.api.BaseVariantOutputImpl
+            output?.outputFileName = "kala-katha.apk"
         }
     }
 }
