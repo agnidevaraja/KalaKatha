@@ -5,8 +5,6 @@ plugins {
 }
 
 val ciVersionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull()?.coerceAtLeast(1) ?: 1
-val keystorePassword = System.getenv("KALAKATHA_KEYSTORE_PASSWORD")
-val keyPassword = System.getenv("KALAKATHA_KEY_PASSWORD")
 
 android {
     namespace = "com.kalakatha.app"
@@ -23,9 +21,9 @@ android {
     signingConfigs {
         create("stableDebug") {
             storeFile = rootProject.file("kala-katha.keystore")
-            storePassword = keystorePassword
+            storePassword = System.getenv("KALAKATHA_KEYSTORE_PASSWORD")
             keyAlias = "kala-katha"
-            keyPassword = keyPassword
+            keyPassword = System.getenv("KALAKATHA_KEY_PASSWORD")
             storeType = "PKCS12"
         }
     }
