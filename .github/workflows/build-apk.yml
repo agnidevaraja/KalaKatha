@@ -29,13 +29,24 @@ jobs:
         working-directory: android
         run: gradle wrapper --gradle-version 8.10.2
 
+      - name: Validate stable signing configuration
+        env:
+          KALAKATHA_KEYSTORE_PASSWORD: ${{ secrets.KALAKATHA_KEYSTORE_PASSWORD }}
+          KALAKATHA_KEY_PASSWORD: ${{ secrets.KALAKATHA_KEY_PASSWORD }}
+        run: |
+          test -n "$KALAKATHA_KEYSTORE_PASSWORD"
+          test -n "$KALAKATHA_KEY_PASSWORD"
+
       - name: Build debug APK
         working-directory: android
+        env:
+          KALAKATHA_KEYSTORE_PASSWORD: ${{ secrets.KALAKATHA_KEYSTORE_PASSWORD }}
+          KALAKATHA_KEY_PASSWORD: ${{ secrets.KALAKATHA_KEY_PASSWORD }}
         run: ./gradlew assembleDebug
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: KalaKatha-debug-apk
-          path: android/app/build/outputs/apk/debug/*.apk
+          name: kala-katha.apk
+          path: android/app/build/outputs/apk/debug/kala-katha.apk
           if-no-files-found: error

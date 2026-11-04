@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Download } from 'lucide-react';
 
 interface LandingCoverViewProps {
   onOpen: () => void;
@@ -136,6 +136,16 @@ export const LandingCoverView: React.FC<LandingCoverViewProps> = ({ onOpen, isOp
           />
         </button>
       </div>
+
+      <a
+        href="/kala-katha.apk"
+        download
+        aria-label="Download the KalāKathā Android app"
+        className="absolute bottom-4 right-4 z-20 inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#EBB146]/50 bg-[#0D0C0B]/85 px-3 py-2 text-xs font-bold uppercase tracking-wider text-[#EBB146] shadow-lg backdrop-blur-sm transition-colors hover:bg-[#1E1B18] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EBB146] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D0C0B] sm:bottom-6 sm:right-6 sm:px-4"
+      >
+        <Download size={16} aria-hidden="true" />
+        <span>Download Android App</span>
+      </a>
     </div>
   );
 };

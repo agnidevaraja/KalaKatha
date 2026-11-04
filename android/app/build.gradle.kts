@@ -4,6 +4,10 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+val ciVersionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull()?.coerceAtLeast(1) ?: 1
+val keystorePassword = System.getenv("KALAKATHA_KEYSTORE_PASSWORD")
+val keyPassword = System.getenv("KALAKATHA_KEY_PASSWORD")
+
 android {
     namespace = "com.kalakatha.app"
     compileSdk = 35
@@ -12,11 +16,25 @@ android {
         applicationId = "com.kalakatha.app"
         minSdk = 24
         targetSdk = 35
-        versionCode = 1
+        versionCode = ciVersionCode
         versionName = "1.0"
     }
 
+    signingConfigs {
+        create("stableDebug") {
+            storeFile = rootProject.file("kala-katha.keystore")
+            storePassword = keystorePassword
+            keyAlias = "kala-katha"
+            keyPassword = keyPassword
+            storeType = "PKCS12"
+        }
+    }
+
     buildTypes {
+        getByName("debug") {
+            signingConfig = signingConfigs.getByName("stableDebug")
+        }
+
         release {
             isMinifyEnabled = false
         }
@@ -34,6 +52,14 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+    }
+}
+
+androidComponents {
+    onVariants(selector().withBuildType("debug")) { variant ->
+        variant.outputs.forEach { output ->
+            output.outputFileName.set("kala-katha.apk")
+        }
     }
 }
 
