@@ -42,6 +42,7 @@ jobs:
         env:
           KALAKATHA_KEYSTORE_PASSWORD: ${{ secrets.KALAKATHA_KEYSTORE_PASSWORD }}
           KALAKATHA_KEY_PASSWORD: ${{ secrets.KALAKATHA_KEY_PASSWORD }}
+          KALAKATHA_KEY_ALIAS: ${{ secrets.KALAKATHA_KEY_ALIAS }}
         run: ./gradlew assembleDebug
 
       - name: Upload debug APK

@@ -1,3 +1,5 @@
+import java.security.KeyStore
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -5,6 +7,33 @@ plugins {
 }
 
 val ciVersionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull()?.coerceAtLeast(1) ?: 1
+
+val resolvedKeyAlias: String = run {
+    val envAlias = System.getenv("KALAKATHA_KEY_ALIAS")
+    if (!envAlias.isNullOrBlank()) {
+        return@run envAlias
+    }
+
+    val ksFile = rootProject.file("kala-katha.keystore")
+    val storePwd = System.getenv("KALAKATHA_KEYSTORE_PASSWORD")
+    if (ksFile.exists() && !storePwd.isNullOrBlank()) {
+        try {
+            val ks = KeyStore.getInstance("PKCS12")
+            ksFile.inputStream().use { stream ->
+                ks.load(stream, storePwd.toCharArray())
+            }
+            val aliases = ks.aliases().asSequence().toList()
+            aliases.firstOrNull { it.equals("kalakatha", ignoreCase = true) }
+                ?: aliases.firstOrNull { it.equals("kala-katha", ignoreCase = true) }
+                ?: aliases.firstOrNull()
+                ?: "kalakatha"
+        } catch (_: Exception) {
+            "kalakatha"
+        }
+    } else {
+        "kalakatha"
+    }
+}
 
 android {
     namespace = "com.kalakatha.app"
@@ -22,8 +51,8 @@ android {
         create("stableDebug") {
             storeFile = rootProject.file("kala-katha.keystore")
             storePassword = System.getenv("KALAKATHA_KEYSTORE_PASSWORD")
-            keyAlias = "kalakatha"
-            keyPassword = System.getenv("KALAKATHA_KEY_PASSWORD")
+            keyAlias = resolvedKeyAlias
+            keyPassword = System.getenv("KALAKATHA_KEY_PASSWORD") ?: System.getenv("KALAKATHA_KEYSTORE_PASSWORD")
             storeType = "PKCS12"
         }
     }
