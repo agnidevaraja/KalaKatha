@@ -2,7 +2,7 @@ import React from 'react';
 import { IndiaMap } from '../components/IndiaMap';
 import { TRADITIONS } from '../data/traditionsData';
 import { TraditionKey } from '../types';
-import { ArrowRight, Sparkles, Feather, FlaskConical, Layers, Compass } from 'lucide-react';
+import { ArrowRight, Sparkles, Feather, FlaskConical, Layers, Compass, BookOpen } from 'lucide-react';
 import { useSettings } from '../context/SettingsContext';
 
 interface HomeViewProps {
@@ -191,7 +191,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, isDark }) => {
           </div>
 
           {/* ============================================================== */}
-          {/* DISCOVERY PORTALS CONTAINER — 3 STACKED DISCOVERY BANNERS      */}
+          {/* DISCOVERY PORTALS CONTAINER — 4 STACKED DISCOVERY BANNERS      */}
           {/* ============================================================== */}
           <div className="mt-12 md:mt-16 space-y-4">
             <div className="border-b border-current/10 pb-3 mb-6">
@@ -227,6 +227,33 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, isDark }) => {
                 className="bg-[#B33925] hover:bg-[#8F2C1B] text-[#FAF6EE] dark:bg-[#EBB146] dark:hover:bg-[#D9A136] dark:text-[#181513] px-5 py-2.5 rounded-lg font-medium text-sm transition-colors whitespace-normal sm:whitespace-nowrap break-words cursor-pointer shrink-0"
               >
                 EXPLORE LINEAGE &rarr;
+              </button>
+            </div>
+
+            {/* Banner 2: Hall of Living Perspectives */}
+            <div className="rounded-2xl bg-[#FAF6EE] dark:bg-[#181614] border border-[#E0D7C7] dark:border-[#2C2621] p-5 md:p-6 mb-4 flex flex-wrap items-center justify-between gap-4 transition-all duration-300 hover:border-[#B33925]/40 dark:hover:border-[#EBB146]/40 shadow-xs">
+              <div className="flex items-center gap-4 min-w-[280px] flex-1">
+                <div className="bg-[#B33925]/10 dark:bg-[#EBB146]/10 text-[#B33925] dark:text-[#EBB146] p-3 rounded-full shrink-0">
+                  <BookOpen size={24} />
+                </div>
+                <div className="flex flex-col">
+                  <span className="text-xs font-semibold text-[#B33925] dark:text-[#E05A47] uppercase tracking-widest">
+                    Community Cultural Exchange &amp; Perspectives
+                  </span>
+                  <h3 className="font-serif text-lg md:text-xl font-normal text-[#181513] dark:text-[#FAF6EE]">
+                    Hall of Living Perspectives
+                  </h3>
+                  <p className="text-xs sm:text-sm text-[#2c221e] dark:text-[#f5f0eb] mt-1 leading-relaxed">
+                    Personal encounters, living practices, and evolving perspectives on indigenous traditions from around the world.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate('/prayoga/perspectives')}
+                className="bg-[#B33925] hover:bg-[#8F2C1B] text-[#FAF6EE] dark:bg-[#EBB146] dark:hover:bg-[#D9A136] dark:text-[#181513] px-5 py-2.5 rounded-lg font-medium text-sm transition-colors whitespace-normal sm:whitespace-nowrap break-words cursor-pointer shrink-0"
+              >
+                EXPLORE PERSPECTIVES &rarr;
               </button>
             </div>
 
