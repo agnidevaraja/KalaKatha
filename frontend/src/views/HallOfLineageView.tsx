@@ -21,6 +21,7 @@ import {
   TRIBUTE_TRADITION_ORDER,
   TributeTraditionId,
 } from '../data/mockTributes';
+import { ExampleEntryNotice, isExampleEntry } from '../components/ExampleEntryNotice';
 import {
   TributeDossierModal,
   formatTributeDate,
@@ -355,6 +356,7 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
             : 'bg-[#FAF6EE] border-[#E0D7C7] hover:border-[#B33925]/40 hover:bg-[#FDFBF7]'
         }`}
       >
+        {isExampleEntry(t.id) && <ExampleEntryNotice isDark={isDark} kind="artwork" />}
         <TributeThumb
           src={t.imageUrl}
           alt={t.title}

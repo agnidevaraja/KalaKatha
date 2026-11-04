@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { X, ImageOff, Trash2 } from 'lucide-react';
 import { CommunityTribute } from '../../types/communityTribute';
 import { TRIBUTE_TRADITION_LABELS } from '../../data/mockTributes';
+import { ExampleEntryNotice, isExampleEntry } from '../ExampleEntryNotice';
 import { useModalBackdropLock } from '../../utils/adminSettings';
 
 /** Circled numerals used for motif pins and pills (supports up to 10 motifs). */
@@ -198,6 +199,10 @@ export const TributeDossierModal: React.FC<TributeDossierModalProps> = ({
             <span>{tribute.mediumUsed}</span>
             {dateLabel && <span>{dateLabel}</span>}
           </div>
+
+          {isExampleEntry(tribute.id) && (
+            <ExampleEntryNotice isDark={isDark} variant="banner" kind="artwork" />
+          )}
 
           {/* Title */}
           <h3 id="tribute-dossier-title" className="font-serif text-3xl font-normal leading-tight">

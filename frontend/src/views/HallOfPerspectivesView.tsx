@@ -26,6 +26,7 @@ import {
   PERSPECTIVE_TRADITION_FILTERS,
   PerspectiveTraditionFilter,
 } from '../data/mockPerspectives';
+import { ExampleEntryNotice, isExampleEntry } from '../components/ExampleEntryNotice';
 import { ShareStoryModal } from '../components/perspectives/ShareStoryModal';
 import { PerspectiveReaderModal } from '../components/perspectives/PerspectiveReaderModal';
 import {
@@ -331,6 +332,7 @@ export const HallOfPerspectivesView: React.FC<HallOfPerspectivesViewProps> = ({
       >
         {/* Top Content Block */}
         <div className="space-y-3.5 flex-1 flex flex-col">
+          {isExampleEntry(p.id) && <ExampleEntryNotice isDark={isDark} kind="story" />}
           {/* Top Line: Category Lens Pill + Tradition Badge + Draft Badge */}
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div className="flex items-center gap-1.5 flex-wrap">

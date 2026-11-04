@@ -3,6 +3,7 @@ import { X, MapPin, Calendar, Trash2, Edit3, BookOpen } from 'lucide-react';
 import { LivingPerspective } from '../../types/livingPerspective';
 import { formatTributeDate } from '../lineage/TributeDossierModal';
 import { useModalBackdropLock } from '../../utils/adminSettings';
+import { ExampleEntryNotice, isExampleEntry } from '../ExampleEntryNotice';
 
 interface PerspectiveReaderModalProps {
   perspective: LivingPerspective;
@@ -73,6 +74,9 @@ export const PerspectiveReaderModal: React.FC<PerspectiveReaderModalProps> = ({
           }`}
         >
           <div className="space-y-2">
+            {isExampleEntry(perspective.id) && (
+              <ExampleEntryNotice isDark={isDark} variant="banner" kind="story" />
+            )}
             <div className="flex flex-wrap items-center gap-2">
               {/* Category Lens Pill */}
               <span
