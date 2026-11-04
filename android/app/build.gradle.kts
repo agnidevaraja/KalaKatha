@@ -22,7 +22,7 @@ android {
         create("stableDebug") {
             storeFile = rootProject.file("kala-katha.keystore")
             storePassword = System.getenv("KALAKATHA_KEYSTORE_PASSWORD")
-            keyAlias = "kala-katha"
+            keyAlias = "kalakatha"
             keyPassword = System.getenv("KALAKATHA_KEY_PASSWORD")
             storeType = "PKCS12"
         }
