@@ -632,6 +632,8 @@ export default function App() {
           <HomeView
             onNavigate={handleNavigate}
             isDark={isDark}
+            tributes={tributes}
+            perspectives={perspectives}
           />
         ) : (
           <NotFoundView

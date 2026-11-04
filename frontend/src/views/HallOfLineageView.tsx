@@ -560,6 +560,23 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
             Community tributes, student creations, and living interpretations across our five sacred
             traditions.
           </p>
+
+          {/* Homepage Exhibition Spotlight Note */}
+          <div
+            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs leading-relaxed ${
+              isDark
+                ? 'bg-[#181614] border-[#EBB146]/30 text-[#EDE5D8]'
+                : 'bg-[#F5EFE4]/80 border-[#B33925]/25 text-[#181513]'
+            }`}
+          >
+            <Sparkles size={14} className={`shrink-0 ${labelText}`} />
+            <span>
+              <strong className={`font-semibold uppercase tracking-wider text-[11px] ${labelText}`}>
+                Homepage Exhibition Spotlight:
+              </strong>{' '}
+              Detailed artworks with decoded motifs and pigment swatches are prioritized and featured directly on the KalāKathā Homepage showcase.
+            </span>
+          </div>
         </header>
 
         {/* Smart Search Bar & Filter Pills Container */}

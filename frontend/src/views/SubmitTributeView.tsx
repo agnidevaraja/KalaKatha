@@ -751,6 +751,21 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
             Exhibit your work in the Hall of Living Lineage. Describe it, mark the motifs you painted,
             and record the pigments you used.
           </p>
+          <div
+            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs leading-relaxed mt-1 ${
+              isDark
+                ? 'bg-[#181614] border-[#EBB146]/30 text-[#EDE5D8]'
+                : 'bg-[#F5EFE4]/80 border-[#B33925]/25 text-[#181513]'
+            }`}
+          >
+            <Sparkles size={14} className={`shrink-0 ${labelText}`} />
+            <span>
+              <strong className={`font-semibold uppercase tracking-wider text-[11px] ${labelText}`}>
+                Homepage Exhibition Spotlight:
+              </strong>{' '}
+              Detailed artworks with decoded motifs and pigment swatches are prioritized and featured directly on the KalāKathā Homepage showcase.
+            </span>
+          </div>
         </header>
 
         <form

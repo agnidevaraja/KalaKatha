@@ -4,13 +4,23 @@ import { TRADITIONS } from '../data/traditionsData';
 import { TraditionKey } from '../types';
 import { ArrowRight, Sparkles, Feather, FlaskConical, Layers, Compass, BookOpen } from 'lucide-react';
 import { useSettings } from '../context/SettingsContext';
+import { CommunityTribute } from '../types/communityTribute';
+import { LivingPerspective } from '../types/livingPerspective';
+import { CommunityShowcaseSection } from '../components/home/CommunityShowcaseSection';
 
 interface HomeViewProps {
   onNavigate: (path: string) => void;
   isDark: boolean;
+  tributes?: CommunityTribute[];
+  perspectives?: LivingPerspective[];
 }
 
-export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, isDark }) => {
+export const HomeView: React.FC<HomeViewProps> = ({
+  onNavigate,
+  isDark,
+  tributes = [],
+  perspectives = [],
+}) => {
   const { spotlightTradition, featuredTradition } = useSettings();
   const activeSpotlight = (spotlightTradition || featuredTradition || 'NONE').toUpperCase();
   const traditionsList: TraditionKey[] = ['phad', 'warli', 'madhubani', 'gond', 'kalamkari'];
@@ -311,6 +321,16 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, isDark }) => {
               </button>
             </div>
           </div>
+
+          {/* ============================================================== */}
+          {/* APPLE-STYLE COMMUNITY SHOWCASE SHELVES (LINEAGE & PERSPECTIVES) */}
+          {/* ============================================================== */}
+          <CommunityShowcaseSection
+            tributes={tributes}
+            perspectives={perspectives}
+            isDark={isDark}
+            onNavigate={onNavigate}
+          />
         </div>
       </section>
     </div>

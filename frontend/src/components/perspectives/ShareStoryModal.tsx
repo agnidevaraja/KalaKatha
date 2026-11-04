@@ -278,6 +278,25 @@ export const ShareStoryModal: React.FC<ShareStoryModalProps> = ({
         {/* Scrollable Form Body */}
         <form onSubmit={handleSubmitStory} noValidate className="flex flex-col flex-1 overflow-hidden">
           <div className="px-6 py-5 space-y-5 overflow-y-auto flex-1">
+            {/* Homepage Exhibition Spotlight Callout */}
+            <div
+              className={`p-3.5 sm:p-4 rounded-xl border flex items-start gap-3 text-xs leading-relaxed ${
+                isDark
+                  ? 'bg-[#EBB146]/10 border-[#EBB146]/30 text-[#FAF6EE]'
+                  : 'bg-[#B33925]/8 border-[#B33925]/25 text-[#181513]'
+              }`}
+            >
+              <Sparkles size={15} className={`shrink-0 mt-0.5 ${accentText}`} />
+              <div>
+                <span className={`font-mono uppercase tracking-wider font-bold block ${accentText}`}>
+                  Homepage Exhibition Spotlight
+                </span>
+                <p className="opacity-85 mt-0.5">
+                  Thoughtful, detailed reflections and active community contributors are prioritized and featured directly on the KalāKathā Homepage showcase.
+                </p>
+              </div>
+            </div>
+
             {/* Spark Prompts Box (Top Guidance) */}
             <div className={`p-4 sm:p-5 rounded-xl border space-y-2.5 ${subBox}`}>
               <div className="flex items-center gap-2">

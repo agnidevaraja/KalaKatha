@@ -520,6 +520,23 @@ export const HallOfPerspectivesView: React.FC<HallOfPerspectivesViewProps> = ({
           >
             Personal encounters, living practices, and evolving perspectives on indigenous traditions from around the world.
           </p>
+
+          {/* Homepage Exhibition Spotlight Note */}
+          <div
+            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs leading-relaxed ${
+              isDark
+                ? 'bg-[#181614] border-[#EBB146]/30 text-[#EDE5D8]'
+                : 'bg-[#F5EFE4]/80 border-[#B33925]/25 text-[#181513]'
+            }`}
+          >
+            <Sparkles size={14} className={`shrink-0 ${labelText}`} />
+            <span>
+              <strong className={`font-semibold uppercase tracking-wider text-[11px] ${labelText}`}>
+                Homepage Exhibition Spotlight:
+              </strong>{' '}
+              Thoughtful reflections and active community contributors are prioritized and featured directly on the KalāKathā Homepage showcase.
+            </span>
+          </div>
         </header>
 
         {/* Search Bar & Filter Pills Container */}
