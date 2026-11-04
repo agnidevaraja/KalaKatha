@@ -15,16 +15,33 @@ interface ChatMessage {
 }
 
 const INITIAL_GREETING =
-  'Namaste. I am your KalāKathā AI guide. Ask me about our five living traditions (Warli, Kalamkari, Phad, Gond, Madhubani), explore featured exhibitions, or let me guide you through the archive.';
+  'Namaste. I am your KalāKathā AI guide. Ask me about our five living traditions (Warli, Kalamkari, Phad, Gond, Madhubani), explore community stories in the Hall of Living Perspectives, or let me guide you through the archive.';
 
 const STARTER_CHIPS = [
   'What is KalāKathā?',
   'Explore the 5 Traditions',
+  'Visit Hall of Living Perspectives',
   'Take me to Hall of Living Lineage',
-  'How do I submit artwork?',
+  'How do I share a story?',
 ];
 
 export const ROUTE_LOOKUP: Record<string, string> = {
+  // Hall of Living Perspectives & Story Submission
+  'hall of living perspectives': '/prayoga/perspectives',
+  'hall of perspectives': '/prayoga/perspectives',
+  'living perspectives': '/prayoga/perspectives',
+  'perspectives': '/prayoga/perspectives',
+  'community stories': '/prayoga/perspectives',
+  'visit stories': '/prayoga/perspectives',
+  'stories': '/prayoga/perspectives',
+  'share your story': '/prayoga/perspectives/submit',
+  'share a story': '/prayoga/perspectives/submit',
+  'share story': '/prayoga/perspectives/submit',
+  'submit story': '/prayoga/perspectives/submit',
+  'submit a story': '/prayoga/perspectives/submit',
+  'submit perspective': '/prayoga/perspectives/submit',
+  'share reflection': '/prayoga/perspectives/submit',
+
   // Hall of Living Lineage
   'hall of living lineage': '/lineage',
   'living lineage': '/lineage',
@@ -157,6 +174,17 @@ export function getAssistantMessageActions(text: string): { label: string; route
     actions.push({ label: 'Explore Madhubani', route: '/tradition/madhubani' });
   }
   if (
+    lower.includes('perspective') ||
+    lower.includes('story') ||
+    lower.includes('stories') ||
+    lower.includes('reflection')
+  ) {
+    actions.push({ label: 'Hall of Perspectives', route: '/prayoga/perspectives' });
+    if (lower.includes('share') || lower.includes('submit') || lower.includes('write')) {
+      actions.push({ label: 'Share Your Story', route: '/prayoga/perspectives/submit' });
+    }
+  }
+  if (
     lower.includes('lineage') ||
     lower.includes('community') ||
     lower.includes('tribute') ||
@@ -192,6 +220,7 @@ export function getAssistantMessageActions(text: string): { label: string; route
   if (actions.length === 0) {
     actions.push(
       { label: 'Living Traditions Map', route: '/' },
+      { label: 'Hall of Perspectives', route: '/prayoga/perspectives' },
       { label: 'Hall of Living Lineage', route: '/lineage' }
     );
   }

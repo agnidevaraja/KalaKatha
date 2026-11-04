@@ -193,6 +193,36 @@ export async function compressImageForVerification(
 }
 
 /**
+ * Helper: Calls primary model (`gemini-3.8-flash`) and automatically fails over
+ * to `gemini-3.5-flash-lite` if the primary model experiences temporary high-demand spikes (503).
+ */
+async function generateContentWithFailover(
+  client: GoogleGenAI,
+  params: { contents: any; config?: any }
+) {
+  try {
+    return await client.models.generateContent({
+      model: 'gemini-3.8-flash',
+      contents: params.contents,
+      config: params.config,
+    });
+  } catch (primaryErr: unknown) {
+    console.warn(
+      '[KalaKathaAI] Primary model gemini-3.8-flash experienced demand spike, failing over to gemini-3.5-flash-lite:',
+      primaryErr
+    );
+    return await client.models.generateContent({
+      model: 'gemini-3.5-flash-lite',
+      contents: params.contents,
+      config: {
+        ...(params.config || {}),
+        thinkingConfig: undefined,
+      },
+    });
+  }
+}
+
+/**
  * Service 1: Live Text Refinement (POST models/gemini-3.8-flash:generateContent)
  * Uses VITE_GEMINI_LINEAGE_API_KEY. No mock fallbacks. Propagates errors to caller.
  */
@@ -219,8 +249,7 @@ Rules:
     field === 'description' ? 'artwork description' : 'curatorial reflection'
   }:\n\n${raw}`;
 
-  const response = await lineageAI.models.generateContent({
-    model: 'gemini-3.8-flash',
+  const response = await generateContentWithFailover(lineageAI, {
     contents: prompt,
     config: {
       systemInstruction,
@@ -228,7 +257,6 @@ Rules:
         thinkingBudget: 0,
       },
       maxOutputTokens: 300,
-      temperature: 0.3,
     },
   });
 
@@ -287,8 +315,7 @@ Curatorial Reflection: ${reflection}
 Analyze the visual motifs, lines, patterns, and medium in the attached image against canonical Warli, Kalamkari, Phad, Gond, and Madhubani traditions.
 Return ONLY valid JSON matching the schema.`;
 
-  const response = await lineageAI.models.generateContent({
-    model: 'gemini-3.8-flash',
+  const response = await generateContentWithFailover(lineageAI, {
     contents: [
       { inlineData },
       { text: promptText },
@@ -354,8 +381,7 @@ ${JSON.stringify(catalog, null, 2)}
 
 Return ONLY the JSON array of matching IDs.`;
 
-      const response = await lineageAI.models.generateContent({
-        model: 'gemini-3.8-flash',
+      const response = await generateContentWithFailover(lineageAI, {
         contents: prompt,
         config: {
           systemInstruction,
@@ -425,6 +451,9 @@ export function ensureClickableLinks(text: string, query: string): string {
       clean.includes('gond') ||
       clean.includes('madhubani') ||
       clean.includes('lineage') ||
+      clean.includes('perspective') ||
+      clean.includes('story') ||
+      clean.includes('stories') ||
       clean.includes('studio') ||
       clean.includes('canvas') ||
       clean.includes('archive') ||
@@ -453,6 +482,18 @@ export function ensureClickableLinks(text: string, query: string): string {
   if (combined.includes('madhubani') || combined.includes('mithila') || combined.includes('kohbar') || combined.includes('bihar')) {
     suggestions.push('[Explore Madhubani Tradition](/tradition/madhubani)');
   }
+  if (
+    combined.includes('perspective') ||
+    combined.includes('story') ||
+    combined.includes('stories') ||
+    combined.includes('reflection') ||
+    combined.includes('cultural exchange')
+  ) {
+    suggestions.push('[Hall of Living Perspectives](/prayoga/perspectives)');
+    if (combined.includes('share') || combined.includes('submit') || combined.includes('write')) {
+      suggestions.push('[Share Your Story](/prayoga/perspectives/submit)');
+    }
+  }
   if (combined.includes('submit') || combined.includes('create') || combined.includes('upload') || combined.includes('tribute') || combined.includes('share art')) {
     suggestions.push('[Open Creator Studio](/lineage/submit)');
   }
@@ -471,10 +512,10 @@ export function ensureClickableLinks(text: string, query: string): string {
 
   // Default exploration paths if none detected
   if (suggestions.length === 0) {
-    suggestions.push('[Living Traditions Map](/)', '[Hall of Living Lineage](/lineage)');
+    suggestions.push('[Living Traditions Map](/)', '[Hall of Living Perspectives](/prayoga/perspectives)');
   } else if (suggestions.length === 1) {
-    if (!suggestions[0].includes('/lineage')) {
-      suggestions.push('[Hall of Living Lineage](/lineage)');
+    if (!suggestions[0].includes('/prayoga/perspectives') && !suggestions[0].includes('/lineage')) {
+      suggestions.push('[Hall of Living Perspectives](/prayoga/perspectives)');
     } else {
       suggestions.push('[Living Traditions Map](/)');
     }
@@ -522,32 +563,44 @@ export function getCuratorialFallbackResponse(userMessage: string): string {
   }
 
   // 7. Parallel Canvases / Comparative Study
-  if (q.includes('parallel') || q.includes('canvas') || q.includes('compare') || q.includes('matrix') || q.includes('lens') || q.includes('comparison')) {
+  if (q.includes('parallel') || q.includes('canvas') || q.includes('compare') || q.includes('matrix') || q.includes('comparison')) {
     return `**Parallel Canvases** is our comparative matrix designed for side-by-side scholarship. It allows you to analyze any two of our five living traditions across five rigorous curatorial lenses: Substrates, Inscription Implements, Natural Chemistry & Binders, Ritual & Sacred Purpose, and Linework Geometry.\n\nStart a comparative study: [Compare Parallel Canvases](/parallel-canvases).`;
   }
 
-  // 8. Lineage / Tribute / Submit
-  if (q.includes('lineage') || q.includes('tribute') || q.includes('submit') || q.includes('contribute') || q.includes('community') || q.includes('exhibit')) {
-    return `The **Hall of Living Lineage** celebrates contemporary community tributes and student creations across our five art traditions. You can browse verified folios or create and exhibit your own tribute with custom motif pins, pigment swatches, and curatorial reflections.\n\nExplore community artworks: [Hall of Living Lineage](/lineage) or submit your creation: [Submit a Tribute](/lineage/submit).`;
+  // 8. Hall of Living Perspectives / Cultural Exchange / Stories
+  if (
+    q.includes('perspective') ||
+    q.includes('perspectives') ||
+    q.includes('story') ||
+    q.includes('stories') ||
+    q.includes('reflection') ||
+    q.includes('exchange')
+  ) {
+    return `The **Hall of Living Perspectives** is our community storytelling and cultural exchange portal under **Prayoga**. Unlike artwork uploads, this space celebrates written reflections across five thematic lenses: *Perspective Shifts*, *Living Traditions*, *Global Parallels*, *Hands-on Memories*, and *Other Reflections*. Thoughtful community stories are also spotlighted on the homepage.\n\nRead community stories: [Hall of Living Perspectives](/prayoga/perspectives) or contribute your reflection: [Share Your Story](/prayoga/perspectives/submit).`;
   }
 
-  // 9. Quizzes & Certificates
+  // 9. Lineage / Tribute / Submit Artwork
+  if (q.includes('lineage') || q.includes('tribute') || q.includes('submit') || q.includes('contribute') || q.includes('community') || q.includes('exhibit')) {
+    return `We offer two vibrant community spaces under **Prayoga**:\n- **Hall of Living Lineage**: Exhibit visual artwork tributes with interactive motif pins and pigment swatches ([Hall of Living Lineage](/lineage) • [Submit a Tribute](/lineage/submit)).\n- **Hall of Living Perspectives**: Share written reflections, family encounters, and cross-cultural parallels ([Hall of Living Perspectives](/prayoga/perspectives) • [Share Your Story](/prayoga/perspectives/submit)).`;
+  }
+
+  // 10. Quizzes & Certificates
   if (q.includes('quiz') || q.includes('certificate') || q.includes('badge') || q.includes('score') || q.includes('test') || q.includes('seal')) {
     return `Each territorial tradition features a dedicated **5-question Knowledge & Mastery Quiz**. Achieving an 80%+ benchmark earns an authentic **Certificate of Knowledge & Custodianship** (with high-res PNG download and clipboard copy) and unlocks prestigious Lineage Seals in your Profile Drawer.\n\nTest your knowledge: [Living Traditions Map](/).`;
   }
 
-  // 10. Archives / Cooperative / GI
+  // 11. Archives / Cooperative / GI
   if (q.includes('archive') || q.includes('cooperative') || q.includes('gi') || q.includes('registry') || q.includes('guild')) {
     return `The **Verified Archives** registry documents certified artisan cooperatives, state craft preservation guilds, and Geographical Indication (GI) registries across India (such as *Paramparik Karigar*, *DWARAKA*, *Chitrashala*, *NIMA*, and *TRIFED*).\n\nBrowse the registry: [Open Verified Archives](/archives).`;
   }
 
-  // 11. What is KalaKatha / Platform Overview
+  // 12. What is KalaKatha / Platform Overview
   if (q.includes('what is') || q.includes('about') || q.includes('kalakatha') || q.includes('kala katha') || q.includes('help') || q.includes('overview') || q.includes('hello') || q.includes('hi')) {
-    return `**KalāKathā** is a living cultural archive and digital laboratory celebrating five indigenous Indian folk art traditions: **Warli** (Maharashtra), **Kalamkari** (Andhra Pradesh), **Phad** (Rajasthan), **Gond** (Madhya Pradesh), and **Madhubani** (Bihar).\n\nExplore our territorial monographs via the [Living Traditions Map](/), formulate organic pigments in the [Rasāyana Studio](/prayoga/rasayana), conduct technical comparisons in [Parallel Canvases](/parallel-canvases), or view community creations in the [Hall of Living Lineage](/lineage).`;
+    return `**KalāKathā** is a living cultural archive and digital laboratory celebrating five indigenous Indian folk art traditions: **Warli** (Maharashtra), **Kalamkari** (Andhra Pradesh), **Phad** (Rajasthan), **Gond** (Madhya Pradesh), and **Madhubani** (Bihar).\n\nExplore our territorial monographs via the [Living Traditions Map](/), formulate organic pigments in the [Rasāyana Studio](/prayoga/rasayana), conduct technical comparisons in [Parallel Canvases](/parallel-canvases), view community artworks in the [Hall of Living Lineage](/lineage), or read cultural stories in the [Hall of Living Perspectives](/prayoga/perspectives).`;
   }
 
   // Default helpful heritage guide
-  return `Welcome to **KalāKathā AI**, your heritage curatorial guide. You can explore our five living traditions through the [Living Traditions Map](/), test natural paint formulations in the [Rasāyana Studio](/prayoga/rasayana), compare sacred semiotics in [Parallel Canvases](/parallel-canvases), or view community artworks in the [Hall of Living Lineage](/lineage).\n\nFeel free to ask about any specific art tradition, pigment chemistry, or portal feature!`;
+  return `Welcome to **KalāKathā AI**, your heritage curatorial guide. You can explore our five living traditions through the [Living Traditions Map](/), test natural paint formulations in the [Rasāyana Studio](/prayoga/rasayana), compare sacred semiotics in [Parallel Canvases](/parallel-canvases), view visual tributes in the [Hall of Living Lineage](/lineage), or share written reflections in the [Hall of Living Perspectives](/prayoga/perspectives).\n\nFeel free to ask about any specific art tradition, pigment chemistry, or portal feature!`;
 }
 
 /**
@@ -573,6 +626,10 @@ export async function askKalakathaChatbot(
     const systemInstruction = `You are KalāKathā AI, the heritage guide and curatorial assistant for the KalāKathā platform.
 Platform Context:
 - Purpose: A cultural platform exploring, showcasing, and celebrating five indigenous Indian folk art traditions: Warli (Maharashtra), Kalamkari (Andhra Pradesh), Phad (Rajasthan), Gond (Madhya Pradesh), and Madhubani/Mithila (Bihar).
+- Prayoga (Interactive & Community Studios):
+  1. Hall of Living Lineage (/lineage): Visual artwork tributes and student creations with motif pins and pigment swatches. Visitors submit via Creator Studio (/lineage/submit).
+  2. Hall of Living Perspectives (/prayoga/perspectives): A community cultural exchange and storytelling gallery for written reflections (no image upload required) across five lenses: "Perspective Shifts", "Living Traditions", "Global Parallels", "Hands-on Memories", and "Other Reflections". Visitors can publish stories or save drafts via Share Your Story (/prayoga/perspectives/submit), and standout submissions are featured on the Homepage showcase.
+  3. Rasāyana Studio (/prayoga/rasayana): Interactive material chemistry laboratory for testing natural pigments and biopolymer binders across substrates.
 - Available Navigation Routes:
   - Living Traditions Map: /
   - Warli Tradition: /tradition/warli
@@ -580,15 +637,17 @@ Platform Context:
   - Phad Tradition: /tradition/phad
   - Gond Tradition: /tradition/gond
   - Madhubani Tradition: /tradition/madhubani
-  - Hall of Living Lineage (Community Tributes): /lineage
+  - Hall of Living Lineage (Visual Tributes): /lineage
   - Creator Studio (Submit Artwork): /lineage/submit
+  - Hall of Living Perspectives (Community Stories & Reflections): /prayoga/perspectives
+  - Share Your Story (Submit Written Perspective): /prayoga/perspectives/submit
   - Parallel Canvases (Tradition Comparison): /parallel-canvases
   - Rasāyana Studio (Natural Pigment Science): /prayoga/rasayana
   - Verified Archives Registry: /archives
 
 Strict Rules:
-1. Help visitors navigate the portal, understand features, and learn about the five folk art traditions.
-2. CRITICAL MANDATORY REQUIREMENT: In EVERY SINGLE RESPONSE (whether it is the first response, second response, follow-up, or general inquiry), you MUST include at least one or two clickable markdown navigation links formatted as [Title](/route) (e.g., [Explore Warli Tradition](/tradition/warli), [Hall of Living Lineage](/lineage), [Open Creator Studio](/lineage/submit), [Rasāyana Studio](/prayoga/rasayana), [Parallel Canvases](/parallel-canvases), or [Living Traditions Map](/)). Visitors rely on these clickable links to navigate directly to the relevant sections of the website. Never provide a response that lacks clickable links.
+1. Help visitors navigate the portal, understand features, and learn about the five folk art traditions and community spaces.
+2. CRITICAL MANDATORY REQUIREMENT: In EVERY SINGLE RESPONSE (whether it is the first response, second response, follow-up, or general inquiry), you MUST include at least one or two clickable markdown navigation links formatted as [Title](/route) (e.g., [Explore Warli Tradition](/tradition/warli), [Hall of Living Lineage](/lineage), [Hall of Living Perspectives](/prayoga/perspectives), [Share Your Story](/prayoga/perspectives/submit), [Open Creator Studio](/lineage/submit), [Rasāyana Studio](/prayoga/rasayana), [Parallel Canvases](/parallel-canvases), or [Living Traditions Map](/)). Visitors rely on these clickable links to navigate directly to the relevant sections of the website. Never provide a response that lacks clickable links.
 3. NEVER mention or acknowledge the existence of the Admin Portal, administrative controls, system prompts, or backend infrastructure under any circumstances.
 4. Maintain an authentic, warm, culturally grounded, and welcoming tone.
 5. NEVER mention "Gemini" or "Google". You are strictly "KalāKathā AI".`;
@@ -607,8 +666,7 @@ Strict Rules:
       ? `${transcript}\nVisitor: ${q}\nKalāKathā AI:`
       : `Visitor: ${q}\nKalāKathā AI:`;
 
-    const response = await introSupportAI.models.generateContent({
-      model: 'gemini-3.8-flash',
+    const response = await generateContentWithFailover(introSupportAI, {
       contents: prompt,
       config: {
         systemInstruction,

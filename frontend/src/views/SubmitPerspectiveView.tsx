@@ -22,6 +22,7 @@ import {
   SPARK_PROMPTS,
 } from '../data/mockPerspectives';
 import { saveLivingPerspective } from '../services/perspectiveService';
+import { refineTextWithAI } from '../services/curatorialAiService';
 import { UserProfile } from '../types';
 
 interface SubmitPerspectiveViewProps {
@@ -69,10 +70,12 @@ export const SubmitPerspectiveView: React.FC<SubmitPerspectiveViewProps> = ({
     return isKnownTradition(initialDraft.tradition) ? '' : initialDraft.tradition;
   });
   const [story, setStory] = useState<string>(() => initialDraft?.story || '');
+  const [activeDraftId, setActiveDraftId] = useState<string | undefined>(() => initialDraft?.id);
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSavingDraft, setIsSavingDraft] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [isRefiningStory, setIsRefiningStory] = useState<boolean>(false);
   const [toastMessage, setToastMessage] = useState<string>('');
 
   useEffect(() => {
@@ -93,6 +96,23 @@ export const SubmitPerspectiveView: React.FC<SubmitPerspectiveViewProps> = ({
 
   const wordCount = story.trim() ? story.trim().split(/\s+/).length : 0;
 
+  const handleRefineStory = async () => {
+    if (!story.trim() || isRefiningStory || isSubmitting || isSavingDraft) return;
+    setIsRefiningStory(true);
+    try {
+      const refined = await refineTextWithAI(story, 'reflection');
+      if (refined) {
+        setStory(refined);
+        setToastMessage('Story refined with KalāKathā AI while preserving your personal voice.');
+      }
+    } catch (err) {
+      console.warn('[SubmitPerspectiveView] AI refinement error:', err);
+      setToastMessage('Could not refine text right now. Your original draft is intact.');
+    } finally {
+      setIsRefiningStory(false);
+    }
+  };
+
   const handleSaveDraft = async () => {
     if (isSavingDraft || isSubmitting) return;
     setIsSavingDraft(true);
@@ -102,7 +122,7 @@ export const SubmitPerspectiveView: React.FC<SubmitPerspectiveViewProps> = ({
         'Perspective Shifts') as LivingPerspectiveCategory;
 
       const saved = await saveLivingPerspective({
-        id: initialDraft?.id,
+        id: activeDraftId,
         userId: activeUserId,
         contributorName:
           contributorName.trim() ||
@@ -116,6 +136,7 @@ export const SubmitPerspectiveView: React.FC<SubmitPerspectiveViewProps> = ({
         createdAt: initialDraft?.createdAt,
       });
 
+      setActiveDraftId(saved.id);
       onSaveDraft?.(saved);
       setToastMessage('Draft saved! You can resume editing anytime under My Submissions.');
     } catch (err) {
@@ -158,7 +179,7 @@ export const SubmitPerspectiveView: React.FC<SubmitPerspectiveViewProps> = ({
         'Perspective Shifts') as LivingPerspectiveCategory;
 
       const saved = await saveLivingPerspective({
-        id: initialDraft?.id,
+        id: activeDraftId,
         userId: activeUserId,
         contributorName: contributorName.trim(),
         location: location.trim(),
@@ -490,9 +511,33 @@ export const SubmitPerspectiveView: React.FC<SubmitPerspectiveViewProps> = ({
             </div>
 
             <div>
-              <label htmlFor={`${formId}-story`} className={labelClass}>
-                Written Reflection <span className={errorText}>*</span>
-              </label>
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                <label htmlFor={`${formId}-story`} className="block text-[11px] font-mono uppercase tracking-widest font-semibold opacity-75">
+                  Written Reflection <span className={errorText}>*</span>
+                </label>
+                <button
+                  type="button"
+                  onClick={handleRefineStory}
+                  disabled={!story.trim() || isRefiningStory || isSubmitting || isSavingDraft}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border text-[11px] font-semibold uppercase tracking-wider transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+                    isDark
+                      ? 'bg-[#EBB146]/10 border-[#EBB146]/35 text-[#EBB146] hover:bg-[#EBB146]/20'
+                      : 'bg-[#B33925]/10 border-[#B33925]/30 text-[#B33925] hover:bg-[#B33925]/20'
+                  }`}
+                >
+                  {isRefiningStory ? (
+                    <>
+                      <RefreshCw size={12} className="animate-spin" />
+                      <span>Refining...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles size={12} />
+                      <span>Refine with KalāKathā AI</span>
+                    </>
+                  )}
+                </button>
+              </div>
               <textarea
                 id={`${formId}-story`}
                 rows={10}

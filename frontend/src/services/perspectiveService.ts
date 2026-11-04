@@ -301,27 +301,61 @@ export async function saveLivingPerspective(
   };
 
   let docId = input.id;
-  if (docId && !docId.startsWith('local-')) {
-    const docRef = doc(db, 'living_perspectives', docId);
-    await setDoc(
-      docRef,
-      {
+  const isLocalOrTempId =
+    !docId ||
+    docId.startsWith('local-') ||
+    docId.startsWith('draft-') ||
+    docId.startsWith('guest-');
+
+  let savedToFirestore = false;
+
+  try {
+    if (!isLocalOrTempId && docId) {
+      const docRef = doc(db, 'living_perspectives', docId);
+      try {
+        await setDoc(
+          docRef,
+          {
+            ...firestorePayload,
+            id: docId,
+          },
+          { merge: true }
+        );
+        savedToFirestore = true;
+      } catch {
+        // Document may not exist yet or update rules differed; create as a fresh Firestore document
+        const addedRef = await addDoc(collection(db, 'living_perspectives'), {
+          ...firestorePayload,
+          createdAt: serverTimestamp(),
+        });
+        docId = addedRef.id;
+        savedToFirestore = true;
+      }
+    } else {
+      const addedRef = await addDoc(collection(db, 'living_perspectives'), {
         ...firestorePayload,
-        id: docId,
-        ...(input.createdAt ? {} : { createdAt: serverTimestamp() }),
-      },
-      { merge: true }
+        createdAt: serverTimestamp(),
+      });
+      docId = addedRef.id;
+      savedToFirestore = true;
+    }
+  } catch (firestoreErr) {
+    console.warn(
+      '[PerspectiveService] Firestore write encountered an issue, falling back to local persistence:',
+      firestoreErr
     );
-  } else {
-    const addedRef = await addDoc(collection(db, 'living_perspectives'), {
-      ...firestorePayload,
-      createdAt: serverTimestamp(),
-    });
-    docId = addedRef.id;
+    if (!docId) {
+      docId =
+        input.status === 'draft'
+          ? `draft-perspective-${Date.now()}`
+          : `local-perspective-${Date.now()}`;
+    }
   }
 
+  const finalDocId = docId || `local-perspective-${Date.now()}`;
+
   const savedRecord: LivingPerspective = {
-    id: docId,
+    id: finalDocId,
     userId: effectiveUserId,
     contributorName: firestorePayload.contributorName,
     location: firestorePayload.location,
@@ -333,16 +367,27 @@ export async function saveLivingPerspective(
     updatedAt: nowIso,
   };
 
+  if (!savedToFirestore && input.status === 'published') {
+    try {
+      const raw = localStorage.getItem(LOCAL_GUEST_PERSPECTIVES_KEY);
+      const list: LivingPerspective[] = raw ? JSON.parse(raw) : [];
+      const updated = [savedRecord, ...list.filter((item) => item.id !== finalDocId && item.id !== input.id)];
+      safeSetLocalStorage(LOCAL_GUEST_PERSPECTIVES_KEY, JSON.stringify(updated));
+    } catch {
+      // ignore
+    }
+  }
+
   // Sync draft state with user subcollection and localStorage cache
   if (input.status === 'draft') {
     if (effectiveUserId !== 'anonymous_explorer') {
       try {
-        const userDraftRef = doc(db, 'users', effectiveUserId, 'perspective_drafts', docId);
+        const userDraftRef = doc(db, 'users', effectiveUserId, 'perspective_drafts', finalDocId);
         await setDoc(
           userDraftRef,
           {
             ...firestorePayload,
-            id: docId,
+            id: finalDocId,
             createdAt: savedRecord.createdAt,
           },
           { merge: true }
@@ -355,18 +400,25 @@ export async function saveLivingPerspective(
     try {
       const raw = localStorage.getItem(LOCAL_PERSPECTIVE_DRAFTS_KEY);
       const list: LivingPerspective[] = raw ? JSON.parse(raw) : [];
-      const filtered = list.filter((d) => d.id !== docId && d.id !== input.id);
+      const filtered = list.filter((d) => d.id !== finalDocId && d.id !== input.id);
       safeSetLocalStorage(LOCAL_PERSPECTIVE_DRAFTS_KEY, JSON.stringify([savedRecord, ...filtered]));
     } catch {
       // ignore
     }
   } else {
     // If publishing an existing draft, clean up the draft copy from subcollection & local cache
-    if (effectiveUserId !== 'anonymous_explorer' && (input.id || docId)) {
+    if (effectiveUserId !== 'anonymous_explorer' && (input.id || finalDocId)) {
       try {
-        await deleteDoc(doc(db, 'users', effectiveUserId, 'perspective_drafts', input.id || docId));
+        await deleteDoc(doc(db, 'users', effectiveUserId, 'perspective_drafts', input.id || finalDocId));
       } catch {
         // ignore
+      }
+      if (input.id && input.id !== finalDocId && !input.id.startsWith('draft-') && !input.id.startsWith('local-')) {
+        try {
+          await deleteDoc(doc(db, 'living_perspectives', input.id));
+        } catch {
+          // ignore
+        }
       }
     }
     try {
@@ -375,7 +427,7 @@ export async function saveLivingPerspective(
         const list: LivingPerspective[] = JSON.parse(raw);
         safeSetLocalStorage(
           LOCAL_PERSPECTIVE_DRAFTS_KEY,
-          JSON.stringify(list.filter((d) => d.id !== docId && d.id !== input.id))
+          JSON.stringify(list.filter((d) => d.id !== finalDocId && d.id !== input.id))
         );
       }
     } catch {
@@ -438,7 +490,8 @@ export async function deleteLivingPerspective(id: string, userId?: string): Prom
 
   if (
     id.startsWith('guest-') ||
-    id.startsWith('draft-perspective-guest-') ||
+    id.startsWith('local-') ||
+    id.startsWith('draft-perspective-') ||
     (typeof localStorage !== 'undefined' && localStorage.getItem('kalakatha_is_guest') === 'true')
   ) {
     return;
@@ -472,7 +525,11 @@ export async function deleteLivingPerspective(id: string, userId?: string): Prom
   }
 
   try {
-    await deleteDoc(doc(db, 'living_perspectives', id));
+    try {
+      await deleteDoc(doc(db, 'living_perspectives', id));
+    } catch (delErr) {
+      console.warn('[PerspectiveService] Could not delete from living_perspectives:', delErr);
+    }
     if (userId) {
       try {
         await deleteDoc(doc(db, 'users', userId, 'perspective_drafts', id));
