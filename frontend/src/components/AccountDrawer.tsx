@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { X, User, MessageSquareText, FileText, Trash2, Edit3, ShieldCheck } from 'lucide-react';
+import { X, User, MessageSquareText, FileText, Trash2, Edit3, ShieldCheck, Mail, Compass } from 'lucide-react';
 import { UserProfile } from '../types';
 import { useModalBackdropLock } from '../utils/adminSettings';
 import { FeedbackDraft } from './FeedbackModal';
@@ -39,10 +39,16 @@ export const AccountDrawer: React.FC<AccountDrawerProps> = ({
     return () => window.removeEventListener('keydown', onKey);
   }, [isOpen, onClose, isBackdropLocked]);
 
+  const isGuest = Boolean(user?.isGuest);
+  const providerType = isGuest ? 'guest' : user?.authProvider || (user?.photoURL ? 'google' : 'email');
+
   const fields = [
-    { label: 'Display Name', value: user?.isGuest ? 'Guest Explorer' : user?.name || 'Explorer' },
-    { label: 'Login ID', value: user?.isGuest ? 'Guest Mode (No data recorded)' : user?.explorerId || 'explorer_01' },
-    { label: 'Grade / Role', value: user?.isGuest ? 'Guest Explorer' : user?.grade || 'General Explorer' },
+    { label: 'Name', value: isGuest ? 'Guest Explorer' : user?.name || 'Explorer' },
+    {
+      label: 'Email',
+      value: isGuest ? 'Guest Mode (Local session only)' : user?.email || user?.explorerId || '—',
+    },
+    { label: 'Grade / Role', value: isGuest ? 'Guest Explorer' : user?.grade || 'Independent Explorer' },
   ];
 
   // Live dynamic progress counters from active user state (deduplicated & clamped)
@@ -92,14 +98,55 @@ export const AccountDrawer: React.FC<AccountDrawerProps> = ({
         </div>
 
         <div className="flex-1 px-4 sm:px-6 py-6 sm:py-8 overflow-y-auto overflow-x-hidden">
-          <div className="flex justify-center mb-6">
-            <div
-              className={`w-20 h-20 rounded-full flex items-center justify-center border ${
-                isDark ? 'bg-[#221F1C] border-[#EBB146]/40 text-[#EBB146]' : 'bg-[#F2ECE1] border-[#E0D7C7] text-[#B33925]'
+          <div className="flex flex-col items-center mb-6 gap-3">
+            {!isGuest && user?.photoURL ? (
+              <img
+                src={user.photoURL}
+                alt={user.name || 'Explorer avatar'}
+                referrerPolicy="no-referrer"
+                className={`w-20 h-20 rounded-full object-cover border-2 shadow-sm ${
+                  isDark ? 'border-[#EBB146]/50' : 'border-[#B33925]/40'
+                }`}
+              />
+            ) : (
+              <div
+                className={`w-20 h-20 rounded-full flex items-center justify-center border ${
+                  isDark ? 'bg-[#221F1C] border-[#EBB146]/40 text-[#EBB146]' : 'bg-[#F2ECE1] border-[#E0D7C7] text-[#B33925]'
+                }`}
+              >
+                <User size={36} />
+              </div>
+            )}
+
+            <span
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider border ${
+                isDark
+                  ? 'bg-[#1E1B18] border-[#2C2621] text-[#EDE5D8]/85'
+                  : 'bg-[#F2ECE1] border-[#E0D7C7] text-[#181513]/80'
               }`}
             >
-              <User size={36} />
-            </div>
+              {providerType === 'google' ? (
+                <>
+                  <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 shrink-0" aria-hidden="true">
+                    <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z" />
+                    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z" />
+                    <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z" />
+                    <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z" />
+                  </svg>
+                  <span>Signed in with Google</span>
+                </>
+              ) : providerType === 'email' ? (
+                <>
+                  <Mail size={12} />
+                  <span>Signed in with Email</span>
+                </>
+              ) : (
+                <>
+                  <Compass size={12} />
+                  <span>Guest Session</span>
+                </>
+              )}
+            </span>
           </div>
 
           {user?.role === 'admin' && (

@@ -1,5 +1,5 @@
 import { collection, doc, getDocs, setDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
-import { db } from '../lib/firebase';
+import { auth, db } from '../lib/firebase';
 import { FeedbackDraft } from '../components/FeedbackModal';
 
 const LOCAL_STORAGE_KEY = 'kalakatha_feedback_drafts';
@@ -43,8 +43,8 @@ export async function saveUserFeedbackDraft(
     console.warn('[FeedbackService] Error updating local feedback draft cache:', err);
   }
 
-  // Sync to Firestore if user ID is available
-  if (userId && userId !== 'anonymous') {
+  // Sync to Firestore only if authenticated user matches userId
+  if (userId && userId !== 'anonymous' && userId !== 'guest_explorer' && auth.currentUser?.uid === userId) {
     try {
       const draftDocRef = doc(db, 'users', userId, 'feedback_drafts', draft.id);
       const observationsString = typeof draft.observations === 'string'
@@ -94,7 +94,7 @@ export async function fetchUserFeedbackDrafts(userId?: string): Promise<Feedback
     }
   })();
 
-  if (!userId || userId === 'anonymous') {
+  if (!userId || userId === 'anonymous' || userId === 'guest_explorer' || auth.currentUser?.uid !== userId) {
     return localList;
   }
 
@@ -147,7 +147,7 @@ export async function deleteUserFeedbackDraft(
     console.warn('[FeedbackService] Error deleting local feedback draft from cache:', err);
   }
 
-  if (userId && userId !== 'anonymous') {
+  if (userId && userId !== 'anonymous' && userId !== 'guest_explorer' && auth.currentUser?.uid === userId) {
     try {
       const draftDocRef = doc(db, 'users', userId, 'feedback_drafts', draftId);
       await deleteDoc(draftDocRef);

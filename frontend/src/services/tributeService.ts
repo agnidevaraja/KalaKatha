@@ -12,7 +12,7 @@ import {
   serverTimestamp,
   Timestamp,
 } from 'firebase/firestore';
-import { db } from '../lib/firebase';
+import { auth, db } from '../lib/firebase';
 import { CommunityTribute } from '../types/communityTribute';
 import { MOCK_TRIBUTES } from '../data/mockTributes';
 
@@ -43,26 +43,39 @@ function safeSetLocalStorage(key: string, value: string): boolean {
  * Fetches approved community tributes from Firestore for the public exhibition gallery,
  * querying where status == 'approved' and merging with baseline mock exhibits.
  */
-export async function fetchCommunityTributes(traditionId?: string): Promise<CommunityTribute[]> {
+export async function fetchCommunityTributes(
+  traditionId?: string,
+  currentUserId?: string
+): Promise<CommunityTribute[]> {
   try {
     const tributesRef = collection(db, 'community_tributes');
     let snapshot;
     try {
-      const qApproved = query(tributesRef, where('status', '==', 'approved'), orderBy('createdAt', 'desc'));
-      snapshot = await getDocs(qApproved);
+      const qPublic = query(
+        tributesRef,
+        where('status', 'in', ['approved', 'published']),
+        orderBy('createdAt', 'desc')
+      );
+      snapshot = await getDocs(qPublic);
     } catch {
-      // Fallback if composite index is pending: fetch and filter
-      const q = query(tributesRef, orderBy('createdAt', 'desc'));
-      snapshot = await getDocs(q);
+      // Fallback without composite index requirement: keep security-rule status filter intact
+      const qPublicFallback = query(
+        tributesRef,
+        where('status', 'in', ['approved', 'published'])
+      );
+      snapshot = await getDocs(qPublicFallback);
     }
 
+    const seenIds = new Set<string>();
     const firestoreTributes: CommunityTribute[] = [];
-    snapshot.forEach((docSnap) => {
+
+    const pushDoc = (docSnap: any) => {
+      if (seenIds.has(docSnap.id)) return;
+      seenIds.add(docSnap.id);
       const data = docSnap.data();
 
-      // Only include approved / published tributes in the public gallery
-      const normalizedStatus = data.status === 'published' ? 'approved' : data.status || 'approved';
-      if (normalizedStatus !== 'approved') {
+      const rawStatus = data.status || 'approved';
+      if (rawStatus === 'draft' || rawStatus === 'archived') {
         return;
       }
 
@@ -83,8 +96,9 @@ export async function fetchCommunityTributes(traditionId?: string): Promise<Comm
         traditionId: data.traditionId,
         artistName: data.artistName || 'Explorer',
         artistRole: data.artistRole,
-        authorId: data.authorId || data.userId,
-        status: 'approved',
+        authorId: data.authorId || data.explorerId || data.userId,
+        explorerId: data.explorerId || data.authorId || data.userId,
+        status: rawStatus === 'published' ? 'approved' : rawStatus,
         title: data.title || 'Untitled Tribute',
         description: data.description || '',
         statement: data.statement || '',
@@ -94,7 +108,21 @@ export async function fetchCommunityTributes(traditionId?: string): Promise<Comm
         swatches: Array.isArray(data.swatches) ? data.swatches : [],
         createdAt: createdAtStr,
       });
-    });
+    };
+
+    snapshot.forEach(pushDoc);
+
+    // Also load authenticated user's own pending submissions
+    const activeUid = auth.currentUser?.uid || currentUserId;
+    if (activeUid && activeUid !== 'guest_explorer' && auth.currentUser?.uid === activeUid) {
+      try {
+        const qMine = query(tributesRef, where('authorId', '==', activeUid));
+        const mineSnap = await getDocs(qMine);
+        mineSnap.forEach(pushDoc);
+      } catch {
+        // ignore
+      }
+    }
 
     const existingIds = new Set(firestoreTributes.map((t) => t.id));
 
@@ -135,6 +163,7 @@ export async function saveCommunityTribute(
   tributeData: Omit<CommunityTribute, 'id' | 'createdAt'> & { id?: string }
 ): Promise<string> {
   const isGuestAuthor =
+    !auth.currentUser ||
     tributeData.authorId === 'guest_explorer' ||
     (typeof localStorage !== 'undefined' && localStorage.getItem('kalakatha_is_guest') === 'true');
 
@@ -157,9 +186,13 @@ export async function saveCommunityTribute(
     }
     return docId;
   }
+  const uid = auth.currentUser!.uid;
   const payload = {
     ...tributeData,
-    status: tributeData.status || 'approved',
+    authorId: uid,
+    explorerId: uid,
+    userId: uid,
+    status: tributeData.status || 'published',
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   };
@@ -207,8 +240,8 @@ export async function saveLineageDraft(
     authorId?: string;
   }
 ): Promise<string> {
-  const targetUserId = draftData.userId || draftData.authorId || 'anonymous';
-  const isGuest = targetUserId === 'guest_explorer' || (typeof localStorage !== 'undefined' && localStorage.getItem('kalakatha_is_guest') === 'true');
+  const targetUserId = auth.currentUser?.uid || draftData.userId || draftData.authorId || 'guest_explorer';
+  const isGuest = !auth.currentUser || targetUserId === 'guest_explorer' || (typeof localStorage !== 'undefined' && localStorage.getItem('kalakatha_is_guest') === 'true');
   if (isGuest) {
     const draftId = draftData.id || `draft-guest-${Date.now()}`;
     const guestDraft: CommunityTribute = {
@@ -303,7 +336,7 @@ export async function saveLineageDraft(
  * Fetches all lineage drafts for a given user from Firestore.
  */
 export async function fetchUserLineageDrafts(userId: string): Promise<CommunityTribute[]> {
-  if (!userId) return [];
+  if (!userId || userId === 'guest_explorer' || auth.currentUser?.uid !== userId) return [];
 
   const drafts: CommunityTribute[] = [];
   try {
@@ -393,7 +426,7 @@ export async function updateCommunityTribute(
   id: string,
   updatedFields: Partial<Omit<CommunityTribute, 'id' | 'createdAt'>>
 ): Promise<void> {
-  if (id.startsWith('guest-') || (typeof localStorage !== 'undefined' && localStorage.getItem('kalakatha_is_guest') === 'true')) {
+  if (id.startsWith('guest-') || !auth.currentUser || (typeof localStorage !== 'undefined' && localStorage.getItem('kalakatha_is_guest') === 'true')) {
     try {
       const raw = localStorage.getItem(LOCAL_GUEST_TRIBUTES_KEY);
       if (raw) {
@@ -439,67 +472,20 @@ export async function deleteCommunityTribute(id: string, userId?: string): Promi
     // ignore
   }
 
-  // If this was a guest item, do not touch Firestore
-  if (id.startsWith('guest-') || (typeof localStorage !== 'undefined' && localStorage.getItem('kalakatha_is_guest') === 'true')) {
+  // If this was a guest item or unauthenticated, do not touch Firestore
+  if (id.startsWith('guest-') || !auth.currentUser || (typeof localStorage !== 'undefined' && localStorage.getItem('kalakatha_is_guest') === 'true')) {
     return;
   }
 
-  const activeAdminId =
-    typeof localStorage !== 'undefined'
-      ? localStorage.getItem('kalakatha_explorer_id') ||
-        localStorage.getItem('kalakatha_active_admin_id')
-      : null;
+  const docRef = doc(db, 'community_tributes', id);
+  await deleteDoc(docRef);
 
-  let openedAdminWindow = false;
-  if (activeAdminId && activeAdminId !== 'guest_explorer') {
+  const targetDraftUid = userId || auth.currentUser.uid;
+  if (targetDraftUid) {
     try {
-      const globalRef = doc(db, 'app_settings', 'global');
-      await setDoc(
-        globalRef,
-        {
-          activeAdminId,
-          adminActionExpiresAt: Timestamp.fromMillis(Date.now() + 2 * 60 * 1000),
-          adminId: activeAdminId,
-          updatedBy: activeAdminId,
-          updatedAt: serverTimestamp(),
-        },
-        { merge: true }
-      );
-      openedAdminWindow = true;
+      await deleteDoc(doc(db, 'users', targetDraftUid, 'lineage_drafts', id));
     } catch {
-      // Caller is not an admin (e.g. explorer deleting their own draft)
-    }
-  }
-
-  try {
-    const docRef = doc(db, 'community_tributes', id);
-    await deleteDoc(docRef);
-
-    if (userId) {
-      try {
-        await deleteDoc(doc(db, 'users', userId, 'lineage_drafts', id));
-      } catch {
-        // ignore
-      }
-    }
-  } finally {
-    if (openedAdminWindow && activeAdminId) {
-      try {
-        const globalRef = doc(db, 'app_settings', 'global');
-        await setDoc(
-          globalRef,
-          {
-            activeAdminId: null,
-            adminActionExpiresAt: null,
-            adminId: activeAdminId,
-            updatedBy: activeAdminId,
-            updatedAt: serverTimestamp(),
-          },
-          { merge: true }
-        );
-      } catch {
-        // ignore
-      }
+      // ignore
     }
   }
 
@@ -507,6 +493,7 @@ export async function deleteCommunityTribute(id: string, userId?: string): Promi
   try {
     await addDoc(collection(db, 'telemetry'), {
       event: 'tribute_deleted',
+      actorId: auth.currentUser.uid,
       tributeId: id,
       timestamp: new Date().toISOString(),
     });

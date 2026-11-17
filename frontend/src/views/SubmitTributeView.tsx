@@ -26,6 +26,7 @@ import {
 import { compressImage } from '../utils/imageCompressor';
 import { saveCommunityTribute, updateCommunityTribute, saveLineageDraft } from '../services/tributeService';
 import { UserProfile } from '../types';
+import { auth } from '../lib/firebase';
 import { useSettings } from '../context/SettingsContext';
 import {
   refineTextWithAI,
@@ -140,7 +141,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
   const isSubmissionsPaused = !submissionsEnabled;
 
   // Active author identifier
-  const authorId = currentUser?.explorerId || localStorage.getItem('kalakatha_explorer_id') || 'anonymous_explorer';
+  const authorId = auth.currentUser?.uid || currentUser?.uid || currentUser?.explorerId || 'guest_explorer';
 
   // Track if we are editing an existing draft
   const [activeDraftId, setActiveDraftId] = useState<string | null>(() => initialDraft?.id || null);
@@ -493,6 +494,8 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
       traditionId: finalTraditionId,
       artistName: artistName.trim(),
       authorId,
+      explorerId: authorId,
+      userId: authorId,
       status: targetStatus,
       title: title.trim(),
       description: description.trim(),

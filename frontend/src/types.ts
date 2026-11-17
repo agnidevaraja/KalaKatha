@@ -15,9 +15,17 @@ export interface CertificateRecord {
   downloadedAt: string;
 }
 
+export type AuthProviderType = 'google' | 'email' | 'guest';
+
 export interface UserProfile {
+  uid?: string;
   explorerId: string;
+  firstName?: string;
+  lastName?: string;
   name: string;
+  email?: string;
+  photoURL?: string | null;
+  authProvider?: AuthProviderType;
   grade: string;
   role?: UserRole;
   isGuest?: boolean;

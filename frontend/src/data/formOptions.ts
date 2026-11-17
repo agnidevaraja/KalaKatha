@@ -11,8 +11,7 @@ export const GRADE_ROLE_OPTIONS = [
   'Grade 11',
   'Grade 12',
   'Educator / Mentor',
-  'Visitor / Peer',
-  'General Explorer',
+  'Independent Explorer',
 ];
 
 export const FEEDBACK_CATEGORY_OPTIONS = [

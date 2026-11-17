@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { doc, getDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
-import { db } from './lib/firebase';
+import { auth } from './lib/firebase';
 import { logMotifExplored, logQuizAttempt } from './lib/telemetry';
 import { Navbar } from './components/Navbar';
 import { AnnouncementRibbon } from './components/AnnouncementRibbon';
@@ -56,6 +55,7 @@ export default function App() {
   // Active authenticated user state from UserContext (real-time onSnapshot)
   const {
     currentUser,
+    needsProfileCompletion,
     setCurrentUser,
     exploreMotif,
     completeQuiz,
@@ -157,11 +157,11 @@ export default function App() {
     return path || '/';
   });
 
-  // Load community tributes from Firestore on mount
+  // Load community tributes from Firestore on mount & when active user changes
   useEffect(() => {
     let active = true;
     setIsTributesLoading(true);
-    fetchCommunityTributes()
+    fetchCommunityTributes(undefined, currentUser?.explorerId)
       .then((loaded) => {
         if (active) setTributes(loaded);
       })
@@ -171,7 +171,7 @@ export default function App() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [currentUser?.explorerId]);
 
   // Load living perspectives (published stories + active user's drafts) from Firestore
   useEffect(() => {
@@ -384,8 +384,15 @@ export default function App() {
 
   const handleOpenFromCover = () => {
     executePortalTransition(() => {
-      const storedId = localStorage.getItem('kalakatha_explorer_id');
-      if (currentUser || storedId) {
+      const isValidGuest =
+        Boolean(currentUser?.isGuest) ||
+        (localStorage.getItem('kalakatha_is_guest') === 'true' &&
+          localStorage.getItem('kalakatha_explorer_id') === 'guest_explorer');
+      const hasValidAuthSession = Boolean(
+        auth.currentUser && currentUser && !currentUser.isGuest && !needsProfileCompletion
+      );
+
+      if (hasValidAuthSession || isValidGuest) {
         setHasEntered(true);
         handleNavigate('/');
       } else {
@@ -413,6 +420,7 @@ export default function App() {
         />
       ) : isLoginView ? (
         <LoginView
+          isDark={isDark}
           onEnter={handleEnterFromLogin}
           onBack={() => setIsLoginView(false)}
         />
@@ -463,8 +471,8 @@ export default function App() {
         isDark={isDark}
         user={currentUser}
         onClose={() => setIsAccountOpen(false)}
-        onSignOut={() => {
-          logoutUser();
+        onSignOut={async () => {
+          await logoutUser();
           setIsAccountOpen(false);
           setHasEntered(false);
           setIsLoginView(false);

@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { doc, onSnapshot, setDoc, serverTimestamp } from 'firebase/firestore';
-import { db } from '../lib/firebase';
+import { auth, db } from '../lib/firebase';
 
 export interface AnnouncementBannerConfig {
   enabled: boolean;
@@ -55,17 +55,16 @@ interface SettingsContextValue {
 const SettingsContext = createContext<SettingsContextValue | undefined>(undefined);
 
 const getActiveAdminId = (): string => {
+  if (auth.currentUser?.uid) return auth.currentUser.uid;
   try {
     if (typeof localStorage !== 'undefined') {
-      const activeAdmin = localStorage.getItem('kalakatha_active_admin_id');
-      if (activeAdmin) return activeAdmin;
       const explorerId = localStorage.getItem('kalakatha_explorer_id');
-      if (explorerId) return explorerId;
+      if (explorerId && explorerId !== 'guest_explorer') return explorerId;
     }
   } catch {
     // ignore
   }
-  return 'achalesh_grade_10';
+  return 'unauthenticated';
 };
 
 export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -175,26 +174,6 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
           setSettings(updated);
         } else {
-          console.warn('[Firestore Sync] Document does not exist. Initializing defaults...');
-          const adminId = getActiveAdminId();
-          setDoc(
-            settingsRef,
-            {
-              preventModalBackdropClose: false,
-              submissionsEnabled: true,
-              autoApprove: true,
-              requireTributeApproval: false,
-              announcementBanner: { enabled: false, message: '' },
-              spotlightTradition: 'NONE',
-              appCacheVersion: 1,
-              adminId: adminId,
-              updatedBy: adminId,
-              updatedAt: serverTimestamp(),
-            },
-            { merge: true }
-          ).catch((err) => {
-            console.error('[Firestore Sync Error] Failed to initialize default app_settings/global:', err);
-          });
           setSettings(DEFAULT_APP_SETTINGS);
         }
         setIsLoading(false);

@@ -22,7 +22,7 @@ import {
   TelemetryEventRecord,
 } from '../lib/telemetry';
 import { TRADITION_SEALS } from '../data/certificateData';
-import { db } from '../lib/firebase';
+import { auth, db } from '../lib/firebase';
 import { TRADITIONS } from '../data/traditionsData';
 import { GRADE_ROLE_OPTIONS } from '../data/formOptions';
 import { CustomSelect } from '../components/CustomSelect';
@@ -97,8 +97,14 @@ interface AdminDashboardViewProps {
 }
 
 interface UserRecord {
+  uid?: string;
   explorerId: string;
+  firstName?: string;
+  lastName?: string;
   name?: string;
+  email?: string;
+  photoURL?: string | null;
+  authProvider?: string;
   grade?: string;
   role?: 'explorer' | 'admin';
   createdAt?: any;
@@ -357,64 +363,18 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   const { currentUser } = useUser();
 
   const activeAdminId = useMemo(() => {
-    if (currentUser?.role === 'admin') return currentUser.explorerId;
-    const stored = typeof localStorage !== 'undefined' ? localStorage.getItem('kalakatha_explorer_id') : null;
-    if (stored) {
-      const match = usersList.find((u) => u.explorerId === stored);
-      if (match?.role === 'admin') return match.explorerId;
+    if (auth.currentUser?.uid) return auth.currentUser.uid;
+    if (currentUser?.uid) return currentUser.uid;
+    if (currentUser?.explorerId && currentUser.explorerId !== 'guest_explorer') {
+      return currentUser.explorerId;
     }
     const adminFromList = usersList.find((u) => u.role === 'admin');
-    if (adminFromList) return adminFromList.explorerId;
-    if (currentUser?.explorerId && currentUser.explorerId !== 'guest_explorer') return currentUser.explorerId;
-    if (stored && stored !== 'guest_explorer') return stored;
-    return usersList[0]?.explorerId || 'achalesh_grade_10';
+    return adminFromList ? adminFromList.explorerId : '';
   }, [currentUser, usersList]);
 
-  useEffect(() => {
-    if (activeAdminId && typeof localStorage !== 'undefined') {
-      try {
-        localStorage.setItem('kalakatha_active_admin_id', activeAdminId);
-      } catch {
-        // ignore
-      }
-    }
-  }, [activeAdminId]);
-
-  // Open temporary authorized window for destructive actions in Cloud Firestore
-  const openAdminWipeWindow = async (adminId: string) => {
-    const globalRef = doc(db, 'app_settings', 'global');
-    const expiresAt = Timestamp.fromMillis(Date.now() + 5 * 60 * 1000);
-    await setDoc(
-      globalRef,
-      {
-        activeAdminId: adminId,
-        adminActionExpiresAt: expiresAt,
-        adminId: adminId,
-        updatedBy: adminId,
-        updatedAt: serverTimestamp(),
-      },
-      { merge: true }
-    );
-  };
-
-  const closeAdminWipeWindow = async (adminId: string) => {
-    try {
-      const globalRef = doc(db, 'app_settings', 'global');
-      await setDoc(
-        globalRef,
-        {
-          activeAdminId: null,
-          adminActionExpiresAt: null,
-          adminId: adminId,
-          updatedBy: adminId,
-          updatedAt: serverTimestamp(),
-        },
-        { merge: true }
-      );
-    } catch {
-      // ignore
-    }
-  };
+  // Under real Firebase Auth, security rules verify request.auth.uid directly; no wipe window write needed
+  const openAdminWipeWindow = async (_adminId: string) => Promise.resolve();
+  const closeAdminWipeWindow = async (_adminId: string) => Promise.resolve();
 
   useEffect(() => {
     setLocalAnnouncement(announcementBanner?.message || '');
@@ -654,8 +614,13 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         setUsersList(list);
         setIsLoading(false);
       },
-      (err) => {
+      (err: any) => {
         console.warn('[AdminDashboard] Users onSnapshot error:', err);
+        if (err?.code === 'permission-denied') {
+          setError(
+            'Admin authentication required: please sign in with an authorized Curator Admin account (Google or promoted Admin) to access live Firestore telemetry and administrative controls.'
+          );
+        }
         setIsLoading(false);
       }
     );
@@ -1164,6 +1129,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       const matchesSearch =
         !q ||
         (u.name && u.name.toLowerCase().includes(q)) ||
+        (u.email && u.email.toLowerCase().includes(q)) ||
         (u.explorerId && u.explorerId.toLowerCase().includes(q));
 
       const matchesGrade =
@@ -1540,14 +1506,40 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
             deletedCount += otherUsers.length;
           }
 
-          // Reset the active Admin account's progress to clean 0 while keeping role: 'admin'
+          // Reset the active Admin account's progress to clean 0 while keeping role: 'admin' and Firebase Auth fields
           if (activeAdminId) {
+            const adminName =
+              adminRecordData?.name ||
+              currentUser?.name ||
+              auth.currentUser?.displayName ||
+              'Curator Admin';
+            const adminFirstName =
+              adminRecordData?.firstName ||
+              currentUser?.firstName ||
+              adminName.split(' ')[0] ||
+              'Curator';
+            const adminLastName =
+              adminRecordData?.lastName ??
+              currentUser?.lastName ??
+              adminName.split(' ').slice(1).join(' ');
+            const adminEmail =
+              adminRecordData?.email ||
+              currentUser?.email ||
+              auth.currentUser?.email ||
+              'admin@kalakatha.app';
+
             await setDoc(
               doc(db, 'users', activeAdminId),
               {
+                uid: activeAdminId,
                 explorerId: activeAdminId,
-                name: adminRecordData?.name || currentUser?.name || 'Achalesh',
-                grade: adminRecordData?.grade || currentUser?.grade || 'Grade 10',
+                firstName: adminFirstName,
+                lastName: adminLastName,
+                name: adminName,
+                email: adminEmail,
+                photoURL: adminRecordData?.photoURL ?? currentUser?.photoURL ?? auth.currentUser?.photoURL ?? null,
+                authProvider: adminRecordData?.authProvider || currentUser?.authProvider || 'google',
+                grade: adminRecordData?.grade || currentUser?.grade || 'Educator / Mentor',
                 role: 'admin',
                 motifsExplored: [],
                 quizzes: {},
@@ -2529,7 +2521,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                             >
                               <td className="py-3.5 px-3 font-mono text-xs font-semibold">
                                 <span
-                                  className={`px-2 py-1 rounded ${
+                                  title={u.explorerId}
+                                  className={`px-2 py-1 rounded inline-block max-w-[140px] truncate ${
                                     isDark
                                       ? 'bg-[#221F1C] text-[#EBB146]'
                                       : 'bg-[#F2ECE1] text-[#B33925]'
@@ -2540,7 +2533,10 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                               </td>
                               <td className="py-3.5 px-3">
                                 <div className="font-medium text-sm">{u.name || '—'}</div>
-                                <div className="text-[11px] opacity-65">{u.grade || '—'}</div>
+                                {u.email && (
+                                  <div className="text-[11px] opacity-70 truncate max-w-[200px]">{u.email}</div>
+                                )}
+                                <div className="text-[11px] opacity-55">{u.grade || '—'}</div>
                               </td>
                               <td className="py-3.5 px-3 whitespace-nowrap">
                                 <span

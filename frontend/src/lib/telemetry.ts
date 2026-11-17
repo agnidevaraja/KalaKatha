@@ -8,7 +8,7 @@ import {
   getDocs,
   writeBatch,
 } from 'firebase/firestore';
-import { db } from './firebase';
+import { auth, db } from './firebase';
 import { UserProfile } from '../types';
 
 export interface FeedbackObservationItem {
@@ -57,19 +57,21 @@ export interface TelemetryEventRecord {
  */
 export const isGuestUser = (): boolean => {
   try {
+    if (!auth.currentUser) return true;
     return (
       localStorage.getItem('kalakatha_is_guest') === 'true' ||
       localStorage.getItem('kalakatha_explorer_id') === 'guest_explorer'
     );
   } catch {
-    return false;
+    return !auth.currentUser;
   }
 };
 
 /**
- * Resolves active explorer ID from localStorage safely.
+ * Resolves active authenticated Firebase Auth UID safely.
  */
 export const getActiveExplorerId = (): string | null => {
+  if (auth.currentUser?.uid) return auth.currentUser.uid;
   try {
     return localStorage.getItem('kalakatha_explorer_id');
   } catch {
@@ -348,12 +350,12 @@ export async function submitFeedbackEntry(
   feedbackData: FeedbackSubmissionData,
   currentUser?: UserProfile | null
 ): Promise<boolean> {
-  if (isGuestUser() || currentUser?.isGuest) {
+  if (isGuestUser() || currentUser?.isGuest || !auth.currentUser) {
     return true;
   }
-  const explorerId = currentUser?.explorerId || getActiveExplorerId() || 'anonymous_explorer';
-  const name = currentUser?.name || 'Explorer';
-  const grade = currentUser?.grade || 'General Explorer';
+  const explorerId = auth.currentUser.uid;
+  const name = currentUser?.name || auth.currentUser.displayName || 'Explorer';
+  const grade = currentUser?.grade || 'Independent Explorer';
 
   const aesthetic = feedbackData.culturalAestheticRating ?? 5;
   const navigation = feedbackData.navigationUsabilityRating ?? 5;

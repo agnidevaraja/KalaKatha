@@ -15,7 +15,8 @@ export interface CommunityTribute {
   traditionId: 'warli' | 'kalamkari' | 'phad' | 'gond' | 'madhubani';
   artistName: string;
   artistRole?: string;
-  authorId?: string; // Explorer ID / username of the author for ownership verification
+  authorId?: string; // Firebase Auth UID of the author for ownership verification
+  explorerId?: string;
   userId?: string;
   status?: 'published' | 'pending' | 'approved' | 'draft' | 'archived' | string; // Submission / approval status
   featured?: boolean;

@@ -8,15 +8,14 @@ service cloud.firestore {
     //
     // Application: KalāKathā — Interactive Indigenous Indian Art Heritage Platform
     // Authentication & Authorization Architecture:
-    //   - User identity is managed client-side using unique explorer IDs (`explorerId`)
-    //     stored in localStorage and synchronized with Firestore `users/{explorerId}`.
-    //   - Standard Firebase Auth (`request.auth`) is supported when authenticated;
-    //     unauthenticated requests are governed by schema validation and role-based checks.
-    //   - User roles are stored at `users/{userId}.role` with values 'explorer' | 'admin'.
-    //   - Admin privileges are verified dynamically by checking the role in `users/{adminId}`
-    //     or `request.auth.token.role == 'admin'`, never hardcoding usernames or passcodes.
-    //   - Administrative operations require `isAuthorizedAdminWrite(...)` or an active wipe
-    //     session governed by `isGlobalAdminWipeActive()`.
+    //   - Real Firebase Authentication (`request.auth`) is enforced across all
+    //     protected collections and write operations.
+    //   - User profiles are stored at `users/{uid}` keyed by Firebase Auth UID.
+    //   - User roles are stored at `users/{uid}.role` with values 'explorer' | 'admin'.
+    //   - Admin privileges are verified cryptographically via:
+    //       1. Verified owner email (`isVerifiedOwnerEmail()`),
+    //       2. `users/{request.auth.uid}.role == 'admin'`, or
+    //       3. Custom token claim `request.auth.token.role == 'admin'`.
     //
     // Collections:
     // 1. app_settings/{document} (Primary: app_settings/global)
@@ -33,10 +32,10 @@ service cloud.firestore {
     //    - announcementEnabled: bool [optional]
     //    - announcementText: string (max 500) [optional]
     //    - featuredTradition: string (1..50) [optional]
-    //    - adminId: string (1..100) [optional]
-    //    - updatedBy: string (1..100) [optional]
-    //    - activeAdminId: string (max 100) [optional]
-    //    - adminActionExpiresAt: timestamp / string [optional]
+    //    - adminId: string (1..128) [optional]
+    //    - updatedBy: string (1..128) [optional]
+    //    - activeAdminId: string / null (max 128) [optional]
+    //    - adminActionExpiresAt: timestamp / string / null [optional]
     //
     // 2. community_tributes/{tributeId}
     //    - title: string (1..150) [required]
@@ -47,22 +46,29 @@ service cloud.firestore {
     //    - status: string in ['pending', 'published', 'draft', 'approved', 'archived'] [required]
     //    - id: string (1..100) [optional]
     //    - artistRole: string (max 100) [optional]
-    //    - authorId: string (1..100) [optional]
-    //    - userId: string (1..100) [optional]
+    //    - authorId: string (1..128) [required on create, immutable]
+    //    - explorerId: string (1..128) [optional, immutable]
+    //    - userId: string (1..128) [optional]
     //    - featured: bool [optional]
     //    - description: string (max 2000) [optional]
     //    - statement: string (max 3000) [optional]
     //    - mediumUsed: string (max 500) [optional]
     //    - imageUrl: string (max 500000) [optional] - Base64 canvas data URI or image URL
-    //    - createdAt: timestamp / string [optional]
+    //    - createdAt: timestamp / string [optional, immutable]
     //    - updatedAt: timestamp / string [optional]
-    //    - adminId: string (1..100) [optional]
-    //    - updatedBy: string (1..100) [optional]
+    //    - adminId: string (1..128) [optional]
+    //    - updatedBy: string (1..128) [optional]
     //
-    // 3. users/{userId}
-    //    - explorerId: string (1..100) [required, matches userId]
-    //    - name: string (1..100) [required]
+    // 3. users/{uid}
+    //    - uid: string (1..128) [required, matches uid, immutable]
+    //    - explorerId: string (1..128) [optional, matches uid on create, immutable]
+    //    - firstName: string (1..100) [required]
+    //    - lastName: string (0..100) [optional]
+    //    - name: string (1..120) [required]
+    //    - email: string (3..254) [required, immutable]
     //    - grade: string (1..100) [required]
+    //    - photoURL: string / null (max 2000) [optional]
+    //    - authProvider: string in ['google', 'email'] [optional]
     //    - role: string in ['explorer', 'admin'] [optional]
     //    - motifsExplored: list (max 200) [optional]
     //    - quizzes: map [optional]
@@ -71,18 +77,18 @@ service cloud.firestore {
     //    - rasayanaExperiments: list (max 100) [optional]
     //    - parallelComparisons: list (max 100) [optional]
     //    - feedbackSubmitted: bool / number [optional]
-    //    - createdAt: timestamp / string [optional]
+    //    - createdAt: timestamp / string [optional, immutable]
     //    - lastActive: timestamp / string [optional]
-    //    - adminId: string (1..100) [optional]
-    //    - updatedBy: string (1..100) [optional]
+    //    - adminId: string (1..128) [optional]
+    //    - updatedBy: string (1..128) [optional]
     //
     //    Subcollections:
-    //    - users/{userId}/feedback_drafts/{draftId}
-    //    - users/{userId}/lineage_drafts/{draftId}
-    //    - users/{userId}/perspective_drafts/{draftId}
+    //    - users/{uid}/feedback_drafts/{draftId}
+    //    - users/{uid}/lineage_drafts/{draftId}
+    //    - users/{uid}/perspective_drafts/{draftId}
     //
     // 4. living_perspectives/{perspectiveId}
-    //    - userId: string (1..100) [required, immutable]
+    //    - userId: string (1..128) [required, immutable]
     //    - contributorName: string (1..120, or 0..120 for draft) [required]
     //    - location: string (1..150, or 0..150 for draft) [required]
     //    - category: string in ['Perspective Shifts', 'Living Traditions', 'Global Parallels', 'Hands-on Memories', 'Other Reflections'] [required]
@@ -90,15 +96,15 @@ service cloud.firestore {
     //    - story: string (1..50000 for published, 0..50000 for draft) [required]
     //    - status: string in ['published', 'draft', 'pending', 'approved', 'archived'] [required]
     //    - id: string (1..100) [optional]
-    //    - authorId: string (1..100) [optional, immutable]
+    //    - authorId: string (1..128) [optional, immutable]
     //    - featured: bool [optional]
     //    - createdAt: timestamp / string [optional, immutable]
     //    - updatedAt: timestamp / string [optional]
-    //    - adminId: string (1..100) [optional]
-    //    - updatedBy: string (1..100) [optional]
+    //    - adminId: string (1..128) [optional]
+    //    - updatedBy: string (1..128) [optional]
     //
     // 5. feedback/{feedbackId}
-    //    - explorerId: string (1..100) [required]
+    //    - explorerId: string (1..128) [required]
     //    - name: string (1..100) [required]
     //    - grade: string (max 100) [optional]
     //    - category: string (1..100) [required]
@@ -123,14 +129,14 @@ service cloud.firestore {
     //
     // 7. chatbot_sessions/{sessionId}
     //    - sessionId: string (1..100) [optional]
-    //    - userId: string (max 100) [optional]
+    //    - userId: string (1..128) [required on create/update]
     //    - createdAt: timestamp / string [optional]
     //    - updatedAt: timestamp / string [optional]
     //    Subcollection: chatbot_sessions/{sessionId}/messages/{messageId}
     //      - sessionId: string (1..100) [required]
     //      - userQuery: string (1..2000) [required]
     //      - botResponse: string (1..5000) [required]
-    //      - userId: string (max 100) [optional]
+    //      - userId: string (1..128) [required on create]
     //      - timestamp: timestamp / string [optional]
     //
     // ===============================================================
@@ -180,44 +186,31 @@ service cloud.firestore {
     }
 
     // ===============================================================
-    // Administrative Access & RBAC Helper Functions
+    // Authentication & RBAC Helper Functions
     // ===============================================================
 
-    function isUserAdmin(userId) {
-      return userId is string &&
-             userId.size() > 0 &&
-             exists(/databases/$(database)/documents/users/$(userId)) &&
-             ('role' in get(/databases/$(database)/documents/users/$(userId)).data) &&
-             get(/databases/$(database)/documents/users/$(userId)).data.role == 'admin';
+    function isSignedIn() {
+      return request.auth != null;
     }
 
-    function isAdminCaller(data) {
-      return ('adminId' in data && isUserAdmin(data.adminId)) ||
-             ('updatedBy' in data && isUserAdmin(data.updatedBy));
+    function isVerifiedOwnerEmail() {
+      return isSignedIn() &&
+             ('email_verified' in request.auth.token) &&
+             request.auth.token.email_verified == true &&
+             ('email' in request.auth.token) &&
+             request.auth.token.email in [
+               'achaleshramana@gmail.com',
+               'agnidevaraja7@gmail.com'
+             ];
     }
 
-    function isAuthAdmin() {
-      return request.auth != null && (
+    function isAdminRole() {
+      return isSignedIn() && (
+        isVerifiedOwnerEmail() ||
         (exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
          ('role' in get(/databases/$(database)/documents/users/$(request.auth.uid)).data) &&
          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin') ||
         ('role' in request.auth.token && request.auth.token.role == 'admin')
-      );
-    }
-
-    function isAuthorizedAdminWrite(data) {
-      return isAuthAdmin() || isAdminCaller(data);
-    }
-
-    function isGlobalAdminWipeActive() {
-      return isAuthAdmin() || (
-        exists(/databases/$(database)/documents/app_settings/global) &&
-        ('activeAdminId' in get(/databases/$(database)/documents/app_settings/global).data) &&
-        (get(/databases/$(database)/documents/app_settings/global).data.activeAdminId is string) &&
-        (get(/databases/$(database)/documents/app_settings/global).data.activeAdminId.size() > 0) &&
-        ('adminActionExpiresAt' in get(/databases/$(database)/documents/app_settings/global).data) &&
-        (get(/databases/$(database)/documents/app_settings/global).data.adminActionExpiresAt is timestamp) &&
-        request.time < get(/databases/$(database)/documents/app_settings/global).data.adminActionExpiresAt
       );
     }
 
@@ -268,9 +261,9 @@ service cloud.firestore {
       validOptionalNumber(data, 'appCacheVersion', 1, 100000) &&
       validTimestampOrString(data, 'updatedAt') &&
       isValidAnnouncementBanner(data) &&
-      validOptionalString(data, 'adminId', 1, 100) &&
-      validOptionalString(data, 'updatedBy', 1, 100) &&
-      (!('activeAdminId' in data) || data.activeAdminId == null || (data.activeAdminId is string && data.activeAdminId.size() <= 100)) &&
+      validOptionalString(data, 'adminId', 1, 128) &&
+      validOptionalString(data, 'updatedBy', 1, 128) &&
+      (!('activeAdminId' in data) || data.activeAdminId == null || (data.activeAdminId is string && data.activeAdminId.size() <= 128)) &&
       (!('adminActionExpiresAt' in data) || data.adminActionExpiresAt == null || data.adminActionExpiresAt is timestamp || (data.adminActionExpiresAt is string && data.adminActionExpiresAt.size() <= 100));
     }
 
@@ -280,7 +273,7 @@ service cloud.firestore {
 
     function isValidTribute(data) {
       return data.keys().hasOnly([
-        'id', 'title', 'artistName', 'artistRole', 'authorId', 'userId',
+        'id', 'title', 'artistName', 'artistRole', 'authorId', 'explorerId', 'userId',
         'traditionId', 'motifs', 'swatches', 'status', 'featured',
         'description', 'statement', 'mediumUsed', 'imageUrl',
         'createdAt', 'updatedAt',
@@ -295,8 +288,9 @@ service cloud.firestore {
       ('swatches' in data && data.swatches is list && data.swatches.size() <= 20) &&
       validOptionalString(data, 'id', 1, 100) &&
       validOptionalString(data, 'artistRole', 0, 100) &&
-      validOptionalString(data, 'authorId', 1, 100) &&
-      validOptionalString(data, 'userId', 1, 100) &&
+      validOptionalString(data, 'authorId', 1, 128) &&
+      validOptionalString(data, 'explorerId', 1, 128) &&
+      validOptionalString(data, 'userId', 1, 128) &&
       validOptionalBool(data, 'featured') &&
       validOptionalString(data, 'description', 0, 2000) &&
       validOptionalString(data, 'statement', 0, 3000) &&
@@ -304,15 +298,35 @@ service cloud.firestore {
       validOptionalString(data, 'imageUrl', 0, 500000) &&
       validTimestampOrString(data, 'createdAt') &&
       validTimestampOrString(data, 'updatedAt') &&
-      validOptionalString(data, 'adminId', 1, 100) &&
-      validOptionalString(data, 'updatedBy', 1, 100);
+      validOptionalString(data, 'adminId', 1, 128) &&
+      validOptionalString(data, 'updatedBy', 1, 128);
     }
 
     function isTributeUpdateValid() {
       return (!('createdAt' in resource.data) || !('createdAt' in request.resource.data) ||
               request.resource.data.createdAt == resource.data.createdAt) &&
              (!('authorId' in resource.data) || !('authorId' in request.resource.data) ||
-              request.resource.data.authorId == resource.data.authorId);
+              request.resource.data.authorId == resource.data.authorId) &&
+             (!('explorerId' in resource.data) || !('explorerId' in request.resource.data) ||
+              request.resource.data.explorerId == resource.data.explorerId);
+    }
+
+    function isTributeOwner(data) {
+      return isSignedIn() && (
+        ('explorerId' in data && data.explorerId == request.auth.uid) ||
+        ('authorId' in data && data.authorId == request.auth.uid) ||
+        ('userId' in data && data.userId == request.auth.uid)
+      );
+    }
+
+    function isAllowedInitialTributeStatus(status) {
+      return status == 'draft' || status == 'pending' || (
+        status in ['published', 'approved'] && (
+          !exists(/databases/$(database)/documents/app_settings/global) ||
+          !('requireTributeApproval' in get(/databases/$(database)/documents/app_settings/global).data) ||
+          get(/databases/$(database)/documents/app_settings/global).data.requireTributeApproval == false
+        )
+      );
     }
 
     // ===============================================================
@@ -325,7 +339,7 @@ service cloud.firestore {
         'category', 'tradition', 'story', 'status', 'featured',
         'createdAt', 'updatedAt', 'adminId', 'updatedBy'
       ]) &&
-      validRequiredString(data, 'userId', 1, 100) &&
+      validRequiredString(data, 'userId', 1, 128) &&
       ('status' in data && data.status is string &&
        data.status in ['published', 'draft', 'pending', 'approved', 'archived']) &&
       ('category' in data && data.category is string &&
@@ -349,12 +363,12 @@ service cloud.firestore {
        data.story.size() <= 50000 &&
        (data.status == 'draft' || data.story.size() >= 1)) &&
       validOptionalString(data, 'id', 1, 100) &&
-      validOptionalString(data, 'authorId', 1, 100) &&
+      validOptionalString(data, 'authorId', 1, 128) &&
       validOptionalBool(data, 'featured') &&
       validTimestampOrString(data, 'createdAt') &&
       validTimestampOrString(data, 'updatedAt') &&
-      validOptionalString(data, 'adminId', 1, 100) &&
-      validOptionalString(data, 'updatedBy', 1, 100);
+      validOptionalString(data, 'adminId', 1, 128) &&
+      validOptionalString(data, 'updatedBy', 1, 128);
     }
 
     function isLivingPerspectiveUpdateValid() {
@@ -372,15 +386,25 @@ service cloud.firestore {
 
     function isValidUser(data) {
       return data.keys().hasOnly([
-        'explorerId', 'name', 'grade', 'role', 'createdAt', 'lastActive',
+        'uid', 'explorerId', 'firstName', 'lastName', 'name', 'email', 'grade',
+        'photoURL', 'authProvider', 'role', 'createdAt', 'lastActive',
         'motifsExplored', 'quizzes', 'sealsEarned', 'certificatesGenerated',
         'rasayanaExperiments', 'parallelComparisons', 'feedbackSubmitted',
         'adminId', 'updatedBy'
       ]) &&
-      validRequiredString(data, 'explorerId', 1, 100) &&
-      validRequiredString(data, 'name', 1, 100) &&
+      validRequiredString(data, 'uid', 1, 128) &&
+      validRequiredString(data, 'firstName', 1, 100) &&
+      validRequiredString(data, 'name', 1, 120) &&
+      validRequiredString(data, 'email', 3, 254) &&
       validRequiredString(data, 'grade', 1, 100) &&
-      (!('role' in data) || (data.role is string && data.role in ['explorer', 'admin'])) &&
+      validOptionalString(data, 'explorerId', 1, 128) &&
+      validOptionalString(data, 'lastName', 0, 100) &&
+      (!('photoURL' in data) || data.photoURL == null ||
+       (data.photoURL is string && data.photoURL.size() <= 2000)) &&
+      (!('authProvider' in data) ||
+       (data.authProvider is string && data.authProvider in ['google', 'email'])) &&
+      (!('role' in data) ||
+       (data.role is string && data.role in ['explorer', 'admin'])) &&
       validTimestampOrString(data, 'createdAt') &&
       validTimestampOrString(data, 'lastActive') &&
       validOptionalList(data, 'motifsExplored', 200) &&
@@ -390,18 +414,22 @@ service cloud.firestore {
       validOptionalList(data, 'rasayanaExperiments', 100) &&
       validOptionalList(data, 'parallelComparisons', 100) &&
       (!('feedbackSubmitted' in data) || data.feedbackSubmitted is bool || data.feedbackSubmitted is number) &&
-      validOptionalString(data, 'adminId', 1, 100) &&
-      validOptionalString(data, 'updatedBy', 1, 100);
+      validOptionalString(data, 'adminId', 1, 128) &&
+      validOptionalString(data, 'updatedBy', 1, 128);
     }
 
     function isUserUpdateValid() {
-      return request.resource.data.explorerId == resource.data.explorerId &&
+      return request.resource.data.uid == resource.data.uid &&
+             (!('explorerId' in resource.data) || !('explorerId' in request.resource.data) ||
+              request.resource.data.explorerId == resource.data.explorerId) &&
+             (!('email' in resource.data) || !('email' in request.resource.data) ||
+              request.resource.data.email == resource.data.email) &&
              (!('createdAt' in resource.data) || !('createdAt' in request.resource.data) ||
               request.resource.data.createdAt == resource.data.createdAt);
     }
 
     // ===============================================================
-    // Domain Validator: users/{userId} subcollections
+    // Domain Validator: users/{uid} subcollections
     // ===============================================================
 
     function isValidFeedbackDraft(data) {
@@ -411,7 +439,7 @@ service cloud.firestore {
         'tradition', 'observations', 'additional', 'savedAt', 'updatedAt'
       ]) &&
       validOptionalString(data, 'id', 1, 100) &&
-      validOptionalString(data, 'userId', 1, 100) &&
+      validOptionalString(data, 'userId', 1, 128) &&
       validOptionalString(data, 'category', 1, 100) &&
       validOptionalString(data, 'otherCategory', 0, 200) &&
       (!('rating' in data) || (data.rating is number && data.rating >= 1 && data.rating <= 10)) &&
@@ -440,8 +468,8 @@ service cloud.firestore {
       validOptionalString(data, 'status', 1, 20) &&
       validOptionalString(data, 'id', 1, 100) &&
       validOptionalString(data, 'artistRole', 0, 100) &&
-      validOptionalString(data, 'authorId', 0, 100) &&
-      validOptionalString(data, 'userId', 0, 100) &&
+      validOptionalString(data, 'authorId', 0, 128) &&
+      validOptionalString(data, 'userId', 0, 128) &&
       validOptionalBool(data, 'featured') &&
       validOptionalString(data, 'description', 0, 2000) &&
       validOptionalString(data, 'statement', 0, 3000) &&
@@ -458,8 +486,8 @@ service cloud.firestore {
         'createdAt', 'updatedAt', 'savedAt'
       ]) &&
       validOptionalString(data, 'id', 1, 100) &&
-      validOptionalString(data, 'userId', 0, 100) &&
-      validOptionalString(data, 'authorId', 0, 100) &&
+      validOptionalString(data, 'userId', 0, 128) &&
+      validOptionalString(data, 'authorId', 0, 128) &&
       validOptionalString(data, 'contributorName', 0, 120) &&
       validOptionalString(data, 'location', 0, 150) &&
       validOptionalString(data, 'category', 0, 100) &&
@@ -482,7 +510,7 @@ service cloud.firestore {
         'rating', 'culturalAestheticRating', 'navigationUsabilityRating', 'interactiveLearningRating',
         'traditionFocus', 'primaryObservations', 'additionalNotes', 'submittedAt'
       ]) &&
-      validRequiredString(data, 'explorerId', 1, 100) &&
+      validRequiredString(data, 'explorerId', 1, 128) &&
       validRequiredString(data, 'name', 1, 100) &&
       validRequiredString(data, 'category', 1, 100) &&
       ('rating' in data && data.rating is number && data.rating >= 1 && data.rating <= 10) &&
@@ -517,10 +545,10 @@ service cloud.firestore {
       validRequiredString(data, 'event', 1, 100) &&
       (('timestamp' in data && (data.timestamp is timestamp || (data.timestamp is string && data.timestamp.size() <= 100))) ||
        ('isoTimestamp' in data && data.isoTimestamp is string && data.isoTimestamp.size() <= 100)) &&
-      validOptionalString(data, 'actorId', 1, 100) &&
+      validOptionalString(data, 'actorId', 1, 128) &&
       validOptionalString(data, 'actorName', 1, 100) &&
       (!('authorId' in data) || data.authorId == null ||
-       (data.authorId is string && data.authorId.size() <= 100)) &&
+       (data.authorId is string && data.authorId.size() <= 128)) &&
       validOptionalString(data, 'details', 0, 2000) &&
       validOptionalString(data, 'traditionId', 1, 100) &&
       validOptionalString(data, 'traditionKey', 1, 100) &&
@@ -534,19 +562,19 @@ service cloud.firestore {
       validOptionalString(data, 'schoolB', 1, 100) &&
       validOptionalString(data, 'lensKey', 1, 100) &&
       validOptionalString(data, 'experimentKey', 1, 100) &&
-      validOptionalString(data, 'moderatorId', 1, 100) &&
+      validOptionalString(data, 'moderatorId', 1, 128) &&
       validOptionalString(data, 'moderatorName', 1, 100) &&
-      validOptionalString(data, 'targetExplorerId', 1, 100) &&
+      validOptionalString(data, 'targetExplorerId', 1, 128) &&
       validOptionalString(data, 'targetName', 1, 100) &&
       validOptionalString(data, 'newRole', 1, 50) &&
       validOptionalString(data, 'actor', 1, 100) &&
-      validOptionalString(data, 'deletedExplorerId', 1, 100) &&
+      validOptionalString(data, 'deletedExplorerId', 1, 128) &&
       validOptionalString(data, 'deletedName', 1, 100) &&
       validOptionalString(data, 'motifId', 1, 100) &&
       validOptionalString(data, 'category', 1, 100) &&
       (!('rating' in data) || (data.rating is number && data.rating >= 1 && data.rating <= 10)) &&
       validOptionalString(data, 'status', 1, 50) &&
-      validOptionalString(data, 'userId', 1, 100) &&
+      validOptionalString(data, 'userId', 1, 128) &&
       validOptionalString(data, 'userName', 1, 100) &&
       validOptionalString(data, 'perspectiveId', 1, 100) &&
       validOptionalString(data, 'contributorName', 1, 120) &&
@@ -563,7 +591,7 @@ service cloud.firestore {
     function isValidChatbotSession(data) {
       return data.keys().hasOnly(['sessionId', 'userId', 'createdAt', 'updatedAt']) &&
              validOptionalString(data, 'sessionId', 1, 100) &&
-             validOptionalString(data, 'userId', 1, 100) &&
+             validOptionalString(data, 'userId', 1, 128) &&
              validTimestampOrString(data, 'createdAt') &&
              validTimestampOrString(data, 'updatedAt');
     }
@@ -573,7 +601,7 @@ service cloud.firestore {
              validRequiredString(data, 'sessionId', 1, 100) &&
              validRequiredString(data, 'userQuery', 1, 2000) &&
              validRequiredString(data, 'botResponse', 1, 5000) &&
-             validOptionalString(data, 'userId', 1, 100) &&
+             validOptionalString(data, 'userId', 1, 128) &&
              validTimestampOrString(data, 'timestamp');
     }
 
@@ -584,104 +612,156 @@ service cloud.firestore {
     // 1. App settings configuration & broadcast marquee
     match /app_settings/{document} {
       allow read: if true;
-      allow create, update: if isValidAppSettings(request.resource.data) && isAuthorizedAdminWrite(request.resource.data);
+      allow create, update: if isAdminRole() && isValidAppSettings(request.resource.data);
       allow delete: if false;
     }
 
     // 2. Living Lineage community tributes & artwork submissions
     match /community_tributes/{tributeId} {
-      allow read: if true;
-      allow create: if isValidTribute(request.resource.data);
-      allow update: if isValidTribute(request.resource.data) &&
-                      (isTributeUpdateValid() || isAuthorizedAdminWrite(request.resource.data));
-      allow delete: if isGlobalAdminWipeActive() || ('status' in resource.data && resource.data.status == 'draft');
+      allow read: if resource.data.status in ['published', 'approved'] ||
+                     isTributeOwner(resource.data) ||
+                     isAdminRole();
+      allow create: if isSignedIn() &&
+                       isValidTribute(request.resource.data) &&
+                       ('authorId' in request.resource.data) &&
+                       request.resource.data.authorId == request.auth.uid &&
+                       (!('explorerId' in request.resource.data) || request.resource.data.explorerId == request.auth.uid) &&
+                       (!('userId' in request.resource.data) || request.resource.data.userId == request.auth.uid) &&
+                       (!('featured' in request.resource.data) || request.resource.data.featured == false || isAdminRole()) &&
+                       (isAllowedInitialTributeStatus(request.resource.data.status) || isAdminRole());
+      allow update: if isSignedIn() &&
+                       isValidTribute(request.resource.data) &&
+                       ((isTributeOwner(resource.data) &&
+                         isTributeUpdateValid() &&
+                         (!('featured' in request.resource.data) ||
+                          ('featured' in resource.data && request.resource.data.featured == resource.data.featured) ||
+                          (!('featured' in resource.data) && request.resource.data.featured == false)) &&
+                         (request.resource.data.status == resource.data.status ||
+                          isAllowedInitialTributeStatus(request.resource.data.status))) ||
+                        isAdminRole());
+      allow delete: if isSignedIn() && (isTributeOwner(resource.data) || isAdminRole());
     }
 
     // 3. Living Perspectives — Voices & Reflections From Around the World
     match /living_perspectives/{perspectiveId} {
-      allow read: if resource.data.status == 'published' ||
-                     (request.auth != null && resource.data.userId == request.auth.uid) ||
-                     isAuthAdmin() ||
-                     ('userId' in resource.data && resource.data.userId is string && resource.data.userId.size() > 0);
-      allow create: if isValidLivingPerspective(request.resource.data) &&
-                       ((request.auth != null && request.resource.data.userId == request.auth.uid) ||
-                        request.resource.data.userId.size() >= 1);
-      allow update: if isValidLivingPerspective(request.resource.data) &&
-                       (((request.auth != null && resource.data.userId == request.auth.uid) && isLivingPerspectiveUpdateValid()) ||
-                        isLivingPerspectiveUpdateValid() ||
-                        isAuthorizedAdminWrite(request.resource.data));
-      allow delete: if isGlobalAdminWipeActive() ||
-                       isAuthAdmin() ||
-                       (request.auth != null && resource.data.userId == request.auth.uid) ||
-                       ('status' in resource.data && resource.data.status == 'draft') ||
-                       ('userId' in resource.data && exists(/databases/$(database)/documents/users/$(resource.data.userId)));
+      allow read: if resource.data.status in ['published', 'approved'] ||
+                     (isSignedIn() &&
+                      (resource.data.userId == request.auth.uid ||
+                       ('authorId' in resource.data && resource.data.authorId == request.auth.uid))) ||
+                     isAdminRole();
+      allow create: if isSignedIn() &&
+                       isValidLivingPerspective(request.resource.data) &&
+                       request.resource.data.userId == request.auth.uid &&
+                       (!('authorId' in request.resource.data) || request.resource.data.authorId == request.auth.uid) &&
+                       (!('featured' in request.resource.data) || request.resource.data.featured == false || isAdminRole());
+      allow update: if isSignedIn() &&
+                       isValidLivingPerspective(request.resource.data) &&
+                       ((resource.data.userId == request.auth.uid &&
+                         isLivingPerspectiveUpdateValid() &&
+                         (!('featured' in request.resource.data) ||
+                          ('featured' in resource.data && request.resource.data.featured == resource.data.featured) ||
+                          (!('featured' in resource.data) && request.resource.data.featured == false))) ||
+                        isAdminRole());
+      allow delete: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdminRole());
     }
 
     // 4. User explorer profiles and student draft subcollections
-    match /users/{userId} {
-      allow read: if true;
-      allow create: if isValidUser(request.resource.data) &&
-                      request.resource.data.explorerId == userId &&
-                      (!('role' in request.resource.data) || request.resource.data.role == 'explorer' || isAuthorizedAdminWrite(request.resource.data));
-      allow update: if isValidUser(request.resource.data) &&
-                      isUserUpdateValid() &&
-                      (!('role' in request.resource.data) ||
-                       ('role' in resource.data && request.resource.data.role == resource.data.role) ||
-                       (!('role' in resource.data) && request.resource.data.role == 'explorer') ||
-                       ('adminId' in request.resource.data && request.resource.data.adminId is string && request.resource.data.adminId.size() > 0) ||
-                       ('updatedBy' in request.resource.data && request.resource.data.updatedBy is string && request.resource.data.updatedBy.size() > 0) ||
-                       isAuthAdmin());
-      allow delete: if isGlobalAdminWipeActive();
+    match /users/{uid} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || isAdminRole());
+      allow create: if isSignedIn() &&
+                       request.auth.uid == uid &&
+                       isValidUser(request.resource.data) &&
+                       request.resource.data.uid == uid &&
+                       (!('explorerId' in request.resource.data) || request.resource.data.explorerId == uid) &&
+                       (!('role' in request.resource.data) ||
+                        request.resource.data.role == 'explorer' ||
+                        (request.resource.data.role == 'admin' && isVerifiedOwnerEmail()));
+      allow update: if isSignedIn() &&
+                       isValidUser(request.resource.data) &&
+                       isUserUpdateValid() &&
+                       ((request.auth.uid == uid &&
+                         ((!('role' in request.resource.data) && !('role' in resource.data)) ||
+                          ('role' in resource.data && 'role' in request.resource.data && request.resource.data.role == resource.data.role) ||
+                          (!('role' in resource.data) && request.resource.data.role == 'explorer'))) ||
+                        isAdminRole());
+      allow delete: if isAdminRole();
 
       // User feedback drafts
       match /feedback_drafts/{draftId} {
-        allow read: if true;
-        allow create, update: if isValidFeedbackDraft(request.resource.data);
-        allow delete: if isGlobalAdminWipeActive() || exists(/databases/$(database)/documents/users/$(userId));
+        allow read, delete: if isSignedIn() && (request.auth.uid == uid || isAdminRole());
+        allow create, update: if isSignedIn() &&
+                                 (request.auth.uid == uid || isAdminRole()) &&
+                                 isValidFeedbackDraft(request.resource.data);
       }
 
       // User lineage tribute drafts
       match /lineage_drafts/{draftId} {
-        allow read: if true;
-        allow create, update: if isValidLineageDraft(request.resource.data);
-        allow delete: if isGlobalAdminWipeActive() || exists(/databases/$(database)/documents/users/$(userId));
+        allow read, delete: if isSignedIn() && (request.auth.uid == uid || isAdminRole());
+        allow create, update: if isSignedIn() &&
+                                 (request.auth.uid == uid || isAdminRole()) &&
+                                 isValidLineageDraft(request.resource.data);
       }
 
       // User living perspective drafts
       match /perspective_drafts/{draftId} {
-        allow read: if true;
-        allow create, update: if isValidPerspectiveDraft(request.resource.data);
-        allow delete: if isGlobalAdminWipeActive() || exists(/databases/$(database)/documents/users/$(userId));
+        allow read, delete: if isSignedIn() && (request.auth.uid == uid || isAdminRole());
+        allow create, update: if isSignedIn() &&
+                                 (request.auth.uid == uid || isAdminRole()) &&
+                                 isValidPerspectiveDraft(request.resource.data);
       }
     }
 
     // 5. User feedback reflections & ratings
     match /feedback/{feedbackId} {
-      allow read: if true;
-      allow create: if isValidFeedback(request.resource.data);
+      allow read: if isAdminRole() ||
+                     (isSignedIn() && resource.data.explorerId == request.auth.uid);
+      allow create: if isSignedIn() &&
+                       isValidFeedback(request.resource.data) &&
+                       request.resource.data.explorerId == request.auth.uid;
       allow update: if false;
-      allow delete: if isGlobalAdminWipeActive();
+      allow delete: if isAdminRole();
     }
 
     // 6. Audit & activity event telemetry stream
     match /telemetry/{logId} {
-      allow read: if true;
-      allow create: if isValidTelemetry(request.resource.data);
+      allow read: if isAdminRole() ||
+                     (isSignedIn() &&
+                      (('actorId' in resource.data && resource.data.actorId == request.auth.uid) ||
+                       ('userId' in resource.data && resource.data.userId == request.auth.uid)));
+      allow create: if isSignedIn() &&
+                       isValidTelemetry(request.resource.data) &&
+                       (((!('actorId' in request.resource.data) || request.resource.data.actorId == request.auth.uid) &&
+                         (!('userId' in request.resource.data) || request.resource.data.userId == request.auth.uid)) ||
+                        isAdminRole());
       allow update: if false;
-      allow delete: if isGlobalAdminWipeActive();
+      allow delete: if isAdminRole();
     }
 
     // 7. AI Curatorial Assistant chatbot sessions and message history
     match /chatbot_sessions/{sessionId} {
-      allow read: if true;
-      allow create, update: if isValidChatbotSession(request.resource.data);
-      allow delete: if isGlobalAdminWipeActive();
+      allow read: if isAdminRole() ||
+                     (isSignedIn() && 'userId' in resource.data && resource.data.userId == request.auth.uid);
+      allow create: if isSignedIn() &&
+                       isValidChatbotSession(request.resource.data) &&
+                       'userId' in request.resource.data &&
+                       request.resource.data.userId == request.auth.uid;
+      allow update: if isSignedIn() &&
+                       isValidChatbotSession(request.resource.data) &&
+                       'userId' in resource.data &&
+                       resource.data.userId == request.auth.uid &&
+                       'userId' in request.resource.data &&
+                       request.resource.data.userId == request.auth.uid;
+      allow delete: if isAdminRole();
 
       match /messages/{messageId} {
-        allow read: if true;
-        allow create: if isValidChatMessage(request.resource.data);
+        allow read: if isAdminRole() ||
+                       (isSignedIn() && 'userId' in resource.data && resource.data.userId == request.auth.uid);
+        allow create: if isSignedIn() &&
+                         isValidChatMessage(request.resource.data) &&
+                         'userId' in request.resource.data &&
+                         request.resource.data.userId == request.auth.uid;
         allow update: if false;
-        allow delete: if isGlobalAdminWipeActive();
+        allow delete: if isAdminRole();
       }
     }
 

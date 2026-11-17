@@ -11,7 +11,7 @@ import {
   serverTimestamp,
   Timestamp,
 } from 'firebase/firestore';
-import { db } from '../lib/firebase';
+import { auth, db } from '../lib/firebase';
 import {
   LivingPerspective,
   LivingPerspectiveCategory,
@@ -100,8 +100,8 @@ export async function fetchLivingPerspectives(currentUserId?: string): Promise<L
       });
     }
 
-    // 2. Fetch current user's own submissions (published and drafts) by userId
-    if (currentUserId && currentUserId !== 'guest_explorer') {
+    // 2. Fetch current authenticated user's own submissions (published and drafts) by userId
+    if (currentUserId && currentUserId !== 'guest_explorer' && auth.currentUser?.uid === currentUserId) {
       try {
         const qMine = query(colRef, where('userId', '==', currentUserId));
         const mineSnap = await getDocs(qMine);
@@ -180,7 +180,7 @@ export async function fetchUserPerspectiveDrafts(userId?: string): Promise<Livin
   if (!userId) return [];
   const draftsMap = new Map<string, LivingPerspective>();
 
-  if (userId !== 'guest_explorer') {
+  if (userId !== 'guest_explorer' && auth.currentUser?.uid === userId) {
     try {
       const qDrafts = query(
         collection(db, 'living_perspectives'),
@@ -241,8 +241,9 @@ export async function saveLivingPerspective(
   }
 ): Promise<LivingPerspective> {
   const nowIso = new Date().toISOString();
-  const effectiveUserId = input.userId || 'anonymous_explorer';
+  const effectiveUserId = auth.currentUser?.uid || input.userId || 'guest_explorer';
   const isGuest =
+    !auth.currentUser ||
     effectiveUserId === 'guest_explorer' ||
     (typeof localStorage !== 'undefined' && localStorage.getItem('kalakatha_is_guest') === 'true');
 
@@ -492,69 +493,23 @@ export async function deleteLivingPerspective(id: string, userId?: string): Prom
     id.startsWith('guest-') ||
     id.startsWith('local-') ||
     id.startsWith('draft-perspective-') ||
+    !auth.currentUser ||
     (typeof localStorage !== 'undefined' && localStorage.getItem('kalakatha_is_guest') === 'true')
   ) {
     return;
   }
 
-  const activeAdminId =
-    typeof localStorage !== 'undefined'
-      ? localStorage.getItem('kalakatha_explorer_id') ||
-        localStorage.getItem('kalakatha_active_admin_id')
-      : null;
-
-  let openedAdminWindow = false;
-  if (activeAdminId && activeAdminId !== 'guest_explorer') {
-    try {
-      const globalRef = doc(db, 'app_settings', 'global');
-      await setDoc(
-        globalRef,
-        {
-          activeAdminId,
-          adminActionExpiresAt: Timestamp.fromMillis(Date.now() + 2 * 60 * 1000),
-          adminId: activeAdminId,
-          updatedBy: activeAdminId,
-          updatedAt: serverTimestamp(),
-        },
-        { merge: true }
-      );
-      openedAdminWindow = true;
-    } catch {
-      // Caller is not an admin (e.g. contributor deleting their own story/draft)
-    }
-  }
-
   try {
+    await deleteDoc(doc(db, 'living_perspectives', id));
+  } catch (delErr) {
+    console.warn('[PerspectiveService] Could not delete from living_perspectives:', delErr);
+  }
+  const targetDraftUid = userId || auth.currentUser.uid;
+  if (targetDraftUid) {
     try {
-      await deleteDoc(doc(db, 'living_perspectives', id));
-    } catch (delErr) {
-      console.warn('[PerspectiveService] Could not delete from living_perspectives:', delErr);
-    }
-    if (userId) {
-      try {
-        await deleteDoc(doc(db, 'users', userId, 'perspective_drafts', id));
-      } catch {
-        // ignore
-      }
-    }
-  } finally {
-    if (openedAdminWindow && activeAdminId) {
-      try {
-        const globalRef = doc(db, 'app_settings', 'global');
-        await setDoc(
-          globalRef,
-          {
-            activeAdminId: null,
-            adminActionExpiresAt: null,
-            adminId: activeAdminId,
-            updatedBy: activeAdminId,
-            updatedAt: serverTimestamp(),
-          },
-          { merge: true }
-        );
-      } catch {
-        // ignore
-      }
+      await deleteDoc(doc(db, 'users', targetDraftUid, 'perspective_drafts', id));
+    } catch {
+      // ignore
     }
   }
 }

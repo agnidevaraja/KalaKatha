@@ -8,8 +8,9 @@ import {
   arrayUnion,
   serverTimestamp,
 } from 'firebase/firestore';
-import { db } from '../lib/firebase';
-import { UserProfile, UserRole } from '../types';
+import { onAuthStateChanged, signOut, type User as FirebaseUser } from 'firebase/auth';
+import { auth, db } from '../lib/firebase';
+import { AuthProviderType, UserProfile, UserRole } from '../types';
 import { TRADITIONS } from '../data/traditionsData';
 import { TRADITION_SEALS } from '../data/certificateData';
 import {
@@ -21,9 +22,24 @@ import {
   logParallelComparison,
 } from '../lib/telemetry';
 
+export const ADMIN_BOOTSTRAP_EMAILS = new Set([
+  'achaleshramana@gmail.com',
+  'agnidevaraja7@gmail.com',
+]);
+
+export interface CompleteRegistrationInput {
+  firebaseUser: FirebaseUser;
+  firstName: string;
+  lastName?: string;
+  grade: string;
+  authProvider: 'google' | 'email';
+}
+
 interface UserContextValue {
   user: UserProfile | null;
   currentUser: UserProfile | null;
+  firebaseUser: FirebaseUser | null;
+  needsProfileCompletion: boolean;
   setCurrentUser: React.Dispatch<React.SetStateAction<UserProfile | null>>;
   isLoading: boolean;
   toastMessage: string | null;
@@ -50,23 +66,139 @@ interface UserContextValue {
     lensKey: string
   ) => Promise<void>;
   loginUser: (profile: UserProfile) => Promise<void>;
-  logoutUser: (reason?: string) => void;
+  completeUserRegistration: (input: CompleteRegistrationInput) => Promise<UserProfile>;
+  enterGuestMode: () => UserProfile;
+  logoutUser: (reason?: string) => Promise<void>;
   refreshUser: () => Promise<void>;
 }
 
 const UserContext = createContext<UserContextValue | undefined>(undefined);
 
 const LOCAL_STORAGE_USER_KEY = 'kalakatha_explorer_id';
+const LOCAL_STORAGE_IS_GUEST_KEY = 'kalakatha_is_guest';
 const LOCAL_STORAGE_MOTIFS_KEY = 'kalakatha_discovered_motifs';
 const LOCAL_STORAGE_RASAYANA_KEY = 'kalakatha_rasayana_experiments';
 const LOCAL_STORAGE_PARALLEL_KEY = 'kalakatha_parallel_comparisons';
 
+// Dedicated local-only keys for Guest progress so guests can later merge progress on sign-up
+const GUEST_MOTIFS_KEY = 'kalakatha_guest_motifs';
+const GUEST_QUIZZES_KEY = 'kalakatha_guest_quizzes';
+const GUEST_SEALS_KEY = 'kalakatha_guest_seals';
+const GUEST_CERTS_KEY = 'kalakatha_guest_certs';
+const GUEST_RASAYANA_KEY = 'kalakatha_guest_rasayana';
+const GUEST_PARALLEL_KEY = 'kalakatha_guest_parallel';
+
+function safeReadJson<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function safeWriteJson(key: string, value: unknown): void {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // ignore
+  }
+}
+
+function clearLegacyAndSessionStorage(preserveGuest: boolean = false): void {
+  try {
+    localStorage.removeItem('kalakatha_active_admin_id');
+    localStorage.removeItem(LOCAL_STORAGE_MOTIFS_KEY);
+    localStorage.removeItem(LOCAL_STORAGE_RASAYANA_KEY);
+    localStorage.removeItem(LOCAL_STORAGE_PARALLEL_KEY);
+    if (!preserveGuest) {
+      localStorage.removeItem(LOCAL_STORAGE_USER_KEY);
+      localStorage.removeItem(LOCAL_STORAGE_IS_GUEST_KEY);
+      localStorage.removeItem(GUEST_MOTIFS_KEY);
+      localStorage.removeItem(GUEST_QUIZZES_KEY);
+      localStorage.removeItem(GUEST_SEALS_KEY);
+      localStorage.removeItem(GUEST_CERTS_KEY);
+      localStorage.removeItem(GUEST_RASAYANA_KEY);
+      localStorage.removeItem(GUEST_PARALLEL_KEY);
+      localStorage.removeItem('kalakatha_feedback_drafts');
+      localStorage.removeItem('kalakatha_lineage_drafts');
+      localStorage.removeItem('kalakatha_perspective_drafts');
+      localStorage.removeItem('kalakatha_guest_tributes');
+      localStorage.removeItem('kalakatha_guest_perspectives');
+    }
+  } catch {
+    // ignore
+  }
+}
+
+function readLocalGuestSnapshot(): {
+  hasData: boolean;
+  motifsExplored: string[];
+  quizzes: Record<string, any>;
+  sealsEarned: string[];
+  certificatesGenerated: Record<string, any>;
+  rasayanaExperiments: string[];
+  parallelComparisons: string[];
+} {
+  const motifsExplored = Array.from(new Set(safeReadJson<string[]>(GUEST_MOTIFS_KEY, [])));
+  const quizzes = safeReadJson<Record<string, any>>(GUEST_QUIZZES_KEY, {});
+  const sealsEarned = Array.from(new Set(safeReadJson<string[]>(GUEST_SEALS_KEY, [])));
+  const certificatesGenerated = safeReadJson<Record<string, any>>(GUEST_CERTS_KEY, {});
+  const rasayanaExperiments = Array.from(new Set(safeReadJson<string[]>(GUEST_RASAYANA_KEY, [])));
+  const parallelComparisons = Array.from(new Set(safeReadJson<string[]>(GUEST_PARALLEL_KEY, [])));
+  const hasData =
+    motifsExplored.length > 0 ||
+    Object.keys(quizzes).length > 0 ||
+    sealsEarned.length > 0 ||
+    Object.keys(certificatesGenerated).length > 0 ||
+    rasayanaExperiments.length > 0 ||
+    parallelComparisons.length > 0;
+
+  return {
+    hasData,
+    motifsExplored,
+    quizzes,
+    sealsEarned,
+    certificatesGenerated,
+    rasayanaExperiments,
+    parallelComparisons,
+  };
+}
+
+function buildGuestProfileFromStorage(): UserProfile {
+  const snap = readLocalGuestSnapshot();
+  return {
+    uid: 'guest_explorer',
+    explorerId: 'guest_explorer',
+    firstName: 'Guest',
+    lastName: 'Explorer',
+    name: 'Guest Explorer',
+    email: '',
+    photoURL: null,
+    authProvider: 'guest',
+    grade: 'Guest',
+    role: 'explorer',
+    isGuest: true,
+    motifsExplored: snap.motifsExplored,
+    quizzes: snap.quizzes,
+    sealsEarned: snap.sealsEarned,
+    certificatesGenerated: snap.certificatesGenerated,
+    rasayanaExperiments: snap.rasayanaExperiments,
+    parallelComparisons: snap.parallelComparisons,
+    feedbackSubmitted: false,
+  };
+}
+
 export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<UserProfile | null>(null);
+  const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(null);
+  const [needsProfileCompletion, setNeedsProfileCompletion] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
   const userRef = useRef<UserProfile | null>(null);
   userRef.current = user;
+  const hasLoadedDocForUidRef = useRef<string | null>(null);
 
   const showToast = useCallback((msg: string) => {
     setToastMessage(msg);
@@ -76,19 +208,18 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const logoutUser = useCallback(
-    (reason?: string) => {
-      try {
-        localStorage.removeItem(LOCAL_STORAGE_USER_KEY);
-        localStorage.removeItem('kalakatha_is_guest');
-        localStorage.removeItem(LOCAL_STORAGE_MOTIFS_KEY);
-        localStorage.removeItem(LOCAL_STORAGE_RASAYANA_KEY);
-        localStorage.removeItem(LOCAL_STORAGE_PARALLEL_KEY);
-        localStorage.removeItem('kalakatha_feedback_drafts');
-        localStorage.removeItem('kalakatha_lineage_drafts');
-      } catch {
-        // ignore
-      }
+    async (reason?: string) => {
+      hasLoadedDocForUidRef.current = null;
+      clearLegacyAndSessionStorage(false);
       setUser(null);
+      setNeedsProfileCompletion(false);
+      try {
+        if (auth.currentUser) {
+          await signOut(auth);
+        }
+      } catch (err) {
+        console.warn('[UserContext] signOut warning:', err);
+      }
       if (reason) {
         showToast(reason);
       }
@@ -99,7 +230,8 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // Auto-check and unlock seals for a given profile
   const checkAndUnlockSealsForProfile = useCallback(
     async (profile: UserProfile): Promise<string[]> => {
-      if (!profile || !profile.explorerId) return profile.sealsEarned || [];
+      const targetUid = profile.uid || profile.explorerId;
+      if (!profile || !targetUid) return profile.sealsEarned || [];
       const currentSeals = new Set(profile.sealsEarned || []);
       const newSeals: string[] = [];
 
@@ -117,19 +249,21 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
       });
 
+      const mergedSeals = Array.from(new Set([...currentSeals, ...newSeals]));
       if (newSeals.length > 0) {
         if (profile.isGuest) {
+          safeWriteJson(GUEST_SEALS_KEY, mergedSeals);
           showToast(`Sacred Lineage Seal Unlocked: ${newSeals.join(', ').toUpperCase()}!`);
-          return Array.from(new Set([...currentSeals, ...newSeals]));
+          return mergedSeals;
         }
         try {
-          const docRef = doc(db, 'users', profile.explorerId);
+          const docRef = doc(db, 'users', targetUid);
           await updateDoc(docRef, {
             sealsEarned: arrayUnion(...newSeals),
             lastActive: serverTimestamp(),
           });
           for (const sKey of newSeals) {
-            await logSealUnlocked(profile.explorerId, profile.name, sKey);
+            await logSealUnlocked(targetUid, profile.name, sKey);
           }
           showToast(`Sacred Lineage Seal Unlocked: ${newSeals.join(', ').toUpperCase()}!`);
         } catch (err) {
@@ -137,125 +271,335 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
       }
 
-      return Array.from(new Set([...currentSeals, ...newSeals]));
+      return mergedSeals;
     },
     [showToast]
   );
 
-  // Setup real-time onSnapshot listener for active explorer
-  useEffect(() => {
-    const explorerId = (() => {
+  // Merge any local guest progress into users/{uid} when signing in / registering
+  const mergeGuestProgressIfPresent = useCallback(
+    async (uid: string, existingCloudData: Record<string, any> | null) => {
+      const wasGuest =
+        localStorage.getItem(LOCAL_STORAGE_IS_GUEST_KEY) === 'true' ||
+        localStorage.getItem(LOCAL_STORAGE_USER_KEY) === 'guest_explorer';
+      const guestSnap = readLocalGuestSnapshot();
+
+      if (!wasGuest && !guestSnap.hasData) {
+        return existingCloudData;
+      }
+
+      if (!guestSnap.hasData) {
+        clearLegacyAndSessionStorage(false);
+        return existingCloudData;
+      }
+
+      const base = existingCloudData || {};
+      const mergedMotifs = Array.from(
+        new Set([...(Array.isArray(base.motifsExplored) ? base.motifsExplored : []), ...guestSnap.motifsExplored])
+      );
+      const mergedRasayana = Array.from(
+        new Set([
+          ...(Array.isArray(base.rasayanaExperiments) ? base.rasayanaExperiments : []),
+          ...guestSnap.rasayanaExperiments,
+        ])
+      );
+      const mergedParallel = Array.from(
+        new Set([
+          ...(Array.isArray(base.parallelComparisons) ? base.parallelComparisons : []),
+          ...guestSnap.parallelComparisons,
+        ])
+      );
+      const mergedSeals = Array.from(
+        new Set([...(Array.isArray(base.sealsEarned) ? base.sealsEarned : []), ...guestSnap.sealsEarned])
+      );
+      const mergedQuizzes = {
+        ...guestSnap.quizzes,
+        ...(base.quizzes && typeof base.quizzes === 'object' ? base.quizzes : {}),
+      };
+      const mergedCerts = {
+        ...guestSnap.certificatesGenerated,
+        ...(base.certificatesGenerated && typeof base.certificatesGenerated === 'object'
+          ? base.certificatesGenerated
+          : {}),
+      };
+
       try {
-        return localStorage.getItem(LOCAL_STORAGE_USER_KEY);
-      } catch {
-        return null;
+        await updateDoc(doc(db, 'users', uid), {
+          motifsExplored: mergedMotifs,
+          rasayanaExperiments: mergedRasayana,
+          parallelComparisons: mergedParallel,
+          sealsEarned: mergedSeals,
+          quizzes: mergedQuizzes,
+          certificatesGenerated: mergedCerts,
+          lastActive: serverTimestamp(),
+        });
+        clearLegacyAndSessionStorage(false);
+      } catch (err) {
+        console.warn('[UserContext] Could not merge guest progress:', err);
       }
-    })();
 
-    if (!explorerId) {
-      setIsLoading(false);
-      return;
-    }
+      return {
+        ...base,
+        motifsExplored: mergedMotifs,
+        rasayanaExperiments: mergedRasayana,
+        parallelComparisons: mergedParallel,
+        sealsEarned: mergedSeals,
+        quizzes: mergedQuizzes,
+        certificatesGenerated: mergedCerts,
+      };
+    },
+    []
+  );
 
-    const isGuest = localStorage.getItem('kalakatha_is_guest') === 'true' || explorerId === 'guest_explorer';
-    if (isGuest) {
-      setIsLoading(false);
-      setUser((prev) => prev || {
-        explorerId: 'guest_explorer',
-        name: 'Guest Explorer',
-        grade: 'Guest',
-        role: 'explorer',
-        isGuest: true,
-        motifsExplored: [],
-        quizzes: {},
-        sealsEarned: [],
-        certificatesGenerated: {},
-        rasayanaExperiments: [],
-        parallelComparisons: [],
+  // Bind directly to Firebase onAuthStateChanged + real-time Firestore users/{uid}
+  useEffect(() => {
+    let unsubDoc: (() => void) | null = null;
+
+    const unsubAuth = onAuthStateChanged(auth, (fbUser) => {
+      if (unsubDoc) {
+        unsubDoc();
+        unsubDoc = null;
+      }
+
+      setFirebaseUser(fbUser);
+
+      if (!fbUser) {
+        hasLoadedDocForUidRef.current = null;
+        setNeedsProfileCompletion(false);
+
+        const isValidGuest =
+          (() => {
+            try {
+              return (
+                localStorage.getItem(LOCAL_STORAGE_IS_GUEST_KEY) === 'true' &&
+                localStorage.getItem(LOCAL_STORAGE_USER_KEY) === 'guest_explorer'
+              );
+            } catch {
+              return false;
+            }
+          })();
+
+        if (isValidGuest) {
+          setUser(buildGuestProfileFromStorage());
+        } else {
+          // Clear any stale legacy non-UID name-based localStorage entries on startup
+          clearLegacyAndSessionStorage(false);
+          setUser(null);
+        }
+        setIsLoading(false);
+        return;
+      }
+
+      const uid = fbUser.uid;
+      const docRef = doc(db, 'users', uid);
+
+      unsubDoc = onSnapshot(
+        docRef,
+        async (snapshot) => {
+          if (!snapshot.exists()) {
+            // If doc previously existed for this uid in this session, an Admin deleted it
+            if (hasLoadedDocForUidRef.current === uid) {
+              console.warn('[UserContext] User document was removed from Firestore.');
+              await logoutUser('Your explorer account was removed by a curator.');
+              return;
+            }
+            // Brand-new Firebase Auth user (e.g., Google sign-in needing 1-step Grade selection)
+            setNeedsProfileCompletion(true);
+            setUser(null);
+            setIsLoading(false);
+            return;
+          }
+
+          hasLoadedDocForUidRef.current = uid;
+          setNeedsProfileCompletion(false);
+
+          let data = snapshot.data();
+
+          // Merge any local guest session progress if the user explored as Guest beforehand
+          const guestSnap = readLocalGuestSnapshot();
+          const wasGuest =
+            typeof localStorage !== 'undefined' &&
+            localStorage.getItem(LOCAL_STORAGE_IS_GUEST_KEY) === 'true';
+          if (wasGuest || guestSnap.hasData) {
+            data = (await mergeGuestProgressIfPresent(uid, data)) || data;
+          }
+
+          const providerId = fbUser.providerData[0]?.providerId;
+          const inferredProvider: AuthProviderType =
+            (data.authProvider as AuthProviderType) ||
+            (providerId === 'google.com' ? 'google' : 'email');
+
+          const updatedProfile: UserProfile = {
+            uid,
+            explorerId: uid,
+            firstName: data.firstName || (data.name ? String(data.name).split(' ')[0] : 'Explorer'),
+            lastName: data.lastName || '',
+            name: data.name || fbUser.displayName || fbUser.email || 'Explorer',
+            email: data.email || fbUser.email || '',
+            photoURL: data.photoURL || fbUser.photoURL || null,
+            authProvider: inferredProvider,
+            grade: data.grade || 'Independent Explorer',
+            role: (data.role as UserRole) || 'explorer',
+            motifsExplored: Array.from(new Set(data.motifsExplored || [])),
+            quizzes: data.quizzes || {},
+            sealsEarned: Array.isArray(data.sealsEarned) ? data.sealsEarned : [],
+            certificatesGenerated: data.certificatesGenerated || {},
+            rasayanaExperiments: Array.isArray(data.rasayanaExperiments) ? data.rasayanaExperiments : [],
+            parallelComparisons: Array.isArray(data.parallelComparisons) ? data.parallelComparisons : [],
+            feedbackSubmitted: data.feedbackSubmitted || false,
+            createdAt: data.createdAt,
+            lastActive: data.lastActive,
+          };
+
+          try {
+            localStorage.setItem(LOCAL_STORAGE_USER_KEY, uid);
+            localStorage.removeItem(LOCAL_STORAGE_IS_GUEST_KEY);
+          } catch {
+            // ignore
+          }
+
+          if (
+            userRef.current &&
+            userRef.current.role !== 'admin' &&
+            updatedProfile.role === 'admin'
+          ) {
+            showToast('Curator Privileges Active: You can now curate community lineage tributes.');
+          }
+
+          setUser(updatedProfile);
+          setIsLoading(false);
+        },
+        (error) => {
+          console.error('[UserContext] onSnapshot error:', error);
+          setIsLoading(false);
+        }
+      );
+    });
+
+    return () => {
+      unsubAuth();
+      if (unsubDoc) unsubDoc();
+    };
+  }, [logoutUser, mergeGuestProgressIfPresent, showToast]);
+
+  // Create users/{uid} document after Email or Google + Grade registration
+  const completeUserRegistration = useCallback(
+    async ({
+      firebaseUser: fbUser,
+      firstName,
+      lastName = '',
+      grade,
+      authProvider,
+    }: CompleteRegistrationInput): Promise<UserProfile> => {
+      const uid = fbUser.uid;
+      const cleanFirst = firstName.trim();
+      const cleanLast = lastName.trim();
+      const fullName = `${cleanFirst} ${cleanLast}`.trim();
+      const email = (fbUser.email || '').trim().toLowerCase();
+      const isBootstrapAdmin =
+        fbUser.emailVerified === true && ADMIN_BOOTSTRAP_EMAILS.has(email);
+      const role: UserRole = isBootstrapAdmin ? 'admin' : 'explorer';
+
+      const guestSnap = readLocalGuestSnapshot();
+
+      const docPayload = {
+        uid,
+        explorerId: uid,
+        firstName: cleanFirst,
+        lastName: cleanLast,
+        name: fullName,
+        email: fbUser.email || email,
+        photoURL: fbUser.photoURL || null,
+        authProvider,
+        grade,
+        role,
+        motifsExplored: guestSnap.motifsExplored,
+        quizzes: guestSnap.quizzes,
+        sealsEarned: guestSnap.sealsEarned,
+        certificatesGenerated: guestSnap.certificatesGenerated,
+        rasayanaExperiments: guestSnap.rasayanaExperiments,
+        parallelComparisons: guestSnap.parallelComparisons,
         feedbackSubmitted: false,
-      });
+        createdAt: serverTimestamp(),
+        lastActive: serverTimestamp(),
+      };
+
+      const docRef = doc(db, 'users', uid);
+      await setDoc(docRef, docPayload);
+
+      clearLegacyAndSessionStorage(false);
+      try {
+        localStorage.setItem(LOCAL_STORAGE_USER_KEY, uid);
+      } catch {
+        // ignore
+      }
+
+      hasLoadedDocForUidRef.current = uid;
+      setNeedsProfileCompletion(false);
+
+      const profile: UserProfile = {
+        ...docPayload,
+        isGuest: false,
+      };
+      setUser(profile);
+      await checkAndUnlockSealsForProfile(profile);
+      return profile;
+    },
+    [checkAndUnlockSealsForProfile]
+  );
+
+  // Enter Guest Mode locally (zero Firestore writes)
+  const enterGuestMode = useCallback((): UserProfile => {
+    clearLegacyAndSessionStorage(true);
+    try {
+      localStorage.setItem(LOCAL_STORAGE_USER_KEY, 'guest_explorer');
+      localStorage.setItem(LOCAL_STORAGE_IS_GUEST_KEY, 'true');
+    } catch {
+      // ignore
+    }
+    const guestProfile = buildGuestProfileFromStorage();
+    setNeedsProfileCompletion(false);
+    setUser(guestProfile);
+    return guestProfile;
+  }, []);
+
+  // Session initialization helper (called on Auth Gate completion)
+  const loginUser = async (profile: UserProfile) => {
+    if (profile.isGuest || profile.explorerId === 'guest_explorer') {
+      enterGuestMode();
       return;
     }
 
-    const docRef = doc(db, 'users', explorerId);
-    const unsubscribe = onSnapshot(
-      docRef,
-      (snapshot) => {
-        setIsLoading(false);
-        if (!snapshot.exists()) {
-          // Document was deleted by an Admin
-          console.warn('[UserContext] User document was deleted from Firestore.');
-          logoutUser('Your explorer account was removed by a curator.');
-          return;
-        }
-
-        const data = snapshot.data();
-        const updatedProfile: UserProfile = {
-          explorerId,
-          name: data.name || explorerId,
-          grade: data.grade || 'Explorer',
-          role: (data.role as UserRole) || 'explorer',
-          motifsExplored: Array.from(new Set(data.motifsExplored || [])),
-          quizzes: data.quizzes || {},
-          sealsEarned: Array.isArray(data.sealsEarned) ? data.sealsEarned : [],
-          certificatesGenerated: data.certificatesGenerated || {},
-          rasayanaExperiments: Array.isArray(data.rasayanaExperiments) ? data.rasayanaExperiments : [],
-          parallelComparisons: Array.isArray(data.parallelComparisons) ? data.parallelComparisons : [],
-          feedbackSubmitted: data.feedbackSubmitted || false,
-          createdAt: data.createdAt,
-          lastActive: data.lastActive,
-        };
-
-        // If role was elevated to admin in real time, notify user
-        if (
-          userRef.current &&
-          userRef.current.role !== 'admin' &&
-          updatedProfile.role === 'admin'
-        ) {
-          showToast('Curator Privileges Active: You can now curate community lineage tributes.');
-        }
-
-        setUser(updatedProfile);
-      },
-      (error) => {
-        console.error('[UserContext] onSnapshot error:', error);
-        setIsLoading(false);
-      }
-    );
-
-    return () => unsubscribe();
-  }, [logoutUser, showToast]);
-
-  // Login & Session Initialization
-  const loginUser = async (profile: UserProfile) => {
+    const uid = profile.uid || profile.explorerId;
     try {
-      localStorage.setItem(LOCAL_STORAGE_USER_KEY, profile.explorerId);
-      if (profile.isGuest) {
-        localStorage.setItem('kalakatha_is_guest', 'true');
-      } else {
-        localStorage.removeItem('kalakatha_is_guest');
-      }
+      localStorage.setItem(LOCAL_STORAGE_USER_KEY, uid);
+      localStorage.removeItem(LOCAL_STORAGE_IS_GUEST_KEY);
     } catch {
       // ignore
     }
 
-    if (profile.isGuest || profile.explorerId === 'guest_explorer') {
-      setUser({
-        ...profile,
-        isGuest: true,
-      });
-      return;
-    }
-
     try {
-      const docRef = doc(db, 'users', profile.explorerId);
+      const docRef = doc(db, 'users', uid);
       const docSnap = await getDoc(docRef);
 
       if (docSnap.exists()) {
-        const cloudData = docSnap.data();
+        let cloudData = docSnap.data();
+        cloudData = (await mergeGuestProgressIfPresent(uid, cloudData)) || cloudData;
+
+        await updateDoc(docRef, {
+          lastActive: serverTimestamp(),
+        });
+
         const activeProfile: UserProfile = {
           ...profile,
+          uid,
+          explorerId: uid,
+          firstName: cloudData.firstName || profile.firstName,
+          lastName: cloudData.lastName ?? profile.lastName ?? '',
           name: cloudData.name || profile.name,
+          email: cloudData.email || profile.email,
+          photoURL: cloudData.photoURL || profile.photoURL || null,
+          authProvider: (cloudData.authProvider as AuthProviderType) || profile.authProvider,
           grade: cloudData.grade || profile.grade,
           role: (cloudData.role as UserRole) || profile.role || 'explorer',
           motifsExplored: Array.isArray(cloudData.motifsExplored)
@@ -275,52 +619,12 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
           lastActive: serverTimestamp(),
         };
 
-        await updateDoc(docRef, {
-          lastActive: serverTimestamp(),
-        });
-
-        // Keep local cache strictly in sync with user's genuine cloud profile
-        try {
-          localStorage.setItem(LOCAL_STORAGE_MOTIFS_KEY, JSON.stringify(activeProfile.motifsExplored));
-          localStorage.setItem(LOCAL_STORAGE_RASAYANA_KEY, JSON.stringify(activeProfile.rasayanaExperiments));
-          localStorage.setItem(LOCAL_STORAGE_PARALLEL_KEY, JSON.stringify(activeProfile.parallelComparisons));
-        } catch {
-          // ignore
-        }
-
+        hasLoadedDocForUidRef.current = uid;
+        setNeedsProfileCompletion(false);
         setUser(activeProfile);
         await checkAndUnlockSealsForProfile(activeProfile);
       } else {
-        // Create pristine new user profile document with 0 prior progress
-        const newProfile: UserProfile = {
-          ...profile,
-          role: profile.role || 'explorer',
-          motifsExplored: [],
-          rasayanaExperiments: [],
-          parallelComparisons: [],
-          quizzes: {},
-          sealsEarned: [],
-          certificatesGenerated: {},
-          feedbackSubmitted: false,
-          createdAt: serverTimestamp(),
-          lastActive: serverTimestamp(),
-        };
-
-        await setDoc(docRef, {
-          ...newProfile,
-          createdAt: serverTimestamp(),
-          lastActive: serverTimestamp(),
-        });
-
-        try {
-          localStorage.setItem(LOCAL_STORAGE_MOTIFS_KEY, JSON.stringify([]));
-          localStorage.setItem(LOCAL_STORAGE_RASAYANA_KEY, JSON.stringify([]));
-          localStorage.setItem(LOCAL_STORAGE_PARALLEL_KEY, JSON.stringify([]));
-        } catch {
-          // ignore
-        }
-
-        setUser(newProfile);
+        setUser(profile);
       }
     } catch (err) {
       console.error('[UserContext] Error during loginUser Firestore sync:', err);
@@ -329,16 +633,18 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const refreshUser = async () => {
-    if (!user?.explorerId || user.isGuest) return;
+    const uid = user?.uid || user?.explorerId;
+    if (!uid || user?.isGuest) return;
     try {
-      const docRef = doc(db, 'users', user.explorerId);
+      const docRef = doc(db, 'users', uid);
       const snap = await getDoc(docRef);
       if (snap.exists()) {
         const d = snap.data();
         setUser({
           ...user,
           ...d,
-          explorerId: user.explorerId,
+          uid,
+          explorerId: uid,
           role: (d.role as UserRole) || 'explorer',
         });
       }
@@ -349,7 +655,8 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Explore motif
   const exploreMotif = async (motifId: string) => {
-    if (!motifId || !user?.explorerId) return;
+    const uid = user?.uid || user?.explorerId;
+    if (!motifId || !uid) return;
 
     const currentExplored = user.motifsExplored || [];
     if (currentExplored.includes(motifId)) return;
@@ -358,10 +665,10 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const updated = { ...user, motifsExplored: nextExplored };
     setUser(updated);
 
-    try {
-      localStorage.setItem(LOCAL_STORAGE_MOTIFS_KEY, JSON.stringify(nextExplored));
-    } catch {
-      // ignore
+    if (user.isGuest) {
+      safeWriteJson(GUEST_MOTIFS_KEY, nextExplored);
+      await checkAndUnlockSealsForProfile(updated);
+      return;
     }
 
     try {
@@ -379,23 +686,8 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     total: number = 5,
     tier: string = 'Explorer'
   ) => {
-    if (!traditionKey || !user?.explorerId) return;
-
-    if (user.isGuest) {
-      const nextQuizzes = {
-        ...(user.quizzes || {}),
-        [traditionKey]: {
-          score,
-          total,
-          tier,
-          completedAt: new Date().toISOString(),
-        },
-      };
-      const updated = { ...user, quizzes: nextQuizzes };
-      setUser(updated);
-      checkAndUnlockSealsForProfile(updated);
-      return;
-    }
+    const uid = user?.uid || user?.explorerId;
+    if (!traditionKey || !uid) return;
 
     const nextQuizzes = {
       ...(user.quizzes || {}),
@@ -409,6 +701,12 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const updated = { ...user, quizzes: nextQuizzes };
     setUser(updated);
+
+    if (user.isGuest) {
+      safeWriteJson(GUEST_QUIZZES_KEY, nextQuizzes);
+      await checkAndUnlockSealsForProfile(updated);
+      return;
+    }
 
     try {
       await logQuizAttempt(traditionKey, score, total, tier, user.name);
@@ -424,20 +722,8 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     score: number,
     tier: string
   ) => {
-    if (!traditionKey || !user?.explorerId) return;
-
-    if (user.isGuest) {
-      const nextCertificates = {
-        ...(user.certificatesGenerated || {}),
-        [traditionKey]: {
-          score,
-          tier,
-          downloadedAt: new Date().toISOString(),
-        },
-      };
-      setUser({ ...user, certificatesGenerated: nextCertificates });
-      return;
-    }
+    const uid = user?.uid || user?.explorerId;
+    if (!traditionKey || !uid) return;
 
     const nextCertificates = {
       ...(user.certificatesGenerated || {}),
@@ -451,8 +737,13 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const updated = { ...user, certificatesGenerated: nextCertificates };
     setUser(updated);
 
+    if (user.isGuest) {
+      safeWriteJson(GUEST_CERTS_KEY, nextCertificates);
+      return;
+    }
+
     try {
-      const docRef = doc(db, 'users', user.explorerId);
+      const docRef = doc(db, 'users', uid);
       await updateDoc(docRef, {
         [`certificatesGenerated.${traditionKey}`]: {
           score,
@@ -461,7 +752,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         },
         lastActive: serverTimestamp(),
       });
-      await logCertificateGenerated(user.explorerId, user.name, traditionKey, score, tier);
+      await logCertificateGenerated(uid, user.name, traditionKey, score, tier);
     } catch (err) {
       console.warn('[UserContext] recordCertificate error:', err);
     }
@@ -472,30 +763,27 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     experimentKey: string,
     traditionSlug: string = 'general'
   ) => {
-    if (!experimentKey) return;
-
-    if (!user?.explorerId) return;
+    const uid = user?.uid || user?.explorerId;
+    if (!experimentKey || !uid) return;
 
     const currentList = user.rasayanaExperiments || [];
-    const isFirstTime = !currentList.includes(experimentKey);
-    if (!isFirstTime) return;
+    if (currentList.includes(experimentKey)) return;
 
     const nextList = Array.from(new Set([...currentList, experimentKey]));
     setUser({ ...user, rasayanaExperiments: nextList });
 
-    try {
-      localStorage.setItem(LOCAL_STORAGE_RASAYANA_KEY, JSON.stringify(nextList));
-    } catch {
-      // ignore
+    if (user.isGuest) {
+      safeWriteJson(GUEST_RASAYANA_KEY, nextList);
+      return;
     }
 
     try {
-      const docRef = doc(db, 'users', user.explorerId);
+      const docRef = doc(db, 'users', uid);
       await updateDoc(docRef, {
         rasayanaExperiments: arrayUnion(experimentKey),
         lastActive: serverTimestamp(),
       });
-      await logRasayanaMilestone(user.explorerId, user.name, traditionSlug, experimentKey);
+      await logRasayanaMilestone(uid, user.name, traditionSlug, experimentKey);
     } catch (err) {
       console.warn('[UserContext] recordRasayanaExperiment error:', err);
     }
@@ -507,7 +795,8 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     schoolB: string,
     lensKey: string
   ) => {
-    if (!schoolA || !schoolB || !lensKey || !user?.explorerId) return;
+    const uid = user?.uid || user?.explorerId;
+    if (!schoolA || !schoolB || !lensKey || !uid) return;
     const pairKey = `${schoolA}_vs_${schoolB}:${lensKey}`;
 
     const currentList = user.parallelComparisons || [];
@@ -516,19 +805,18 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const nextList = Array.from(new Set([...currentList, pairKey]));
     setUser({ ...user, parallelComparisons: nextList });
 
-    try {
-      localStorage.setItem(LOCAL_STORAGE_PARALLEL_KEY, JSON.stringify(nextList));
-    } catch {
-      // ignore
+    if (user.isGuest) {
+      safeWriteJson(GUEST_PARALLEL_KEY, nextList);
+      return;
     }
 
     try {
-      const docRef = doc(db, 'users', user.explorerId);
+      const docRef = doc(db, 'users', uid);
       await updateDoc(docRef, {
         parallelComparisons: arrayUnion(pairKey),
         lastActive: serverTimestamp(),
       });
-      await logParallelComparison(user.explorerId, user.name, schoolA, schoolB, lensKey);
+      await logParallelComparison(uid, user.name, schoolA, schoolB, lensKey);
     } catch (err) {
       console.warn('[UserContext] recordParallelComparison error:', err);
     }
@@ -539,6 +827,8 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       value={{
         user,
         currentUser: user,
+        firebaseUser,
+        needsProfileCompletion,
         setCurrentUser: setUser,
         isLoading,
         toastMessage,
@@ -549,6 +839,8 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         recordRasayanaExperiment,
         recordParallelComparison,
         loginUser,
+        completeUserRegistration,
+        enterGuestMode,
         logoutUser,
         refreshUser,
       }}

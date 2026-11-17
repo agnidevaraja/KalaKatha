@@ -1,6 +1,6 @@
 import { GoogleGenAI } from '@google/genai';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
-import { db } from '../lib/firebase';
+import { auth, db } from '../lib/firebase';
 import { CommunityTribute } from '../types/communityTribute';
 
 const lineageApiKey =
@@ -687,15 +687,17 @@ Strict Rules:
     // Asynchronous telemetry logging safely isolated in its own try/catch
     (async () => {
       try {
+        const currentAuthUser = auth.currentUser;
         const isGuest =
+          !currentAuthUser ||
           userId === 'guest_explorer' ||
           (typeof localStorage !== 'undefined' && localStorage.getItem('kalakatha_is_guest') === 'true');
-        if (isGuest) return;
+        if (isGuest || !currentAuthUser) return;
 
         const messagesRef = collection(db, 'chatbot_sessions', sessionId, 'messages');
         await addDoc(messagesRef, {
           sessionId,
-          userId: userId || 'anonymous',
+          userId: currentAuthUser.uid,
           userQuery: q,
           botResponse,
           timestamp: serverTimestamp(),

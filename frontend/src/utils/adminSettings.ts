@@ -1,5 +1,5 @@
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
-import { db } from '../lib/firebase';
+import { auth, db } from '../lib/firebase';
 import { useSettings } from '../context/SettingsContext';
 
 export interface AdminSettings {
@@ -15,10 +15,9 @@ export async function setModalBackdropLocked(locked: boolean): Promise<void> {
   try {
     const settingsDocRef = doc(db, 'app_settings', 'global');
     const adminId =
-      (typeof localStorage !== 'undefined' &&
-        (localStorage.getItem('kalakatha_active_admin_id') ||
-          localStorage.getItem('kalakatha_explorer_id'))) ||
-      'achalesh_grade_10';
+      auth.currentUser?.uid ||
+      (typeof localStorage !== 'undefined' && localStorage.getItem('kalakatha_explorer_id')) ||
+      'unauthenticated';
     await setDoc(
       settingsDocRef,
       {

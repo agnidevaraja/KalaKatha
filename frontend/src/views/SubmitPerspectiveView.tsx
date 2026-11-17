@@ -24,6 +24,7 @@ import {
 import { saveLivingPerspective } from '../services/perspectiveService';
 import { refineTextWithAI } from '../services/curatorialAiService';
 import { UserProfile } from '../types';
+import { auth } from '../lib/firebase';
 
 interface SubmitPerspectiveViewProps {
   isDark: boolean;
@@ -85,9 +86,10 @@ export const SubmitPerspectiveView: React.FC<SubmitPerspectiveViewProps> = ({
   }, [toastMessage]);
 
   const activeUserId =
+    auth.currentUser?.uid ||
+    currentUser?.uid ||
     currentUser?.explorerId ||
-    (typeof localStorage !== 'undefined' ? localStorage.getItem('kalakatha_explorer_id') : '') ||
-    'anonymous_explorer';
+    'guest_explorer';
 
   const resolvedTradition =
     traditionSelect === 'Other Tradition'
