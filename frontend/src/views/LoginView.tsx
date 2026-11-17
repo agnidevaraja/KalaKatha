@@ -424,7 +424,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
     createStep === 'google_grade' && mode === 'create'
       ? 'Complete Your Pass'
       : mode === 'login'
-      ? 'Enter the Archive'
+      ? 'Enter KalāKathā'
       : 'Create Explorer Account';
 
   const subheadingText =
