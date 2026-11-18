@@ -1,4 +1,4 @@
-import { GoogleGenAI } from '@google/genai';
+import { GoogleGenAI, type GenerateContentParameters } from '@google/genai';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { auth, db } from '../lib/firebase';
 import { CommunityTribute } from '../types/communityTribute';
@@ -198,7 +198,7 @@ export async function compressImageForVerification(
  */
 async function generateContentWithFailover(
   client: GoogleGenAI,
-  params: { contents: any; config?: any }
+  params: Pick<GenerateContentParameters, 'contents' | 'config'>
 ) {
   try {
     return await client.models.generateContent({

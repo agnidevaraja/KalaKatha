@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useUser } from '../context/UserContext';
 import { TraditionData, GalleryItem, MotifHotspot } from '../types';
 import {
@@ -26,8 +26,6 @@ interface TraditionDetailViewProps {
   onNavigateHome: () => void;
   isDark: boolean;
   userName?: string;
-  onExploreMotif?: (motifId: string) => void;
-  onCompleteQuiz?: (traditionKey: string, score: number, total: number) => void;
   onNavigateToLineage?: () => void;
 }
 
@@ -63,8 +61,6 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
   onNavigateHome,
   isDark,
   userName,
-  onExploreMotif,
-  onCompleteQuiz,
   onNavigateToLineage,
 }) => {
   const [isCertificateOpen, setIsCertificateOpen] = useState(false);
@@ -74,7 +70,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
     return initial;
   });
 
-  const { currentUser, exploreMotif } = useUser();
+  const { currentUser, exploreMotif, completeQuiz } = useUser();
 
   // Discovered Motifs state: strictly driven by active user's authenticated profile
   const [discoveredMotifs, setDiscoveredMotifs] = useState<string[]>(() => {
@@ -106,6 +102,16 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
   const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({});
   const [showResults, setShowResults] = useState<boolean>(false);
   const [copiedMilestone, setCopiedMilestone] = useState<boolean>(false);
+  const quizResultRecordedRef = useRef(false);
+  const copiedMilestoneTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copiedMilestoneTimerRef.current !== null) {
+        window.clearTimeout(copiedMilestoneTimerRef.current);
+      }
+    };
+  }, []);
 
   // Select hotspot and track telemetry
   const handleSelectHotspot = (hotspot: MotifHotspot) => {
@@ -113,7 +119,6 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
     const isAlreadyDiscovered = discoveredMotifs.includes(hotspot.id);
     if (!isAlreadyDiscovered) {
       setDiscoveredMotifs((prev) => Array.from(new Set([...prev, hotspot.id])));
-      onExploreMotif?.(hotspot.id);
       exploreMotif?.(hotspot.id);
     }
   };
@@ -145,13 +150,6 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
     if (quizAnswers[currentQuestionIdx] !== undefined) return;
     const nextAnswers = { ...quizAnswers, [currentQuestionIdx]: optIdx };
     setQuizAnswers(nextAnswers);
-    if (Object.keys(nextAnswers).length === totalQuestions) {
-      const finalCorrect = Object.entries(nextAnswers).reduce((acc, [qIdx, ansIdx]) => {
-        const q = tradition.quiz[Number(qIdx)];
-        return q && q.correctIndex === ansIdx ? acc + 1 : acc;
-      }, 0);
-      onCompleteQuiz?.(tradition.key, finalCorrect, totalQuestions);
-    }
   };
 
   const handleResetQuiz = () => {
@@ -159,11 +157,15 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
     setCurrentQuestionIdx(0);
     setShowResults(false);
     setCopiedMilestone(false);
+    quizResultRecordedRef.current = false;
   };
 
   const handleEndQuiz = () => {
+    if (answeredCount !== totalQuestions) return;
     setShowResults(true);
-    onCompleteQuiz?.(tradition.key, correctCount, totalQuestions);
+    if (quizResultRecordedRef.current) return;
+    quizResultRecordedRef.current = true;
+    void completeQuiz(tradition.key, correctCount, totalQuestions);
   };
 
   const handleCopyMilestone = async () => {
@@ -171,7 +173,13 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
     try {
       await navigator.clipboard.writeText(summary);
       setCopiedMilestone(true);
-      setTimeout(() => setCopiedMilestone(false), 3000);
+      if (copiedMilestoneTimerRef.current !== null) {
+        window.clearTimeout(copiedMilestoneTimerRef.current);
+      }
+      copiedMilestoneTimerRef.current = window.setTimeout(() => {
+        setCopiedMilestone(false);
+        copiedMilestoneTimerRef.current = null;
+      }, 3000);
     } catch {
       // ignore clipboard errors
     }
@@ -796,7 +804,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                   </span>
                 </div>
 
-                {answeredCount > 0 && !showResults && (
+                {answeredCount === totalQuestions && !showResults && (
                   <button
                     onClick={handleEndQuiz}
                     type="button"
@@ -806,7 +814,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                         : 'bg-[#B33925]/10 border-[#B33925]/30 text-[#B33925] hover:bg-[#B33925]/20'
                     }`}
                   >
-                    End Quiz &amp; View Score
+                    View Score
                   </button>
                 )}
 

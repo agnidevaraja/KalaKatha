@@ -10,7 +10,8 @@ import {
   where,
   orderBy,
   serverTimestamp,
-  Timestamp,
+  type QueryDocumentSnapshot,
+  type DocumentData,
 } from 'firebase/firestore';
 import { auth, db } from '../lib/firebase';
 import { CommunityTribute } from '../types/communityTribute';
@@ -69,7 +70,7 @@ export async function fetchCommunityTributes(
     const seenIds = new Set<string>();
     const firestoreTributes: CommunityTribute[] = [];
 
-    const pushDoc = (docSnap: any) => {
+    const pushDoc = (docSnap: QueryDocumentSnapshot<DocumentData>) => {
       if (seenIds.has(docSnap.id)) return;
       seenIds.add(docSnap.id);
       const data = docSnap.data();

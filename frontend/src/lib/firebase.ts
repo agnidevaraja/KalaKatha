@@ -41,12 +41,4 @@ if (typeof window !== 'undefined') {
     });
 }
 
-// Verification: simple connection check / silent log on app load
-if (typeof window !== 'undefined') {
-  console.info('[Firebase] Initialized successfully:', {
-    projectId: firebaseConfig.projectId,
-    authDomain: firebaseConfig.authDomain,
-  });
-}
-
 export default app;

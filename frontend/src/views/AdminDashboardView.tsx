@@ -107,8 +107,8 @@ interface UserRecord {
   authProvider?: string;
   grade?: string;
   role?: 'explorer' | 'admin';
-  createdAt?: any;
-  lastActive?: any;
+  createdAt?: unknown;
+  lastActive?: unknown;
   motifsExplored?: string[];
   quizzes?: Record<
     string,
@@ -116,11 +116,11 @@ interface UserRecord {
       score: number;
       total?: number;
       tier?: string;
-      completedAt?: any;
+      completedAt?: unknown;
     }
   >;
   sealsEarned?: string[];
-  certificatesGenerated?: Record<string, { score: number; tier: string; downloadedAt: any }>;
+  certificatesGenerated?: Record<string, { score: number; tier: string; downloadedAt: unknown }>;
   rasayanaExperiments?: string[];
   parallelComparisons?: string[];
   feedbackSubmitted?: boolean;
@@ -137,7 +137,7 @@ interface FeedbackRecord {
   traditionFocus?: string;
   primaryObservations?: string;
   additionalNotes?: string;
-  submittedAt?: any;
+  submittedAt?: unknown;
 }
 
 // Build motif dictionary for human-readable labels
@@ -198,6 +198,16 @@ const DESTRUCTIVE_ACTIONS: AdminDestructiveAction[] = [
     confirmButtonLabel: 'Increment Version…',
   },
 ];
+
+const CLEAR_AUDIT_LOG_ACTION: AdminDestructiveAction = {
+  id: 'clear_telemetry',
+  title: 'Confirm Audit Log Clearance',
+  badge: 'TELEMETRY · DESTRUCTIVE',
+  description: 'Clear the live telemetry audit log',
+  warningDetail:
+    'Permanently deletes every telemetry event from Cloud Firestore. This action cannot be undone.',
+  confirmButtonLabel: 'Clear Audit Log…',
+};
 
 const FEATURED_TRADITION_OPTIONS = [
   'None',
@@ -340,6 +350,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string>('');
+  const toastTimerRef = useRef<number | null>(null);
 
   // Tab 2: Administrative Controls state backed by Cloud Firestore app_settings/global
   const {
@@ -351,7 +362,6 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
     spotlightTradition,
     appCacheVersion,
     updateSetting,
-    updateSettings,
   } = useSettings();
   const [lockModalBackdrops, setLockModalBackdrops] = useModalBackdropLock();
   const [localAnnouncement, setLocalAnnouncement] = useState<string>(
@@ -392,9 +402,27 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
-    setTimeout(() => {
+    if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => {
       setToastMessage('');
+      toastTimerRef.current = null;
     }, 4500);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+    };
+  }, []);
+
+  const persistSetting = (write: () => Promise<void>, successMessage?: string) => {
+    void write()
+      .then(() => {
+        if (successMessage) showToast(successMessage);
+      })
+      .catch(() => {
+        showToast('Unable to save this administrative setting. Please try again.');
+      });
   };
 
   // Escape key handler for Student Drill-Down Drawer (respects lockModalBackdrops)
@@ -412,8 +440,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   // Toggle Lock Modal Backdrops
   const handleToggleLockBackdrops = () => {
     const next = !lockModalBackdrops;
-    setLockModalBackdrops(next);
-    showToast(
+    persistSetting(
+      () => setLockModalBackdrops(next),
       next
         ? 'Modal backdrops locked: popups now require the explicit X or Cancel button to dismiss.'
         : 'Modal backdrops unlocked: click-outside-to-close restored.'
@@ -421,11 +449,20 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   };
 
   // Normalize any Firestore timestamp or ISO string into comparable millis
-  const toMillis = (ts: any): number => {
+  const toMillis = (ts: unknown): number => {
     if (!ts) return 0;
     if (ts instanceof Timestamp) return ts.toMillis();
-    if (typeof ts === 'object' && typeof ts.seconds === 'number') return ts.seconds * 1000;
-    if (typeof ts?.toDate === 'function') return ts.toDate().getTime();
+    if (ts instanceof Date) return ts.getTime();
+    if (typeof ts === 'object' && ts !== null) {
+      const timestampLike = ts as { seconds?: unknown; toDate?: unknown };
+      if (typeof timestampLike.seconds === 'number') return timestampLike.seconds * 1000;
+      if (typeof timestampLike.toDate === 'function') {
+        const date = (timestampLike.toDate as () => unknown)();
+        if (date instanceof Date) return date.getTime();
+      }
+      return 0;
+    }
+    if (typeof ts !== 'string' && typeof ts !== 'number') return 0;
     const parsed = new Date(ts).getTime();
     return isNaN(parsed) ? 0 : parsed;
   };
@@ -578,7 +615,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       setTributesList(fetchedTributes);
       setPerspectivesList(fetchedPerspectives);
       setTelemetryLogs(fetchedTelemetry);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error querying live Firestore telemetry collections:', err);
       setError('Unable to load live telemetry from Firestore. Please check your network connection and refresh.');
     } finally {
@@ -614,9 +651,13 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         setUsersList(list);
         setIsLoading(false);
       },
-      (err: any) => {
+      (err: unknown) => {
         console.warn('[AdminDashboard] Users onSnapshot error:', err);
-        if (err?.code === 'permission-denied') {
+        const errorCode =
+          typeof err === 'object' && err !== null && 'code' in err
+            ? (err as { code?: unknown }).code
+            : undefined;
+        if (errorCode === 'permission-denied') {
           setError(
             'Admin authentication required: please sign in with an authorized Curator Admin account (Google or promoted Admin) to access live Firestore telemetry and administrative controls.'
           );
@@ -746,7 +787,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   }, []);
 
   // Format Timestamps
-  const formatTime = (ts: any): string => {
+  const formatTime = (ts: unknown): string => {
     if (!ts) return '—';
     try {
       if (ts instanceof Timestamp) {
@@ -758,8 +799,10 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
           minute: '2-digit',
         });
       }
-      if (typeof ts === 'object' && ts.seconds) {
-        return new Date(ts.seconds * 1000).toLocaleDateString(undefined, {
+      if (typeof ts === 'object' && ts !== null) {
+        const timestampLike = ts as { seconds?: unknown };
+        if (typeof timestampLike.seconds !== 'number') return '—';
+        return new Date(timestampLike.seconds * 1000).toLocaleDateString(undefined, {
           month: 'short',
           day: 'numeric',
           year: 'numeric',
@@ -767,6 +810,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
           minute: '2-digit',
         });
       }
+      if (typeof ts !== 'string' && typeof ts !== 'number') return '—';
       const d = new Date(ts);
       if (!isNaN(d.getTime())) {
         return d.toLocaleDateString(undefined, {
@@ -1065,22 +1109,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
     }
   };
 
-  const handleClearAuditLog = async () => {
-    if (!window.confirm('Are you sure you want to clear all telemetry records from Firestore? This action cannot be undone.')) {
-      return;
-    }
-    setIsClearingTelemetry(true);
-    try {
-      await openAdminWipeWindow(activeAdminId);
-      const purged = await clearTelemetryLogs();
-      await closeAdminWipeWindow(activeAdminId);
-      showToast(`Audit log cleared (${purged} telemetry events purged).`);
-    } catch (err) {
-      console.error('Error clearing telemetry logs:', err);
-      showToast('Failed to clear audit log.');
-    } finally {
-      setIsClearingTelemetry(false);
-    }
+  const handleClearAuditLog = () => {
+    setPendingAction(CLEAR_AUDIT_LOG_ACTION);
   };
 
   // Filtered Community Tributes based on moderation filter
@@ -1377,7 +1407,12 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
     setIsExecutingAction(true);
     try {
       await openAdminWipeWindow(activeAdminId);
-      if (action.id === 'purge_all_firestore_data') {
+      if (action.id === 'clear_telemetry') {
+        setIsClearingTelemetry(true);
+        const purged = await clearTelemetryLogs();
+        await fetchData();
+        showToast(`Audit log cleared (${purged} telemetry events purged).`);
+      } else if (action.id === 'purge_all_firestore_data') {
         let deletedCount = 0;
 
         // A. Delete community_tributes and living_perspectives first (while admin user document is intact)
@@ -1461,7 +1496,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         // E. Delete user draft subcollections, delete all non-admin users, and reset active admin's progress to 0 (preserving role: 'admin')
         try {
           const usersSnap = await getDocs(collection(db, 'users'));
-          let adminRecordData: any = null;
+          let adminRecordData: Partial<UserRecord> | null = null;
 
           for (const userDoc of usersSnap.docs) {
             if (userDoc.id === activeAdminId) {
@@ -1650,7 +1685,6 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         await updateSetting('appCacheVersion', nextVersion);
         localStorage.setItem('kalakatha_app_cache_version', String(nextVersion));
         const preservedKeys = new Set([
-          'kalakatha_admin_auth',
           'kalakatha_admin_settings',
           'kalakatha_lock_modal_backdrops',
           'kalakatha_app_cache_version',
@@ -1698,6 +1732,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       showToast('Operation encountered an error. Check console for details.');
     } finally {
       await closeAdminWipeWindow(activeAdminId).catch(() => {});
+      setIsClearingTelemetry(false);
       setIsExecutingAction(false);
     }
   };
@@ -1950,7 +1985,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
             {/* Section Filter Pills */}
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-current/10 pb-4">
               <div className="flex flex-wrap gap-2">
-                {[
+                {([
                   { id: 'all', label: 'All Datasets' },
                   {
                     id: 'tributes',
@@ -1962,13 +1997,13 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                   { id: 'cohorts', label: `Explorers & Quiz Logs (${usersList.length})` },
                   { id: 'feedback', label: `Written Reflections (${feedbackList.length})` },
                   { id: 'stream', label: `Live Audit Stream (${telemetryLogs.length})` },
-                ].map((pill) => {
+                ] as const).map((pill) => {
                   const active = telemetrySection === pill.id;
                   return (
                     <button
                       key={pill.id}
                       type="button"
-                      onClick={() => setTelemetrySection(pill.id as any)}
+                      onClick={() => setTelemetrySection(pill.id)}
                       className={`px-4 py-1.5 rounded-full border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
                         active
                           ? isDark
@@ -2023,7 +2058,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
 
                 {/* Moderation Status Filter Pills */}
                 <div className="flex flex-wrap items-center gap-2">
-                  {[
+                  {([
                     { id: 'all', label: `All Tributes (${tributesList.length})` },
                     {
                       id: 'pending',
@@ -2032,19 +2067,19 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                     },
                     { id: 'published', label: `Published (${metrics.publishedTributesCount})` },
                     { id: 'featured', label: `Featured Spotlight (${metrics.featuredTributesCount})` },
-                  ].map((f) => {
+                  ] as const).map((f) => {
                     const active = tributesFilter === f.id;
                     return (
                       <button
                         key={f.id}
                         type="button"
-                        onClick={() => setTributesFilter(f.id as any)}
+                        onClick={() => setTributesFilter(f.id)}
                         className={`px-3 py-1.5 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1.5 ${
                           active
                             ? isDark
                               ? 'bg-[#EBB146] border-[#EBB146] text-[#0D0C0B]'
                               : 'bg-[#B33925] border-[#B33925] text-white'
-                            : f.highlight
+                            : ('highlight' in f && f.highlight)
                             ? isDark
                               ? 'bg-amber-950/40 border-amber-600/50 text-amber-300 hover:border-amber-500'
                               : 'bg-amber-100 border-amber-400 text-amber-900 hover:border-amber-500'
@@ -2253,7 +2288,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
 
                 {/* Status Filter Pills */}
                 <div className="flex flex-wrap items-center gap-2">
-                  {[
+                  {([
                     { id: 'all', label: `All Perspectives (${perspectivesList.length})` },
                     {
                       id: 'published',
@@ -2263,13 +2298,13 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                       id: 'draft',
                       label: `Drafts (${perspectivesList.filter((p) => p.status === 'draft').length})`,
                     },
-                  ].map((f) => {
+                  ] as const).map((f) => {
                     const active = perspectivesFilter === f.id;
                     return (
                       <button
                         key={f.id}
                         type="button"
-                        onClick={() => setPerspectivesFilter(f.id as any)}
+                        onClick={() => setPerspectivesFilter(f.id)}
                         className={`px-3 py-1.5 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1.5 ${
                           active
                             ? isDark
@@ -2794,19 +2829,19 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
 
                 {/* Audit Stream Filter Pills */}
                 <div className="flex flex-wrap items-center gap-2">
-                  {[
+                  {([
                     { id: 'all', label: `All Events (${telemetryLogs.length})` },
                     { id: 'auth', label: 'Auth & Roles' },
                     { id: 'quizzes', label: 'Quizzes & Seals' },
                     { id: 'lineage', label: 'Living Lineage' },
                     { id: 'lab', label: 'Lab & Canvases' },
-                  ].map((p) => {
+                  ] as const).map((p) => {
                     const active = telemetryFilter === p.id;
                     return (
                       <button
                         key={p.id}
                         type="button"
-                        onClick={() => setTelemetryFilter(p.id as any)}
+                        onClick={() => setTelemetryFilter(p.id)}
                         className={`px-3 py-1.5 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-all cursor-pointer ${
                           active
                             ? isDark
@@ -2934,15 +2969,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                   role="switch"
                   aria-label="Toggle Lock Modal Backdrops"
                   aria-checked={preventModalBackdropClose}
-                  onClick={() => {
-                    const next = !preventModalBackdropClose;
-                    updateSetting('preventModalBackdropClose', next);
-                    showToast(
-                      next
-                        ? 'Modal backdrops locked: popups now require explicit close action.'
-                        : 'Modal backdrops unlocked: standard click-outside dismiss restored.'
-                    );
-                  }}
+                  onClick={handleToggleLockBackdrops}
                   className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
                     preventModalBackdropClose
                       ? isDark
@@ -3005,8 +3032,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                   aria-checked={requireTributeApproval}
                   onClick={() => {
                     const next = !requireTributeApproval;
-                    updateSetting('requireTributeApproval', next);
-                    showToast(
+                    persistSetting(
+                      () => updateSetting('requireTributeApproval', next),
                       next
                         ? 'Moderation Queue enabled: all new submissions require curator review.'
                         : 'Instant publishing enabled: new submissions go live immediately.'
@@ -3049,8 +3076,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                   aria-checked={submissionsEnabled}
                   onClick={() => {
                     const next = !submissionsEnabled;
-                    updateSetting('submissionsEnabled', next);
-                    showToast(
+                    persistSetting(
+                      () => updateSetting('submissionsEnabled', next),
                       next
                         ? 'Creator Studio submissions enabled.'
                         : 'Creator Studio submissions paused globally.'
@@ -3093,8 +3120,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                   aria-checked={autoApprove}
                   onClick={() => {
                     const next = !autoApprove;
-                    updateSetting('autoApprove', next);
-                    showToast(
+                    persistSetting(
+                      () => updateSetting('autoApprove', next),
                       next
                         ? 'Direct Archive Publication enabled (auto-approve active).'
                         : 'Direct Archive Publication disabled (curatorial queue active).'
@@ -3152,11 +3179,12 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                     aria-checked={announcementBanner.enabled}
                     onClick={() => {
                       const next = !announcementBanner.enabled;
-                      updateSetting('announcementBanner', {
-                        ...announcementBanner,
-                        enabled: next,
-                      });
-                      showToast(
+                      persistSetting(
+                        () =>
+                          updateSetting('announcementBanner', {
+                            ...announcementBanner,
+                            enabled: next,
+                          }),
                         next
                           ? 'Top Announcement Marquee enabled.'
                           : 'Top Announcement Marquee disabled.'
@@ -3201,10 +3229,12 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                         const val = e.target.value;
                         if (val.length <= 160) {
                           setLocalAnnouncement(val);
-                          updateSetting('announcementBanner', {
-                            ...announcementBanner,
-                            message: val,
-                          });
+                          persistSetting(() =>
+                            updateSetting('announcementBanner', {
+                              ...announcementBanner,
+                              message: val,
+                            })
+                          );
                         }
                       }}
                       placeholder="e.g. Special curatorial workshop on Warli geometry this Friday at 4 PM"
@@ -3265,8 +3295,10 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                     }
                     onChange={(val) => {
                       const code = val === 'None' ? 'NONE' : val.toUpperCase();
-                      updateSetting('spotlightTradition', code);
-                      showToast(`Featured tradition spotlight set to "${val}".`);
+                      persistSetting(
+                        () => updateSetting('spotlightTradition', code),
+                        `Featured tradition spotlight set to "${val}".`
+                      );
                     }}
                     options={FEATURED_TRADITION_OPTIONS}
                     isDark={isDark}

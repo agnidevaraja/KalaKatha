@@ -32,19 +32,27 @@ function safeSetLocalStorage(key: string, value: string): boolean {
   }
 }
 
-export function normalizeTimestampToIso(val: any): string {
+export function normalizeTimestampToIso(val: unknown): string {
   if (!val) return new Date().toISOString();
   if (typeof val === 'string') return val;
   if (val instanceof Timestamp) return val.toDate().toISOString();
-  if (typeof val?.toDate === 'function') return val.toDate().toISOString();
-  if (typeof val === 'object' && typeof val.seconds === 'number') {
-    return new Date(val.seconds * 1000).toISOString();
+  if (val instanceof Date) return val.toISOString();
+  if (typeof val === 'object' && val !== null) {
+    const timestampLike = val as { toDate?: unknown; seconds?: unknown };
+    if (typeof timestampLike.toDate === 'function') {
+      const date = (timestampLike.toDate as () => unknown)();
+      if (date instanceof Date) return date.toISOString();
+    }
+    if (typeof timestampLike.seconds === 'number') {
+      return new Date(timestampLike.seconds * 1000).toISOString();
+    }
   }
+  if (typeof val !== 'number') return new Date().toISOString();
   const parsed = new Date(val);
   return Number.isNaN(parsed.getTime()) ? new Date().toISOString() : parsed.toISOString();
 }
 
-function docToPerspective(docId: string, data: Record<string, any>): LivingPerspective {
+function docToPerspective(docId: string, data: Record<string, unknown>): LivingPerspective {
   const createdAtIso = normalizeTimestampToIso(data.createdAt);
   const updatedAtIso = data.updatedAt ? normalizeTimestampToIso(data.updatedAt) : createdAtIso;
   const validCategories: LivingPerspectiveCategory[] = [
@@ -54,19 +62,17 @@ function docToPerspective(docId: string, data: Record<string, any>): LivingPersp
     'Hands-on Memories',
     'Other Reflections',
   ];
-  const category: LivingPerspectiveCategory = validCategories.includes(data.category)
-    ? data.category
-    : 'Other Reflections';
+  const category = validCategories.find((candidate) => candidate === data.category) ?? 'Other Reflections';
   const status: LivingPerspectiveStatus = data.status === 'draft' ? 'draft' : 'published';
 
   return {
     id: docId,
-    userId: data.userId || data.authorId || 'anonymous_explorer',
-    contributorName: data.contributorName || 'Explorer',
-    location: data.location || '',
+    userId: typeof data.userId === 'string' ? data.userId : typeof data.authorId === 'string' ? data.authorId : 'anonymous_explorer',
+    contributorName: typeof data.contributorName === 'string' ? data.contributorName : 'Explorer',
+    location: typeof data.location === 'string' ? data.location : '',
     category,
-    tradition: data.tradition || 'Warli',
-    story: data.story || '',
+    tradition: typeof data.tradition === 'string' ? data.tradition : 'Warli',
+    story: typeof data.story === 'string' ? data.story : '',
     status,
     featured: !!data.featured,
     createdAt: createdAtIso,

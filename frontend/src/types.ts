@@ -6,7 +6,7 @@ export interface QuizProgress {
   score: number;
   total: number;
   tier?: string;
-  completedAt?: any;
+  completedAt?: unknown;
 }
 
 export interface CertificateRecord {
@@ -29,8 +29,8 @@ export interface UserProfile {
   grade: string;
   role?: UserRole;
   isGuest?: boolean;
-  createdAt?: any;
-  lastActive?: any;
+  createdAt?: unknown;
+  lastActive?: unknown;
   motifsExplored?: string[];
   quizzes?: Record<string, QuizProgress>;
   sealsEarned?: string[];

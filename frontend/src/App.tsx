@@ -1,27 +1,12 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { lazy, Suspense, useState, useEffect, useRef } from 'react';
 import { auth } from './lib/firebase';
-import { logMotifExplored, logQuizAttempt } from './lib/telemetry';
 import { Navbar } from './components/Navbar';
 import { AnnouncementRibbon } from './components/AnnouncementRibbon';
 import { Footer } from './components/Footer';
-import { HomeView } from './views/HomeView';
-import { ArchivesView } from './views/ArchivesView';
-import { TraditionDetailView } from './views/TraditionDetailView';
-import { LandingCoverView } from './views/LandingCoverView';
-import { LoginView } from './views/LoginView';
-import { AdminDashboardView } from './views/AdminDashboardView';
 import { AccountDrawer } from './components/AccountDrawer';
 import { FeedbackModal, FeedbackDraft } from './components/FeedbackModal';
-import { AdminPasscodeModal } from './components/AdminPasscodeModal';
 import { AboutModal } from './components/AboutModal';
 import { KalaKathaAiWidget } from './components/KalaKathaAiWidget';
-import { HallOfLineageView } from './views/HallOfLineageView';
-import { HallOfPerspectivesView } from './views/HallOfPerspectivesView';
-import { SubmitTributeView } from './views/SubmitTributeView';
-import { SubmitPerspectiveView } from './views/SubmitPerspectiveView';
-import { ParallelCanvasesView } from './views/ParallelCanvasesView';
-import { RasayanaStudioView } from './views/RasayanaStudioView';
-import { NotFoundView } from './views/NotFoundView';
 import { TRADITIONS } from './data/traditionsData';
 import { MOCK_TRIBUTES } from './data/mockTributes';
 import { MOCK_PERSPECTIVES } from './data/mockPerspectives';
@@ -32,7 +17,40 @@ import { useUser } from './context/UserContext';
 import { TraditionKey, UserProfile } from './types';
 import { CommunityTribute } from './types/communityTribute';
 import { LivingPerspective } from './types/livingPerspective';
-import { Analytics } from '@vercel/analytics/react';
+
+const HomeView = lazy(() => import('./views/HomeView').then(({ HomeView }) => ({ default: HomeView })));
+const ArchivesView = lazy(() => import('./views/ArchivesView').then(({ ArchivesView }) => ({ default: ArchivesView })));
+const TraditionDetailView = lazy(() =>
+  import('./views/TraditionDetailView').then(({ TraditionDetailView }) => ({ default: TraditionDetailView }))
+);
+const LandingCoverView = lazy(() =>
+  import('./views/LandingCoverView').then(({ LandingCoverView }) => ({ default: LandingCoverView }))
+);
+const LoginView = lazy(() => import('./views/LoginView').then(({ LoginView }) => ({ default: LoginView })));
+const AdminDashboardView = lazy(() =>
+  import('./views/AdminDashboardView').then(({ AdminDashboardView }) => ({ default: AdminDashboardView }))
+);
+const HallOfLineageView = lazy(() =>
+  import('./views/HallOfLineageView').then(({ HallOfLineageView }) => ({ default: HallOfLineageView }))
+);
+const HallOfPerspectivesView = lazy(() =>
+  import('./views/HallOfPerspectivesView').then(({ HallOfPerspectivesView }) => ({ default: HallOfPerspectivesView }))
+);
+const SubmitTributeView = lazy(() =>
+  import('./views/SubmitTributeView').then(({ SubmitTributeView }) => ({ default: SubmitTributeView }))
+);
+const SubmitPerspectiveView = lazy(() =>
+  import('./views/SubmitPerspectiveView').then(({ SubmitPerspectiveView }) => ({ default: SubmitPerspectiveView }))
+);
+const ParallelCanvasesView = lazy(() =>
+  import('./views/ParallelCanvasesView').then(({ ParallelCanvasesView }) => ({ default: ParallelCanvasesView }))
+);
+const RasayanaStudioView = lazy(() =>
+  import('./views/RasayanaStudioView').then(({ RasayanaStudioView }) => ({ default: RasayanaStudioView }))
+);
+const NotFoundView = lazy(() =>
+  import('./views/NotFoundView').then(({ NotFoundView }) => ({ default: NotFoundView }))
+);
 
 /**
  * Configures browser history scroll restoration for back/forward navigation
@@ -57,8 +75,6 @@ export default function App() {
     currentUser,
     needsProfileCompletion,
     setCurrentUser,
-    exploreMotif,
-    completeQuiz,
     loginUser,
     logoutUser,
     toastMessage: userToastMessage,
@@ -119,16 +135,6 @@ export default function App() {
       active = false;
     };
   }, [currentUser?.explorerId]);
-
-  // Admin Telemetry Portal State
-  const [isAdminAuthenticated, setIsAdminAuthenticated] = useState<boolean>(() => {
-    try {
-      return sessionStorage.getItem('kalakatha_admin_auth') === 'true';
-    } catch {
-      return false;
-    }
-  });
-  const [isPasscodeModalOpen, setIsPasscodeModalOpen] = useState<boolean>(false);
 
   // Standalone entry cover state
   const [hasEntered, setHasEntered] = useState<boolean>(() => {
@@ -231,98 +237,9 @@ export default function App() {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
   };
 
-  // -------------------------------------------------------------
-  // TRIGGER 1: Global Keyboard Shortcut (Ctrl + Shift + K / Cmd + Shift + K)
-  // -------------------------------------------------------------
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'K' || e.key === 'k')) {
-        e.preventDefault();
-        setIsPasscodeModalOpen(true);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
-
-  // -------------------------------------------------------------
-  // TRIGGER 2: Rhythmic Alternating Header Tap (Logo, Name x 3 = 6 clicks in 5s)
-  // -------------------------------------------------------------
-  const tapHistoryRef = useRef<{ target: 'logo' | 'name'; time: number }[]>([]);
-
-  const handleRhythmicTap = (target: 'logo' | 'name') => {
-    const now = Date.now();
-    const history = tapHistoryRef.current.filter((t) => now - t.time <= 5000);
-
-    const expectedSequence: ('logo' | 'name')[] = [
-      'logo',
-      'name',
-      'logo',
-      'name',
-      'logo',
-      'name',
-    ];
-    const nextIdx = history.length;
-
-    if (expectedSequence[nextIdx] === target) {
-      history.push({ target, time: now });
-      tapHistoryRef.current = history;
-      if (history.length === 6) {
-        tapHistoryRef.current = [];
-        setIsPasscodeModalOpen(true);
-      }
-    } else if (target === 'logo') {
-      // Out of sequence logo click restarts sequence at 1
-      tapHistoryRef.current = [{ target: 'logo', time: now }];
-    } else {
-      // Sequence broken
-      tapHistoryRef.current = [];
-    }
-  };
-
-  // -------------------------------------------------------------
-  // TRIGGER 3: Direct Route / State (/admin)
-  // -------------------------------------------------------------
-  useEffect(() => {
-    const isAdminRoute = currentPath === '/admin' || window.location.pathname === '/admin';
-
-    if (isAdminRoute && !isAdminAuthenticated) {
-      setIsPasscodeModalOpen(true);
-    }
-  }, [currentPath, isAdminAuthenticated]);
-
-  // Admin Authentication Success
-  const handleAdminSuccess = () => {
-    setIsAdminAuthenticated(true);
-    setIsPasscodeModalOpen(false);
-    try {
-      sessionStorage.setItem('kalakatha_admin_auth', 'true');
-    } catch {
-      // ignore
-    }
-    handleNavigate('/admin');
-  };
-
   // Admin Exit
   const handleAdminExit = () => {
-    setIsAdminAuthenticated(false);
-    try {
-      sessionStorage.removeItem('kalakatha_admin_auth');
-    } catch {
-      // ignore
-    }
     handleNavigate('/');
-  };
-
-  // -------------------------------------------------------------
-  // Live Telemetry & Explorer Handlers (synced to Firestore via UserContext)
-  // -------------------------------------------------------------
-  const handleExploreMotif = (motifId: string) => {
-    exploreMotif(motifId);
-  };
-
-  const handleCompleteQuiz = (traditionKey: string, score: number, total: number) => {
-    completeQuiz(traditionKey, score, total);
   };
 
   // Determine current view from route
@@ -351,9 +268,7 @@ export default function App() {
   const isLineageSubmit = currentPath === '/lineage/submit';
   const isLineage = currentPath === '/lineage';
   const isHome = currentPath === '/' || currentPath === '' || currentPath === '/cover';
-  const isAdminView =
-    isAdminAuthenticated &&
-    (currentPath === '/admin' || window.location.pathname === '/admin');
+  const isAdminView = currentUser?.role === 'admin' && currentPath === '/admin';
 
   // -------------------------------------------------------------
   // Curatorial Time-Dilated Portal Transition
@@ -362,21 +277,42 @@ export default function App() {
   // 3. 'brightening': Gently dissolves the darkness over 700ms, slowly brightening the new view
   // -------------------------------------------------------------
   const [portalTransitionStage, setPortalTransitionStage] = useState<'idle' | 'dimming' | 'holding' | 'brightening'>('idle');
+  const portalTransitionTimersRef = useRef<number[]>([]);
+  const isPortalTransitioningRef = useRef(false);
+
+  useEffect(() => {
+    return () => {
+      portalTransitionTimersRef.current.forEach((timer) => window.clearTimeout(timer));
+      portalTransitionTimersRef.current = [];
+      isPortalTransitioningRef.current = false;
+    };
+  }, []);
+
+  const schedulePortalTransition = (callback: () => void, delay: number) => {
+    const timer = window.setTimeout(() => {
+      portalTransitionTimersRef.current = portalTransitionTimersRef.current.filter(
+        (pendingTimer) => pendingTimer !== timer
+      );
+      callback();
+    }, delay);
+    portalTransitionTimersRef.current.push(timer);
+  };
 
   const executePortalTransition = (onSwap: () => void) => {
-    if (portalTransitionStage !== 'idle') return;
+    if (isPortalTransitioningRef.current) return;
+    isPortalTransitioningRef.current = true;
     setPortalTransitionStage('dimming');
 
-    setTimeout(() => {
+    schedulePortalTransition(() => {
       setPortalTransitionStage('holding');
       onSwap();
 
-      // Brief tick for DOM reconciliation under 100% opaque veil
-      setTimeout(() => {
+      schedulePortalTransition(() => {
         setPortalTransitionStage('brightening');
 
-        setTimeout(() => {
+        schedulePortalTransition(() => {
           setPortalTransitionStage('idle');
+          isPortalTransitioningRef.current = false;
         }, 720);
       }, 60);
     }, 500);
@@ -412,7 +348,8 @@ export default function App() {
   };
 
   return (
-<>
+    <>
+      <Suspense fallback={null}>
       {isAdminView ? (
         <AdminDashboardView
           isDark={isDark}
@@ -462,8 +399,6 @@ export default function App() {
         onOpenAccount={() => setIsAccountOpen(true)}
         onOpenAbout={() => setIsAboutOpen(true)}
         isAboutOpen={isAboutOpen}
-        onTapLogo={() => handleRhythmicTap('logo')}
-        onTapName={() => handleRhythmicTap('name')}
       />
 
       <AccountDrawer
@@ -676,9 +611,7 @@ export default function App() {
             onNavigateHome={() => handleNavigate('/')}
             onNavigateToLineage={() => handleNavigate('/lineage')}
             isDark={isDark}
-            onExploreMotif={handleExploreMotif}
             userName={currentUser?.name}
-            onCompleteQuiz={handleCompleteQuiz}
           />
         ) : isArchives ? (
           <ArchivesView
@@ -704,25 +637,12 @@ export default function App() {
       <KalaKathaAiWidget isDark={isDark} onNavigate={handleNavigate} userId={currentUser?.explorerId || null} />
 
       {/* Footer with official logo lockup and archival links */}
-          <Footer isDark={isDark} onNavigate={handleNavigate} />
-          <Analytics />
+      <Footer isDark={isDark} onNavigate={handleNavigate} />
         </div>
       )}
+      </Suspense>
 
-      {/* Admin Passcode Modal (accessible everywhere via shortcut, tap, or /admin) */}
-      <AdminPasscodeModal
-        isDark={isDark}
-        isOpen={isPasscodeModalOpen}
-        onClose={() => {
-          setIsPasscodeModalOpen(false);
-          if (currentPath === '/admin' || window.location.pathname === '/admin') {
-            handleNavigate('/');
-          }
-        }}
-        onSuccess={handleAdminSuccess}
-      />
-
-{/* Curatorial Time-Dilated Portal Transition Veil */}
+      {/* Curatorial Time-Dilated Portal Transition Veil */}
       <div
         className={`fixed inset-0 z-100 pointer-events-none bg-[#0D0C0B] transition-opacity ${
           portalTransitionStage === 'dimming' || portalTransitionStage === 'holding'

@@ -57,6 +57,7 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState(false);
+  const copiedTimerRef = useRef<number | null>(null);
   const { recordCertificate } = useUser();
 
   const tier = getScoreTier(correctCount, totalQuestions);
@@ -69,6 +70,12 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [isOpen, onClose]);
+
+  useEffect(() => {
+    return () => {
+      if (copiedTimerRef.current !== null) window.clearTimeout(copiedTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     if (!isOpen || !tier) return;
@@ -193,7 +200,11 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
       try {
         await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
         setCopied(true);
-        window.setTimeout(() => setCopied(false), 2500);
+        if (copiedTimerRef.current !== null) window.clearTimeout(copiedTimerRef.current);
+        copiedTimerRef.current = window.setTimeout(() => {
+          setCopied(false);
+          copiedTimerRef.current = null;
+        }, 2500);
 
         // Record certificate generation in UserContext & Firestore
         const tierTitle = `${tier.sanskrit} (${tier.english})`;

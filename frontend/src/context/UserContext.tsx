@@ -10,7 +10,13 @@ import {
 } from 'firebase/firestore';
 import { onAuthStateChanged, signOut, type User as FirebaseUser } from 'firebase/auth';
 import { auth, db } from '../lib/firebase';
-import { AuthProviderType, UserProfile, UserRole } from '../types';
+import {
+  AuthProviderType,
+  CertificateRecord,
+  QuizProgress,
+  UserProfile,
+  UserRole,
+} from '../types';
 import { TRADITIONS } from '../data/traditionsData';
 import { TRADITION_SEALS } from '../data/certificateData';
 import {
@@ -134,16 +140,16 @@ function clearLegacyAndSessionStorage(preserveGuest: boolean = false): void {
 function readLocalGuestSnapshot(): {
   hasData: boolean;
   motifsExplored: string[];
-  quizzes: Record<string, any>;
+  quizzes: Record<string, QuizProgress>;
   sealsEarned: string[];
-  certificatesGenerated: Record<string, any>;
+  certificatesGenerated: Record<string, CertificateRecord>;
   rasayanaExperiments: string[];
   parallelComparisons: string[];
 } {
   const motifsExplored = Array.from(new Set(safeReadJson<string[]>(GUEST_MOTIFS_KEY, [])));
-  const quizzes = safeReadJson<Record<string, any>>(GUEST_QUIZZES_KEY, {});
+  const quizzes = safeReadJson<Record<string, QuizProgress>>(GUEST_QUIZZES_KEY, {});
   const sealsEarned = Array.from(new Set(safeReadJson<string[]>(GUEST_SEALS_KEY, [])));
-  const certificatesGenerated = safeReadJson<Record<string, any>>(GUEST_CERTS_KEY, {});
+  const certificatesGenerated = safeReadJson<Record<string, CertificateRecord>>(GUEST_CERTS_KEY, {});
   const rasayanaExperiments = Array.from(new Set(safeReadJson<string[]>(GUEST_RASAYANA_KEY, [])));
   const parallelComparisons = Array.from(new Set(safeReadJson<string[]>(GUEST_PARALLEL_KEY, [])));
   const hasData =
@@ -199,6 +205,11 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const userRef = useRef<UserProfile | null>(null);
   userRef.current = user;
   const hasLoadedDocForUidRef = useRef<string | null>(null);
+  const exploredMotifIdsRef = useRef<Set<string>>(new Set());
+
+  useEffect(() => {
+    exploredMotifIdsRef.current = new Set(user?.motifsExplored ?? []);
+  }, [user?.uid, user?.motifsExplored]);
 
   const showToast = useCallback((msg: string) => {
     setToastMessage(msg);
@@ -278,7 +289,10 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Merge any local guest progress into users/{uid} when signing in / registering
   const mergeGuestProgressIfPresent = useCallback(
-    async (uid: string, existingCloudData: Record<string, any> | null) => {
+    async (
+      uid: string,
+      existingCloudData: (Partial<UserProfile> & Record<string, unknown>) | null
+    ) => {
       const wasGuest =
         localStorage.getItem(LOCAL_STORAGE_IS_GUEST_KEY) === 'true' ||
         localStorage.getItem(LOCAL_STORAGE_USER_KEY) === 'guest_explorer';
@@ -655,24 +669,26 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Explore motif
   const exploreMotif = async (motifId: string) => {
-    const uid = user?.uid || user?.explorerId;
-    if (!motifId || !uid) return;
+    const activeUser = userRef.current;
+    const uid = activeUser?.uid || activeUser?.explorerId;
+    if (!motifId || !uid || !activeUser) return;
 
-    const currentExplored = user.motifsExplored || [];
-    if (currentExplored.includes(motifId)) return;
+    if (exploredMotifIdsRef.current.has(motifId)) return;
+    exploredMotifIdsRef.current.add(motifId);
 
+    const currentExplored = activeUser.motifsExplored || [];
     const nextExplored = Array.from(new Set([...currentExplored, motifId]));
-    const updated = { ...user, motifsExplored: nextExplored };
+    const updated = { ...activeUser, motifsExplored: nextExplored };
     setUser(updated);
 
-    if (user.isGuest) {
+    if (activeUser.isGuest) {
       safeWriteJson(GUEST_MOTIFS_KEY, nextExplored);
       await checkAndUnlockSealsForProfile(updated);
       return;
     }
 
     try {
-      await logMotifExplored(motifId, user.name);
+      await logMotifExplored(motifId, activeUser.name);
       await checkAndUnlockSealsForProfile(updated);
     } catch (err) {
       console.warn('[UserContext] exploreMotif error:', err);

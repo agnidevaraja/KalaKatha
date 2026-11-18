@@ -4,7 +4,7 @@ import { useSettings } from '../context/SettingsContext';
 
 export interface AdminSettings {
   preventModalBackdropClose: boolean;
-  updatedAt?: any;
+  updatedAt?: unknown;
 }
 
 /**

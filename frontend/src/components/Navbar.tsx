@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Sun, Moon, ChevronDown, User, Menu, X } from 'lucide-react';
 import { TraditionKey } from '../types';
 
@@ -10,8 +10,6 @@ interface NavbarProps {
   onOpenAccount?: () => void;
   onOpenAbout?: () => void;
   isAboutOpen?: boolean;
-  onTapLogo?: () => void;
-  onTapName?: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -22,14 +20,30 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenAccount,
   onOpenAbout,
   isAboutOpen,
-  onTapLogo,
-  onTapName,
 }) => {
   const [isTraditionsOpen, setIsTraditionsOpen] = useState(false);
   const [isPrayogaOpen, setIsPrayogaOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isMobileTraditionsOpen, setIsMobileTraditionsOpen] = useState(false);
   const [isMobilePrayogaOpen, setIsMobilePrayogaOpen] = useState(false);
+  const menuCloseTimersRef = useRef<number[]>([]);
+
+  useEffect(() => {
+    return () => {
+      menuCloseTimersRef.current.forEach((timer) => window.clearTimeout(timer));
+      menuCloseTimersRef.current = [];
+    };
+  }, []);
+
+  const scheduleMenuClose = (closeMenu: () => void) => {
+    const timer = window.setTimeout(() => {
+      menuCloseTimersRef.current = menuCloseTimersRef.current.filter(
+        (pendingTimer) => pendingTimer !== timer
+      );
+      closeMenu();
+    }, 200);
+    menuCloseTimersRef.current.push(timer);
+  };
 
   const traditionLinks: { key: TraditionKey; name: string; zone: string; path: string }[] = [
     { key: 'kalamkari', name: 'Srikalahasti Kalamkari', zone: 'South', path: '/tradition/kalamkari' },
@@ -55,11 +69,6 @@ export const Navbar: React.FC<NavbarProps> = ({
           aria-label="Return to KalāKathā Home"
         >
           <div
-            onClick={(e) => {
-              if (onTapLogo) {
-                onTapLogo();
-              }
-            }}
             className={`relative w-10 h-10 sm:w-12 sm:h-12 rounded-xl overflow-hidden border transition-all duration-300 group-hover:scale-105 shrink-0 flex items-center justify-center p-0.5 shadow-sm ${
               isDark
                 ? 'bg-[#FAF6EE] border-[#EBB146]/50 shadow-[0_0_12px_rgba(235,177,70,0.18)]'
@@ -75,11 +84,6 @@ export const Navbar: React.FC<NavbarProps> = ({
           <div className="flex flex-col">
             <div className="flex items-baseline gap-1.5">
               <span
-                onClick={(e) => {
-                  if (onTapName) {
-                    onTapName();
-                  }
-                }}
                 className={`font-serif text-2xl sm:text-3xl font-normal tracking-tight transition-colors ${
                   isDark ? 'text-[#FAF6EE]' : 'text-[#181513]'
                 }`}
@@ -126,7 +130,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   setIsTraditionsOpen(!isTraditionsOpen);
                   setIsPrayogaOpen(false);
                 }}
-                onBlur={() => setTimeout(() => setIsTraditionsOpen(false), 200)}
+                onBlur={() => scheduleMenuClose(() => setIsTraditionsOpen(false))}
                 className={`text-xs uppercase tracking-widest font-semibold transition-colors pb-1 flex items-center gap-1 border-b-2 text-stone-800 dark:text-stone-100 hover:text-[#B33925] dark:hover:text-[#EBB146] cursor-pointer ${
                   currentPath.startsWith('/tradition')
                     ? isDark
@@ -181,7 +185,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   setIsPrayogaOpen(!isPrayogaOpen);
                   setIsTraditionsOpen(false);
                 }}
-                onBlur={() => setTimeout(() => setIsPrayogaOpen(false), 200)}
+                onBlur={() => scheduleMenuClose(() => setIsPrayogaOpen(false))}
                 className={`text-xs uppercase tracking-widest font-semibold transition-colors pb-1 flex items-center gap-1 border-b-2 text-stone-800 dark:text-stone-100 hover:text-[#B33925] dark:hover:text-[#EBB146] cursor-pointer ${
                   currentPath.startsWith('/lineage') ||
                   currentPath.startsWith('/prayoga') ||

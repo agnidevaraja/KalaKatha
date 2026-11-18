@@ -38,6 +38,7 @@ export interface TelemetryEventRecord {
   event: string;
   actorId?: string;
   actorName?: string;
+  userName?: string;
   details?: string;
   traditionId?: string;
   traditionKey?: string;
@@ -47,9 +48,9 @@ export interface TelemetryEventRecord {
   score?: number;
   total?: number;
   tier?: string;
-  timestamp?: any;
+  timestamp?: unknown;
   isoTimestamp?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /**
@@ -84,7 +85,7 @@ export const getActiveExplorerId = (): string | null => {
  */
 export async function logTelemetryEvent(
   event: string,
-  data: Record<string, any> = {}
+  data: Record<string, unknown> = {}
 ): Promise<string | null> {
   if (isGuestUser()) {
     return null;

@@ -28,5 +28,5 @@ export interface CommunityTribute {
   motifs: TributeMotif[];
   swatches: TributeSwatch[];
   createdAt: string;
-  updatedAt?: any;
+  updatedAt?: unknown;
 }

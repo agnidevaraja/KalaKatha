@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Plus,
@@ -103,6 +103,13 @@ export const HallOfPerspectivesView: React.FC<HallOfPerspectivesViewProps> = ({
   const [deletingStory, setDeletingStory] = useState<LivingPerspective | null>(null);
   const [isDeleting, setIsDeleting] = useState<boolean>(false);
   const [toastMessage, setToastMessage] = useState<string>('');
+  const toastTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+    };
+  }, []);
   const [isBackdropLocked] = useModalBackdropLock();
 
   const activeExplorerId =
@@ -221,8 +228,10 @@ export const HallOfPerspectivesView: React.FC<HallOfPerspectivesViewProps> = ({
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
-    setTimeout(() => {
+    if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => {
       setToastMessage('');
+      toastTimerRef.current = null;
     }, 4000);
   };
 

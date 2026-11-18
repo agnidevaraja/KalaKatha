@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Plus,
@@ -145,6 +145,13 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
   const [deletingTribute, setDeletingTribute] = useState<CommunityTribute | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [toastMessage, setToastMessage] = useState<string>('');
+  const toastTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+    };
+  }, []);
 
   // Active user identifier for ownership check
   const activeExplorerId = currentUser?.explorerId || localStorage.getItem('kalakatha_explorer_id') || '';
@@ -274,8 +281,10 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
-    setTimeout(() => {
+    if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => {
       setToastMessage('');
+      toastTimerRef.current = null;
     }, 4000);
   };
 

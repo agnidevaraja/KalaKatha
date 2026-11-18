@@ -65,8 +65,12 @@ function splitDisplayName(displayName: string | null | undefined, email: string 
   };
 }
 
-function mapFirebaseAuthError(err: any): string {
-  const code = err?.code || '';
+function mapFirebaseAuthError(err: unknown): string {
+  const error =
+    typeof err === 'object' && err !== null
+      ? (err as { code?: unknown; message?: unknown })
+      : {};
+  const code = typeof error.code === 'string' ? error.code : '';
   switch (code) {
     case 'auth/invalid-email':
       return 'Please enter a valid email address.';
@@ -89,7 +93,9 @@ function mapFirebaseAuthError(err: any): string {
     case 'auth/too-many-requests':
       return 'Too many unsuccessful attempts. Please wait a moment before trying again.';
     default:
-      return err?.message || 'Unable to authenticate right now. Please try again.';
+      return typeof error.message === 'string'
+        ? error.message
+        : 'Unable to authenticate right now. Please try again.';
   }
 }
 
@@ -198,7 +204,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
         setMode('create');
         setCreateStep('google_grade');
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('[LoginView] Google auth error:', err);
       setErrorMsg(mapFirebaseAuthError(err));
     } finally {
@@ -239,7 +245,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
       });
       logUserRegistered(profile.explorerId, profile.name, profile.grade).catch(() => {});
       onEnter(profile);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('[LoginView] Error completing Google registration:', err);
       setErrorMsg(mapFirebaseAuthError(err));
     } finally {
@@ -301,7 +307,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
         setMode('create');
         setCreateStep('google_grade');
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('[LoginView] Email login error:', err);
       setErrorMsg(mapFirebaseAuthError(err));
     } finally {
@@ -353,7 +359,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
       });
       logUserRegistered(profile.explorerId, profile.name, profile.grade).catch(() => {});
       onEnter(profile);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('[LoginView] Email registration error:', err);
       setErrorMsg(mapFirebaseAuthError(err));
     } finally {

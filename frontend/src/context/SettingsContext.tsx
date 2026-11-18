@@ -15,9 +15,22 @@ export interface AppSettings {
   announcementBanner: AnnouncementBannerConfig;
   spotlightTradition: string; // 'NONE' | 'WARLI' | 'KALAMKARI' | 'PHAD' | 'GOND' | 'MADHUBANI'
   appCacheVersion: number;
-  updatedAt?: any;
-  [key: string]: any;
+  updatedAt?: unknown;
+  pauseTributeSubmissions?: boolean;
+  directArchivePublication?: boolean;
+  announcementEnabled?: boolean;
+  announcementText?: string;
+  featuredTradition?: string;
 }
+
+export type EditableSettingKey =
+  | 'preventModalBackdropClose'
+  | 'submissionsEnabled'
+  | 'autoApprove'
+  | 'requireTributeApproval'
+  | 'announcementBanner'
+  | 'spotlightTradition'
+  | 'appCacheVersion';
 
 export const DEFAULT_APP_SETTINGS: AppSettings = {
   preventModalBackdropClose: false,
@@ -48,7 +61,7 @@ interface SettingsContextValue {
   announcementText: string;
   featuredTradition: string;
   isLoading: boolean;
-  updateSetting: (key: string, value: any) => Promise<void>;
+  updateSetting: <Key extends EditableSettingKey>(key: Key, value: AppSettings[Key]) => Promise<void>;
   updateSettings: (partial: Partial<AppSettings>) => Promise<void>;
 }
 
@@ -104,22 +117,22 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             enabled:
               typeof data.announcementBanner?.enabled === 'boolean'
                 ? data.announcementBanner.enabled
-                : typeof (data as any).announcementEnabled === 'boolean'
-                ? (data as any).announcementEnabled
+                : typeof data.announcementEnabled === 'boolean'
+                ? data.announcementEnabled
                 : false,
             message:
               typeof data.announcementBanner?.message === 'string'
                 ? data.announcementBanner.message
-                : typeof (data as any).announcementText === 'string'
-                ? (data as any).announcementText
+                : typeof data.announcementText === 'string'
+                ? data.announcementText
                 : '',
           };
 
           const normSpotlightTradition =
             typeof data.spotlightTradition === 'string'
               ? data.spotlightTradition
-              : typeof (data as any).featuredTradition === 'string' && (data as any).featuredTradition !== 'None'
-              ? (data as any).featuredTradition.toUpperCase()
+              : typeof data.featuredTradition === 'string' && data.featuredTradition !== 'None'
+              ? data.featuredTradition.toUpperCase()
               : 'NONE';
 
           const normCacheVersion =
@@ -149,7 +162,6 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
               if (normCacheVersion > localVersion) {
                 localStorage.setItem('kalakatha_app_cache_version', String(normCacheVersion));
                 const preservedKeys = new Set([
-                  'kalakatha_admin_auth',
                   'kalakatha_active_admin_id',
                   'kalakatha_app_cache_version',
                 ]);
@@ -187,12 +199,12 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return () => unsubscribe();
   }, []);
 
-  const updateSetting = async (key: string, value: any) => {
+  const updateSetting = async <Key extends EditableSettingKey>(key: Key, value: AppSettings[Key]) => {
     try {
       console.log(`[Firestore Write] Attempting to set ${key} =`, value);
       const settingsRef = doc(db, 'app_settings', 'global');
       const adminId = getActiveAdminId();
-      const payload: Record<string, any> = {
+      const payload: Record<string, unknown> = {
         [key]: value,
         adminId: adminId,
         updatedBy: adminId,
@@ -206,9 +218,8 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       }
       await setDoc(settingsRef, payload, { merge: true });
       console.log(`[Firestore Write Success] Cloud updated for ${key}`);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(`[Firestore Write FAILED] Error writing ${key} to Firestore:`, err);
-      alert(`Admin setting failed to sync to cloud: ${err.message}`);
       throw err;
     }
   };
@@ -218,7 +229,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       console.log(`[Firestore Write] Attempting to update partial =`, partial);
       const settingsRef = doc(db, 'app_settings', 'global');
       const adminId = getActiveAdminId();
-      const payload: Record<string, any> = {
+      const payload: Record<string, unknown> = {
         ...partial,
         adminId: adminId,
         updatedBy: adminId,
@@ -231,9 +242,8 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       }
       await setDoc(settingsRef, payload, { merge: true });
       console.log('[Firestore Write Success] Cloud updated partial settings');
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('[Firestore Write FAILED] Error writing partial to Firestore:', err);
-      alert(`Admin setting failed to sync to cloud: ${err.message}`);
       throw err;
     }
   };

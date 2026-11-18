@@ -1,4 +1,4 @@
-import React, { useId, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ImagePlus,
@@ -218,6 +218,14 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
   const [storageWarningBanner, setStorageWarningBanner] = useState<string>('');
   const pasteToastTimerRef = useRef<number | null>(null);
 
+  useEffect(() => {
+    return () => {
+      if (pasteToastTimerRef.current !== null) {
+        window.clearTimeout(pasteToastTimerRef.current);
+      }
+    };
+  }, []);
+
   const triggerPasteNotice = () => {
     setPasteNotice('Character limit reached; excess text trimmed.');
     if (pasteToastTimerRef.current) {
@@ -225,6 +233,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
     }
     pasteToastTimerRef.current = window.setTimeout(() => {
       setPasteNotice('');
+      pasteToastTimerRef.current = null;
     }, 3500);
   };
 

@@ -28,7 +28,7 @@ interface AutoScrollShelfProps {
   ariaLabel: string;
   isDark: boolean;
   itemCount: number;
-  speedPxPerFrame?: number;
+  speedPxPerSecond?: number;
   children: React.ReactNode;
 }
 
@@ -40,13 +40,22 @@ const AutoScrollShelf: React.FC<AutoScrollShelfProps> = ({
   ariaLabel,
   isDark,
   itemCount,
-  speedPxPerFrame = 0.45,
+  speedPxPerSecond = 27,
   children,
 }) => {
   const trackRef = useRef<HTMLDivElement>(null);
   const isHoveredRef = useRef(false);
   const manualPauseUntilRef = useRef<number>(0);
   const accumScrollRef = useRef<number>(0);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const syncMotionPreference = () => setPrefersReducedMotion(mediaQuery.matches);
+    syncMotionPreference();
+    mediaQuery.addEventListener('change', syncMotionPreference);
+    return () => mediaQuery.removeEventListener('change', syncMotionPreference);
+  }, []);
 
   // Initialize scroll position to the start of the middle duplicated set
   useEffect(() => {
@@ -64,14 +73,19 @@ const AutoScrollShelf: React.FC<AutoScrollShelfProps> = ({
 
   // Continuous smooth auto-drift loop
   useEffect(() => {
+    if (prefersReducedMotion || itemCount === 0) return;
     let rafId: number;
+    let lastTimestamp: number | null = null;
 
-    const step = () => {
+    const step = (timestamp: number) => {
+      const elapsedSeconds =
+        lastTimestamp === null ? 0 : Math.min((timestamp - lastTimestamp) / 1000, 0.1);
+      lastTimestamp = timestamp;
       const el = trackRef.current;
       if (el && !isHoveredRef.current && Date.now() > manualPauseUntilRef.current) {
         const singleSetWidth = el.scrollWidth / 3;
         if (singleSetWidth > 0) {
-          accumScrollRef.current += speedPxPerFrame;
+          accumScrollRef.current += speedPxPerSecond * elapsedSeconds;
           if (accumScrollRef.current >= 1) {
             const delta = Math.floor(accumScrollRef.current);
             accumScrollRef.current -= delta;
@@ -90,7 +104,7 @@ const AutoScrollShelf: React.FC<AutoScrollShelfProps> = ({
 
     rafId = window.requestAnimationFrame(step);
     return () => window.cancelAnimationFrame(rafId);
-  }, [speedPxPerFrame]);
+  }, [itemCount, prefersReducedMotion, speedPxPerSecond]);
 
   const handleManualStep = (direction: 'left' | 'right') => {
     const el = trackRef.current;
@@ -467,7 +481,7 @@ export const CommunityShowcaseSection: React.FC<CommunityShowcaseSectionProps> =
           ariaLabel="Hall of Living Lineage Showcase"
           isDark={isDark}
           itemCount={lineageDisplayList.length}
-          speedPxPerFrame={0.45}
+          speedPxPerSecond={27}
         >
           {lineageDisplayList.map((tribute, idx) => {
             const isExample = isExampleEntry(tribute.id);
@@ -578,7 +592,7 @@ export const CommunityShowcaseSection: React.FC<CommunityShowcaseSectionProps> =
           ariaLabel="Hall of Living Perspectives Showcase"
           isDark={isDark}
           itemCount={perspectiveDisplayList.length}
-          speedPxPerFrame={0.4}
+          speedPxPerSecond={24}
         >
           {perspectiveDisplayList.map((perspective, idx) => {
             const isExample = isExampleEntry(perspective.id);

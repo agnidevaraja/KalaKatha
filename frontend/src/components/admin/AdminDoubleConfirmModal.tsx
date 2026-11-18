@@ -10,7 +10,8 @@ export interface AdminDestructiveAction {
     | 'purge_living_perspectives'
     | 'reset_quiz_telemetry'
     | 'invalidate_cache'
-    | 'purge_all_firestore_data';
+    | 'purge_all_firestore_data'
+    | 'clear_telemetry';
   title: string;
   badge: string;
   description: string;
@@ -118,7 +119,7 @@ export const AdminDoubleConfirmModal: React.FC<AdminDoubleConfirmModalProps> = (
           <button
             type="button"
             onClick={onCancel}
-            disabled={isExecuting}
+            disabled={isExecuting || lockBackdrop}
             aria-label="Close confirmation modal"
             className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-black/10 dark:hover:bg-white/10 transition-colors cursor-pointer disabled:opacity-50"
           >
