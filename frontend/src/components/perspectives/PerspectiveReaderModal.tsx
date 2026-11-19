@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { X, MapPin, Calendar, Trash2, Edit3, BookOpen } from 'lucide-react';
+import { CloseX, TerritorialPin, Calendar, Trash, ArtisanBrush, TalapatraScroll } from '../ArchivalIcons';
 import { LivingPerspective } from '../../types/livingPerspective';
 import { formatTributeDate } from '../lineage/TributeDossierModal';
 import { useModalBackdropLock } from '../../utils/adminSettings';
@@ -120,7 +120,7 @@ export const PerspectiveReaderModal: React.FC<PerspectiveReaderModalProps> = ({
               </span>
               <span>&bull;</span>
               <span className="inline-flex items-center gap-1">
-                <MapPin size={12} className="opacity-70" />
+                <TerritorialPin size={12} className="opacity-70" />
                 <span>{perspective.location}</span>
               </span>
               {dateLabel && (
@@ -146,7 +146,7 @@ export const PerspectiveReaderModal: React.FC<PerspectiveReaderModalProps> = ({
             }`}
             aria-label="Close story reader"
           >
-            <X size={18} />
+            <CloseX size={18} />
           </button>
         </div>
 
@@ -154,7 +154,7 @@ export const PerspectiveReaderModal: React.FC<PerspectiveReaderModalProps> = ({
         <div className="p-6 sm:p-8 space-y-6">
           <div className="space-y-3">
             <div className="flex items-center gap-2 opacity-65">
-              <BookOpen size={14} className={accentText} />
+              <TalapatraScroll size={14} className={accentText} />
               <span className="text-[11px] font-mono uppercase tracking-widest font-semibold">
                 Full Cultural Reflection &amp; Story
               </span>
@@ -181,7 +181,7 @@ export const PerspectiveReaderModal: React.FC<PerspectiveReaderModalProps> = ({
                       : 'border-[#B33925]/40 text-[#B33925] hover:bg-[#B33925]/10'
                   }`}
                 >
-                  <Edit3 size={14} />
+                  <ArtisanBrush size={14} />
                   <span>Edit Story</span>
                 </button>
               )}
@@ -195,7 +195,7 @@ export const PerspectiveReaderModal: React.FC<PerspectiveReaderModalProps> = ({
                   }}
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-rose-500/40 text-rose-500 hover:bg-rose-500/10 text-xs uppercase tracking-wider font-semibold transition-colors cursor-pointer"
                 >
-                  <Trash2 size={14} />
+                  <Trash size={14} />
                   <span>Delete Story</span>
                 </button>
               )}

@@ -1,15 +1,13 @@
 import React, { useEffect, useId, useState } from 'react';
 import {
-  ArrowLeft,
-  Sparkles,
   Check,
-  BookOpen,
-  RefreshCw,
-  MapPin,
+  ArrowLeft,
+  DeepamAI,
+  SpotlightRosette,
+  RefreshSync,
+  TerritorialPin,
   AlertTriangle,
-  X,
-  Award,
-} from 'lucide-react';
+} from '../components/ArchivalIcons';
 import { CustomSelect } from '../components/CustomSelect';
 import {
   LivingPerspective,
@@ -272,7 +270,7 @@ export const SubmitPerspectiveView: React.FC<SubmitPerspectiveViewProps> = ({
                 : 'bg-[#F5EFE4]/80 border-[#B33925]/25 text-[#181513]'
             }`}
           >
-            <Sparkles size={14} className={`shrink-0 ${labelText}`} />
+            <SpotlightRosette size={14} className={`shrink-0 ${labelText}`} />
             <span>
               <strong className={`font-semibold uppercase tracking-wider text-[11px] ${labelText}`}>
                 Homepage Exhibition Spotlight:
@@ -301,7 +299,7 @@ export const SubmitPerspectiveView: React.FC<SubmitPerspectiveViewProps> = ({
           {/* SECTION 1: Spark Prompts & Guidance */}
           <section className={`rounded-2xl border p-5 sm:p-6 space-y-3.5 shadow-sm ${subBox}`}>
             <div className="flex items-center gap-2">
-              <Sparkles size={16} className={accentText} />
+              <SpotlightRosette size={16} className={accentText} />
               <h2 className={`text-xs font-mono uppercase tracking-widest font-bold ${accentText}`}>
                 Spark Prompts &bull; Thought-Starters
               </h2>
@@ -368,7 +366,7 @@ export const SubmitPerspectiveView: React.FC<SubmitPerspectiveViewProps> = ({
                   Location / Region <span className={errorText}>*</span>
                 </label>
                 <div className="relative">
-                  <MapPin
+                  <TerritorialPin
                     size={15}
                     className="absolute left-3.5 top-1/2 -translate-y-1/2 opacity-50 pointer-events-none"
                   />
@@ -529,12 +527,12 @@ export const SubmitPerspectiveView: React.FC<SubmitPerspectiveViewProps> = ({
                 >
                   {isRefiningStory ? (
                     <>
-                      <RefreshCw size={12} className="animate-spin" />
+                      <RefreshSync size={12} className="animate-spin" />
                       <span>Refining...</span>
                     </>
                   ) : (
                     <>
-                      <Sparkles size={12} />
+                      <DeepamAI size={12} />
                       <span>Refine with KalāKathā AI</span>
                     </>
                   )}
@@ -601,7 +599,7 @@ export const SubmitPerspectiveView: React.FC<SubmitPerspectiveViewProps> = ({
               >
                 {isSavingDraft ? (
                   <>
-                    <RefreshCw size={13} className="animate-spin" />
+                    <RefreshSync size={13} className="animate-spin" />
                     <span>Saving Draft...</span>
                   </>
                 ) : (
@@ -620,7 +618,7 @@ export const SubmitPerspectiveView: React.FC<SubmitPerspectiveViewProps> = ({
               >
                 {isSubmitting ? (
                   <>
-                    <RefreshCw size={14} className="animate-spin" />
+                    <RefreshSync size={14} className="animate-spin" />
                     <span>Publishing...</span>
                   </>
                 ) : (

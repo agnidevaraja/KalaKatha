@@ -3,12 +3,12 @@ import {
   ChevronLeft,
   ChevronRight,
   ArrowRight,
-  MapPin,
-  Sparkles,
-  Feather,
-  BookOpen,
-  Award,
-} from 'lucide-react';
+  TerritorialPin,
+  SpotlightRosette,
+  KalamNib,
+  TalapatraScroll,
+  CopperSeal,
+} from '../ArchivalIcons';
 import { CommunityTribute } from '../../types/communityTribute';
 import { LivingPerspective } from '../../types/livingPerspective';
 import { TRIBUTE_TRADITION_LABELS, MOCK_TRIBUTES } from '../../data/mockTributes';
@@ -387,7 +387,7 @@ export const CommunityShowcaseSection: React.FC<CommunityShowcaseSectionProps> =
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <Award size={15} className={accentText} />
+              <CopperSeal size={15} className={accentText} />
               <span className={`text-[11px] font-mono uppercase tracking-widest font-bold ${eyebrowTone}`}>
                 Homepage Exhibition Spotlight
               </span>
@@ -410,7 +410,7 @@ export const CommunityShowcaseSection: React.FC<CommunityShowcaseSectionProps> =
                   : 'bg-[#B33925] text-[#FAF6EE] hover:bg-[#8F2C1B]'
               }`}
             >
-              <Feather size={13} />
+              <KalamNib size={13} monochrome={!isDark} />
               <span>Submit Artwork</span>
             </button>
             <button
@@ -422,7 +422,7 @@ export const CommunityShowcaseSection: React.FC<CommunityShowcaseSectionProps> =
                   : 'border-[#B33925]/50 text-[#B33925] hover:bg-[#B33925]/10'
               }`}
             >
-              <BookOpen size={13} />
+              <TalapatraScroll size={13} />
               <span>Share Your Story</span>
             </button>
           </div>
@@ -442,7 +442,7 @@ export const CommunityShowcaseSection: React.FC<CommunityShowcaseSectionProps> =
                     : 'bg-[#FAF6EE] border-[#B33925]/25 text-[#181513]'
                 }`}
               >
-                <Sparkles size={11} className={accentText} />
+                <SpotlightRosette size={11} className={accentText} />
                 <span className="font-semibold">{c.name}</span>
                 <span className="opacity-55 text-[10px] font-mono uppercase">· {c.tag}</span>
               </span>
@@ -652,7 +652,7 @@ export const CommunityShowcaseSection: React.FC<CommunityShowcaseSectionProps> =
                   </h3>
 
                   <div className="text-xs opacity-75 inline-flex items-center gap-1.5">
-                    <MapPin size={12} className="shrink-0 opacity-70" />
+                    <TerritorialPin size={12} className="shrink-0 opacity-70" />
                     <span className="truncate">{perspective.location}</span>
                   </div>
                 </div>

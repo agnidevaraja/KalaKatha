@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { X, Download, Copy, Check } from 'lucide-react';
+import { CloseX, Download, Copy, Check } from './ArchivalIcons';
 import { CERTIFICATE_TEMPLATE_SRC, getScoreTier } from '../data/certificateData';
 import { useUser } from '../context/UserContext';
 
@@ -247,7 +247,7 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
             aria-label="Close certificate"
             className="w-9 h-9 shrink-0 rounded-full flex items-center justify-center hover:bg-current/10 transition-colors cursor-pointer"
           >
-            <X size={18} />
+            <CloseX size={18} />
           </button>
         </div>
 
@@ -299,7 +299,7 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
             disabled={status !== 'ready'}
             className={`px-4 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider inline-flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${primaryBtn}`}
           >
-            <Download size={14} />
+            <Download size={14} monochrome={!isDark} />
             <span>Download Certificate (PNG)</span>
           </button>
         </div>

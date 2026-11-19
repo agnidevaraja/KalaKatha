@@ -54,43 +54,36 @@ import {
 } from '../utils/adminExporters';
 import {
   Users,
-  Award,
-  Compass,
-  MessageSquare,
+  CopperSeal,
+  AstrolabeCompass,
   Search,
   Download,
-  FileText,
+  ParchmentFolio,
   FileSpreadsheet,
   FileJson,
   LogOut,
-  RefreshCw,
-  X,
+  RefreshSync,
+  CloseX,
   Star,
-  CheckCircle2,
+  CheckCircle,
   Calendar,
-  ChevronRight,
   ChevronDown,
-  Sparkles,
-  Feather,
+  KalamNib,
   Eye,
   Settings,
   Database,
-  ShieldAlert,
   Lock,
   Unlock,
-  Trash2,
-  HardDrive,
-  UserX,
+  Trash,
   Check,
-  Shield,
-  ShieldCheck,
+  MudraOutline,
+  MudraVerified,
   Clock,
   AlertTriangle,
-  Activity,
   Layers,
-  FlaskConical,
+  KharalMortar,
   EyeOff,
-} from 'lucide-react';
+} from '../components/ArchivalIcons';
 
 interface AdminDashboardViewProps {
   isDark: boolean;
@@ -271,8 +264,8 @@ const ContextualExportDropdown: React.FC<ExportDropdownProps> = ({
           { id: 'sheets', label: 'Open / Export to Google Sheets', icon: <FileSpreadsheet size={14} /> },
         ]
       : [
-          { id: 'docx', label: 'Download Word Document (.docx)', icon: <FileText size={14} /> },
-          { id: 'gdocs', label: 'Export to Google Docs', icon: <FileText size={14} /> },
+          { id: 'docx', label: 'Download Word Document (.docx)', icon: <ParchmentFolio size={14} /> },
+          { id: 'gdocs', label: 'Export to Google Docs', icon: <ParchmentFolio size={14} /> },
           { id: 'markdown', label: 'Export Plain Text / Markdown', icon: <Download size={14} /> },
         ];
 
@@ -291,7 +284,7 @@ const ContextualExportDropdown: React.FC<ExportDropdownProps> = ({
             : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513] hover:border-[#B33925]/50'
         }`}
       >
-        {mode === 'data' ? <Download size={13} /> : <FileText size={13} />}
+        {mode === 'data' ? <Download size={13} /> : <ParchmentFolio size={13} />}
         <span>{buttonLabel}</span>
         <ChevronDown
           size={13}
@@ -1723,7 +1716,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
           aria-live="polite"
           className="fixed top-24 right-6 z-75 flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-2xl border animate-fade-in bg-emerald-700 text-white border-emerald-500 max-w-md"
         >
-          <CheckCircle2 size={17} className="shrink-0" />
+          <CheckCircle size={17} className="shrink-0" />
           <span className="text-xs font-medium leading-snug">{toastMessage}</span>
         </div>
       )}
@@ -1748,7 +1741,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                     : 'bg-[#FAF6EE] border-[#B33925]/40 text-[#B33925]'
                 }`}
               >
-                <Compass size={22} />
+                <AstrolabeCompass size={22} />
               </div>
               <div>
                 <span className={`text-[10px] font-mono uppercase tracking-widest font-bold block ${accentText}`}>
@@ -1770,7 +1763,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                     : 'border-[#E0D7C7] hover:bg-[#F2ECE1] text-[#181513]'
                 }`}
               >
-                <RefreshCw size={16} className={isLoading ? 'animate-spin' : ''} />
+                <RefreshSync size={16} className={isLoading ? 'animate-spin' : ''} />
               </button>
 
               <button
@@ -1782,7 +1775,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                     : 'bg-[#B33925] text-[#FAF6EE] hover:bg-[#C9422D]'
                 }`}
               >
-                <LogOut size={14} />
+                <LogOut size={14} monochrome={!isDark} />
                 <span>Exit Admin</span>
               </button>
             </div>
@@ -1872,7 +1865,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                   <span className="text-[10px] uppercase tracking-widest font-semibold opacity-65">
                     Quiz Mastery
                   </span>
-                  <Award size={16} className={accentText} />
+                  <CopperSeal size={16} className={accentText} />
                 </div>
                 <div className="font-serif text-2xl sm:text-3xl tabular-nums mb-0.5">
                   {metrics.quizMastery}%
@@ -1885,7 +1878,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                   <span className="text-[10px] uppercase tracking-widest font-semibold opacity-65">
                     Seals Earned
                   </span>
-                  <ShieldCheck size={16} className={accentText} />
+                  <MudraVerified size={16} className={accentText} />
                 </div>
                 <div className="font-serif text-2xl sm:text-3xl tabular-nums mb-0.5">
                   {metrics.totalSealsEarned}
@@ -1898,7 +1891,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                   <span className="text-[10px] uppercase tracking-widest font-semibold opacity-65">
                     Rasāyana Lab
                   </span>
-                  <FlaskConical size={16} className={accentText} />
+                  <KharalMortar size={16} className={accentText} />
                 </div>
                 <div className="font-serif text-2xl sm:text-3xl tabular-nums mb-0.5">
                   {metrics.totalRasayanaExperiments}
@@ -1930,7 +1923,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                   <span className="text-[10px] uppercase tracking-widest font-semibold opacity-65">
                     Moderation Queue
                   </span>
-                  <Feather size={16} className={metrics.pendingTributesCount > 0 ? 'text-amber-500 animate-pulse' : accentText} />
+                  <KalamNib size={16} monochrome={metrics.pendingTributesCount > 0} className={metrics.pendingTributesCount > 0 ? 'text-amber-500 animate-pulse' : accentText} />
                 </div>
                 <div className="font-serif text-2xl sm:text-3xl tabular-nums mb-0.5">
                   {metrics.pendingTributesCount}
@@ -2124,7 +2117,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                                   }`}
                                 >
                                   {isPending && <Clock size={11} />}
-                                  {isPublished && <CheckCircle2 size={11} />}
+                                  {isPublished && <CheckCircle size={11} />}
                                   <span>{tribute.status || 'published'}</span>
                                 </span>
                               </td>
@@ -2139,7 +2132,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                                       : 'opacity-40 hover:opacity-100 border border-transparent'
                                   }`}
                                 >
-                                  <Star size={13} className={tribute.featured ? 'fill-current' : ''} />
+                                  <Star size={13} monochrome={tribute.featured} className={tribute.featured ? 'fill-current' : ''} />
                                   <span>{tribute.featured ? 'Featured' : 'Feature'}</span>
                                 </button>
                               </td>
@@ -2197,7 +2190,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                                   title="Permanently delete tribute"
                                   className="inline-flex items-center justify-center p-1.5 rounded-lg border border-rose-500/40 text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
                                 >
-                                  <Trash2 size={13} />
+                                  <Trash size={13} />
                                 </button>
                               </td>
                             </tr>
@@ -2347,7 +2340,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                                       : 'bg-emerald-100 text-emerald-800 border-emerald-300'
                                   }`}
                                 >
-                                  {isDraft ? <Clock size={11} /> : <CheckCircle2 size={11} />}
+                                  {isDraft ? <Clock size={11} /> : <CheckCircle size={11} />}
                                   <span>{p.status || 'published'}</span>
                                 </span>
                               </td>
@@ -2398,7 +2391,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                                   title="Permanently delete perspective"
                                   className="inline-flex items-center justify-center p-1.5 rounded-lg border border-rose-500/40 text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
                                 >
-                                  <Trash2 size={13} />
+                                  <Trash size={13} />
                                 </button>
                               </td>
                             </tr>
@@ -2544,7 +2537,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                                       : 'bg-stone-100 text-stone-700 border-stone-200'
                                   }`}
                                 >
-                                  {isAdmin ? <ShieldCheck size={11} /> : <Shield size={11} />}
+                                  {isAdmin ? <MudraVerified size={11} /> : <MudraOutline size={11} />}
                                   <span>{isAdmin ? 'Curator Admin' : 'Explorer'}</span>
                                 </span>
                               </td>
@@ -2597,7 +2590,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                                       : 'border-[#E0D7C7] hover:border-[#B33925]/50 text-[#181513]'
                                   }`}
                                 >
-                                  {isAdmin ? <ShieldCheck size={12} /> : <Shield size={12} />}
+                                  {isAdmin ? <MudraVerified size={12} /> : <MudraOutline size={12} />}
                                   <span>{isAdmin ? 'Revoke Role' : 'Grant Admin'}</span>
                                 </button>
 
@@ -2620,7 +2613,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                                   title="Permanently delete explorer account"
                                   className="inline-flex items-center justify-center p-1.5 rounded-lg border border-rose-500/40 text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
                                 >
-                                  <Trash2 size={13} />
+                                  <Trash size={13} />
                                 </button>
                               </td>
                             </tr>
@@ -2693,7 +2686,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                                 : 'bg-[#B33925]/10 text-[#B33925] border border-[#B33925]/25'
                             }`}
                           >
-                            <Star size={12} className="fill-current" />
+                            <Star size={12} monochrome className="fill-current" />
                             <span>{f.rating} / 10</span>
                           </div>
                         </div>
@@ -2781,7 +2774,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                     disabled={isClearingTelemetry || telemetryLogs.length === 0}
                     className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-rose-500/40 text-rose-500 hover:bg-rose-500/10 text-xs font-semibold uppercase tracking-wider transition-all cursor-pointer disabled:opacity-40"
                   >
-                    <Trash2 size={13} />
+                    <Trash size={13} />
                     <span>Clear Audit Log</span>
                   </button>
                 </div>
@@ -3368,7 +3361,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
             }`}
           >
             <div className="flex items-center gap-3 text-rose-500">
-              <Trash2 size={24} />
+              <Trash size={24} monochrome />
               <h3 className="font-serif text-xl font-normal">Delete Community Story</h3>
             </div>
             <p className="text-sm opacity-80 leading-relaxed">
@@ -3410,7 +3403,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
             }`}
           >
             <div className="flex items-center gap-3 text-rose-500">
-              <AlertTriangle size={24} />
+              <AlertTriangle size={24} monochrome />
               <h3 className="font-serif text-xl font-normal">Delete Explorer Account</h3>
             </div>
             <p className="text-sm opacity-80 leading-relaxed">
@@ -3452,7 +3445,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
             }`}
           >
             <div className="flex items-center gap-3 text-rose-500">
-              <Trash2 size={24} />
+              <Trash size={24} monochrome />
               <h3 className="font-serif text-xl font-normal">Delete Community Artwork</h3>
             </div>
             <p className="text-sm opacity-80 leading-relaxed">
@@ -3523,7 +3516,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                 aria-label="Close dossier"
                 className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-current/10 transition-colors cursor-pointer"
               >
-                <X size={18} />
+                <CloseX size={18} />
               </button>
             </div>
 
@@ -3538,12 +3531,12 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                   <div className="flex items-center gap-1.5 font-semibold text-xs uppercase tracking-wider">
                     {selectedStudent.role === 'admin' ? (
                       <>
-                        <ShieldCheck size={14} className="text-amber-500" />
+                        <MudraVerified size={14} className="text-amber-500" />
                         <span>Curator Admin Privileges Active</span>
                       </>
                     ) : (
                       <>
-                        <Shield size={14} className="opacity-60" />
+                        <MudraOutline size={14} className="opacity-60" />
                         <span>Standard Explorer Access</span>
                       </>
                     )}
@@ -3569,7 +3562,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                     className="p-1.5 rounded-lg border border-rose-500/40 text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
                     title="Delete Account"
                   >
-                    <Trash2 size={14} />
+                    <Trash size={14} />
                   </button>
                 </div>
               </div>
@@ -3651,7 +3644,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                             : 'bg-amber-50 border-amber-300 text-amber-900'
                         }`}
                       >
-                        <ShieldCheck size={13} className="text-amber-500" />
+                        <MudraVerified size={13} className="text-amber-500" />
                         <span>{sKey.toUpperCase()} SEAL</span>
                       </span>
                     ))}
@@ -3679,7 +3672,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                           }`}
                         >
                           <div className="flex items-center gap-2.5">
-                            <CheckCircle2 size={15} className={accentText} />
+                            <CheckCircle size={15} className={accentText} />
                             <span className="font-medium">{info ? info.title : mId}</span>
                           </div>
                           <span className="text-[10px] uppercase font-mono opacity-60">
@@ -3759,7 +3752,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                             {fb.category}
                           </span>
                           <span className="font-bold flex items-center gap-1">
-                            <Star size={12} className="fill-current text-[#EBB146]" />
+                            <Star size={12} monochrome className="fill-current text-[#EBB146]" />
                             {fb.rating} / 10
                           </span>
                         </div>

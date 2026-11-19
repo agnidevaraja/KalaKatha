@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Sparkles } from 'lucide-react';
+import { CloseX, SpotlightRosette } from './ArchivalIcons';
 import { useSettings } from '../context/SettingsContext';
 
 interface AnnouncementRibbonProps {
@@ -56,7 +56,7 @@ export const AnnouncementRibbon: React.FC<AnnouncementRibbonProps> = ({ isDark }
       }`}
     >
       <div className="flex-1 flex items-center justify-center gap-2 text-center truncate">
-        <Sparkles
+        <SpotlightRosette
           size={14}
           className={`shrink-0 ${isDark ? 'text-[#EBB146]' : 'text-[#B33925]'}`}
         />
@@ -69,7 +69,7 @@ export const AnnouncementRibbon: React.FC<AnnouncementRibbonProps> = ({ isDark }
         aria-label="Dismiss announcement"
         className="shrink-0 p-1 rounded-md text-current/60 hover:text-current hover:bg-current/10 transition-colors cursor-pointer"
       >
-        <X size={15} />
+        <CloseX size={15} />
       </button>
     </aside>
   );

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { AlertTriangle, ShieldAlert, X, RefreshCw } from 'lucide-react';
+import { AlertTriangle, MudraAlert, CloseX, RefreshSync } from '../ArchivalIcons';
 
 export interface AdminDestructiveAction {
   id:
@@ -111,7 +111,7 @@ export const AdminDoubleConfirmModal: React.FC<AdminDoubleConfirmModalProps> = (
           }`}
         >
           <div className="flex items-center gap-2.5">
-            <ShieldAlert size={20} className="text-rose-500 shrink-0" />
+            <MudraAlert size={20} className="text-rose-500 shrink-0" />
             <h2 id="admin-confirm-title" className="font-serif text-lg sm:text-xl font-normal tracking-tight">
               {action.title}
             </h2>
@@ -123,7 +123,7 @@ export const AdminDoubleConfirmModal: React.FC<AdminDoubleConfirmModalProps> = (
             aria-label="Close confirmation modal"
             className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-black/10 dark:hover:bg-white/10 transition-colors cursor-pointer disabled:opacity-50"
           >
-            <X size={18} />
+            <CloseX size={18} />
           </button>
         </div>
 
@@ -198,7 +198,7 @@ export const AdminDoubleConfirmModal: React.FC<AdminDoubleConfirmModalProps> = (
             >
               {isExecuting ? (
                 <>
-                  <RefreshCw size={14} className="animate-spin" />
+                  <RefreshSync size={14} className="animate-spin" />
                   <span>Executing…</span>
                 </>
               ) : (

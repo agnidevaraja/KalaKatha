@@ -4,20 +4,19 @@ import { TraditionData, GalleryItem, MotifHotspot } from '../types';
 import {
   ArrowLeft,
   Check,
-  CheckCircle2,
+  CheckCircle,
   XCircle,
-  RotateCcw,
-  Award,
-  Sparkles,
-  MapPin,
-  ExternalLink,
-  Music,
-  Feather,
-  Flame,
+  ResetBatch,
+  CopperSeal,
+  SpotlightRosette,
+  TerritorialPin,
+  OralChant,
+  KalamNib,
+  RitualFlame,
   ZoomIn,
-  X,
+  CloseX,
   Copy,
-} from 'lucide-react';
+} from '../components/ArchivalIcons';
 import { CertificateModal } from '../components/CertificateModal';
 import { getScoreTier } from '../data/certificateData';
 
@@ -223,7 +222,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
             </div>
 
             <div className="flex items-center gap-1.5 text-[11px] sm:text-xs opacity-75">
-              <MapPin size={14} className={isDark ? 'text-[#EBB146]' : 'text-[#B33925]'} />
+              <TerritorialPin size={14} className={isDark ? 'text-[#EBB146]' : 'text-[#B33925]'} />
               <span>{tradition.state}</span>
             </div>
           </div>
@@ -389,7 +388,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                       : 'bg-[#B33925]/10 text-[#B33925]'
                   }`}
                 >
-                  <Flame size={20} />
+                  <RitualFlame size={20} />
                 </div>
                 <span className="text-[11px] uppercase tracking-wider font-semibold opacity-60 block mb-1">
                   Ritual Epistemology
@@ -428,7 +427,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                       : 'bg-[#B33925]/10 text-[#B33925]'
                   }`}
                 >
-                  <Music size={20} />
+                  <OralChant size={20} />
                 </div>
                 <span className="text-[11px] uppercase tracking-wider font-semibold opacity-60 block mb-1">
                   Living Orality
@@ -477,7 +476,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                       : 'bg-[#B33925]/10 text-[#B33925]'
                   }`}
                 >
-                  <Feather size={20} />
+                  <KalamNib size={20} />
                 </div>
                 <span className="text-[11px] uppercase tracking-wider font-semibold opacity-60 block mb-1">
                   Substrate & Chemistry
@@ -796,7 +795,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                       : 'bg-[#F2ECE1] text-[#181513]/70 border-[#E0D7C7]'
                   }`}
                 >
-                  <Award size={16} />
+                  <CopperSeal size={16} />
                   <span>
                     {passedBenchmark
                       ? '80% Benchmark Achieved'
@@ -843,7 +842,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                   title="Retake Quiz"
                   aria-label="Retake Quiz"
                 >
-                  <RotateCcw size={15} />
+                  <ResetBatch size={15} />
                 </button>
               </div>
             </div>
@@ -943,7 +942,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                             : 'bg-[#B33925] text-[#FAF6EE] hover:bg-[#B33925]/90'
                         }`}
                       >
-                        <RotateCcw size={14} />
+                        <ResetBatch size={14} />
                         <span>Retake Quiz</span>
                       </button>
 
@@ -957,7 +956,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                               : 'bg-[#B33925] text-[#FAF6EE] hover:bg-[#B33925]/90'
                           }`}
                         >
-                          <Award size={14} />
+                          <CopperSeal size={14} monochrome={!isDark} />
                           <span>View Certificate</span>
                         </button>
                       )}
@@ -1039,7 +1038,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                             </span>
                             {isCorrect ? (
                               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">
-                                <CheckCircle2 size={15} />
+                                <CheckCircle size={15} />
                                 <span>Correct (+20%)</span>
                               </span>
                             ) : isAnswered ? (
@@ -1133,7 +1132,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                             }`}
                           >
                             <div className="font-semibold uppercase tracking-wider text-[11px] mb-1 flex items-center gap-1.5 text-amber-500">
-                              <Sparkles size={14} />
+                              <SpotlightRosette size={14} />
                               <span>Lineage Clarification</span>
                             </div>
                             <p>{q.explanation}</p>
@@ -1217,7 +1216,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                           <span>{option}</span>
                         </div>
                         {isAnswered && isCorrect && (
-                          <CheckCircle2 size={18} className="text-emerald-500 shrink-0 mt-0.5" />
+                          <CheckCircle size={18} className="text-emerald-500 shrink-0 mt-0.5" />
                         )}
                         {isAnswered && isSelected && !isCorrect && (
                           <XCircle size={18} className="text-rose-500 shrink-0 mt-0.5" />
@@ -1241,7 +1240,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                     }`}
                   >
                     <div className="font-semibold uppercase tracking-wider text-[11px] mb-1 flex items-center gap-1.5">
-                      <Sparkles size={14} />
+                      <SpotlightRosette size={14} />
                       <span>
                         {quizAnswers[currentQuestionIdx] === currentQ.correctIndex
                           ? 'Accurate Lineage Knowledge'
@@ -1365,7 +1364,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                     : 'bg-[#B33925]/10 border-[#B33925]/25 text-[#B33925]'
                 }`}
               >
-                <Feather size={22} />
+                <KalamNib size={22} />
               </div>
               <div>
                 <span
@@ -1425,7 +1424,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
               }`}
               aria-label="Close modal"
             >
-              <X size={18} />
+              <CloseX size={18} />
             </button>
 
             {/* Artwork Image Container - Fits comfortably within view and maintains aspect ratio */}

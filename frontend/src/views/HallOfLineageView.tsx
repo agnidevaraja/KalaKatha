@@ -4,16 +4,17 @@ import {
   Plus,
   Sprout,
   ImageOff,
-  MapPin,
-  Edit3,
-  Trash2,
+  TerritorialPin,
+  ArtisanBrush,
+  Trash,
   CheckCircle,
   User,
   Search,
-  X,
-  Sparkles,
-  ShieldCheck,
-} from 'lucide-react';
+  CloseX,
+  SpotlightRosette,
+  MudraVerified,
+  RefreshSync,
+} from '../components/ArchivalIcons';
 import { CommunityTribute } from '../types/communityTribute';
 import { searchGalleryWithAI } from '../services/curatorialAiService';
 import {
@@ -112,7 +113,7 @@ const TributeThumb: React.FC<{ src: string; alt: string; isDark: boolean; motifC
             isDark ? 'bg-[#0D0C0B]/85 text-[#EBB146]' : 'bg-[#FAF6EE]/95 text-[#B33925]'
           }`}
         >
-          <MapPin size={11} />
+          <TerritorialPin size={11} />
           {motifCount} {motifCount === 1 ? 'Motif' : 'Motifs'}
         </span>
       )}
@@ -445,7 +446,7 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
                 }}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wider transition-all shadow-xs cursor-pointer ${primaryBtn}`}
               >
-                <Edit3 size={12} />
+                <ArtisanBrush size={12} monochrome={!isDark} />
                 <span>Edit &amp; Complete</span>
               </button>
               <button
@@ -456,7 +457,7 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
                 }}
                 className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-rose-500/35 text-rose-500 hover:bg-rose-500/10 text-[11px] font-semibold uppercase tracking-wider transition-colors cursor-pointer"
               >
-                <Trash2 size={12} />
+                <Trash size={12} />
                 <span>Delete Draft</span>
               </button>
             </div>
@@ -487,7 +488,7 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
                       title="Edit Artwork"
                       className="p-1.5 rounded-lg text-current/60 hover:text-amber-500 hover:bg-amber-500/10 transition-colors cursor-pointer"
                     >
-                      <Edit3 size={15} />
+                      <ArtisanBrush size={15} />
                     </button>
                   )}
                   <button
@@ -500,7 +501,7 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
                     title={isAdmin && !owned ? "Delete Artwork (Curator Privileges Active)" : "Delete Artwork"}
                     className="p-1.5 rounded-lg text-current/60 hover:text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
                   >
-                    <Trash2 size={15} />
+                    <Trash size={15} />
                   </button>
                 </div>
               )}
@@ -556,7 +557,7 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
             </span>
             {isAdmin && (
               <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30">
-                <ShieldCheck size={13} />
+                <MudraVerified size={13} />
                 Curator Privileges Active
               </span>
             )}
@@ -585,7 +586,7 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
                 : 'bg-[#F5EFE4]/80 border-[#B33925]/25 text-[#181513]'
             }`}
           >
-            <Sparkles size={14} className={`shrink-0 ${labelText}`} />
+            <SpotlightRosette size={14} className={`shrink-0 ${labelText}`} />
             <span>
               <strong className={`font-semibold uppercase tracking-wider text-[11px] ${labelText}`}>
                 Homepage Exhibition Spotlight:
@@ -624,7 +625,7 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
                   title="Clear search"
                   className="absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center text-current/60 hover:text-current hover:bg-current/10 transition-colors cursor-pointer"
                 >
-                  <X size={14} />
+                  <CloseX size={14} />
                 </button>
               )}
             </div>
@@ -635,7 +636,7 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
                 isSearchingWithAI ? 'opacity-80 cursor-wait' : ''
               }`}
             >
-              <Sparkles size={13} className={isSearchingWithAI ? 'animate-spin' : ''} />
+              {isSearchingWithAI && <RefreshSync size={13} className="animate-spin" />}
               <span>{isSearchingWithAI ? 'Curating...' : 'Search'}</span>
             </button>
           </form>
@@ -815,7 +816,7 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
                 type="button"
                 className={`mt-1 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${secondaryBtn}`}
               >
-                <X size={14} />
+                <CloseX size={14} />
                 <span>Clear Search</span>
               </button>
             ) : (

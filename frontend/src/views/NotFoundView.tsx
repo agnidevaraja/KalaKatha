@@ -1,5 +1,5 @@
 import React from 'react';
-import { Compass, ArrowLeft } from 'lucide-react';
+import { AstrolabeCompass, ArrowLeft } from '../components/ArchivalIcons';
 
 interface NotFoundViewProps {
   isDark: boolean;
@@ -31,7 +31,7 @@ export const NotFoundView: React.FC<NotFoundViewProps> = ({ isDark, onNavigate }
                 : 'bg-[#B33925]/10 border-[#B33925]/25 text-[#B33925]'
             }`}
           >
-            <Compass size={40} strokeWidth={1.5} />
+            <AstrolabeCompass size={40} strokeWidth={1.5} />
           </div>
         </div>
 

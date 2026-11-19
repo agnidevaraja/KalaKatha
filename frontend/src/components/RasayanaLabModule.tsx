@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useUser } from '../context/UserContext';
 import {
-  RotateCcw,
-  Sparkles,
+  ResetBatch,
+  SpotlightRosette,
   ChevronDown,
   ChevronUp,
-} from 'lucide-react';
+} from './ArchivalIcons';
 
 interface RasayanaLabModuleProps {
   isDark: boolean;
@@ -607,7 +607,7 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
                   : 'border-[#E0D7C7] bg-[#FDFBF7] text-[#181513] hover:border-[#B33925]/40'
               }`}
             >
-              <RotateCcw size={13} />
+              <ResetBatch size={13} />
               <span>Reset Selection</span>
             </button>
           )}
@@ -782,7 +782,7 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
                   : 'bg-[#B33925]/10 text-[#B33925]'
               }`}
             >
-              <Sparkles size={20} />
+              <SpotlightRosette size={20} />
             </div>
             <div>
               <span className="text-[11px] uppercase tracking-wider font-semibold opacity-60 block mb-0.5">

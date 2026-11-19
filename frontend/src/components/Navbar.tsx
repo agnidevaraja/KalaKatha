@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Sun, Moon, ChevronDown, User, Menu, X } from 'lucide-react';
+import { Sun, Moon, ChevronDown, User, Menu, CloseX } from './ArchivalIcons';
 import { TraditionKey } from '../types';
 
 interface NavbarProps {
@@ -352,7 +352,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             aria-expanded={isMobileMenuOpen}
             title={isMobileMenuOpen ? 'Close menu' : 'Open navigation menu'}
           >
-            {isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+            {isMobileMenuOpen ? <CloseX size={20} /> : <Menu size={20} />}
           </button>
         </div>
       </div>

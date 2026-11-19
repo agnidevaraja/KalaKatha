@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { X, ExternalLink } from 'lucide-react';
+import { CloseX, ExternalLink } from './ArchivalIcons';
 
 interface AboutModalProps {
   isOpen: boolean;
@@ -91,7 +91,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose, isDark 
             aria-label="Close Curator's Note"
             className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-current/10 transition-colors cursor-pointer shrink-0 -mr-2 -mt-1 text-current/70 hover:text-current"
           >
-            <X size={18} />
+            <CloseX size={18} />
           </button>
         </div>
 

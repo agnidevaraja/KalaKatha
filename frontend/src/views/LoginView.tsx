@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, ArrowLeft, Eye, EyeOff, Mail, CheckCircle2 } from 'lucide-react';
+import { ArrowRight, ArrowLeft, Eye, EyeOff, Mail, CheckCircle } from '../components/ArchivalIcons';
 import {
   signInWithPopup,
   signInWithEmailAndPassword,
@@ -732,7 +732,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
                     <span className="truncate">
                       {`${googleFirstName} ${googleLastName}`.trim() || pendingGoogleUser.email}
                     </span>
-                    <CheckCircle2 size={14} className="text-emerald-500 shrink-0" />
+                    <CheckCircle size={14} className="text-emerald-500 shrink-0" />
                   </div>
                   <div className="text-xs opacity-65 truncate">{pendingGoogleUser.email}</div>
                 </div>

@@ -2,7 +2,15 @@ import React from 'react';
 import { IndiaMap } from '../components/IndiaMap';
 import { TRADITIONS } from '../data/traditionsData';
 import { TraditionKey } from '../types';
-import { ArrowRight, Sparkles, Feather, FlaskConical, Layers, Compass, BookOpen } from 'lucide-react';
+import {
+  ArrowRight,
+  SpotlightRosette,
+  KalamNib,
+  KharalMortar,
+  Layers,
+  AstrolabeCompass,
+  TalapatraScroll,
+} from '../components/ArchivalIcons';
 import { useSettings } from '../context/SettingsContext';
 import { CommunityTribute } from '../types/communityTribute';
 import { LivingPerspective } from '../types/livingPerspective';
@@ -81,7 +89,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 }`}
               >
                 <span className="flex items-center gap-1.5 font-semibold">
-                  <Compass size={15} className={isDark ? 'text-[#E05A47]' : 'text-[#B33925]'} />
+                  <AstrolabeCompass size={15} className={isDark ? 'text-[#E05A47]' : 'text-[#B33925]'} />
                   Subcontinental Projection (WGS-84)
                 </span>
                 <span className="text-[11px] font-mono opacity-80">5 REGIONAL ZONES</span>
@@ -157,7 +165,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                                   : 'bg-[#B33925] text-[#FAF6EE] border-[#B33925]'
                               }`}
                             >
-                              <Sparkles size={10} />
+                              <SpotlightRosette size={10} monochrome={!isDark} />
                               <span>Featured Tradition</span>
                             </span>
                           )}
@@ -217,7 +225,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             <div className="rounded-2xl bg-[#FAF6EE] dark:bg-[#181614] border border-[#E0D7C7] dark:border-[#2C2621] p-5 md:p-6 mb-4 flex flex-wrap items-center justify-between gap-4 transition-all duration-300 hover:border-[#B33925]/40 dark:hover:border-[#EBB146]/40 shadow-xs">
               <div className="flex items-center gap-4 min-w-[280px] flex-1">
                 <div className="bg-[#B33925]/10 dark:bg-[#EBB146]/10 text-[#B33925] dark:text-[#EBB146] p-3 rounded-full shrink-0">
-                  <Feather size={24} />
+                  <KalamNib size={24} />
                 </div>
                 <div className="flex flex-col">
                   <span className="text-xs font-semibold text-[#B33925] dark:text-[#E05A47] uppercase tracking-widest">
@@ -244,7 +252,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             <div className="rounded-2xl bg-[#FAF6EE] dark:bg-[#181614] border border-[#E0D7C7] dark:border-[#2C2621] p-5 md:p-6 mb-4 flex flex-wrap items-center justify-between gap-4 transition-all duration-300 hover:border-[#B33925]/40 dark:hover:border-[#EBB146]/40 shadow-xs">
               <div className="flex items-center gap-4 min-w-[280px] flex-1">
                 <div className="bg-[#B33925]/10 dark:bg-[#EBB146]/10 text-[#B33925] dark:text-[#EBB146] p-3 rounded-full shrink-0">
-                  <BookOpen size={24} />
+                  <TalapatraScroll size={24} />
                 </div>
                 <div className="flex flex-col">
                   <span className="text-xs font-semibold text-[#B33925] dark:text-[#E05A47] uppercase tracking-widest">
@@ -271,7 +279,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             <div className="rounded-2xl bg-[#FAF6EE] dark:bg-[#181614] border border-[#E0D7C7] dark:border-[#2C2621] p-5 md:p-6 mb-4 flex flex-wrap items-center justify-between gap-4 transition-all duration-300 hover:border-[#B33925]/40 dark:hover:border-[#EBB146]/40 shadow-xs">
               <div className="flex items-center gap-4 min-w-[280px] flex-1">
                 <div className="bg-[#B33925]/10 dark:bg-[#EBB146]/10 text-[#B33925] dark:text-[#EBB146] p-3 rounded-full shrink-0">
-                  <FlaskConical size={24} />
+                  <KharalMortar size={24} />
                 </div>
                 <div className="flex flex-col">
                   <span className="text-xs font-semibold text-[#B33925] dark:text-[#E05A47] uppercase tracking-widest">

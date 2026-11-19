@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { X, Sparkles, Check, BookOpen, RefreshCw } from 'lucide-react';
+import { CloseX, SpotlightRosette, Check, TalapatraScroll, RefreshSync } from '../ArchivalIcons';
 import { CustomSelect } from '../CustomSelect';
 import {
   LivingPerspective,
@@ -271,7 +271,7 @@ export const ShareStoryModal: React.FC<ShareStoryModalProps> = ({
             aria-label="Close modal"
             className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-current/10 transition-colors cursor-pointer shrink-0"
           >
-            <X size={18} />
+            <CloseX size={18} />
           </button>
         </div>
 
@@ -286,7 +286,7 @@ export const ShareStoryModal: React.FC<ShareStoryModalProps> = ({
                   : 'bg-[#B33925]/8 border-[#B33925]/25 text-[#181513]'
               }`}
             >
-              <Sparkles size={15} className={`shrink-0 mt-0.5 ${accentText}`} />
+              <SpotlightRosette size={15} className={`shrink-0 mt-0.5 ${accentText}`} />
               <div>
                 <span className={`font-mono uppercase tracking-wider font-bold block ${accentText}`}>
                   Homepage Exhibition Spotlight
@@ -300,7 +300,7 @@ export const ShareStoryModal: React.FC<ShareStoryModalProps> = ({
             {/* Spark Prompts Box (Top Guidance) */}
             <div className={`p-4 sm:p-5 rounded-xl border space-y-2.5 ${subBox}`}>
               <div className="flex items-center gap-2">
-                <Sparkles size={15} className={accentText} />
+                <SpotlightRosette size={15} className={accentText} />
                 <span className={`text-[11px] font-mono uppercase tracking-widest font-bold ${accentText}`}>
                   Spark Prompts &bull; Thought-Starters
                 </span>
@@ -484,7 +484,7 @@ export const ShareStoryModal: React.FC<ShareStoryModalProps> = ({
                   Your Story &amp; Cultural Reflection <span className={errorText}>*</span>
                 </label>
                 <span className="text-[11px] font-mono opacity-55 inline-flex items-center gap-1">
-                  <BookOpen size={12} />
+                  <TalapatraScroll size={12} />
                   <span>{wordCount} {wordCount === 1 ? 'word' : 'words'} &bull; No word limit</span>
                 </span>
               </div>
@@ -553,7 +553,7 @@ export const ShareStoryModal: React.FC<ShareStoryModalProps> = ({
                     : 'border-[#B33925]/40 text-[#B33925] hover:bg-[#B33925]/10'
                 }`}
               >
-                {isSavingDraft && <RefreshCw size={13} className="animate-spin" />}
+                {isSavingDraft && <RefreshSync size={13} className="animate-spin" />}
                 <span>{isSavingDraft ? 'Saving Draft...' : 'Save as Draft'}</span>
               </button>
               <button
@@ -565,7 +565,7 @@ export const ShareStoryModal: React.FC<ShareStoryModalProps> = ({
                     : 'bg-[#B33925] text-[#FAF6EE] hover:bg-[#C9422D]'
                 }`}
               >
-                {isSubmitting && <RefreshCw size={13} className="animate-spin" />}
+                {isSubmitting && <RefreshSync size={13} className="animate-spin" />}
                 <span>{isSubmitting ? 'Submitting...' : 'Submit Story'}</span>
               </button>
             </div>

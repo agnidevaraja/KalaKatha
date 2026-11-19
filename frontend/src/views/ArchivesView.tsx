@@ -1,6 +1,15 @@
 import React, { useState } from 'react';
 import { VERIFIED_COLLECTIONS } from '../data/traditionsData';
-import { ExternalLink, ArrowRight, ShieldCheck, ArrowLeft, Mail, MapPin, ZoomIn, X } from 'lucide-react';
+import {
+  ExternalLink,
+  ArrowRight,
+  MudraVerified,
+  ArrowLeft,
+  Mail,
+  TerritorialPin,
+  ZoomIn,
+  CloseX,
+} from '../components/ArchivalIcons';
 
 interface ArchivesViewProps {
   onNavigate: (path: string) => void;
@@ -96,7 +105,7 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({ onNavigate, isDark }
               isDark ? 'text-[#E05A47]' : 'text-[#B33925]'
             }`}
           >
-            <ShieldCheck size={18} />
+            <MudraVerified size={18} />
             <span>Artisan Governance & GI Protection Registry</span>
           </div>
           <h1
@@ -137,7 +146,7 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({ onNavigate, isDark }
                 <div className="flex flex-wrap items-center justify-between text-xs text-current/70 uppercase tracking-wider mb-1.5 gap-2">
                   {col.location && (
                     <span className="inline-flex items-center gap-1 font-medium">
-                      <MapPin size={12} className={isDark ? 'text-[#EBB146]' : 'text-[#B33925]'} />
+                      <TerritorialPin size={12} className={isDark ? 'text-[#EBB146]' : 'text-[#B33925]'} />
                       {col.location}
                     </span>
                   )}
@@ -257,7 +266,7 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({ onNavigate, isDark }
                 }`}
                 aria-label="Close Preview"
               >
-                <X size={18} />
+                <CloseX size={18} />
               </button>
 
               <div className="w-full flex items-center justify-center max-h-[68vh] overflow-hidden my-2 rounded-xl bg-white/5 p-2">

@@ -1,5 +1,12 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Sparkles, X, Send, Compass, ArrowUpRight, RefreshCw } from 'lucide-react';
+import {
+  DeepamAI,
+  CloseX,
+  Send,
+  AstrolabeCompass,
+  ArrowUpRight,
+  RefreshSync,
+} from './ArchivalIcons';
 import { askKalakathaChatbot, getCuratorialFallbackResponse, ChatTurn } from '../services/curatorialAiService';
 
 interface KalaKathaAiWidgetProps {
@@ -361,7 +368,7 @@ export const KalaKathaAiWidget: React.FC<KalaKathaAiWidgetProps> = ({ isDark, on
                   : 'bg-[#B33925]/10 border-[#B33925]/30 text-[#B33925] hover:bg-[#B33925]/20'
               }`}
             >
-              <Compass size={11} className="shrink-0" />
+              <AstrolabeCompass size={11} className="shrink-0" />
               <span>{label}</span>
               <ArrowUpRight size={11} className="shrink-0" />
             </button>
@@ -508,7 +515,7 @@ export const KalaKathaAiWidget: React.FC<KalaKathaAiWidgetProps> = ({ isDark, on
                     : 'bg-[#B33925]/10 border-[#B33925]/30 text-[#B33925]'
                 }`}
               >
-                <Sparkles size={17} />
+                <DeepamAI size={17} />
               </div>
               <div className="min-w-0">
                 <h2 className="font-serif text-lg font-normal leading-tight truncate">
@@ -526,7 +533,7 @@ export const KalaKathaAiWidget: React.FC<KalaKathaAiWidgetProps> = ({ isDark, on
               title="Close"
               className="w-8 h-8 rounded-full flex items-center justify-center text-current/60 hover:text-current hover:bg-current/10 transition-colors cursor-pointer shrink-0"
             >
-              <X size={17} />
+              <CloseX size={17} />
             </button>
           </div>
 
@@ -594,7 +601,7 @@ export const KalaKathaAiWidget: React.FC<KalaKathaAiWidgetProps> = ({ isDark, on
                               : 'bg-[#FAF6EE] border-[#B33925]/35 text-[#B33925] hover:bg-[#B33925]/15'
                           }`}
                         >
-                          <Compass size={11} className="shrink-0" />
+                          <AstrolabeCompass size={11} className="shrink-0" />
                           <span>{action.label}</span>
                           <ArrowUpRight size={11} className="shrink-0" />
                         </button>
@@ -614,7 +621,7 @@ export const KalaKathaAiWidget: React.FC<KalaKathaAiWidgetProps> = ({ isDark, on
                       : 'bg-[#F4EFE5] border-[#E2DACD] text-[#181513]/80'
                   }`}
                 >
-                  <RefreshCw
+                  <RefreshSync
                     size={13}
                     className={`animate-spin ${isDark ? 'text-[#EBB146]' : 'text-[#B33925]'}`}
                   />
@@ -656,7 +663,7 @@ export const KalaKathaAiWidget: React.FC<KalaKathaAiWidgetProps> = ({ isDark, on
               className={`shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${primaryBtn}`}
             >
               <span>Send</span>
-              <Send size={13} />
+              <Send size={13} monochrome={!isDark} />
             </button>
           </form>
         </aside>
@@ -674,7 +681,7 @@ export const KalaKathaAiWidget: React.FC<KalaKathaAiWidgetProps> = ({ isDark, on
             : 'bg-[#B33925] border-[#B33925] text-[#FAF6EE] hover:bg-[#9E311F]'
         }`}
       >
-        <Sparkles size={18} className="shrink-0" />
+        <DeepamAI size={18} monochrome={!isDark} className="shrink-0" />
         <span className="text-xs font-bold uppercase tracking-wider pr-0.5">
           Ask KalāKathā AI
         </span>

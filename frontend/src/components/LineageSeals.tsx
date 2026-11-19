@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Lock, X } from 'lucide-react';
+import { Lock, CloseX } from './ArchivalIcons';
 import { UserProfile } from '../types';
 import { TRADITIONS } from '../data/traditionsData';
 import { TRADITION_SEALS, TraditionSeal } from '../data/certificateData';
@@ -111,7 +111,7 @@ export const LineageSeals: React.FC<LineageSealsProps> = ({ user, isDark }) => {
               aria-label="Close seal preview"
               className="absolute top-3 right-3 w-9 h-9 rounded-full flex items-center justify-center hover:bg-current/10 transition-colors cursor-pointer"
             >
-              <X size={18} />
+              <CloseX size={18} />
             </button>
             <img
               src={preview.badgeSrc}

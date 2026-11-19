@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { X, Star, CheckCircle2, Check, Plus, Trash2 } from 'lucide-react';
+import { CloseX, Star, CheckCircle, Check, Plus, Trash } from './ArchivalIcons';
 import { CustomSelect } from './CustomSelect';
 import { submitFeedbackEntry } from '../lib/telemetry';
 import { UserProfile } from '../types';
@@ -375,6 +375,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
                     <Star
                       size={22}
                       strokeWidth={1.5}
+                      monochrome={filled}
                       className={`transition-colors ${
                         filled
                           ? isDark
@@ -428,7 +429,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
           aria-label="Close feedback"
           className="absolute top-4 right-4 w-9 h-9 rounded-full flex items-center justify-center hover:bg-current/10 transition-colors cursor-pointer z-10"
         >
-          <X size={18} />
+          <CloseX size={18} />
         </button>
 
         {isSubmitted ? (
@@ -439,7 +440,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
                 isDark ? 'bg-[#221F1C] border-[#EBB146]/40' : 'bg-[#F2ECE1] border-[#E0D7C7]'
               }`}
             >
-              <CheckCircle2 size={30} className={accentText} />
+              <CheckCircle size={30} className={accentText} />
             </div>
             <h2 className="font-serif text-3xl font-normal mb-3">Thank you for your reflections!</h2>
             <p className="text-sm leading-relaxed opacity-75 max-w-sm mb-8 font-sans">
@@ -565,7 +566,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
                             className="text-rose-500 hover:text-rose-600 p-1 rounded-md hover:bg-rose-500/10 transition-colors cursor-pointer flex items-center gap-1 text-xs"
                             title="Remove this observation"
                           >
-                            <Trash2 size={14} />
+                            <Trash size={14} />
                             <span className="text-[11px] font-medium hidden sm:inline">Remove</span>
                           </button>
                         )}
@@ -696,7 +697,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
                     aria-label="Dismiss draft notice"
                     className="p-1 rounded hover:bg-emerald-500/20 cursor-pointer"
                   >
-                    <X size={13} />
+                    <CloseX size={13} />
                   </button>
                 </div>
               )}

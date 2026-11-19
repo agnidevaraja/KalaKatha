@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, RefreshCw, AlertCircle } from 'lucide-react';
+import { CloseX, RefreshSync, AlertCircle } from '../ArchivalIcons';
 import { CommunityTribute } from '../../types/communityTribute';
 import { CustomSelect } from '../CustomSelect';
 import {
@@ -137,7 +137,7 @@ export const EditTributeModal: React.FC<EditTributeModalProps> = ({
             className="p-1.5 rounded-lg text-current/60 hover:text-current hover:bg-current/5 transition-colors cursor-pointer"
             aria-label="Close edit modal"
           >
-            <X size={18} />
+            <CloseX size={18} />
           </button>
         </div>
 
@@ -234,7 +234,7 @@ export const EditTributeModal: React.FC<EditTributeModalProps> = ({
               disabled={isSaving}
               className={`inline-flex items-center gap-1.5 px-5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all shadow-md cursor-pointer disabled:opacity-60 ${primaryBtn}`}
             >
-              {isSaving && <RefreshCw size={13} className="animate-spin" />}
+              {isSaving && <RefreshSync size={13} className="animate-spin" />}
               <span>{isSaving ? 'Saving…' : 'Save Changes'}</span>
             </button>
           </div>

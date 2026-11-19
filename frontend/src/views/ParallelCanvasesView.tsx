@@ -3,15 +3,14 @@ import { useUser } from '../context/UserContext';
 import {
   ArrowLeft,
   ArrowLeftRight,
-  Sparkles,
-  CheckCircle2,
+  SpotlightRosette,
   ChevronDown,
   Layers,
-  Feather,
-  FlaskConical,
+  KalamNib,
+  KharalMortar,
   Sun,
-  Shapes,
-} from 'lucide-react';
+  SacredGeometry,
+} from '../components/ArchivalIcons';
 
 interface ParallelCanvasesViewProps {
   isDark: boolean;
@@ -66,10 +65,10 @@ const COMPARISON_SCHOOLS: SchoolOption[] = [
 
 const THEMATIC_LENSES = [
   { id: 'lens-1', title: 'The Ground & Substrate', icon: Layers },
-  { id: 'lens-2', title: 'Inscription Instruments', icon: Feather },
-  { id: 'lens-3', title: 'Natural Chemistry & Binders', icon: FlaskConical },
+  { id: 'lens-2', title: 'Inscription Instruments', icon: KalamNib },
+  { id: 'lens-3', title: 'Natural Chemistry & Binders', icon: KharalMortar },
   { id: 'lens-4', title: 'Ritual & Sacred Purpose', icon: Sun },
-  { id: 'lens-5', title: 'Linework Geometry & Semiotics', icon: Shapes },
+  { id: 'lens-5', title: 'Linework Geometry & Semiotics', icon: SacredGeometry },
 ];
 
 const LENS_COMPARISON_DATA: Record<string, Record<string, LensSpecData>> = {
@@ -742,7 +741,7 @@ export const ParallelCanvasesView: React.FC<ParallelCanvasesViewProps> = ({
                       : 'bg-[#FAF6EE] border-[#E0D7C7] text-stone-800 hover:border-[#B33925]/40 hover:text-black'
                   }`}
                 >
-                  <TabIcon size={14} className="opacity-80" />
+                  <TabIcon size={14} monochrome={isActive} className="opacity-80" />
                   <span className="opacity-70 font-mono">{idx + 1}.</span>
                   <span>{lens.title}</span>
                 </button>
@@ -987,7 +986,7 @@ export const ParallelCanvasesView: React.FC<ParallelCanvasesViewProps> = ({
                 : 'bg-[#B33925]/10 text-[#B33925]'
             }`}
           >
-            <Sparkles size={22} />
+            <SpotlightRosette size={22} />
           </div>
           <div className="space-y-1">
             <span className="text-[11px] uppercase tracking-wider font-semibold opacity-60 block">

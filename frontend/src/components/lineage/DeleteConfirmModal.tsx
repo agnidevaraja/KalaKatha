@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Trash2, AlertTriangle, RefreshCw } from 'lucide-react';
+import { Trash, AlertTriangle, RefreshSync } from '../ArchivalIcons';
 import { useModalBackdropLock } from '../../utils/adminSettings';
 
 interface DeleteConfirmModalProps {
@@ -86,7 +86,7 @@ export const DeleteConfirmModal: React.FC<DeleteConfirmModalProps> = ({
             disabled={isDeleting}
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold uppercase tracking-wider transition-colors shadow-md cursor-pointer disabled:opacity-60"
           >
-            {isDeleting ? <RefreshCw size={13} className="animate-spin" /> : <Trash2 size={13} />}
+            {isDeleting ? <RefreshSync size={13} className="animate-spin" /> : <Trash size={13} monochrome />}
             <span>{isDeleting ? 'Deleting…' : 'Delete Artwork'}</span>
           </button>
         </div>

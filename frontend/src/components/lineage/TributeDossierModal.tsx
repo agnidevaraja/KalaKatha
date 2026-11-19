@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { X, ImageOff, Trash2 } from 'lucide-react';
+import { CloseX, ImageOff, Trash } from '../ArchivalIcons';
 import { CommunityTribute } from '../../types/communityTribute';
 import { TRIBUTE_TRADITION_LABELS } from '../../data/mockTributes';
 import { ExampleEntryNotice, isExampleEntry } from '../ExampleEntryNotice';
@@ -136,7 +136,7 @@ export const TributeDossierModal: React.FC<TributeDossierModalProps> = ({
               }`}
               aria-label="Close dossier"
             >
-              <X size={18} />
+              <CloseX size={18} />
             </button>
           </div>
 
@@ -293,7 +293,7 @@ export const TributeDossierModal: React.FC<TributeDossierModalProps> = ({
                 }}
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-rose-500/40 text-rose-500 hover:bg-rose-500/10 text-xs uppercase tracking-wider font-semibold transition-colors cursor-pointer"
               >
-                <Trash2 size={14} />
+                <Trash size={14} />
                 <span>Delete Artwork</span>
               </button>
             ) : <div />}

@@ -2,19 +2,20 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ImagePlus,
-  Trash2,
+  Trash,
   Plus,
-  RefreshCw,
-  MapPin,
+  RefreshSync,
+  TerritorialPin,
   AlertCircle,
   Link as LinkIcon,
   Check,
-  Sparkles,
-  ShieldAlert,
+  DeepamAI,
+  SpotlightRosette,
+  MudraAlert,
   AlertTriangle,
-  X,
+  CloseX,
   Clock,
-} from 'lucide-react';
+} from '../components/ArchivalIcons';
 import { CustomSelect } from '../components/CustomSelect';
 import { CommunityTribute, TributeSwatch } from '../types/communityTribute';
 import {
@@ -743,7 +744,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
               onClick={() => setStorageWarningBanner('')}
               className="p-1 rounded hover:bg-black/10 dark:hover:bg-white/10 text-current cursor-pointer"
             >
-              <X size={16} />
+              <CloseX size={16} />
             </button>
           </div>
         )}
@@ -771,7 +772,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                 : 'bg-[#F5EFE4]/80 border-[#B33925]/25 text-[#181513]'
             }`}
           >
-            <Sparkles size={14} className={`shrink-0 ${labelText}`} />
+            <SpotlightRosette size={14} className={`shrink-0 ${labelText}`} />
             <span>
               <strong className={`font-semibold uppercase tracking-wider text-[11px] ${labelText}`}>
                 Homepage Exhibition Spotlight:
@@ -903,12 +904,12 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                     >
                       {isRefiningDescription ? (
                         <>
-                          <RefreshCw size={12} className="animate-spin" />
+                          <RefreshSync size={12} className="animate-spin" />
                           <span>Refining...</span>
                         </>
                       ) : (
                         <>
-                          <Sparkles size={12} />
+                          <DeepamAI size={12} />
                           <span>Refine with KalāKathā AI</span>
                         </>
                       )}
@@ -927,7 +928,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                       onClick={() => setRefineDescriptionError('')}
                       className="p-0.5 rounded hover:bg-rose-500/20 text-rose-500 cursor-pointer"
                     >
-                      <X size={12} />
+                      <CloseX size={12} />
                     </button>
                   </div>
                 )}
@@ -1032,12 +1033,12 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                     >
                       {isRefiningStatement ? (
                         <>
-                          <RefreshCw size={12} className="animate-spin" />
+                          <RefreshSync size={12} className="animate-spin" />
                           <span>Refining...</span>
                         </>
                       ) : (
                         <>
-                          <Sparkles size={12} />
+                          <DeepamAI size={12} />
                           <span>Refine with KalāKathā AI</span>
                         </>
                       )}
@@ -1056,7 +1057,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                       onClick={() => setRefineStatementError('')}
                       className="p-0.5 rounded hover:bg-rose-500/20 text-rose-500 cursor-pointer"
                     >
-                      <X size={12} />
+                      <CloseX size={12} />
                     </button>
                   </div>
                 )}
@@ -1159,7 +1160,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                         : 'opacity-70 hover:opacity-100'
                     }`}
                   >
-                    <ImagePlus size={14} />
+                    <ImagePlus size={14} monochrome={uploadMode === 'file' && !isDark} />
                     <span>Upload Local File</span>
                   </button>
                   <button
@@ -1178,7 +1179,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                         : 'opacity-70 hover:opacity-100'
                     }`}
                   >
-                    <LinkIcon size={14} />
+                    <LinkIcon size={14} monochrome={uploadMode === 'url' && !isDark} />
                     <span>Image URL Link</span>
                   </button>
                 </div>
@@ -1215,7 +1216,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                           : 'bg-[#B33925]/10 border-[#B33925]/25 text-[#B33925]'
                       }`}
                     >
-                      {isCompressing ? <RefreshCw size={24} className="animate-spin" /> : <ImagePlus size={24} />}
+                      {isCompressing ? <RefreshSync size={24} className="animate-spin" /> : <ImagePlus size={24} />}
                     </span>
                     <span className="font-serif text-lg">
                       {isCompressing ? 'Compressing artwork for gallery archive…' : 'Drag and drop your artwork here'}
@@ -1260,7 +1261,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                         disabled={isVerifyingUrl || !imageUrlInput.trim()}
                         className={`inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer shrink-0 disabled:opacity-50 ${secondaryBtn}`}
                       >
-                        {isVerifyingUrl ? <RefreshCw size={13} className="animate-spin" /> : <Check size={13} />}
+                        {isVerifyingUrl ? <RefreshSync size={13} className="animate-spin" /> : <Check size={13} />}
                         <span>{isVerifyingUrl ? 'Verifying & Loading…' : 'Apply Link'}</span>
                       </button>
                     </div>
@@ -1283,7 +1284,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                     onClick={() => fileInputRef.current?.click()}
                     className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${secondaryBtn}`}
                   >
-                    <RefreshCw size={13} />
+                    <RefreshSync size={13} />
                     Replace
                   </button>
                   <button
@@ -1291,7 +1292,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                     onClick={handleRemoveImage}
                     className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-rose-500/50 text-rose-500 hover:bg-rose-500/10 text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer"
                   >
-                    <Trash2 size={13} />
+                    <Trash size={13} />
                     Remove
                   </button>
                 </div>
@@ -1310,7 +1311,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
             />
             {!imageUrl ? (
               <div className="flex flex-col items-center justify-center gap-2 py-10 text-center text-sm text-current/60">
-                <MapPin size={22} />
+                <TerritorialPin size={22} />
                 <span>Upload an image in Section B to start marking motifs.</span>
               </div>
             ) : (
@@ -1380,7 +1381,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                             aria-label={`Remove motif ${i + 1}`}
                             className="w-9 h-9 shrink-0 rounded-lg border border-rose-500/40 text-rose-500 hover:bg-rose-500/10 flex items-center justify-center transition-colors cursor-pointer"
                           >
-                            <Trash2 size={15} />
+                            <Trash size={15} />
                           </button>
                         </li>
                       ))}
@@ -1491,7 +1492,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                       aria-label={`Remove swatch ${s.label}`}
                       className="w-6 h-6 rounded-full flex items-center justify-center text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
                     >
-                      <Trash2 size={12} />
+                      <Trash size={12} />
                     </button>
                   </li>
                 ))}
@@ -1542,7 +1543,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                   aria-label="Dismiss draft notice"
                   className="p-1 rounded hover:bg-emerald-500/20 cursor-pointer"
                 >
-                  <X size={14} />
+                  <CloseX size={14} />
                 </button>
               </div>
             )}
@@ -1569,7 +1570,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                   }
                   className={`inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-50 ${secondaryBtn}`}
                 >
-                  {isSavingDraft && <RefreshCw size={14} className="animate-spin" />}
+                  {isSavingDraft && <RefreshSync size={14} className="animate-spin" />}
                   <span>{isSavingDraft ? 'Saving Draft…' : 'Save as Draft'}</span>
                 </button>
                 <button
@@ -1588,7 +1589,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                       : `cursor-pointer disabled:opacity-60 ${primaryBtn}`
                   }`}
                 >
-                  {isPublishing && <RefreshCw size={14} className="animate-spin" />}
+                  {isPublishing && <RefreshSync size={14} className="animate-spin" />}
                   <span>
                     {isSubmissionsPaused
                       ? 'Submissions Locked'
@@ -1629,7 +1630,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                       : 'bg-[#B33925]/10 border-[#B33925]/25 text-[#B33925]'
                   }`}
                 >
-                  <RefreshCw size={24} className="animate-spin" />
+                  <RefreshSync size={24} className="animate-spin" />
                 </div>
                 <div className="space-y-1.5">
                   <span className={`text-[10px] font-mono uppercase tracking-widest font-bold block ${labelText}`}>
@@ -1651,7 +1652,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                 <div className="flex items-start justify-between gap-3 border-b border-current/10 pb-4">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-full flex items-center justify-center bg-rose-500/15 text-rose-500 border border-rose-500/30 shrink-0">
-                      <ShieldAlert size={20} />
+                      <MudraAlert size={20} />
                     </div>
                     <div>
                       <span className="text-[10px] font-mono uppercase tracking-widest font-bold block text-rose-500">
@@ -1668,7 +1669,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                     aria-label="Close modal"
                     className="p-1.5 rounded-lg text-current/60 hover:text-current hover:bg-current/10 transition-colors cursor-pointer"
                   >
-                    <X size={18} />
+                    <CloseX size={18} />
                   </button>
                 </div>
 
@@ -1758,7 +1759,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                     aria-label="Close modal"
                     className="p-1.5 rounded-lg text-current/60 hover:text-current hover:bg-current/10 transition-colors cursor-pointer"
                   >
-                    <X size={18} />
+                    <CloseX size={18} />
                   </button>
                 </div>
 
@@ -1816,7 +1817,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
           role="status"
           className="fixed bottom-6 right-6 z-50 px-4 py-2.5 rounded-full shadow-lg border text-xs font-semibold flex items-center gap-2 transition-all bg-amber-500 text-stone-900 border-amber-600/30"
         >
-          <AlertCircle size={15} />
+          <AlertCircle size={15} monochrome />
           <span>{pasteNotice}</span>
         </div>
       )}

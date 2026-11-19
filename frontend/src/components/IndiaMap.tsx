@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import IndiaMapData from '@svg-maps/india';
-import { Sparkles } from 'lucide-react';
+import { SpotlightRosette } from './ArchivalIcons';
 import { TraditionKey } from '../types';
 import { useSettings } from '../context/SettingsContext';
 
@@ -570,7 +570,7 @@ export const IndiaMap: React.FC<IndiaMapProps> = ({ onSelectTradition, isDark })
                         : 'bg-[#B33925] text-[#FAF6EE] border-[#B33925]'
                     }`}
                   >
-                    <Sparkles size={9} />
+                    <SpotlightRosette size={9} monochrome={!isDark} />
                     <span>Featured Tradition</span>
                   </span>
                 </div>
@@ -651,7 +651,7 @@ export const IndiaMap: React.FC<IndiaMapProps> = ({ onSelectTradition, isDark })
               />
               <span className="font-semibold">{meta.label.replace(' Zone', '')}:</span>
               <span>{meta.tradition.split(' ')[0]}</span>
-              {isFeatured && <Sparkles size={11} className="shrink-0" />}
+              {isFeatured && <SpotlightRosette size={11} className="shrink-0" />}
             </button>
           );
         })}

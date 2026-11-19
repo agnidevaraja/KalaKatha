@@ -1,5 +1,5 @@
 import React from 'react';
-import { Info } from 'lucide-react';
+import { Info } from './ArchivalIcons';
 import { MOCK_TRIBUTES } from '../data/mockTributes';
 import { MOCK_PERSPECTIVES } from '../data/mockPerspectives';
 

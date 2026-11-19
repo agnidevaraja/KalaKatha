@@ -1,5 +1,15 @@
 import React, { useEffect } from 'react';
-import { X, User, MessageSquareText, FileText, Trash2, Edit3, ShieldCheck, Mail, Compass } from 'lucide-react';
+import {
+  CloseX,
+  User,
+  MessageNote,
+  ParchmentFolio,
+  Trash,
+  ArtisanBrush,
+  MudraVerified,
+  Mail,
+  AstrolabeCompass,
+} from './ArchivalIcons';
 import { UserProfile } from '../types';
 import { useModalBackdropLock } from '../utils/adminSettings';
 import { FeedbackDraft } from './FeedbackModal';
@@ -93,7 +103,7 @@ export const AccountDrawer: React.FC<AccountDrawerProps> = ({
             aria-label="Close profile"
             className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-current/10 transition-colors cursor-pointer"
           >
-            <X size={18} />
+            <CloseX size={18} />
           </button>
         </div>
 
@@ -142,7 +152,7 @@ export const AccountDrawer: React.FC<AccountDrawerProps> = ({
                 </>
               ) : (
                 <>
-                  <Compass size={12} />
+                  <AstrolabeCompass size={12} />
                   <span>Guest Session</span>
                 </>
               )}
@@ -152,7 +162,7 @@ export const AccountDrawer: React.FC<AccountDrawerProps> = ({
           {user?.role === 'admin' && (
             <div className="flex justify-center mb-6">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30">
-                <ShieldCheck size={14} />
+                <MudraVerified size={14} />
                 Curator Privileges Active
               </span>
             </div>
@@ -205,7 +215,7 @@ export const AccountDrawer: React.FC<AccountDrawerProps> = ({
           <div className="mt-8 pt-6 border-t border-current/10">
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-[11px] uppercase tracking-widest font-semibold opacity-60 font-sans flex items-center gap-1.5">
-                <FileText size={14} />
+                <ParchmentFolio size={14} />
                 <span>Saved Feedback Drafts</span>
               </h3>
               {feedbackDrafts.length > 0 && (
@@ -240,7 +250,7 @@ export const AccountDrawer: React.FC<AccountDrawerProps> = ({
                         title="Resume editing draft"
                         aria-label="Resume draft"
                       >
-                        <Edit3 size={14} />
+                        <ArtisanBrush size={14} />
                       </button>
                       <button
                         type="button"
@@ -249,7 +259,7 @@ export const AccountDrawer: React.FC<AccountDrawerProps> = ({
                         title="Discard draft"
                         aria-label="Discard draft"
                       >
-                        <Trash2 size={14} />
+                        <Trash size={14} />
                       </button>
                     </div>
                   </div>
@@ -269,7 +279,7 @@ export const AccountDrawer: React.FC<AccountDrawerProps> = ({
                 : 'border-[#B33925]/50 text-[#B33925] hover:bg-[#B33925]/10'
             }`}
           >
-            <MessageSquareText size={16} />
+            <MessageNote size={16} />
             <span>Share Your Feedback</span>
           </button>
           <button
