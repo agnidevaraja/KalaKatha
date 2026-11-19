@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, ArrowLeft, Eye, EyeOff, Mail, CheckCircle2 } from 'lucide-react';
 import {
   signInWithPopup,
@@ -101,11 +101,16 @@ function mapFirebaseAuthError(err: unknown): string {
 
 export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = false }) => {
   const {
+    currentUser,
     firebaseUser,
     needsProfileCompletion,
+    isLoading: isUserLoading,
     completeUserRegistration,
     enterGuestMode,
   } = useUser();
+
+  const manualAuthInProgressRef = useRef(false);
+  const hasEnteredPortalRef = useRef(false);
 
   const [mode, setMode] = useState<AuthMode>('login');
   const [createStep, setCreateStep] = useState<CreateStep>('choose');
@@ -146,6 +151,22 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
     }
   }, [firebaseUser, needsProfileCompletion, pendingGoogleUser]);
 
+  // If an already-authenticated user reaches LoginView (e.g. while auth state finished hydrating), enter smoothly
+  useEffect(() => {
+    if (
+      !isUserLoading &&
+      firebaseUser &&
+      currentUser &&
+      !currentUser.isGuest &&
+      !needsProfileCompletion &&
+      !manualAuthInProgressRef.current &&
+      !hasEnteredPortalRef.current
+    ) {
+      hasEnteredPortalRef.current = true;
+      onEnter(currentUser);
+    }
+  }, [isUserLoading, firebaseUser, currentUser, needsProfileCompletion, onEnter]);
+
   const switchMode = (nextMode: AuthMode) => {
     setMode(nextMode);
     if (nextMode === 'create' && createStep !== 'google_grade') {
@@ -156,6 +177,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
 
   // Immediate Guest Mode (local-only, zero Firestore account created)
   const handleGuestLogin = () => {
+    hasEnteredPortalRef.current = true;
     const guestProfile = enterGuestMode();
     onEnter(guestProfile);
   };
@@ -164,6 +186,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
   const handleGoogleAuth = async () => {
     setErrorMsg(null);
     setIsLoading(true);
+    manualAuthInProgressRef.current = true;
     try {
       const result = await signInWithPopup(auth, googleProvider);
       const fbUser = result.user;
@@ -185,14 +208,24 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
           grade: data.grade || 'Independent Explorer',
           role: data.role || 'explorer',
           motifsExplored: Array.isArray(data.motifsExplored) ? Array.from(new Set(data.motifsExplored)) : [],
-          quizzes: data.quizzes || {},
-          sealsEarned: Array.isArray(data.sealsEarned) ? data.sealsEarned : [],
-          certificatesGenerated: data.certificatesGenerated || {},
-          rasayanaExperiments: Array.isArray(data.rasayanaExperiments) ? data.rasayanaExperiments : [],
-          parallelComparisons: Array.isArray(data.parallelComparisons) ? data.parallelComparisons : [],
+          quizzes: data.quizzes && typeof data.quizzes === 'object' && !Array.isArray(data.quizzes) ? data.quizzes : {},
+          sealsEarned: Array.isArray(data.sealsEarned) ? Array.from(new Set(data.sealsEarned)) : [],
+          certificatesGenerated:
+            data.certificatesGenerated &&
+            typeof data.certificatesGenerated === 'object' &&
+            !Array.isArray(data.certificatesGenerated)
+              ? data.certificatesGenerated
+              : {},
+          rasayanaExperiments: Array.isArray(data.rasayanaExperiments)
+            ? Array.from(new Set(data.rasayanaExperiments))
+            : [],
+          parallelComparisons: Array.isArray(data.parallelComparisons)
+            ? Array.from(new Set(data.parallelComparisons))
+            : [],
           feedbackSubmitted: !!data.feedbackSubmitted,
         };
         logUserLogin(fbUser.uid, hydrated.name, hydrated.grade).catch(() => {});
+        hasEnteredPortalRef.current = true;
         onEnter(hydrated);
       } else {
         // Brand-new Google user -> pre-fill details and prompt 1-step Grade/Role selection
@@ -208,6 +241,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
       console.error('[LoginView] Google auth error:', err);
       setErrorMsg(mapFirebaseAuthError(err));
     } finally {
+      manualAuthInProgressRef.current = false;
       setIsLoading(false);
     }
   };
@@ -235,6 +269,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
 
     setErrorMsg(null);
     setIsLoading(true);
+    manualAuthInProgressRef.current = true;
     try {
       const profile = await completeUserRegistration({
         firebaseUser: targetFbUser,
@@ -244,11 +279,13 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
         authProvider: 'google',
       });
       logUserRegistered(profile.explorerId, profile.name, profile.grade).catch(() => {});
+      hasEnteredPortalRef.current = true;
       onEnter(profile);
     } catch (err: unknown) {
       console.error('[LoginView] Error completing Google registration:', err);
       setErrorMsg(mapFirebaseAuthError(err));
     } finally {
+      manualAuthInProgressRef.current = false;
       setIsLoading(false);
     }
   };
@@ -268,6 +305,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
 
     setErrorMsg(null);
     setIsLoading(true);
+    manualAuthInProgressRef.current = true;
     try {
       const cred = await signInWithEmailAndPassword(auth, cleanEmail, loginPassword);
       const fbUser = cred.user;
@@ -289,14 +327,24 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
           grade: data.grade || 'Independent Explorer',
           role: data.role || 'explorer',
           motifsExplored: Array.isArray(data.motifsExplored) ? Array.from(new Set(data.motifsExplored)) : [],
-          quizzes: data.quizzes || {},
-          sealsEarned: Array.isArray(data.sealsEarned) ? data.sealsEarned : [],
-          certificatesGenerated: data.certificatesGenerated || {},
-          rasayanaExperiments: Array.isArray(data.rasayanaExperiments) ? data.rasayanaExperiments : [],
-          parallelComparisons: Array.isArray(data.parallelComparisons) ? data.parallelComparisons : [],
+          quizzes: data.quizzes && typeof data.quizzes === 'object' && !Array.isArray(data.quizzes) ? data.quizzes : {},
+          sealsEarned: Array.isArray(data.sealsEarned) ? Array.from(new Set(data.sealsEarned)) : [],
+          certificatesGenerated:
+            data.certificatesGenerated &&
+            typeof data.certificatesGenerated === 'object' &&
+            !Array.isArray(data.certificatesGenerated)
+              ? data.certificatesGenerated
+              : {},
+          rasayanaExperiments: Array.isArray(data.rasayanaExperiments)
+            ? Array.from(new Set(data.rasayanaExperiments))
+            : [],
+          parallelComparisons: Array.isArray(data.parallelComparisons)
+            ? Array.from(new Set(data.parallelComparisons))
+            : [],
           feedbackSubmitted: !!data.feedbackSubmitted,
         };
         logUserLogin(fbUser.uid, hydrated.name, hydrated.grade).catch(() => {});
+        hasEnteredPortalRef.current = true;
         onEnter(hydrated);
       } else {
         // Rare edge case: Auth user exists without a Firestore users/{uid} doc
@@ -311,6 +359,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
       console.error('[LoginView] Email login error:', err);
       setErrorMsg(mapFirebaseAuthError(err));
     } finally {
+      manualAuthInProgressRef.current = false;
       setIsLoading(false);
     }
   };
@@ -345,6 +394,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
 
     setErrorMsg(null);
     setIsLoading(true);
+    manualAuthInProgressRef.current = true;
     try {
       const cred = await createUserWithEmailAndPassword(auth, cleanEmail, regPassword);
       const fullName = `${cleanFirst} ${cleanLast}`.trim();
@@ -358,11 +408,13 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
         authProvider: 'email',
       });
       logUserRegistered(profile.explorerId, profile.name, profile.grade).catch(() => {});
+      hasEnteredPortalRef.current = true;
       onEnter(profile);
     } catch (err: unknown) {
       console.error('[LoginView] Email registration error:', err);
       setErrorMsg(mapFirebaseAuthError(err));
     } finally {
+      manualAuthInProgressRef.current = false;
       setIsLoading(false);
     }
   };

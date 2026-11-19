@@ -454,13 +454,27 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
             authProvider: inferredProvider,
             grade: data.grade || 'Independent Explorer',
             role: (data.role as UserRole) || 'explorer',
-            motifsExplored: Array.from(new Set(data.motifsExplored || [])),
-            quizzes: data.quizzes || {},
-            sealsEarned: Array.isArray(data.sealsEarned) ? data.sealsEarned : [],
-            certificatesGenerated: data.certificatesGenerated || {},
-            rasayanaExperiments: Array.isArray(data.rasayanaExperiments) ? data.rasayanaExperiments : [],
-            parallelComparisons: Array.isArray(data.parallelComparisons) ? data.parallelComparisons : [],
-            feedbackSubmitted: data.feedbackSubmitted || false,
+            motifsExplored: Array.isArray(data.motifsExplored)
+              ? Array.from(new Set(data.motifsExplored))
+              : [],
+            quizzes:
+              data.quizzes && typeof data.quizzes === 'object' && !Array.isArray(data.quizzes)
+                ? data.quizzes
+                : {},
+            sealsEarned: Array.isArray(data.sealsEarned) ? Array.from(new Set(data.sealsEarned)) : [],
+            certificatesGenerated:
+              data.certificatesGenerated &&
+              typeof data.certificatesGenerated === 'object' &&
+              !Array.isArray(data.certificatesGenerated)
+                ? data.certificatesGenerated
+                : {},
+            rasayanaExperiments: Array.isArray(data.rasayanaExperiments)
+              ? Array.from(new Set(data.rasayanaExperiments))
+              : [],
+            parallelComparisons: Array.isArray(data.parallelComparisons)
+              ? Array.from(new Set(data.parallelComparisons))
+              : [],
+            feedbackSubmitted: !!data.feedbackSubmitted,
             createdAt: data.createdAt,
             lastActive: data.lastActive,
           };
@@ -578,265 +592,313 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   // Session initialization helper (called on Auth Gate completion)
-  const loginUser = async (profile: UserProfile) => {
-    if (profile.isGuest || profile.explorerId === 'guest_explorer') {
-      enterGuestMode();
-      return;
-    }
-
-    const uid = profile.uid || profile.explorerId;
-    try {
-      localStorage.setItem(LOCAL_STORAGE_USER_KEY, uid);
-      localStorage.removeItem(LOCAL_STORAGE_IS_GUEST_KEY);
-    } catch {
-      // ignore
-    }
-
-    try {
-      const docRef = doc(db, 'users', uid);
-      const docSnap = await getDoc(docRef);
-
-      if (docSnap.exists()) {
-        let cloudData = docSnap.data();
-        cloudData = (await mergeGuestProgressIfPresent(uid, cloudData)) || cloudData;
-
-        await updateDoc(docRef, {
-          lastActive: serverTimestamp(),
-        });
-
-        const activeProfile: UserProfile = {
-          ...profile,
-          uid,
-          explorerId: uid,
-          firstName: cloudData.firstName || profile.firstName,
-          lastName: cloudData.lastName ?? profile.lastName ?? '',
-          name: cloudData.name || profile.name,
-          email: cloudData.email || profile.email,
-          photoURL: cloudData.photoURL || profile.photoURL || null,
-          authProvider: (cloudData.authProvider as AuthProviderType) || profile.authProvider,
-          grade: cloudData.grade || profile.grade,
-          role: (cloudData.role as UserRole) || profile.role || 'explorer',
-          motifsExplored: Array.isArray(cloudData.motifsExplored)
-            ? Array.from(new Set(cloudData.motifsExplored))
-            : [],
-          quizzes: cloudData.quizzes || {},
-          sealsEarned: Array.isArray(cloudData.sealsEarned) ? cloudData.sealsEarned : [],
-          certificatesGenerated: cloudData.certificatesGenerated || {},
-          rasayanaExperiments: Array.isArray(cloudData.rasayanaExperiments)
-            ? Array.from(new Set(cloudData.rasayanaExperiments))
-            : [],
-          parallelComparisons: Array.isArray(cloudData.parallelComparisons)
-            ? Array.from(new Set(cloudData.parallelComparisons))
-            : [],
-          feedbackSubmitted: cloudData.feedbackSubmitted || false,
-          createdAt: cloudData.createdAt,
-          lastActive: serverTimestamp(),
-        };
-
-        hasLoadedDocForUidRef.current = uid;
-        setNeedsProfileCompletion(false);
-        setUser(activeProfile);
-        await checkAndUnlockSealsForProfile(activeProfile);
-      } else {
-        setUser(profile);
+  const loginUser = useCallback(
+    async (profile: UserProfile) => {
+      if (profile.isGuest || profile.explorerId === 'guest_explorer') {
+        enterGuestMode();
+        return;
       }
-    } catch (err) {
-      console.error('[UserContext] Error during loginUser Firestore sync:', err);
-      setUser(profile);
-    }
-  };
 
-  const refreshUser = async () => {
-    const uid = user?.uid || user?.explorerId;
-    if (!uid || user?.isGuest) return;
+      const uid = profile.uid || profile.explorerId;
+      if (!uid) return;
+
+      hasLoadedDocForUidRef.current = uid;
+      setNeedsProfileCompletion(false);
+      setUser(profile);
+      setIsLoading(false);
+
+      try {
+        localStorage.setItem(LOCAL_STORAGE_USER_KEY, uid);
+        localStorage.removeItem(LOCAL_STORAGE_IS_GUEST_KEY);
+      } catch {
+        // ignore
+      }
+
+      // Skip redundant getDoc/updateDoc round-trip unless guest progress needs merging
+      const guestSnap = readLocalGuestSnapshot();
+      const wasGuest =
+        typeof localStorage !== 'undefined' &&
+        localStorage.getItem(LOCAL_STORAGE_IS_GUEST_KEY) === 'true';
+
+      if (!wasGuest && !guestSnap.hasData) {
+        const unlocked = await checkAndUnlockSealsForProfile(profile);
+        if (unlocked.length > (profile.sealsEarned || []).length) {
+          setUser((prev) => (prev && prev.uid === uid ? { ...prev, sealsEarned: unlocked } : prev));
+        }
+        return;
+      }
+
+      try {
+        const docRef = doc(db, 'users', uid);
+        const docSnap = await getDoc(docRef);
+
+        if (docSnap.exists()) {
+          let cloudData = docSnap.data();
+          cloudData = (await mergeGuestProgressIfPresent(uid, cloudData)) || cloudData;
+
+          const activeProfile: UserProfile = {
+            ...profile,
+            uid,
+            explorerId: uid,
+            firstName: cloudData.firstName || profile.firstName,
+            lastName: cloudData.lastName ?? profile.lastName ?? '',
+            name: cloudData.name || profile.name,
+            email: cloudData.email || profile.email,
+            photoURL: cloudData.photoURL || profile.photoURL || null,
+            authProvider: (cloudData.authProvider as AuthProviderType) || profile.authProvider,
+            grade: cloudData.grade || profile.grade,
+            role: (cloudData.role as UserRole) || profile.role || 'explorer',
+            motifsExplored: Array.isArray(cloudData.motifsExplored)
+              ? Array.from(new Set(cloudData.motifsExplored))
+              : [],
+            quizzes:
+              cloudData.quizzes && typeof cloudData.quizzes === 'object' && !Array.isArray(cloudData.quizzes)
+                ? cloudData.quizzes
+                : {},
+            sealsEarned: Array.isArray(cloudData.sealsEarned) ? Array.from(new Set(cloudData.sealsEarned)) : [],
+            certificatesGenerated:
+              cloudData.certificatesGenerated &&
+              typeof cloudData.certificatesGenerated === 'object' &&
+              !Array.isArray(cloudData.certificatesGenerated)
+                ? cloudData.certificatesGenerated
+                : {},
+            rasayanaExperiments: Array.isArray(cloudData.rasayanaExperiments)
+              ? Array.from(new Set(cloudData.rasayanaExperiments))
+              : [],
+            parallelComparisons: Array.isArray(cloudData.parallelComparisons)
+              ? Array.from(new Set(cloudData.parallelComparisons))
+              : [],
+            feedbackSubmitted: !!cloudData.feedbackSubmitted,
+            createdAt: cloudData.createdAt,
+            lastActive: serverTimestamp(),
+          };
+
+          const mergedSeals = await checkAndUnlockSealsForProfile(activeProfile);
+          setUser({ ...activeProfile, sealsEarned: mergedSeals });
+        }
+      } catch (err) {
+        console.error('[UserContext] Error during loginUser Firestore sync:', err);
+      }
+    },
+    [checkAndUnlockSealsForProfile, enterGuestMode, mergeGuestProgressIfPresent]
+  );
+
+  const refreshUser = useCallback(async () => {
+    const activeUser = userRef.current;
+    const uid = activeUser?.uid || activeUser?.explorerId;
+    if (!uid || activeUser?.isGuest) return;
     try {
       const docRef = doc(db, 'users', uid);
       const snap = await getDoc(docRef);
       if (snap.exists()) {
         const d = snap.data();
-        setUser({
-          ...user,
-          ...d,
-          uid,
-          explorerId: uid,
-          role: (d.role as UserRole) || 'explorer',
-        });
+        setUser((prev) =>
+          prev
+            ? {
+                ...prev,
+                ...d,
+                uid,
+                explorerId: uid,
+                role: (d.role as UserRole) || 'explorer',
+              }
+            : null
+        );
       }
     } catch (err) {
       console.warn('[UserContext] refreshUser error:', err);
     }
-  };
+  }, []);
 
   // Explore motif
-  const exploreMotif = async (motifId: string) => {
-    const activeUser = userRef.current;
-    const uid = activeUser?.uid || activeUser?.explorerId;
-    if (!motifId || !uid || !activeUser) return;
+  const exploreMotif = useCallback(
+    async (motifId: string) => {
+      const activeUser = userRef.current;
+      const uid = activeUser?.uid || activeUser?.explorerId;
+      if (!motifId || !uid || !activeUser) return;
 
-    if (exploredMotifIdsRef.current.has(motifId)) return;
-    exploredMotifIdsRef.current.add(motifId);
+      if (exploredMotifIdsRef.current.has(motifId)) return;
+      exploredMotifIdsRef.current.add(motifId);
 
-    const currentExplored = activeUser.motifsExplored || [];
-    const nextExplored = Array.from(new Set([...currentExplored, motifId]));
-    const updated = { ...activeUser, motifsExplored: nextExplored };
-    setUser(updated);
+      const currentExplored = activeUser.motifsExplored || [];
+      const nextExplored = Array.from(new Set([...currentExplored, motifId]));
+      const updated = { ...activeUser, motifsExplored: nextExplored };
+      setUser(updated);
 
-    if (activeUser.isGuest) {
-      safeWriteJson(GUEST_MOTIFS_KEY, nextExplored);
-      await checkAndUnlockSealsForProfile(updated);
-      return;
-    }
+      if (activeUser.isGuest) {
+        safeWriteJson(GUEST_MOTIFS_KEY, nextExplored);
+        const mergedSeals = await checkAndUnlockSealsForProfile(updated);
+        if (mergedSeals.length > (updated.sealsEarned || []).length) {
+          setUser((prev) => (prev ? { ...prev, sealsEarned: mergedSeals } : prev));
+        }
+        return;
+      }
 
-    try {
-      await logMotifExplored(motifId, activeUser.name);
-      await checkAndUnlockSealsForProfile(updated);
-    } catch (err) {
-      console.warn('[UserContext] exploreMotif error:', err);
-    }
-  };
+      try {
+        await logMotifExplored(motifId, activeUser.name);
+        const mergedSeals = await checkAndUnlockSealsForProfile(updated);
+        if (mergedSeals.length > (updated.sealsEarned || []).length) {
+          setUser((prev) => (prev ? { ...prev, sealsEarned: mergedSeals } : prev));
+        }
+      } catch (err) {
+        console.warn('[UserContext] exploreMotif error:', err);
+      }
+    },
+    [checkAndUnlockSealsForProfile]
+  );
 
   // Complete quiz
-  const completeQuiz = async (
-    traditionKey: string,
-    score: number,
-    total: number = 5,
-    tier: string = 'Explorer'
-  ) => {
-    const uid = user?.uid || user?.explorerId;
-    if (!traditionKey || !uid) return;
+  const completeQuiz = useCallback(
+    async (
+      traditionKey: string,
+      score: number,
+      total: number = 5,
+      tier: string = 'Explorer'
+    ) => {
+      const activeUser = userRef.current;
+      const uid = activeUser?.uid || activeUser?.explorerId;
+      if (!traditionKey || !uid || !activeUser) return;
 
-    const nextQuizzes = {
-      ...(user.quizzes || {}),
-      [traditionKey]: {
-        score,
-        total,
-        tier,
-        completedAt: new Date().toISOString(),
-      },
-    };
+      const nextQuizzes = {
+        ...(activeUser.quizzes || {}),
+        [traditionKey]: {
+          score,
+          total,
+          tier,
+          completedAt: new Date().toISOString(),
+        },
+      };
 
-    const updated = { ...user, quizzes: nextQuizzes };
-    setUser(updated);
+      const updated = { ...activeUser, quizzes: nextQuizzes };
+      setUser(updated);
 
-    if (user.isGuest) {
-      safeWriteJson(GUEST_QUIZZES_KEY, nextQuizzes);
-      await checkAndUnlockSealsForProfile(updated);
-      return;
-    }
+      if (activeUser.isGuest) {
+        safeWriteJson(GUEST_QUIZZES_KEY, nextQuizzes);
+        const mergedSeals = await checkAndUnlockSealsForProfile(updated);
+        if (mergedSeals.length > (updated.sealsEarned || []).length) {
+          setUser((prev) => (prev ? { ...prev, sealsEarned: mergedSeals } : prev));
+        }
+        return;
+      }
 
-    try {
-      await logQuizAttempt(traditionKey, score, total, tier, user.name);
-      await checkAndUnlockSealsForProfile(updated);
-    } catch (err) {
-      console.warn('[UserContext] completeQuiz error:', err);
-    }
-  };
+      try {
+        await logQuizAttempt(traditionKey, score, total, tier, activeUser.name);
+        const mergedSeals = await checkAndUnlockSealsForProfile(updated);
+        if (mergedSeals.length > (updated.sealsEarned || []).length) {
+          setUser((prev) => (prev ? { ...prev, sealsEarned: mergedSeals } : prev));
+        }
+      } catch (err) {
+        console.warn('[UserContext] completeQuiz error:', err);
+      }
+    },
+    [checkAndUnlockSealsForProfile]
+  );
 
   // Record certificate
-  const recordCertificate = async (
-    traditionKey: string,
-    score: number,
-    tier: string
-  ) => {
-    const uid = user?.uid || user?.explorerId;
-    if (!traditionKey || !uid) return;
+  const recordCertificate = useCallback(
+    async (traditionKey: string, score: number, tier: string) => {
+      const activeUser = userRef.current;
+      const uid = activeUser?.uid || activeUser?.explorerId;
+      if (!traditionKey || !uid || !activeUser) return;
 
-    const nextCertificates = {
-      ...(user.certificatesGenerated || {}),
-      [traditionKey]: {
-        score,
-        tier,
-        downloadedAt: new Date().toISOString(),
-      },
-    };
-
-    const updated = { ...user, certificatesGenerated: nextCertificates };
-    setUser(updated);
-
-    if (user.isGuest) {
-      safeWriteJson(GUEST_CERTS_KEY, nextCertificates);
-      return;
-    }
-
-    try {
-      const docRef = doc(db, 'users', uid);
-      await updateDoc(docRef, {
-        [`certificatesGenerated.${traditionKey}`]: {
+      const nextCertificates = {
+        ...(activeUser.certificatesGenerated || {}),
+        [traditionKey]: {
           score,
           tier,
-          downloadedAt: serverTimestamp(),
+          downloadedAt: new Date().toISOString(),
         },
-        lastActive: serverTimestamp(),
-      });
-      await logCertificateGenerated(uid, user.name, traditionKey, score, tier);
-    } catch (err) {
-      console.warn('[UserContext] recordCertificate error:', err);
-    }
-  };
+      };
+
+      const updated = { ...activeUser, certificatesGenerated: nextCertificates };
+      setUser(updated);
+
+      if (activeUser.isGuest) {
+        safeWriteJson(GUEST_CERTS_KEY, nextCertificates);
+        return;
+      }
+
+      try {
+        const docRef = doc(db, 'users', uid);
+        await updateDoc(docRef, {
+          [`certificatesGenerated.${traditionKey}`]: {
+            score,
+            tier,
+            downloadedAt: serverTimestamp(),
+          },
+          lastActive: serverTimestamp(),
+        });
+        await logCertificateGenerated(uid, activeUser.name, traditionKey, score, tier);
+      } catch (err) {
+        console.warn('[UserContext] recordCertificate error:', err);
+      }
+    },
+    []
+  );
 
   // Record Rasayana experiment
-  const recordRasayanaExperiment = async (
-    experimentKey: string,
-    traditionSlug: string = 'general'
-  ) => {
-    const uid = user?.uid || user?.explorerId;
-    if (!experimentKey || !uid) return;
+  const recordRasayanaExperiment = useCallback(
+    async (experimentKey: string, traditionSlug: string = 'general') => {
+      const activeUser = userRef.current;
+      const uid = activeUser?.uid || activeUser?.explorerId;
+      if (!experimentKey || !uid || !activeUser) return;
 
-    const currentList = user.rasayanaExperiments || [];
-    if (currentList.includes(experimentKey)) return;
+      const currentList = activeUser.rasayanaExperiments || [];
+      if (currentList.includes(experimentKey)) return;
 
-    const nextList = Array.from(new Set([...currentList, experimentKey]));
-    setUser({ ...user, rasayanaExperiments: nextList });
+      const nextList = Array.from(new Set([...currentList, experimentKey]));
+      setUser({ ...activeUser, rasayanaExperiments: nextList });
 
-    if (user.isGuest) {
-      safeWriteJson(GUEST_RASAYANA_KEY, nextList);
-      return;
-    }
+      if (activeUser.isGuest) {
+        safeWriteJson(GUEST_RASAYANA_KEY, nextList);
+        return;
+      }
 
-    try {
-      const docRef = doc(db, 'users', uid);
-      await updateDoc(docRef, {
-        rasayanaExperiments: arrayUnion(experimentKey),
-        lastActive: serverTimestamp(),
-      });
-      await logRasayanaMilestone(uid, user.name, traditionSlug, experimentKey);
-    } catch (err) {
-      console.warn('[UserContext] recordRasayanaExperiment error:', err);
-    }
-  };
+      try {
+        const docRef = doc(db, 'users', uid);
+        await updateDoc(docRef, {
+          rasayanaExperiments: arrayUnion(experimentKey),
+          lastActive: serverTimestamp(),
+        });
+        await logRasayanaMilestone(uid, activeUser.name, traditionSlug, experimentKey);
+      } catch (err) {
+        console.warn('[UserContext] recordRasayanaExperiment error:', err);
+      }
+    },
+    []
+  );
 
   // Record Parallel Canvases comparison
-  const recordParallelComparison = async (
-    schoolA: string,
-    schoolB: string,
-    lensKey: string
-  ) => {
-    const uid = user?.uid || user?.explorerId;
-    if (!schoolA || !schoolB || !lensKey || !uid) return;
-    const pairKey = `${schoolA}_vs_${schoolB}:${lensKey}`;
+  const recordParallelComparison = useCallback(
+    async (schoolA: string, schoolB: string, lensKey: string) => {
+      const activeUser = userRef.current;
+      const uid = activeUser?.uid || activeUser?.explorerId;
+      if (!schoolA || !schoolB || !lensKey || !uid || !activeUser) return;
+      const pairKey = `${schoolA}_vs_${schoolB}:${lensKey}`;
 
-    const currentList = user.parallelComparisons || [];
-    if (currentList.includes(pairKey)) return;
+      const currentList = activeUser.parallelComparisons || [];
+      if (currentList.includes(pairKey)) return;
 
-    const nextList = Array.from(new Set([...currentList, pairKey]));
-    setUser({ ...user, parallelComparisons: nextList });
+      const nextList = Array.from(new Set([...currentList, pairKey]));
+      setUser({ ...activeUser, parallelComparisons: nextList });
 
-    if (user.isGuest) {
-      safeWriteJson(GUEST_PARALLEL_KEY, nextList);
-      return;
-    }
+      if (activeUser.isGuest) {
+        safeWriteJson(GUEST_PARALLEL_KEY, nextList);
+        return;
+      }
 
-    try {
-      const docRef = doc(db, 'users', uid);
-      await updateDoc(docRef, {
-        parallelComparisons: arrayUnion(pairKey),
-        lastActive: serverTimestamp(),
-      });
-      await logParallelComparison(uid, user.name, schoolA, schoolB, lensKey);
-    } catch (err) {
-      console.warn('[UserContext] recordParallelComparison error:', err);
-    }
-  };
+      try {
+        const docRef = doc(db, 'users', uid);
+        await updateDoc(docRef, {
+          parallelComparisons: arrayUnion(pairKey),
+          lastActive: serverTimestamp(),
+        });
+        await logParallelComparison(uid, activeUser.name, schoolA, schoolB, lensKey);
+      } catch (err) {
+        console.warn('[UserContext] recordParallelComparison error:', err);
+      }
+    },
+    []
+  );
 
   return (
     <UserContext.Provider

@@ -154,26 +154,33 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
   }, []);
 
   // Active user identifier for ownership check
-  const activeExplorerId = currentUser?.explorerId || localStorage.getItem('kalakatha_explorer_id') || '';
-  const activeUserName = (currentUser?.name || '').trim().toLowerCase();
+  const activeExplorerId =
+    currentUser?.explorerId ||
+    (() => {
+      try {
+        return typeof localStorage !== 'undefined' ? localStorage.getItem('kalakatha_explorer_id') || '' : '';
+      } catch {
+        return '';
+      }
+    })();
 
   // Helper: does the active user own this tribute?
   const isAdmin = currentUser?.role === 'admin';
   const canDeleteTribute = (t: CommunityTribute) => isOwner(t) || isAdmin;
 
   const isOwner = (t: CommunityTribute) => {
-    if (!activeExplorerId && !activeUserName) return false;
-    if (t.authorId && activeExplorerId && t.authorId === activeExplorerId) return true;
-    if (activeUserName && t.artistName && t.artistName.trim().toLowerCase() === activeUserName) {
-      // Exclude seed placeholder matches
-      if (t.artistName.toLowerCase() !== 'kalakatha studio artist') return true;
+    if (!activeExplorerId) return false;
+    const ownerId = t.authorId || t.userId || t.explorerId;
+    if (!ownerId || ownerId === 'kalakatha_studio_artist') return false;
+    if (activeExplorerId === 'guest_explorer' && !t.id.startsWith('guest-') && t.status !== 'draft') {
+      return false;
     }
-    return false;
+    return ownerId === activeExplorerId;
   };
 
   const myTributesCount = useMemo(
     () => tributes.filter((t) => isOwner(t)).length,
-    [tributes, activeExplorerId, activeUserName]
+    [tributes, activeExplorerId]
   );
 
   // In the public gallery, only display tributes where status === 'approved'
@@ -229,7 +236,7 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
 
       return effectiveTokens.every((token) => tributeCorpus.includes(token));
     });
-  }, [tributes, approvedTributes, filter, activeExplorerId, activeUserName, activeSearchQuery, semanticMatchedIds]);
+  }, [tributes, approvedTributes, filter, activeExplorerId, activeSearchQuery, semanticMatchedIds]);
 
   const handleSearchSubmit = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();

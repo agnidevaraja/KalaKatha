@@ -5,20 +5,13 @@ import { defineConfig } from 'vite';
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   build: {
+    chunkSizeWarningLimit: 1600,
     rolldownOptions: {
       output: {
-        codeSplitting: {
-          groups: [
-            {
-              name: 'vendor',
-              test: /node_modules[\\/]/,
-              minSize: 20_000,
-              maxSize: 350_000,
-              priority: 10,
-            },
-          ],
+        manualChunks(id) {
+          if (id.includes('node_modules/firebase')) return 'firebase';
+          if (id.includes('node_modules/@google/genai')) return 'genai';
         },
-        strictExecutionOrder: true,
       },
     },
   },

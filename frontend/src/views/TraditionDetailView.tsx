@@ -1309,6 +1309,25 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                         Next &rarr;
                       </button>
                     </div>
+                  ) : answeredCount < totalQuestions ? (
+                    <button
+                      onClick={() => {
+                        const firstUnanswered = tradition.quiz.findIndex(
+                          (_, idx) => quizAnswers[idx] === undefined
+                        );
+                        if (firstUnanswered !== -1) {
+                          setCurrentQuestionIdx(firstUnanswered);
+                        }
+                      }}
+                      type="button"
+                      className={`px-4 py-2 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
+                        isDark
+                          ? 'bg-[#EBB146]/15 border-[#EBB146]/40 text-[#EBB146] hover:bg-[#EBB146]/25'
+                          : 'bg-[#B33925]/10 border-[#B33925]/30 text-[#B33925] hover:bg-[#B33925]/20'
+                      }`}
+                    >
+                      Complete Remaining ({answeredCount}/{totalQuestions})
+                    </button>
                   ) : (
                     <button
                       onClick={handleEndQuiz}

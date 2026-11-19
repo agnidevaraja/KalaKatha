@@ -214,7 +214,8 @@ export async function saveCommunityTribute(
       event: isPending ? 'tribute_submitted_pending' : 'tribute_published',
       traditionId: tributeData.traditionId,
       artistName: tributeData.artistName,
-      authorId: tributeData.authorId || null,
+      actorId: uid,
+      authorId: uid,
       tributeId: docId,
       title: tributeData.title,
       details: isPending
@@ -496,7 +497,8 @@ export async function deleteCommunityTribute(id: string, userId?: string): Promi
       event: 'tribute_deleted',
       actorId: auth.currentUser.uid,
       tributeId: id,
-      timestamp: new Date().toISOString(),
+      timestamp: serverTimestamp(),
+      isoTimestamp: new Date().toISOString(),
     });
   } catch (telemetryErr) {
     console.warn('[TributeService] Could not log tribute_deleted telemetry event:', telemetryErr);

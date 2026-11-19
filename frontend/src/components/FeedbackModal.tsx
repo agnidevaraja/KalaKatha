@@ -271,12 +271,23 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
         if (onSubmitFeedback) {
           await onSubmitFeedback(payload);
         }
-        await submitFeedbackEntry(payload, currentUser);
-        setIsSubmitting(false);
+        const ok = await submitFeedbackEntry(payload, currentUser);
+        if (!ok) {
+          setErrors((prev) => ({
+            ...prev,
+            submit: 'Unable to submit your feedback right now. Your responses have been preserved—please try again.',
+          }));
+          return;
+        }
         setIsSubmitted(true);
         onSuccess?.(draftId || undefined);
       } catch (err) {
         console.error('[FeedbackModal] Error submitting feedback:', err);
+        setErrors((prev) => ({
+          ...prev,
+          submit: 'Unable to submit your feedback right now. Please check your connection and try again.',
+        }));
+      } finally {
         setIsSubmitting(false);
       }
     }
@@ -655,6 +666,19 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
                 Your feedback will be linked to your Explorer ID and name solely for curatorial review and platform
                 improvements. It will not be shared externally.
               </p>
+
+              {errors.submit && (
+                <div
+                  role="alert"
+                  className={`p-3.5 rounded-xl border text-xs font-medium ${
+                    isDark
+                      ? 'bg-[#2C1513] border-[#E06A55]/40 text-[#E06A55]'
+                      : 'bg-[#B33925]/10 border-[#B33925]/30 text-[#B33925]'
+                  }`}
+                >
+                  {errors.submit}
+                </div>
+              )}
 
               {draftSavedNotice && (
                 <div

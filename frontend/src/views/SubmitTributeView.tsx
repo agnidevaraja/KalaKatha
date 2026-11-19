@@ -501,7 +501,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
     const targetStatus = requireTributeApproval ? 'pending' : 'published';
     const tributeInput: Omit<CommunityTribute, 'id' | 'createdAt'> = {
       traditionId: finalTraditionId,
-      artistName: artistName.trim(),
+      artistName: artistName.trim() || currentUser?.name || 'Guest Explorer',
       authorId,
       explorerId: authorId,
       userId: authorId,
@@ -540,6 +540,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
       }
     } catch (err) {
       console.error('Failed to publish tribute to Firestore:', err);
+      setVerifyModalState('idle');
       setPublishError('Unable to publish your tribute right now. Please check your connection and try again.');
     } finally {
       setIsPublishing(false);

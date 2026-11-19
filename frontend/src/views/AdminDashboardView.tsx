@@ -13,6 +13,7 @@ import {
   setDoc,
   updateDoc,
   serverTimestamp,
+  type DocumentReference,
 } from 'firebase/firestore';
 import {
   logRoleUpdated,
@@ -217,6 +218,15 @@ const FEATURED_TRADITION_OPTIONS = [
   'Gond',
   'Madhubani',
 ];
+
+async function commitChunkedDeletes(refs: DocumentReference[]): Promise<number> {
+  for (let i = 0; i < refs.length; i += 400) {
+    const batch = writeBatch(db);
+    refs.slice(i, i + 400).forEach((ref) => batch.delete(ref));
+    await batch.commit();
+  }
+  return refs.length;
+}
 
 // Contextual Dropdown Component for "Export Data" and "Export Text"
 interface ExportDropdownProps {
@@ -495,29 +505,33 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       if (telemetrySnap) {
         telemetrySnap.forEach((d) => {
           const log = d.data();
-          const explorerId = log.explorerId || log.userId;
-          if (!explorerId) return;
+          const explorerId = log.actorId || log.explorerId || log.userId;
+          if (!explorerId || explorerId === 'guest_explorer') return;
 
+          const actorName = log.actorName || log.name || log.userName || explorerId;
           const existing: UserRecord = usersMap.get(explorerId) || {
             explorerId,
-            name: log.name || log.userName || explorerId,
+            name: actorName,
             grade: log.grade || log.userRole || 'Explorer',
             lastActive: log.timestamp || log.createdAt,
             motifsExplored: [],
             quizzes: {},
           };
 
-          if (log.type === 'quiz_completed' && log.traditionId) {
+          const eventName = log.event || log.type;
+          const traditionSlug = log.traditionKey || log.traditionId;
+
+          if (eventName === 'quiz_completed' && traditionSlug) {
             existing.quizzes = {
               ...(existing.quizzes || {}),
-              [log.traditionId]: {
+              [traditionSlug]: {
                 score: Number(log.score) || 0,
                 total: Number(log.total) || 5,
                 completedAt: log.timestamp || log.createdAt,
               },
             };
           }
-          if (log.type === 'motif_explored' && log.motifId) {
+          if (eventName === 'motif_explored' && log.motifId) {
             const set = new Set(existing.motifsExplored || []);
             set.add(log.motifId);
             existing.motifsExplored = Array.from(set);
@@ -880,7 +894,9 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         : '0.0';
 
     const pendingTributesCount = tributesList.filter((t) => t.status === 'pending').length;
-    const publishedTributesCount = tributesList.filter((t) => t.status === 'published').length;
+    const publishedTributesCount = tributesList.filter(
+      (t) => t.status === 'published' || t.status === 'approved'
+    ).length;
     const featuredTributesCount = tributesList.filter((t) => !!t.featured).length;
 
     return {
@@ -1117,7 +1133,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   const displayedTributes = useMemo(() => {
     return tributesList.filter((t) => {
       if (tributesFilter === 'pending') return t.status === 'pending';
-      if (tributesFilter === 'published') return t.status === 'published';
+      if (tributesFilter === 'published') return t.status === 'published' || t.status === 'approved';
       if (tributesFilter === 'featured') return !!t.featured;
       return true;
     });
@@ -1308,13 +1324,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
           { label: 'Status', value: p.status },
           { label: 'Date', value: formatTributeDate(p.createdAt) || '—' },
         ],
-        blocks: [
-          {
-            label: 'Story & Cultural Reflection',
-            text: p.story || 'No story text recorded.',
-            isQuote: true,
-          },
-        ],
+        primaryTitle: 'Story & Cultural Reflection',
+        primaryBody: p.story || 'No story text recorded.',
       }));
 
       if (format === 'markdown') {
@@ -1355,16 +1366,14 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
               { label: 'Tradition Focus', value: f.traditionFocus || 'General' },
               { label: 'Submitted', value: formatTime(f.submittedAt) },
             ],
-            blocks: [
-              {
-                label: 'Primary Observations',
-                text: f.primaryObservations || 'No primary observations recorded.',
-                isQuote: true,
-              },
-              ...(f.additionalNotes
-                ? [{ label: 'Additional Reflections', text: f.additionalNotes }]
-                : []),
-            ],
+            primaryTitle: 'Primary Observations',
+            primaryBody: f.primaryObservations || 'No primary observations recorded.',
+            ...(f.additionalNotes
+              ? {
+                  secondaryTitle: 'Additional Reflections',
+                  secondaryBody: f.additionalNotes,
+                }
+              : {}),
           }))
         : tributesList.map((t, i) => ({
             heading: `${i + 1}. ${t.title}`,
@@ -1377,17 +1386,10 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
               { label: 'Medium Used', value: t.mediumUsed || 'Mixed Media' },
               { label: 'Date', value: formatTributeDate(t.createdAt) || '—' },
             ],
-            blocks: [
-              {
-                label: 'Artwork Description',
-                text: t.description || 'No description provided.',
-              },
-              {
-                label: 'Curatorial Reflection',
-                text: t.statement || 'No curatorial reflection provided.',
-                isQuote: true,
-              },
-            ],
+            primaryTitle: 'Curatorial Reflection',
+            primaryBody: t.statement || 'No curatorial reflection provided.',
+            secondaryTitle: 'Artwork Description',
+            secondaryBody: t.description || 'No description provided.',
           }));
 
     if (format === 'markdown') {
@@ -1419,10 +1421,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         try {
           const tributesSnap = await getDocs(collection(db, 'community_tributes'));
           if (!tributesSnap.empty) {
-            const batch = writeBatch(db);
-            tributesSnap.docs.forEach((d) => batch.delete(d.ref));
-            await batch.commit();
-            deletedCount += tributesSnap.size;
+            deletedCount += await commitChunkedDeletes(tributesSnap.docs.map((d) => d.ref));
           }
         } catch (err) {
           console.warn('[Admin] Error deleting tributes:', err);
@@ -1431,10 +1430,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         try {
           const perspSnap = await getDocs(collection(db, 'living_perspectives'));
           if (!perspSnap.empty) {
-            const batch = writeBatch(db);
-            perspSnap.docs.forEach((d) => batch.delete(d.ref));
-            await batch.commit();
-            deletedCount += perspSnap.size;
+            deletedCount += await commitChunkedDeletes(perspSnap.docs.map((d) => d.ref));
           }
         } catch (err) {
           console.warn('[Admin] Error deleting living_perspectives:', err);
@@ -1444,10 +1440,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         try {
           const fbSnap = await getDocs(collection(db, 'feedback'));
           if (!fbSnap.empty) {
-            const batch = writeBatch(db);
-            fbSnap.docs.forEach((d) => batch.delete(d.ref));
-            await batch.commit();
-            deletedCount += fbSnap.size;
+            deletedCount += await commitChunkedDeletes(fbSnap.docs.map((d) => d.ref));
           }
         } catch (err) {
           console.warn('[Admin] Error deleting feedback:', err);
@@ -1457,13 +1450,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         try {
           const telemSnap = await getDocs(collection(db, 'telemetry'));
           if (!telemSnap.empty) {
-            const docs = telemSnap.docs;
-            for (let i = 0; i < docs.length; i += 400) {
-              const batch = writeBatch(db);
-              docs.slice(i, i + 400).forEach((d) => batch.delete(d.ref));
-              await batch.commit();
-            }
-            deletedCount += telemSnap.size;
+            deletedCount += await commitChunkedDeletes(telemSnap.docs.map((d) => d.ref));
           }
         } catch (err) {
           console.warn('[Admin] Error deleting telemetry:', err);
@@ -1476,18 +1463,12 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
             try {
               const msgSnap = await getDocs(collection(db, 'chatbot_sessions', sessionDoc.id, 'messages'));
               if (!msgSnap.empty) {
-                const b = writeBatch(db);
-                msgSnap.docs.forEach((d) => b.delete(d.ref));
-                await b.commit();
-                deletedCount += msgSnap.size;
+                deletedCount += await commitChunkedDeletes(msgSnap.docs.map((d) => d.ref));
               }
             } catch { /* ignore */ }
           }
           if (!chatSnap.empty) {
-            const batch = writeBatch(db);
-            chatSnap.docs.forEach((d) => batch.delete(d.ref));
-            await batch.commit();
-            deletedCount += chatSnap.size;
+            deletedCount += await commitChunkedDeletes(chatSnap.docs.map((d) => d.ref));
           }
         } catch (err) {
           console.warn('[Admin] Error deleting chatbot sessions:', err);
@@ -1505,40 +1486,28 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
             try {
               const fbDrafts = await getDocs(collection(db, 'users', userDoc.id, 'feedback_drafts'));
               if (!fbDrafts.empty) {
-                const b = writeBatch(db);
-                fbDrafts.docs.forEach((d) => b.delete(d.ref));
-                await b.commit();
-                deletedCount += fbDrafts.size;
+                deletedCount += await commitChunkedDeletes(fbDrafts.docs.map((d) => d.ref));
               }
             } catch { /* ignore */ }
 
             try {
               const linDrafts = await getDocs(collection(db, 'users', userDoc.id, 'lineage_drafts'));
               if (!linDrafts.empty) {
-                const b = writeBatch(db);
-                linDrafts.docs.forEach((d) => b.delete(d.ref));
-                await b.commit();
-                deletedCount += linDrafts.size;
+                deletedCount += await commitChunkedDeletes(linDrafts.docs.map((d) => d.ref));
               }
             } catch { /* ignore */ }
 
             try {
               const perspDrafts = await getDocs(collection(db, 'users', userDoc.id, 'perspective_drafts'));
               if (!perspDrafts.empty) {
-                const b = writeBatch(db);
-                perspDrafts.docs.forEach((d) => b.delete(d.ref));
-                await b.commit();
-                deletedCount += perspDrafts.size;
+                deletedCount += await commitChunkedDeletes(perspDrafts.docs.map((d) => d.ref));
               }
             } catch { /* ignore */ }
           }
 
           const otherUsers = usersSnap.docs.filter((d) => d.id !== activeAdminId);
           if (otherUsers.length > 0) {
-            const batch = writeBatch(db);
-            otherUsers.forEach((d) => batch.delete(d.ref));
-            await batch.commit();
-            deletedCount += otherUsers.length;
+            deletedCount += await commitChunkedDeletes(otherUsers.map((d) => d.ref));
           }
 
           // Reset the active Admin account's progress to clean 0 while keeping role: 'admin' and Firebase Auth fields
@@ -1637,18 +1606,14 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       } else if (action.id === 'purge_test_tributes') {
         const snap = await getDocs(collection(db, 'community_tributes'));
         if (!snap.empty) {
-          const batch = writeBatch(db);
-          snap.docs.forEach((d) => batch.delete(doc(db, 'community_tributes', d.id)));
-          await batch.commit();
+          await commitChunkedDeletes(snap.docs.map((d) => doc(db, 'community_tributes', d.id)));
         }
         await fetchData();
         showToast('All community tributes purged successfully.');
       } else if (action.id === 'purge_living_perspectives') {
         const snap = await getDocs(collection(db, 'living_perspectives'));
         if (!snap.empty) {
-          const batch = writeBatch(db);
-          snap.docs.forEach((d) => batch.delete(doc(db, 'living_perspectives', d.id)));
-          await batch.commit();
+          await commitChunkedDeletes(snap.docs.map((d) => doc(db, 'living_perspectives', d.id)));
         }
         try {
           localStorage.removeItem('kalakatha_perspective_drafts');
@@ -1657,25 +1622,22 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         await fetchData();
         showToast('All living perspectives purged successfully.');
       } else if (action.id === 'reset_quiz_telemetry') {
-        const snap = await getDocs(collection(db, 'telemetry'));
-        if (!snap.empty) {
-          const batch = writeBatch(db);
-          snap.docs.forEach((d) => batch.delete(doc(db, 'telemetry', d.id)));
-          await batch.commit();
-        }
+        await clearTelemetryLogs();
         const usersSnap = await getDocs(collection(db, 'users'));
         if (!usersSnap.empty) {
-          const uBatch = writeBatch(db);
-          usersSnap.docs.forEach((uDoc) => {
-            uBatch.update(doc(db, 'users', uDoc.id), {
-              quizzes: {},
-              sealsEarned: [],
-              certificatesGenerated: {},
-              adminId: activeAdminId,
-              updatedBy: activeAdminId,
+          for (let i = 0; i < usersSnap.docs.length; i += 400) {
+            const uBatch = writeBatch(db);
+            usersSnap.docs.slice(i, i + 400).forEach((uDoc) => {
+              uBatch.update(doc(db, 'users', uDoc.id), {
+                quizzes: {},
+                sealsEarned: [],
+                certificatesGenerated: {},
+                adminId: activeAdminId,
+                updatedBy: activeAdminId,
+              });
             });
-          });
-          await uBatch.commit();
+            await uBatch.commit();
+          }
         }
         await fetchData();
         showToast('Quiz telemetry and performance counters reset.');
@@ -1712,12 +1674,9 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
           try {
             const snap = await getDocs(collection(db, colName));
             if (!snap.empty) {
-              const batch = writeBatch(db);
-              snap.docs.forEach((d) => {
-                batch.delete(doc(db, colName, d.id));
-                deletedCount++;
-              });
-              await batch.commit();
+              deletedCount += await commitChunkedDeletes(
+                snap.docs.map((d) => doc(db, colName, d.id))
+              );
             }
           } catch (colErr) {
             console.warn(`Could not purge collection ${colName}:`, colErr);

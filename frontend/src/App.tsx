@@ -1,12 +1,25 @@
-import React, { lazy, Suspense, useState, useEffect, useRef } from 'react';
+import React, { Component, ErrorInfo, ReactNode, useState, useEffect, useRef } from 'react';
 import { auth } from './lib/firebase';
 import { Navbar } from './components/Navbar';
 import { AnnouncementRibbon } from './components/AnnouncementRibbon';
 import { Footer } from './components/Footer';
+import { HomeView } from './views/HomeView';
+import { ArchivesView } from './views/ArchivesView';
+import { TraditionDetailView } from './views/TraditionDetailView';
+import { LandingCoverView } from './views/LandingCoverView';
+import { LoginView } from './views/LoginView';
+import { AdminDashboardView } from './views/AdminDashboardView';
 import { AccountDrawer } from './components/AccountDrawer';
 import { FeedbackModal, FeedbackDraft } from './components/FeedbackModal';
 import { AboutModal } from './components/AboutModal';
 import { KalaKathaAiWidget } from './components/KalaKathaAiWidget';
+import { HallOfLineageView } from './views/HallOfLineageView';
+import { HallOfPerspectivesView } from './views/HallOfPerspectivesView';
+import { SubmitTributeView } from './views/SubmitTributeView';
+import { SubmitPerspectiveView } from './views/SubmitPerspectiveView';
+import { ParallelCanvasesView } from './views/ParallelCanvasesView';
+import { RasayanaStudioView } from './views/RasayanaStudioView';
+import { NotFoundView } from './views/NotFoundView';
 import { TRADITIONS } from './data/traditionsData';
 import { MOCK_TRIBUTES } from './data/mockTributes';
 import { MOCK_PERSPECTIVES } from './data/mockPerspectives';
@@ -18,39 +31,63 @@ import { TraditionKey, UserProfile } from './types';
 import { CommunityTribute } from './types/communityTribute';
 import { LivingPerspective } from './types/livingPerspective';
 
-const HomeView = lazy(() => import('./views/HomeView').then(({ HomeView }) => ({ default: HomeView })));
-const ArchivesView = lazy(() => import('./views/ArchivesView').then(({ ArchivesView }) => ({ default: ArchivesView })));
-const TraditionDetailView = lazy(() =>
-  import('./views/TraditionDetailView').then(({ TraditionDetailView }) => ({ default: TraditionDetailView }))
-);
-const LandingCoverView = lazy(() =>
-  import('./views/LandingCoverView').then(({ LandingCoverView }) => ({ default: LandingCoverView }))
-);
-const LoginView = lazy(() => import('./views/LoginView').then(({ LoginView }) => ({ default: LoginView })));
-const AdminDashboardView = lazy(() =>
-  import('./views/AdminDashboardView').then(({ AdminDashboardView }) => ({ default: AdminDashboardView }))
-);
-const HallOfLineageView = lazy(() =>
-  import('./views/HallOfLineageView').then(({ HallOfLineageView }) => ({ default: HallOfLineageView }))
-);
-const HallOfPerspectivesView = lazy(() =>
-  import('./views/HallOfPerspectivesView').then(({ HallOfPerspectivesView }) => ({ default: HallOfPerspectivesView }))
-);
-const SubmitTributeView = lazy(() =>
-  import('./views/SubmitTributeView').then(({ SubmitTributeView }) => ({ default: SubmitTributeView }))
-);
-const SubmitPerspectiveView = lazy(() =>
-  import('./views/SubmitPerspectiveView').then(({ SubmitPerspectiveView }) => ({ default: SubmitPerspectiveView }))
-);
-const ParallelCanvasesView = lazy(() =>
-  import('./views/ParallelCanvasesView').then(({ ParallelCanvasesView }) => ({ default: ParallelCanvasesView }))
-);
-const RasayanaStudioView = lazy(() =>
-  import('./views/RasayanaStudioView').then(({ RasayanaStudioView }) => ({ default: RasayanaStudioView }))
-);
-const NotFoundView = lazy(() =>
-  import('./views/NotFoundView').then(({ NotFoundView }) => ({ default: NotFoundView }))
-);
+interface PortalErrorBoundaryState {
+  hasError: boolean;
+}
+
+/**
+ * Prevents unhandled runtime rendering errors from leaving a blank white viewport.
+ */
+class PortalErrorBoundary extends Component<{ children: ReactNode }, PortalErrorBoundaryState> {
+  state: PortalErrorBoundaryState = { hasError: false };
+
+  static getDerivedStateFromError(): PortalErrorBoundaryState {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    console.error('[PortalErrorBoundary] Captured UI error:', error, info);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="min-h-screen bg-[#FAF6EE] text-[#181513] flex items-center justify-center p-6">
+          <div className="max-w-md w-full rounded-2xl border border-[#E0D7C7] bg-[#F4EFE5] p-8 text-center shadow-lg space-y-4">
+            <span className="text-[11px] font-bold uppercase tracking-widest text-[#B33925] block">
+              KalāKathā Recovery
+            </span>
+            <h1 className="font-serif text-2xl font-normal">Unable to Display View</h1>
+            <p className="text-sm text-[#181513]/75 leading-relaxed">
+              We hit an unexpected interruption while opening this gallery. Please reload or return home.
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => {
+                  window.history.replaceState({}, '', '/');
+                  window.location.reload();
+                }}
+                className="px-5 py-2.5 rounded-lg bg-[#B33925] text-[#FAF6EE] text-xs font-bold uppercase tracking-wider hover:bg-[#C9422D] transition-colors cursor-pointer"
+              >
+                Return Home
+              </button>
+              <button
+                type="button"
+                onClick={() => this.setState({ hasError: false })}
+                className="px-5 py-2.5 rounded-lg border border-[#181513]/20 text-xs font-semibold uppercase tracking-wider hover:bg-black/5 transition-colors cursor-pointer"
+              >
+                Retry
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    return this.props.children;
+  }
+}
 
 /**
  * Configures browser history scroll restoration for back/forward navigation
@@ -74,6 +111,7 @@ export default function App() {
   const {
     currentUser,
     needsProfileCompletion,
+    isLoading: isAuthLoading,
     setCurrentUser,
     loginUser,
     logoutUser,
@@ -230,6 +268,7 @@ export default function App() {
 
   // Custom navigation handler (HTML5 BrowserRouter pushState)
   const handleNavigate = (path: string) => {
+    setIsLoginView(false);
     setCurrentPath(path);
     if (window.location.pathname !== path) {
       window.history.pushState({}, '', path);
@@ -244,12 +283,9 @@ export default function App() {
 
   // Determine current view from route
   const getTraditionKeyFromPath = (path: string): TraditionKey | null => {
-    if (path.includes('kalamkari')) return 'kalamkari';
-    if (path.includes('warli')) return 'warli';
-    if (path.includes('madhubani')) return 'madhubani';
-    if (path.includes('gond')) return 'gond';
-    if (path.includes('phad')) return 'phad';
-    return null;
+    const match = path.match(/^\/tradition\/(kalamkari|warli|madhubani|gond|phad)(?:\/|$)/i);
+    if (!match) return null;
+    return match[1].toLowerCase() as TraditionKey;
   };
 
   const activeTraditionKey = getTraditionKeyFromPath(currentPath);
@@ -268,6 +304,7 @@ export default function App() {
   const isLineageSubmit = currentPath === '/lineage/submit';
   const isLineage = currentPath === '/lineage';
   const isHome = currentPath === '/' || currentPath === '' || currentPath === '/cover';
+  const isAdminPending = currentPath === '/admin' && isAuthLoading;
   const isAdminView = currentUser?.role === 'admin' && currentPath === '/admin';
 
   // -------------------------------------------------------------
@@ -320,10 +357,16 @@ export default function App() {
 
   const handleOpenFromCover = () => {
     executePortalTransition(() => {
-      const isValidGuest =
-        Boolean(currentUser?.isGuest) ||
-        (localStorage.getItem('kalakatha_is_guest') === 'true' &&
-          localStorage.getItem('kalakatha_explorer_id') === 'guest_explorer');
+      let isValidGuest = Boolean(currentUser?.isGuest);
+      if (!isValidGuest) {
+        try {
+          isValidGuest =
+            localStorage.getItem('kalakatha_is_guest') === 'true' &&
+            localStorage.getItem('kalakatha_explorer_id') === 'guest_explorer';
+        } catch {
+          isValidGuest = false;
+        }
+      }
       const hasValidAuthSession = Boolean(
         auth.currentUser && currentUser && !currentUser.isGuest && !needsProfileCompletion
       );
@@ -340,7 +383,7 @@ export default function App() {
 
   const handleEnterFromLogin = (user: UserProfile) => {
     executePortalTransition(() => {
-      loginUser(user);
+      void loginUser(user);
       setIsLoginView(false);
       setHasEntered(true);
       handleNavigate('/');
@@ -348,9 +391,21 @@ export default function App() {
   };
 
   return (
-    <>
-      <Suspense fallback={null}>
-      {isAdminView ? (
+    <PortalErrorBoundary>
+      {isAdminPending ? (
+        <div
+          className={`min-h-screen flex items-center justify-center p-6 ${
+            isDark ? 'bg-[#0D0C0B] text-[#EDE5D8]' : 'bg-[#FAF6EE] text-[#181513]'
+          }`}
+        >
+          <div className="text-center space-y-2">
+            <span className="text-[11px] font-bold uppercase tracking-widest opacity-60 block">
+              KalāKathā Curator Sanctum
+            </span>
+            <p className="font-serif text-xl font-normal">Restoring curatorial session…</p>
+          </div>
+        </div>
+      ) : isAdminView ? (
         <AdminDashboardView
           isDark={isDark}
           onExit={handleAdminExit}
@@ -640,7 +695,6 @@ export default function App() {
       <Footer isDark={isDark} onNavigate={handleNavigate} />
         </div>
       )}
-      </Suspense>
 
       {/* Curatorial Time-Dilated Portal Transition Veil */}
       <div
@@ -653,6 +707,6 @@ export default function App() {
         }`}
         aria-hidden="true"
       />
-    </>
+    </PortalErrorBoundary>
   );
 }

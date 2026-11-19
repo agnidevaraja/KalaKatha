@@ -114,23 +114,21 @@ export const HallOfPerspectivesView: React.FC<HallOfPerspectivesViewProps> = ({
 
   const activeExplorerId =
     currentUser?.explorerId ||
-    (typeof localStorage !== 'undefined' ? localStorage.getItem('kalakatha_explorer_id') : '') ||
-    '';
-  const activeUserName = (currentUser?.name || '').trim().toLowerCase();
+    (() => {
+      try {
+        return typeof localStorage !== 'undefined' ? localStorage.getItem('kalakatha_explorer_id') || '' : '';
+      } catch {
+        return '';
+      }
+    })();
   const isAdmin = currentUser?.role === 'admin';
 
   const isOwner = (p: LivingPerspective): boolean => {
-    if (!activeExplorerId && !activeUserName) return false;
-    if (p.userId && activeExplorerId && p.userId === activeExplorerId) return true;
-    if (
-      activeUserName &&
-      p.contributorName &&
-      p.contributorName.trim().toLowerCase() === activeUserName &&
-      !p.id.startsWith('perspective-seed-')
-    ) {
-      return true;
+    if (!activeExplorerId || p.id.startsWith('perspective-seed-')) return false;
+    if (activeExplorerId === 'guest_explorer' && !p.id.startsWith('guest-') && p.status !== 'draft') {
+      return false;
     }
-    return false;
+    return Boolean(p.userId && p.userId === activeExplorerId);
   };
 
   const canModifyOrDelete = (p: LivingPerspective): boolean => isOwner(p) || isAdmin;
@@ -153,7 +151,7 @@ export const HallOfPerspectivesView: React.FC<HallOfPerspectivesViewProps> = ({
   // User's own submissions (both published stories and saved drafts)
   const mySubmissions = useMemo(
     () => perspectives.filter((p) => isOwner(p)),
-    [perspectives, activeExplorerId, activeUserName]
+    [perspectives, activeExplorerId]
   );
 
   // Dynamic counts for the primary filter pill row (respecting secondary tradition filter)

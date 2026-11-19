@@ -334,9 +334,12 @@ export async function clearTelemetryLogs(): Promise<number> {
   try {
     const snap = await getDocs(collection(db, 'telemetry'));
     if (snap.empty) return 0;
-    const batch = writeBatch(db);
-    snap.docs.forEach((d) => batch.delete(d.ref));
-    await batch.commit();
+    const docs = snap.docs;
+    for (let i = 0; i < docs.length; i += 400) {
+      const batch = writeBatch(db);
+      docs.slice(i, i + 400).forEach((d) => batch.delete(d.ref));
+      await batch.commit();
+    }
     return snap.size;
   } catch (err) {
     console.error('[Telemetry] Error clearing telemetry logs:', err);
