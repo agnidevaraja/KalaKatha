@@ -656,6 +656,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         });
         list.sort((a, b) => toMillis(b.lastActive || b.createdAt) - toMillis(a.lastActive || a.createdAt));
         setUsersList(list);
+        setError(null);
         setIsLoading(false);
       },
       (err: unknown) => {

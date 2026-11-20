@@ -4,9 +4,16 @@ import { ArrowRight, Download } from '../components/ArchivalIcons';
 interface LandingCoverViewProps {
   onOpen: () => void;
   isOpening?: boolean;
+  onTapLogo?: () => boolean | void;
+  onTapName?: () => boolean | void;
 }
 
-export const LandingCoverView: React.FC<LandingCoverViewProps> = ({ onOpen, isOpening = false }) => {
+export const LandingCoverView: React.FC<LandingCoverViewProps> = ({
+  onOpen,
+  isOpening = false,
+  onTapLogo,
+  onTapName,
+}) => {
   const spotlightScrimRef = useRef<HTMLDivElement>(null);
   const glowRef = useRef<HTMLDivElement>(null);
   const isHoveringRef = useRef(false);
@@ -90,7 +97,12 @@ export const LandingCoverView: React.FC<LandingCoverViewProps> = ({ onOpen, isOp
         }`}
       >
         {/* Kalpavriksha logo mark */}
-        <div className="relative w-28 h-28 sm:w-32 sm:h-32 rounded-2xl overflow-hidden border p-1 shadow-2xl mb-6 bg-[#FAF6EE] border-[#EBB146]/60 shadow-[0_0_35px_rgba(235,177,70,0.3)] flex items-center justify-center transition-transform hover:scale-105 duration-300">
+        <div
+          onClick={() => {
+            onTapLogo?.();
+          }}
+          className="relative w-28 h-28 sm:w-32 sm:h-32 rounded-2xl overflow-hidden border p-1 shadow-2xl mb-6 bg-[#FAF6EE] border-[#EBB146]/60 shadow-[0_0_35px_rgba(235,177,70,0.3)] flex items-center justify-center transition-transform hover:scale-105 duration-300"
+        >
           <img
             src="/logo.png"
             alt="KalāKathā Kalpavriksha Logo Mark"
@@ -99,7 +111,12 @@ export const LandingCoverView: React.FC<LandingCoverViewProps> = ({ onOpen, isOp
         </div>
 
         {/* Title */}
-        <div className="flex items-baseline justify-center gap-2 mb-1.5">
+        <div
+          onClick={() => {
+            onTapName?.();
+          }}
+          className="flex items-baseline justify-center gap-2 mb-1.5"
+        >
           <h1 className="font-serif text-5xl sm:text-6xl md:text-7xl font-normal tracking-tight text-[#FAF6EE] drop-shadow-lg">
             KalāKathā
           </h1>

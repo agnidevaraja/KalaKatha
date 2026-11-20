@@ -11,6 +11,7 @@ import { LoginView } from './views/LoginView';
 import { AdminDashboardView } from './views/AdminDashboardView';
 import { AccountDrawer } from './components/AccountDrawer';
 import { FeedbackModal, FeedbackDraft } from './components/FeedbackModal';
+import { AdminAccessModal } from './components/AdminAccessModal';
 import { AboutModal } from './components/AboutModal';
 import { KalaKathaAiWidget } from './components/KalaKathaAiWidget';
 import { HallOfLineageView } from './views/HallOfLineageView';
@@ -26,7 +27,7 @@ import { MOCK_PERSPECTIVES } from './data/mockPerspectives';
 import { fetchCommunityTributes, fetchUserLineageDrafts, deleteCommunityTribute } from './services/tributeService';
 import { fetchLivingPerspectives, deleteLivingPerspective } from './services/perspectiveService';
 import { fetchUserFeedbackDrafts, saveUserFeedbackDraft, deleteUserFeedbackDraft } from './services/feedbackService';
-import { useUser } from './context/UserContext';
+import { ADMIN_BOOTSTRAP_EMAILS, useUser } from './context/UserContext';
 import { TraditionKey, UserProfile } from './types';
 import { CommunityTribute } from './types/communityTribute';
 import { LivingPerspective } from './types/livingPerspective';
@@ -118,11 +119,12 @@ export default function App() {
     toastMessage: userToastMessage,
   } = useUser();
 
-  // Local login screen / account drawer / feedback modal state
+  // Local login screen / account drawer / feedback / admin modal state
   const [isLoginView, setIsLoginView] = useState<boolean>(false);
   const [isAccountOpen, setIsAccountOpen] = useState<boolean>(false);
   const [isFeedbackOpen, setIsFeedbackOpen] = useState<boolean>(false);
   const [isAboutOpen, setIsAboutOpen] = useState<boolean>(false);
+  const [isAdminModalOpen, setIsAdminModalOpen] = useState<boolean>(false);
 
   // Hall of Living Lineage: community tributes synced from Firestore + baseline exhibits
   const [tributes, setTributes] = useState<CommunityTribute[]>(MOCK_TRIBUTES);
@@ -278,8 +280,91 @@ export default function App() {
 
   // Admin Exit
   const handleAdminExit = () => {
+    setHasEntered(true);
     handleNavigate('/');
   };
+
+  const hasVerifiedAdminSession = Boolean(
+    auth.currentUser &&
+      currentUser &&
+      !currentUser.isGuest &&
+      (currentUser.role === 'admin' ||
+        (auth.currentUser.emailVerified === true &&
+          ADMIN_BOOTSTRAP_EMAILS.has((auth.currentUser.email || '').trim().toLowerCase())))
+  );
+
+  const handleOpenAdminPortal = () => {
+    if (hasVerifiedAdminSession) {
+      setIsAdminModalOpen(false);
+      setIsLoginView(false);
+      setHasEntered(true);
+      handleNavigate('/admin');
+    } else {
+      setIsAdminModalOpen(true);
+    }
+  };
+
+  const openAdminPortalRef = useRef(handleOpenAdminPortal);
+  openAdminPortalRef.current = handleOpenAdminPortal;
+
+  // -------------------------------------------------------------
+  // TRIGGER 1: Global Keyboard Shortcut (Ctrl+Shift+K / Cmd+Shift+K)
+  // -------------------------------------------------------------
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key.toLowerCase() === 'k' || e.code === 'KeyK')) {
+        e.preventDefault();
+        openAdminPortalRef.current();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  // -------------------------------------------------------------
+  // TRIGGER 2: Rhythmic Alternating Header Tap (Logo, Name x 3 = 6 clicks in 8s)
+  // -------------------------------------------------------------
+  const tapHistoryRef = useRef<{ target: 'logo' | 'name'; time: number }[]>([]);
+
+  const handleRhythmicTap = (target: 'logo' | 'name'): boolean => {
+    const now = Date.now();
+    const history = tapHistoryRef.current.filter((t) => now - t.time <= 8000);
+
+    const expectedSequence: ('logo' | 'name')[] = [
+      'logo',
+      'name',
+      'logo',
+      'name',
+      'logo',
+      'name',
+    ];
+    const nextIdx = history.length;
+
+    if (expectedSequence[nextIdx] === target) {
+      history.push({ target, time: now });
+      tapHistoryRef.current = history;
+      if (history.length === 6) {
+        tapHistoryRef.current = [];
+        openAdminPortalRef.current();
+        return true;
+      }
+    } else if (target === 'logo') {
+      tapHistoryRef.current = [{ target: 'logo', time: now }];
+    } else {
+      tapHistoryRef.current = [];
+    }
+    return false;
+  };
+
+  // -------------------------------------------------------------
+  // TRIGGER 3: Direct Route (/admin)
+  // -------------------------------------------------------------
+  useEffect(() => {
+    if (isAuthLoading) return;
+    if (currentPath === '/admin' && !hasVerifiedAdminSession) {
+      setIsAdminModalOpen(true);
+    }
+  }, [currentPath, hasVerifiedAdminSession, isAuthLoading]);
 
   // Determine current view from route
   const getTraditionKeyFromPath = (path: string): TraditionKey | null => {
@@ -304,8 +389,9 @@ export default function App() {
   const isLineageSubmit = currentPath === '/lineage/submit';
   const isLineage = currentPath === '/lineage';
   const isHome = currentPath === '/' || currentPath === '' || currentPath === '/cover';
-  const isAdminPending = currentPath === '/admin' && isAuthLoading;
-  const isAdminView = currentUser?.role === 'admin' && currentPath === '/admin';
+  const isAdminRoute = currentPath === '/admin';
+  const isAdminPending = isAdminRoute && isAuthLoading;
+  const isAdminView = hasVerifiedAdminSession && isAdminRoute;
 
   // -------------------------------------------------------------
   // Curatorial Time-Dilated Portal Transition
@@ -420,6 +506,8 @@ export default function App() {
         <LandingCoverView
           onOpen={handleOpenFromCover}
           isOpening={portalTransitionStage !== 'idle'}
+          onTapLogo={() => handleRhythmicTap('logo')}
+          onTapName={() => handleRhythmicTap('name')}
         />
       ) : (
         <div
@@ -454,6 +542,8 @@ export default function App() {
         onOpenAccount={() => setIsAccountOpen(true)}
         onOpenAbout={() => setIsAboutOpen(true)}
         isAboutOpen={isAboutOpen}
+        onTapLogo={() => handleRhythmicTap('logo')}
+        onTapName={() => handleRhythmicTap('name')}
       />
 
       <AccountDrawer
@@ -680,6 +770,42 @@ export default function App() {
             tributes={tributes}
             perspectives={perspectives}
           />
+        ) : isAdminRoute ? (
+          <div className="min-h-[65vh] flex items-center justify-center p-6">
+            <div
+              className={`max-w-md w-full rounded-2xl border p-8 text-center shadow-lg space-y-4 ${
+                isDark ? 'bg-[#181614] border-[#2C2621] text-[#EDE5D8]' : 'bg-[#F4EFE5] border-[#E0D7C7] text-[#181513]'
+              }`}
+            >
+              <span className="text-[11px] font-bold uppercase tracking-widest opacity-60 block">
+                KalāKathā Curator Sanctum
+              </span>
+              <h1 className="font-serif text-2xl font-normal">Curator Authorization Required</h1>
+              <p className="text-sm opacity-75 leading-relaxed">
+                Sign in with an authorized Curator Admin account to view live Firestore telemetry and controls.
+              </p>
+              <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setIsAdminModalOpen(true)}
+                  className={`px-5 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${
+                    isDark
+                      ? 'bg-[#EBB146] text-[#0D0C0B] hover:bg-[#F2BE5E]'
+                      : 'bg-[#B33925] text-[#FAF6EE] hover:bg-[#C9422D]'
+                  }`}
+                >
+                  Sign In as Curator
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleNavigate('/')}
+                  className="px-5 py-2.5 rounded-lg border border-current/20 text-xs font-semibold uppercase tracking-wider hover:bg-current/5 transition-colors cursor-pointer"
+                >
+                  Return Home
+                </button>
+              </div>
+            </div>
+          </div>
         ) : (
           <NotFoundView
             onNavigate={handleNavigate}
@@ -695,6 +821,24 @@ export default function App() {
       <Footer isDark={isDark} onNavigate={handleNavigate} />
         </div>
       )}
+
+      {/* Curatorial Governance Portal Sign-In Modal (Ctrl+Shift+K, 6-tap Logo/Name, or /admin) */}
+      <AdminAccessModal
+        isDark={isDark}
+        isOpen={isAdminModalOpen}
+        onClose={() => {
+          setIsAdminModalOpen(false);
+          if (currentPath === '/admin' || window.location.pathname === '/admin') {
+            handleNavigate('/');
+          }
+        }}
+        onSuccess={() => {
+          setIsAdminModalOpen(false);
+          setIsLoginView(false);
+          setHasEntered(true);
+          handleNavigate('/admin');
+        }}
+      />
 
       {/* Curatorial Time-Dilated Portal Transition Veil */}
       <div

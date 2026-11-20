@@ -33,6 +33,23 @@ export const ADMIN_BOOTSTRAP_EMAILS = new Set([
   'agnidevaraja7@gmail.com',
 ]);
 
+function isVerifiedBootstrapOwner(fbUser: FirebaseUser | null, emailOverride?: string): boolean {
+  if (!fbUser || fbUser.emailVerified !== true) return false;
+  const normalized = (fbUser.email || emailOverride || '').trim().toLowerCase();
+  return ADMIN_BOOTSTRAP_EMAILS.has(normalized);
+}
+
+function resolveEffectiveUserRole(
+  fbUser: FirebaseUser | null,
+  dataRole: unknown,
+  emailOverride?: string
+): UserRole {
+  if (dataRole === 'admin' || isVerifiedBootstrapOwner(fbUser, emailOverride)) {
+    return 'admin';
+  }
+  return 'explorer';
+}
+
 export interface CompleteRegistrationInput {
   firebaseUser: FirebaseUser;
   firstName: string;
@@ -443,6 +460,22 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
             (data.authProvider as AuthProviderType) ||
             (providerId === 'google.com' ? 'google' : 'email');
 
+          const resolvedRole = resolveEffectiveUserRole(
+            fbUser,
+            data.role,
+            typeof data.email === 'string' ? data.email : undefined
+          );
+
+          if (resolvedRole === 'admin' && data.role !== 'admin') {
+            updateDoc(docRef, {
+              role: 'admin',
+              updatedBy: uid,
+              lastActive: serverTimestamp(),
+            }).catch((err) => {
+              console.warn('[UserContext] Could not sync bootstrap admin role to Firestore:', err);
+            });
+          }
+
           const updatedProfile: UserProfile = {
             uid,
             explorerId: uid,
@@ -453,7 +486,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
             photoURL: data.photoURL || fbUser.photoURL || null,
             authProvider: inferredProvider,
             grade: data.grade || 'Independent Explorer',
-            role: (data.role as UserRole) || 'explorer',
+            role: resolvedRole,
             motifsExplored: Array.isArray(data.motifsExplored)
               ? Array.from(new Set(data.motifsExplored))
               : [],
@@ -602,9 +635,17 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const uid = profile.uid || profile.explorerId;
       if (!uid) return;
 
+      const resolvedRole = resolveEffectiveUserRole(
+        auth.currentUser,
+        profile.role,
+        profile.email
+      );
+      const effectiveProfile: UserProfile =
+        resolvedRole !== profile.role ? { ...profile, role: resolvedRole } : profile;
+
       hasLoadedDocForUidRef.current = uid;
       setNeedsProfileCompletion(false);
-      setUser(profile);
+      setUser(effectiveProfile);
       setIsLoading(false);
 
       try {
@@ -621,8 +662,15 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         localStorage.getItem(LOCAL_STORAGE_IS_GUEST_KEY) === 'true';
 
       if (!wasGuest && !guestSnap.hasData) {
-        const unlocked = await checkAndUnlockSealsForProfile(profile);
-        if (unlocked.length > (profile.sealsEarned || []).length) {
+        if (resolvedRole === 'admin' && profile.role !== 'admin') {
+          updateDoc(doc(db, 'users', uid), {
+            role: 'admin',
+            updatedBy: uid,
+            lastActive: serverTimestamp(),
+          }).catch(() => {});
+        }
+        const unlocked = await checkAndUnlockSealsForProfile(effectiveProfile);
+        if (unlocked.length > (effectiveProfile.sealsEarned || []).length) {
           setUser((prev) => (prev && prev.uid === uid ? { ...prev, sealsEarned: unlocked } : prev));
         }
         return;
@@ -635,19 +683,24 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (docSnap.exists()) {
           let cloudData = docSnap.data();
           cloudData = (await mergeGuestProgressIfPresent(uid, cloudData)) || cloudData;
+          const syncedRole = resolveEffectiveUserRole(
+            auth.currentUser,
+            cloudData.role ?? effectiveProfile.role,
+            typeof cloudData.email === 'string' ? cloudData.email : effectiveProfile.email
+          );
 
           const activeProfile: UserProfile = {
-            ...profile,
+            ...effectiveProfile,
             uid,
             explorerId: uid,
-            firstName: cloudData.firstName || profile.firstName,
-            lastName: cloudData.lastName ?? profile.lastName ?? '',
-            name: cloudData.name || profile.name,
-            email: cloudData.email || profile.email,
-            photoURL: cloudData.photoURL || profile.photoURL || null,
-            authProvider: (cloudData.authProvider as AuthProviderType) || profile.authProvider,
-            grade: cloudData.grade || profile.grade,
-            role: (cloudData.role as UserRole) || profile.role || 'explorer',
+            firstName: cloudData.firstName || effectiveProfile.firstName,
+            lastName: cloudData.lastName ?? effectiveProfile.lastName ?? '',
+            name: cloudData.name || effectiveProfile.name,
+            email: cloudData.email || effectiveProfile.email,
+            photoURL: cloudData.photoURL || effectiveProfile.photoURL || null,
+            authProvider: (cloudData.authProvider as AuthProviderType) || effectiveProfile.authProvider,
+            grade: cloudData.grade || effectiveProfile.grade,
+            role: syncedRole,
             motifsExplored: Array.isArray(cloudData.motifsExplored)
               ? Array.from(new Set(cloudData.motifsExplored))
               : [],

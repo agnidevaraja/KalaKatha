@@ -10,6 +10,8 @@ interface NavbarProps {
   onOpenAccount?: () => void;
   onOpenAbout?: () => void;
   isAboutOpen?: boolean;
+  onTapLogo?: () => boolean | void;
+  onTapName?: () => boolean | void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -20,6 +22,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenAccount,
   onOpenAbout,
   isAboutOpen,
+  onTapLogo,
+  onTapName,
 }) => {
   const [isTraditionsOpen, setIsTraditionsOpen] = useState(false);
   const [isPrayogaOpen, setIsPrayogaOpen] = useState(false);
@@ -69,6 +73,11 @@ export const Navbar: React.FC<NavbarProps> = ({
           aria-label="Return to KalāKathā Home"
         >
           <div
+            onClick={(e) => {
+              if (onTapLogo?.() === true) {
+                e.stopPropagation();
+              }
+            }}
             className={`relative w-10 h-10 sm:w-12 sm:h-12 rounded-xl overflow-hidden border transition-all duration-300 group-hover:scale-105 shrink-0 flex items-center justify-center p-0.5 shadow-sm ${
               isDark
                 ? 'bg-[#FAF6EE] border-[#EBB146]/50 shadow-[0_0_12px_rgba(235,177,70,0.18)]'
@@ -81,7 +90,14 @@ export const Navbar: React.FC<NavbarProps> = ({
               className="w-full h-full object-contain rounded-lg"
             />
           </div>
-          <div className="flex flex-col">
+          <div
+            onClick={(e) => {
+              if (onTapName?.() === true) {
+                e.stopPropagation();
+              }
+            }}
+            className="flex flex-col"
+          >
             <div className="flex items-baseline gap-1.5">
               <span
                 className={`font-serif text-2xl sm:text-3xl font-normal tracking-tight transition-colors ${
