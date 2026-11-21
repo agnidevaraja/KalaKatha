@@ -20,6 +20,9 @@ import { SubmitTributeView } from './views/SubmitTributeView';
 import { SubmitPerspectiveView } from './views/SubmitPerspectiveView';
 import { ParallelCanvasesView } from './views/ParallelCanvasesView';
 import { RasayanaStudioView } from './views/RasayanaStudioView';
+import { MagazineCompleteView } from './magazine-complete/MagazineCompleteView';
+import { MagazineCompactView } from './magazine-compact/MagazineCompactView';
+import { MagazinesReaderView } from './views/MagazinesReaderView';
 import { NotFoundView } from './views/NotFoundView';
 import { TRADITIONS } from './data/traditionsData';
 import { MOCK_TRIBUTES } from './data/mockTributes';
@@ -388,6 +391,13 @@ export default function App() {
     currentPath === '/perspectives/submit';
   const isLineageSubmit = currentPath === '/lineage/submit';
   const isLineage = currentPath === '/lineage';
+  const isMagazinesHub = currentPath === '/magazines';
+  const isMagazineCompleteParchment =
+    currentPath === '/magazine-complete-parchment-terracotta';
+  const isMagazineCompleteKohl = currentPath === '/magazine-complete-kohl-mustard';
+  const isMagazineCompactParchment =
+    currentPath === '/magazine-compact-parchment-terracotta';
+  const isMagazineCompactKohl = currentPath === '/magazine-compact-kohl-mustard';
   const isHome = currentPath === '/' || currentPath === '' || currentPath === '/cover';
   const isAdminRoute = currentPath === '/admin';
   const isAdminPending = isAdminRoute && isAuthLoading;
@@ -476,6 +486,29 @@ export default function App() {
     });
   };
 
+  const handleBackFromMagazines = () => {
+    let isValidGuest = Boolean(currentUser?.isGuest);
+    if (!isValidGuest) {
+      try {
+        isValidGuest =
+          localStorage.getItem('kalakatha_is_guest') === 'true' &&
+          localStorage.getItem('kalakatha_explorer_id') === 'guest_explorer';
+      } catch {
+        isValidGuest = false;
+      }
+    }
+    const hasValidAuthSession = Boolean(
+      auth.currentUser && currentUser && !currentUser.isGuest && !needsProfileCompletion
+    );
+    if (hasValidAuthSession || isValidGuest) {
+      setHasEntered(true);
+      handleNavigate('/');
+    } else {
+      setHasEntered(false);
+      handleNavigate('/');
+    }
+  };
+
   return (
     <PortalErrorBoundary>
       {isAdminPending ? (
@@ -502,9 +535,36 @@ export default function App() {
           onEnter={handleEnterFromLogin}
           onBack={() => setIsLoginView(false)}
         />
+      ) : isMagazinesHub ? (
+        <MagazinesReaderView
+          isDark={isDark}
+          onToggleTheme={() => setIsDark(!isDark)}
+          onBack={handleBackFromMagazines}
+        />
+      ) : isMagazineCompleteParchment ? (
+        <MagazineCompleteView
+          theme="parchment-terracotta"
+          onNavigateHome={() => handleNavigate('/')}
+        />
+      ) : isMagazineCompleteKohl ? (
+        <MagazineCompleteView
+          theme="kohl-mustard"
+          onNavigateHome={() => handleNavigate('/')}
+        />
+      ) : isMagazineCompactParchment ? (
+        <MagazineCompactView
+          theme="parchment-terracotta"
+          onNavigateHome={() => handleNavigate('/')}
+        />
+      ) : isMagazineCompactKohl ? (
+        <MagazineCompactView
+          theme="kohl-mustard"
+          onNavigateHome={() => handleNavigate('/')}
+        />
       ) : (!hasEntered && currentPath === '/') || currentPath === '/cover' ? (
         <LandingCoverView
           onOpen={handleOpenFromCover}
+          onOpenMagazines={() => handleNavigate('/magazines')}
           isOpening={portalTransitionStage !== 'idle'}
           onTapLogo={() => handleRhythmicTap('logo')}
           onTapName={() => handleRhythmicTap('name')}

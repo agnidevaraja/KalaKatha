@@ -1,8 +1,9 @@
 import React, { useRef } from 'react';
-import { ArrowRight, Download } from '../components/ArchivalIcons';
+import { ArrowRight, Download, ParchmentFolio } from '../components/ArchivalIcons';
 
 interface LandingCoverViewProps {
   onOpen: () => void;
+  onOpenMagazines?: () => void;
   isOpening?: boolean;
   onTapLogo?: () => boolean | void;
   onTapName?: () => boolean | void;
@@ -10,6 +11,7 @@ interface LandingCoverViewProps {
 
 export const LandingCoverView: React.FC<LandingCoverViewProps> = ({
   onOpen,
+  onOpenMagazines,
   isOpening = false,
   onTapLogo,
   onTapName,
@@ -154,11 +156,23 @@ export const LandingCoverView: React.FC<LandingCoverViewProps> = ({
         </button>
       </div>
 
+      {onOpenMagazines && (
+        <button
+          type="button"
+          onClick={onOpenMagazines}
+          aria-label="View KalāKathā Magazines"
+          className="absolute bottom-4 left-4 z-20 inline-flex min-h-11 items-center gap-1.5 sm:gap-2 rounded-lg border border-[#EBB146]/50 bg-[#0D0C0B]/85 px-2.5 py-2 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#EBB146] shadow-lg backdrop-blur-sm transition-colors hover:bg-[#1E1B18] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EBB146] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D0C0B] sm:bottom-6 sm:left-6 sm:px-4 cursor-pointer"
+        >
+          <ParchmentFolio size={16} aria-hidden="true" monochrome />
+          <span>View Magazines</span>
+        </button>
+      )}
+
       <a
         href="/kala-katha.apk"
         download
         aria-label="Download the KalāKathā Android app"
-        className="absolute bottom-4 right-4 z-20 inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#EBB146]/50 bg-[#0D0C0B]/85 px-3 py-2 text-xs font-bold uppercase tracking-wider text-[#EBB146] shadow-lg backdrop-blur-sm transition-colors hover:bg-[#1E1B18] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EBB146] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D0C0B] sm:bottom-6 sm:right-6 sm:px-4"
+        className="absolute bottom-4 right-4 z-20 inline-flex min-h-11 items-center gap-1.5 sm:gap-2 rounded-lg border border-[#EBB146]/50 bg-[#0D0C0B]/85 px-2.5 py-2 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#EBB146] shadow-lg backdrop-blur-sm transition-colors hover:bg-[#1E1B18] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EBB146] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D0C0B] sm:bottom-6 sm:right-6 sm:px-4"
       >
         <Download size={16} aria-hidden="true" monochrome />
         <span>Download Android App</span>

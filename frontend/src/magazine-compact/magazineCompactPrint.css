@@ -1,0 +1,488 @@
+/* ============================================================================
+   KALĀKATHĀ COMPACT VERSION: PRINT & PREVIEW STYLESHEET
+   Supports Parchment & Terracotta AND Kohl & Mustard
+   Strict A4 Portrait (210mm x 297mm) with 18mm Saddle-Stitch Spine Gutters
+   ============================================================================ */
+
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
+.mag8-root {
+  background-color: #2A2521;
+  color: #181513;
+  font-family: "Plus Jakarta Sans", "Hind", sans-serif;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Screen Floating Control Bar */
+.mag8-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background-color: #181614;
+  color: #FAF6EE;
+  border-bottom: 1px solid #3A332C;
+  padding: 12px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+}
+
+.mag8-toolbar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 1px solid transparent;
+}
+
+.mag8-toolbar-btn-secondary {
+  background-color: #26221E;
+  color: #EDE5D8;
+  border-color: #3E3730;
+}
+
+.mag8-toolbar-btn-secondary:hover {
+  border-color: #EBB146;
+  color: #FAF6EE;
+}
+
+.mag8-toolbar-btn-active {
+  background-color: #EBB146;
+  color: #181513;
+  border-color: #EBB146;
+}
+
+.mag8-toolbar-btn-primary {
+  background-color: #B33925;
+  color: #FAF6EE;
+  border-color: #C9422D;
+}
+
+.mag8-toolbar-btn-primary:hover {
+  background-color: #C9422D;
+}
+
+/* Screen Preview Canvas */
+.mag8-screen-canvas {
+  padding: 28px 16px 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+}
+
+.mag8-spread-row {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 6px;
+}
+
+.mag8-single-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+/* Core Fixed A4 Page Box */
+.mag8-page {
+  width: 210mm;
+  height: 297mm;
+  box-sizing: border-box;
+  overflow: hidden;
+  position: relative;
+  background-color: #FAF6EE;
+  background-image: radial-gradient(rgba(0, 0, 0, 0.025) 0.75px, transparent 0);
+  background-size: 18px 18px;
+  color: #181513;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+  break-after: page;
+  page-break-after: always;
+}
+
+.mag8-page-last {
+  break-after: auto !important;
+  page-break-after: auto !important;
+}
+
+/* Mirrored Saddle-Stitch Spine Gutters: 18mm inner margin, 14mm outer/top/bottom */
+.mag8-page-even {
+  padding: 14mm 18mm 14mm 14mm;
+}
+
+.mag8-page-odd {
+  padding: 14mm 14mm 14mm 18mm;
+}
+
+.mag8-page-cover {
+  padding: 0;
+}
+
+/* Quiet Museum-Grade Running Headers & Folios */
+.mag8-running-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 0.6pt solid #D4C8B6;
+  padding-bottom: 1.6mm;
+  margin-bottom: 3.2mm;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 7.1pt;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #6B574B;
+  flex-shrink: 0;
+}
+
+.mag8-running-kicker {
+  color: #B33925;
+  font-weight: 700;
+}
+
+.mag8-folio-footer {
+  margin-top: auto;
+  padding-top: 1.6mm;
+  border-top: 0.5pt solid #D4C8B6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 7pt;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #5E4E44;
+  flex-shrink: 0;
+}
+
+/* Print Typography & Surface Helpers */
+.mag8-serif {
+  font-family: "Rozha One", Georgia, serif;
+  font-weight: 400;
+}
+
+.mag8-eyebrow {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 7.2pt;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #B33925;
+}
+
+.mag8-body-text {
+  font-family: "Plus Jakarta Sans", "Hind", sans-serif;
+  font-size: 9pt;
+  line-height: 1.44;
+  color: #181513;
+}
+
+.mag8-card {
+  background-color: #FDFBF7;
+  border: 0.75pt solid #DDD2C0;
+  border-radius: 2.5mm;
+}
+
+.mag8-recessed {
+  background-color: #F4EFE5;
+  border: 0.75pt solid #DDD2C0;
+  border-radius: 2.5mm;
+}
+
+/* IndiaMap Print Wrapper on Page 2 (zero label clipping) */
+.mag8-map-print-wrap > div {
+  overflow: visible !important;
+}
+
+.mag8-map-print-wrap > div > div:last-child {
+  display: none !important;
+}
+
+.mag8-map-print-wrap > div > div:first-child {
+  max-height: 94mm !important;
+  height: 94mm !important;
+  width: 83mm !important;
+  aspect-ratio: 612 / 696;
+  margin: 0 auto;
+  overflow: visible !important;
+}
+
+.mag8-map-print-wrap svg {
+  filter: none !important;
+  overflow: visible !important;
+}
+
+.mag8-map-print-wrap .animate-ping {
+  animation: none !important;
+}
+
+/* Parallel Canvases Quick-Reference Matrix (Page 6) */
+.mag8-matrix-table {
+  width: 100%;
+  box-sizing: border-box;
+  border-collapse: collapse;
+  table-layout: fixed;
+  background-color: #FDFBF7;
+  border: 0.75pt solid #CBBCA6;
+}
+
+.mag8-matrix-table th,
+.mag8-matrix-table td {
+  border: 0.6pt solid #D8CBB8;
+  padding: 1.8mm 2mm;
+  vertical-align: top;
+  text-align: left;
+  font-size: 7.5pt;
+  line-height: 1.32;
+  color: #181513;
+}
+
+.mag8-matrix-table thead th {
+  height: 8.5mm;
+  background-color: #EFE8DA;
+  font-family: "Plus Jakarta Sans", "Hind", sans-serif;
+  font-weight: 700;
+  font-size: 7.8pt;
+  color: #181513;
+  vertical-align: middle;
+  border-bottom: 1pt solid #B33925;
+}
+
+.mag8-matrix-table tbody tr:nth-child(even) {
+  background-color: #F9F5EC;
+}
+
+.mag8-matrix-dim-cell {
+  background-color: #F2ECE1 !important;
+  font-weight: 700;
+  font-size: 7.4pt !important;
+  color: #B33925 !important;
+  letter-spacing: 0.02em;
+}
+
+/* ============================================================================
+   KOHL & MUSTARD EDITION THEME OVERRIDES
+   Kohl Black (#0D0C0B) & Mustard Gold (#EBB146)
+   Physical-use zones (.mag8-inset-parchment) stay Warm Parchment (#FAF6EE)
+   ============================================================================ */
+.mag8-theme-kohl-mustard {
+  background-color: #070606;
+  color: #EDE5D8;
+}
+
+.mag8-theme-kohl-mustard .mag8-page {
+  background-color: #0D0C0B;
+  background-image: radial-gradient(rgba(235, 177, 70, 0.03) 0.75px, transparent 0);
+  background-size: 18px 18px;
+  color: #EDE5D8;
+}
+
+.mag8-theme-kohl-mustard .mag8-running-header {
+  border-bottom-color: #38312A;
+  color: #B8AD9E;
+}
+
+.mag8-theme-kohl-mustard .mag8-running-kicker {
+  color: #EBB146;
+}
+
+.mag8-theme-kohl-mustard .mag8-folio-footer {
+  border-top-color: #38312A;
+  color: #B8AD9E;
+}
+
+.mag8-theme-kohl-mustard .mag8-eyebrow {
+  color: #EBB146;
+}
+
+.mag8-theme-kohl-mustard .mag8-body-text {
+  color: #EDE5D8;
+}
+
+.mag8-theme-kohl-mustard .mag8-card {
+  background-color: #161412;
+  border-color: #38312A;
+}
+
+.mag8-theme-kohl-mustard .mag8-recessed {
+  background-color: #1C1814;
+  border-color: #3E362D;
+}
+
+.mag8-theme-kohl-mustard .text-\[\#181513\],
+.mag8-theme-kohl-mustard .text-\[\#241E1A\],
+.mag8-theme-kohl-mustard .text-\[\#2C241E\] {
+  color: #EDE5D8;
+}
+
+.mag8-theme-kohl-mustard .text-\[\#3B322C\],
+.mag8-theme-kohl-mustard .text-\[\#4A3F38\],
+.mag8-theme-kohl-mustard .text-\[\#5E4E44\],
+.mag8-theme-kohl-mustard .text-\[\#6B574B\] {
+  color: #C4B8A8;
+}
+
+.mag8-theme-kohl-mustard .text-\[\#B33925\] {
+  color: #EBB146;
+}
+
+.mag8-theme-kohl-mustard .border-\[\#CBBCA6\],
+.mag8-theme-kohl-mustard .border-\[\#D4C8B6\],
+.mag8-theme-kohl-mustard .border-\[\#DDD2C0\],
+.mag8-theme-kohl-mustard .border-\[\#E0D7C7\],
+.mag8-theme-kohl-mustard .border-\[\#E5DDD0\] {
+  border-color: #38312A;
+}
+
+.mag8-theme-kohl-mustard .border-l-\[\#B33925\] {
+  border-left-color: #EBB146;
+}
+
+.mag8-theme-kohl-mustard .bg-\[\#FDFBF7\] {
+  background-color: #161412;
+}
+
+.mag8-theme-kohl-mustard .bg-\[\#FAF6EE\] {
+  background-color: #181512;
+}
+
+.mag8-theme-kohl-mustard .bg-\[\#F4EFE5\] {
+  background-color: #1C1814;
+}
+
+/* Matrix Table in Kohl & Mustard */
+.mag8-theme-kohl-mustard .mag8-matrix-table {
+  background-color: #141210;
+  border-color: #3E362D;
+}
+
+.mag8-theme-kohl-mustard .mag8-matrix-table th,
+.mag8-theme-kohl-mustard .mag8-matrix-table td {
+  border-color: #322B24;
+  color: #EDE5D8;
+}
+
+.mag8-theme-kohl-mustard .mag8-matrix-table thead th {
+  background-color: #1F1B16;
+  color: #EBB146;
+  border-bottom-color: #EBB146;
+}
+
+.mag8-theme-kohl-mustard .mag8-matrix-table tbody tr:nth-child(even) {
+  background-color: #181512;
+}
+
+.mag8-theme-kohl-mustard .mag8-matrix-dim-cell {
+  background-color: #221D17 !important;
+  color: #EBB146 !important;
+}
+
+.mag8-theme-kohl-mustard .mag8-map-print-wrap {
+  background-color: #12100E;
+  border-radius: 2mm;
+}
+
+/* ============================================================================
+   WARM PARCHMENT INSET PANELS (CRITICAL FOR PHYSICAL USE IN KOHL & MUSTARD)
+   ============================================================================ */
+.mag8-theme-kohl-mustard .mag8-inset-parchment {
+  background-color: #FAF6EE !important;
+  border-color: #EBB146 !important;
+  color: #181513 !important;
+}
+
+.mag8-theme-kohl-mustard .mag8-inset-parchment .mag8-eyebrow {
+  color: #B33925;
+}
+
+.mag8-theme-kohl-mustard .mag8-inset-parchment .text-\[\#181513\],
+.mag8-theme-kohl-mustard .mag8-inset-parchment .text-\[\#241E1A\],
+.mag8-theme-kohl-mustard .mag8-inset-parchment .text-\[\#2C241E\] {
+  color: #181513;
+}
+
+.mag8-theme-kohl-mustard .mag8-inset-parchment .text-\[\#4A3F38\],
+.mag8-theme-kohl-mustard .mag8-inset-parchment .text-\[\#5E4E44\],
+.mag8-theme-kohl-mustard .mag8-inset-parchment .text-\[\#6B574B\] {
+  color: #4A3F38;
+}
+
+.mag8-theme-kohl-mustard .mag8-inset-parchment .text-\[\#B33925\] {
+  color: #B33925;
+}
+
+.mag8-theme-kohl-mustard .mag8-inset-parchment .border-\[\#CBBCA6\],
+.mag8-theme-kohl-mustard .mag8-inset-parchment .border-\[\#D4C8B6\],
+.mag8-theme-kohl-mustard .mag8-inset-parchment .border-\[\#CFC3B0\] {
+  border-color: #CBBCA6;
+}
+
+.mag8-theme-kohl-mustard .mag8-inset-parchment .bg-white {
+  background-color: #FFFFFF;
+}
+
+/* ============================================================================
+   PRINT MEDIA RULES: ZERO OVERHEAD, EXACT 8 PAGES
+   ============================================================================ */
+@media print {
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #FAF6EE !important;
+    width: 210mm !important;
+  }
+
+  .mag8-toolbar {
+    display: none !important;
+  }
+
+  .mag8-root {
+    background: transparent !important;
+    min-height: 0 !important;
+  }
+
+  .mag8-screen-canvas {
+    padding: 0 !important;
+    margin: 0 !important;
+    display: block !important;
+    gap: 0 !important;
+  }
+
+  .mag8-spread-row,
+  .mag8-single-stack {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    gap: 0 !important;
+  }
+
+  .mag8-page {
+    width: 210mm !important;
+    height: 296.85mm !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    overflow: hidden !important;
+  }
+}

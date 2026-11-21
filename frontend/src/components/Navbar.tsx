@@ -205,7 +205,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                 className={`text-xs uppercase tracking-widest font-semibold transition-colors pb-1 flex items-center gap-1 border-b-2 text-stone-800 dark:text-stone-100 hover:text-[#B33925] dark:hover:text-[#EBB146] cursor-pointer ${
                   currentPath.startsWith('/lineage') ||
                   currentPath.startsWith('/prayoga') ||
-                  currentPath === '/hall-of-perspectives'
+                  currentPath === '/hall-of-perspectives' ||
+                  currentPath === '/magazines'
                     ? isDark
                       ? 'border-[#EBB146] text-[#FAF6EE]'
                       : 'border-[#B33925] text-[#181513]'
@@ -274,6 +275,22 @@ export const Navbar: React.FC<NavbarProps> = ({
                     }`}
                   >
                     <span>Rasāyana Studio</span>
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      onNavigate('/magazines');
+                      setIsPrayogaOpen(false);
+                    }}
+                    className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition-colors flex items-center justify-between cursor-pointer ${
+                      currentPath === '/magazines'
+                        ? isDark
+                          ? 'bg-[#EBB146]/15 text-[#EBB146] font-semibold'
+                          : 'bg-[#B33925]/10 text-[#B33925] font-semibold'
+                        : 'text-stone-800 dark:text-stone-100 hover:text-[#B33925] dark:hover:text-[#EBB146] hover:bg-current/10'
+                    }`}
+                  >
+                    <span>Magazines</span>
                   </button>
                 </div>
               )}
@@ -452,7 +469,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                 className={`w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold uppercase tracking-wider transition-colors flex items-center justify-between cursor-pointer ${
                   currentPath.startsWith('/lineage') ||
                   currentPath.startsWith('/prayoga') ||
-                  currentPath === '/hall-of-perspectives'
+                  currentPath === '/hall-of-perspectives' ||
+                  currentPath === '/magazines'
                     ? isDark
                       ? 'bg-[#EBB146]/15 text-[#EBB146]'
                       : 'bg-[#B33925]/10 text-[#B33925]'
@@ -513,6 +531,21 @@ export const Navbar: React.FC<NavbarProps> = ({
                     }`}
                   >
                     Rasāyana Studio
+                  </button>
+                  <button
+                    onClick={() => {
+                      onNavigate('/magazines');
+                      setIsMobileMenuOpen(false);
+                    }}
+                    className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                      currentPath === '/magazines'
+                        ? isDark
+                          ? 'bg-[#EBB146]/20 text-[#EBB146] font-semibold'
+                          : 'bg-[#B33925]/15 text-[#B33925] font-semibold'
+                        : 'hover:bg-current/10 opacity-80 hover:opacity-100'
+                    }`}
+                  >
+                    Magazines
                   </button>
                 </div>
               )}

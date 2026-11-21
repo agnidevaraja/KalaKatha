@@ -1,0 +1,42 @@
+/* ============================================================================
+   KALĀKATHĀ INTEGRATED MAGAZINES READER STYLESHEET
+   Screen-only scaled interactive reader + Full A4 print stack for active edition
+   ============================================================================ */
+
+.mag-reader-print-only {
+  display: none;
+}
+
+@media print {
+  .mag-reader-screen-only {
+    display: none !important;
+  }
+
+  .mag-reader-print-only {
+    display: block !important;
+  }
+
+  .mag-reader-print-only .mag-root,
+  .mag-reader-print-only .mag8-root {
+    background: transparent !important;
+    min-height: 0 !important;
+  }
+
+  .mag-reader-print-only .mag-page,
+  .mag-reader-print-only .mag8-page {
+    width: 210mm !important;
+    height: 296.85mm !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    overflow: hidden !important;
+  }
+}
+
+/* Override page-level shadows inside scaled screen preview for clean card framing */
+.mag-reader-scaled-frame .mag-page,
+.mag-reader-scaled-frame .mag8-page {
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.28);
+  break-after: auto;
+  page-break-after: auto;
+}

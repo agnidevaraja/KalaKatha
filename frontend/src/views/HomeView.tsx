@@ -9,6 +9,7 @@ import {
   KharalMortar,
   Layers,
   AstrolabeCompass,
+  ParchmentFolio,
   TalapatraScroll,
 } from '../components/ArchivalIcons';
 import { useSettings } from '../context/SettingsContext';
@@ -219,6 +220,33 @@ export const HomeView: React.FC<HomeViewProps> = ({
               <h2 className="font-serif text-2xl sm:text-3xl font-normal mt-0.5 text-[#181513] dark:text-[#FAF6EE]">
                 Explore Creative Studios &amp; Lineages
               </h2>
+            </div>
+
+            {/* Banner 0: KalāKathā Magazines */}
+            <div className="rounded-2xl bg-[#FAF6EE] dark:bg-[#181614] border border-[#E0D7C7] dark:border-[#2C2621] p-5 md:p-6 mb-4 flex flex-wrap items-center justify-between gap-4 transition-all duration-300 hover:border-[#B33925]/40 dark:hover:border-[#EBB146]/40 shadow-xs">
+              <div className="flex items-center gap-4 min-w-[240px] flex-1">
+                <div className="bg-[#B33925]/10 dark:bg-[#EBB146]/10 text-[#B33925] dark:text-[#EBB146] p-3 rounded-full shrink-0">
+                  <ParchmentFolio size={24} />
+                </div>
+                <div className="flex flex-col">
+                  <span className="text-xs font-semibold text-[#B33925] dark:text-[#E05A47] uppercase tracking-widest">
+                    Printed &amp; Digital Editions
+                  </span>
+                  <h3 className="font-serif text-lg md:text-xl font-normal text-[#181513] dark:text-[#FAF6EE]">
+                    KalāKathā Magazines
+                  </h3>
+                  <p className="text-xs sm:text-sm text-[#2c221e] dark:text-[#f5f0eb] mt-1 leading-relaxed">
+                    Read, print, or download our Complete and Compact editions in Parchment &amp; Terracotta or Kohl &amp; Mustard.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate('/magazines')}
+                className="bg-[#B33925] hover:bg-[#8F2C1B] text-[#FAF6EE] dark:bg-[#EBB146] dark:hover:bg-[#D9A136] dark:text-[#181513] px-5 py-2.5 rounded-lg font-medium text-sm transition-colors whitespace-normal sm:whitespace-nowrap break-words cursor-pointer shrink-0"
+              >
+                VIEW MAGAZINES &rarr;
+              </button>
             </div>
 
             {/* Banner 1: Hall of Living Lineage */}
