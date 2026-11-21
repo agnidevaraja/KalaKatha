@@ -796,7 +796,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
 
   // Format Timestamps
   const formatTime = (ts: unknown): string => {
-    if (!ts) return '—';
+    if (!ts) return '-';
     try {
       if (ts instanceof Timestamp) {
         return ts.toDate().toLocaleDateString(undefined, {
@@ -809,7 +809,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       }
       if (typeof ts === 'object' && ts !== null) {
         const timestampLike = ts as { seconds?: unknown };
-        if (typeof timestampLike.seconds !== 'number') return '—';
+        if (typeof timestampLike.seconds !== 'number') return '-';
         return new Date(timestampLike.seconds * 1000).toLocaleDateString(undefined, {
           month: 'short',
           day: 'numeric',
@@ -818,7 +818,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
           minute: '2-digit',
         });
       }
-      if (typeof ts !== 'string' && typeof ts !== 'number') return '—';
+      if (typeof ts !== 'string' && typeof ts !== 'number') return '-';
       const d = new Date(ts);
       if (!isNaN(d.getTime())) {
         return d.toLocaleDateString(undefined, {
@@ -830,9 +830,9 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         });
       }
     } catch {
-      return '—';
+      return '-';
     }
-    return '—';
+    return '-';
   };
 
   // Top Metrics Calculations
@@ -925,7 +925,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         artistName: tribute.artistName,
         details: `Curator approved tribute "${tribute.title}" for public exhibition in Hall of Living Lineage.`,
       });
-      showToast(`Approved "${tribute.title}" — now live in Hall of Living Lineage.`);
+      showToast(`Approved "${tribute.title}" - now live in Hall of Living Lineage.`);
     } catch (err) {
       console.error('Error approving tribute:', err);
       showToast('Failed to approve tribute.');
@@ -947,7 +947,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         artistName: tribute.artistName,
         details: `Curator moved tribute "${tribute.title}" back to pending moderation queue.`,
       });
-      showToast(`Unpublished "${tribute.title}" — moved to moderation queue.`);
+      showToast(`Unpublished "${tribute.title}" - moved to moderation queue.`);
     } catch (err) {
       console.error('Error unpublishing tribute:', err);
       showToast('Failed to unpublish tribute.');
@@ -1307,7 +1307,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   // Context-Aware Written / Long-Form Export Handler (Feedback, Tributes & Living Perspectives)
   const handleWrittenExport = async (source: 'feedback' | 'tributes_text' | 'perspectives_text', format: string) => {
     if (source === 'perspectives_text') {
-      const documentTitle = 'KalāKathā — Hall of Living Perspectives Storytelling Archive';
+      const documentTitle = 'KalāKathā: Hall of Living Perspectives Storytelling Archive';
       const subtitle = 'Personal Encounters, Living Practices & Cultural Reflections';
       const baseFilename = 'kalakatha_living_perspectives_stories';
       const sections: WrittenExportSection[] = perspectivesList.map((p, i) => ({
@@ -1316,7 +1316,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
           { label: 'Category Lens', value: p.category },
           { label: 'Tradition / Subject', value: p.tradition },
           { label: 'Status', value: p.status },
-          { label: 'Date', value: formatTributeDate(p.createdAt) || '—' },
+          { label: 'Date', value: formatTributeDate(p.createdAt) || '-' },
         ],
         primaryTitle: 'Story & Cultural Reflection',
         primaryBody: p.story || 'No story text recorded.',
@@ -1337,8 +1337,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
 
     const documentTitle =
       source === 'feedback'
-        ? 'KalāKathā — Written User Reflections & Feedback Archive'
-        : 'KalāKathā — Hall of Living Lineage Curatorial Write-Ups';
+        ? 'KalāKathā: Written User Reflections & Feedback Archive'
+        : 'KalāKathā: Hall of Living Lineage Curatorial Write-Ups';
     const subtitle =
       source === 'feedback'
         ? 'Qualitative Learner Observations, Curatorial Impressions & Exhibition Ratings'
@@ -1378,7 +1378,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                 value: TRIBUTE_TRADITION_LABELS[t.traditionId] || t.traditionId,
               },
               { label: 'Medium Used', value: t.mediumUsed || 'Mixed Media' },
-              { label: 'Date', value: formatTributeDate(t.createdAt) || '—' },
+              { label: 'Date', value: formatTributeDate(t.createdAt) || '-' },
             ],
             primaryTitle: 'Curatorial Reflection',
             primaryBody: t.statement || 'No curatorial reflection provided.',
@@ -2088,7 +2088,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                               }`}
                             >
                               <td className="py-3.5 px-3 whitespace-nowrap text-xs opacity-75">
-                                {formatTributeDate(tribute.createdAt) || '—'}
+                                {formatTributeDate(tribute.createdAt) || '-'}
                               </td>
                               <td className="py-3.5 px-3 whitespace-nowrap">
                                 <span
@@ -2313,7 +2313,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                               }`}
                             >
                               <td className="py-3.5 px-3 whitespace-nowrap text-xs opacity-75">
-                                {formatTributeDate(p.createdAt) || '—'}
+                                {formatTributeDate(p.createdAt) || '-'}
                               </td>
                               <td className="py-3.5 px-3 whitespace-nowrap">
                                 <span
@@ -2520,11 +2520,11 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                                 </span>
                               </td>
                               <td className="py-3.5 px-3">
-                                <div className="font-medium text-sm">{u.name || '—'}</div>
+                                <div className="font-medium text-sm">{u.name || '-'}</div>
                                 {u.email && (
                                   <div className="text-[11px] opacity-70 truncate max-w-[200px]">{u.email}</div>
                                 )}
-                                <div className="text-[11px] opacity-55">{u.grade || '—'}</div>
+                                <div className="text-[11px] opacity-55">{u.grade || '-'}</div>
                               </td>
                               <td className="py-3.5 px-3 whitespace-nowrap">
                                 <span
@@ -2547,7 +2547,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                               </td>
                               <td className="py-3.5 px-3 tabular-nums font-semibold whitespace-nowrap">
                                 <span className={stats.avgScore >= 80 ? accentText : 'opacity-70'}>
-                                  {stats.completedCount > 0 ? `${stats.avgScore}%` : '—'}
+                                  {stats.completedCount > 0 ? `${stats.avgScore}%` : '-'}
                                 </span>
                               </td>
                               <td className="py-3.5 px-3 tabular-nums whitespace-nowrap">

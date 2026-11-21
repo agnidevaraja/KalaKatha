@@ -288,7 +288,7 @@ export const AdminAccessModal: React.FC<AdminAccessModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="admin-access-title"
-        className={`relative w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border p-6 sm:p-8 shadow-2xl animate-fade-in ${surface} ${
+        className={`relative w-[92vw] max-w-md max-h-[88vh] overflow-y-auto rounded-2xl border p-6 sm:p-8 shadow-2xl animate-fade-in ${surface} ${
           isDark ? 'sanctum-grain' : 'parchment-grain'
         }`}
       >

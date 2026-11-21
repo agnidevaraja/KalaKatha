@@ -92,7 +92,7 @@ const LENS_COMPARISON_DATA: Record<string, Record<string, LensSpecData>> = {
     'lens-2': {
       headline: 'Masticated Bamboo Twigs (Kamthi) Fashioned into Fibrous Capillary Brushes',
       narrative:
-        'Warli artisans eschew commercial hair brushes in favor of kamthi—slender green bamboo twigs harvested from local thickets. The artist gently chews and crushes the twig tip between their molars, teasing apart the vascular cellulose bundles into a flexible, fibrous brush capable of holding viscous rice paste.',
+        'Warli artisans eschew commercial hair brushes in favor of kamthi, slender green bamboo twigs harvested from local thickets. The artist gently chews and crushes the twig tip between their molars, teasing apart the vascular cellulose bundles into a flexible, fibrous brush capable of holding viscous rice paste.',
       visualDiagram: {
         badge: 'Tool: Masticated Kamthi Twig',
         caption: 'Vascular Bundle Separation • Tooth-Masticated Green Fibers',
@@ -175,7 +175,7 @@ const LENS_COMPARISON_DATA: Record<string, Record<string, LensSpecData>> = {
     'lens-2': {
       headline: 'Thread-Wound Bamboo Kalam with Wool Reservoir Ball for Capillary Regulation',
       narrative:
-        'The signature instrument of Srikalahasti is the kalam—a hollow bamboo reed carved to a sharp split nib. An inch above the tip, a compact ball of raw sheep wool is tightly bound with braided cotton thread. Squeezing the wool reservoir with fingers meters the flow of fermented iron ink onto the cloth.',
+        'The signature instrument of Srikalahasti is the kalam, a hollow bamboo reed carved to a sharp split nib. An inch above the tip, a compact ball of raw sheep wool is tightly bound with braided cotton thread. Squeezing the wool reservoir with fingers meters the flow of fermented iron ink onto the cloth.',
       visualDiagram: {
         badge: 'Tool: Dual-Chamber Bamboo Kalam',
         caption: 'Wool Reservoir Ball • Thread Binding • Split Reed Nib',
@@ -242,7 +242,7 @@ const LENS_COMPARISON_DATA: Record<string, Record<string, LensSpecData>> = {
     'lens-1': {
       headline: 'Coarse Khadi Cotton Stiffened with Kalp Starch & Cowrie-Shell Calendered',
       narrative:
-        'Phad scrolls require an ultra-durable canvas engineered to endure decades of desert rolling and unrolling. Coarse handwoven cotton (reza or khadi) is soaked in Kalp—a boiled paste of wheat flour and rice starch mixed with acacia gum—sun-dried, and burnished under high frictional shear using a heavy cowrie shell (Mohra).',
+        'Phad scrolls require an ultra-durable canvas engineered to endure decades of desert rolling and unrolling. Coarse handwoven cotton (reza or khadi) is soaked in Kalp (a boiled paste of wheat flour and rice starch mixed with acacia gum), sun-dried, and burnished under high frictional shear using a heavy cowrie shell (Mohra).',
       visualDiagram: {
         badge: 'Substrate: Heavy Reza Khadi Canvas',
         caption: 'Wheat-Rice Kalp Paste • Frictional Cowrie Calendering (Ghutai)',
@@ -389,7 +389,7 @@ const LENS_COMPARISON_DATA: Record<string, Record<string, LensSpecData>> = {
     'lens-5': {
       headline: 'Trans-Species Metamorphosis & Signature Infill Textures (Jangarh Kalam)',
       narrative:
-        'Rejecting fixed horizons, Gond art visualizes animistic interconnectedness: deer antlers branch into leafy Mahua trees, and tree roots dissolve into serpents or water currents. Every master artist creates a personalized signature infill texture—dots (Bindiya), rice grains (Chawal), crescent moons (Chanda), or fish scales.',
+        'Rejecting fixed horizons, Gond art visualizes animistic interconnectedness: deer antlers branch into leafy Mahua trees, and tree roots dissolve into serpents or water currents. Every master artist creates a personalized signature infill texture: dots (Bindiya), rice grains (Chawal), crescent moons (Chanda), or fish scales.',
       visualDiagram: {
         badge: 'Semiotic Structure: Metamorphic Continuity',
         caption: 'Antlers-to-Canopy • Signature Infill Micro-Dots (Bindiya)',
@@ -753,10 +753,10 @@ export const ParallelCanvasesView: React.FC<ParallelCanvasesViewProps> = ({
         {/* ============================================================ */}
         {/* 4. SPLIT-COLUMN COMPARISON STAGE                              */}
         {/* ============================================================ */}
-        <section className="flex flex-wrap gap-6 lg:gap-8 items-start">
+        <section className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-start">
           {/* Card A: Selected Tradition A */}
           <div
-            className={`flex-1 min-w-[320px] p-6 sm:p-7 rounded-2xl border shadow-sm flex flex-col justify-between transition-all ${
+            className={`w-full min-w-0 p-5 sm:p-7 rounded-2xl border shadow-sm flex flex-col justify-between transition-all ${
               isDark
                 ? 'bg-[#181614] border-[#2C2621] text-[#FAF6EE]'
                 : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513]'
@@ -863,7 +863,7 @@ export const ParallelCanvasesView: React.FC<ParallelCanvasesViewProps> = ({
 
           {/* Card B: Selected Tradition B */}
           <div
-            className={`flex-1 min-w-[320px] p-6 sm:p-7 rounded-2xl border shadow-sm flex flex-col justify-between transition-all ${
+            className={`w-full min-w-0 p-5 sm:p-7 rounded-2xl border shadow-sm flex flex-col justify-between transition-all ${
               isDark
                 ? 'bg-[#181614] border-[#2C2621] text-[#FAF6EE]'
                 : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513]'

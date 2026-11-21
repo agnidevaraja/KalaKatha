@@ -36,7 +36,7 @@ export const ExampleEntryNotice: React.FC<ExampleEntryNoticeProps> = ({
         <Info size={14} className="shrink-0 mt-0.5" aria-hidden="true" />
         <p>
           <span className="font-semibold uppercase tracking-wider">Example</span>
-          {' — '}
+          {': '}
           This {kind} is an illustrative example provided by KalāKathā. It is not a community submission.
         </p>
       </div>

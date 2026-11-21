@@ -247,7 +247,7 @@ export const ShareStoryModal: React.FC<ShareStoryModalProps> = ({
       aria-labelledby="share-story-modal-title"
     >
       <div
-        className={`relative w-full max-w-2xl rounded-2xl border shadow-2xl overflow-hidden flex flex-col max-h-[90vh] cursor-default ${surface}`}
+        className={`relative w-[92vw] max-w-2xl rounded-2xl border shadow-2xl overflow-hidden flex flex-col max-h-[88vh] cursor-default ${surface}`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}

@@ -275,7 +275,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
         if (!ok) {
           setErrors((prev) => ({
             ...prev,
-            submit: 'Unable to submit your feedback right now. Your responses have been preserved—please try again.',
+            submit: 'Unable to submit your feedback right now. Your responses have been preserved. Please try again.',
           }));
           return;
         }
@@ -418,7 +418,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="feedback-title"
-        className={`relative w-full max-w-xl max-h-[90vh] flex flex-col rounded-2xl border shadow-2xl animate-fade-in ${surface} ${
+        className={`relative w-[92vw] max-w-xl max-h-[88vh] flex flex-col rounded-2xl border shadow-2xl animate-fade-in ${surface} ${
           isDark ? 'sanctum-grain' : 'parchment-grain'
         }`}
       >

@@ -305,7 +305,7 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
       selectedBinder.id === 'binder-babool'
     ) {
       return {
-        title: 'Traditional match — Warli wall painting',
+        title: 'Traditional match - Warli wall painting',
         description:
           'Warli women paint ritual marriage chowks and spiral dances onto red ochre mud walls using chewed bamboo sticks.',
       };
@@ -318,7 +318,7 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
       (selectedBinder.id === 'binder-milk' || selectedBinder.id === 'binder-alum')
     ) {
       return {
-        title: 'Traditional match — Srikalahasti Kalamkari',
+        title: 'Traditional match - Srikalahasti Kalamkari',
         description:
           'Artisans draw temple narratives onto buffalo-milk treated cotton cloth using hand-carved bamboo kalam pens.',
       };
@@ -331,7 +331,7 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
       (selectedBinder.id === 'binder-neem' || selectedBinder.id === 'binder-babool')
     ) {
       return {
-        title: 'Traditional match — Mithila Madhubani painting',
+        title: 'Traditional match - Mithila Madhubani painting',
         description:
           'Mithila women paint sacred matrimonial Kohbar and cosmic symbols on treated paper or mud walls using fine bamboo twigs.',
       };
@@ -344,7 +344,7 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
       selectedBinder.id === 'binder-tamarind'
     ) {
       return {
-        title: 'Traditional match — Pardhan Gond forest art',
+        title: 'Traditional match - Pardhan Gond forest art',
         description:
           'Pardhan Gond artists paint sacred nature deities and forest life across mud walls and paper using fine repetitive line-hatching.',
       };
@@ -357,7 +357,7 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
       (selectedBinder.id === 'binder-kalp' || selectedBinder.id === 'binder-babool')
     ) {
       return {
-        title: 'Traditional match — Mewar Phad scroll painting',
+        title: 'Traditional match - Mewar Phad scroll painting',
         description:
           'Chitera painters size long handwoven cotton scrolls with boiled flour paste and burnish them with cowrie shells before applying stone colors.',
       };
@@ -457,10 +457,10 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
       {/* ============================================================ */}
       {/* 2. DUAL INGREDIENT SELECTOR TRAYS                            */}
       {/* ============================================================ */}
-      <div className="flex flex-wrap gap-4 md:gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
         {/* Column 1: Raw Source Materials */}
         <div
-          className={`flex-1 min-w-[290px] p-6 sm:p-7 rounded-2xl border shadow-sm space-y-4 ${
+          className={`w-full min-w-0 p-5 sm:p-7 rounded-2xl border shadow-sm space-y-4 ${
             isDark
               ? 'bg-[#181614] border-[#2C2621] text-[#FAF6EE]'
               : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513]'
@@ -500,7 +500,7 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
                   />
 
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
                       <h4 className="font-serif text-base sm:text-lg font-normal text-current leading-snug">
                         {raw.title}
                       </h4>
@@ -520,7 +520,7 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
 
         {/* Column 2: Natural Binders & Mordants */}
         <div
-          className={`flex-1 min-w-[290px] p-6 sm:p-7 rounded-2xl border shadow-sm space-y-4 ${
+          className={`w-full min-w-0 p-5 sm:p-7 rounded-2xl border shadow-sm space-y-4 ${
             isDark
               ? 'bg-[#181614] border-[#2C2621] text-[#FAF6EE]'
               : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513]'
@@ -554,7 +554,7 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
                   }`}
                 >
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
                       <h4 className="font-serif text-base sm:text-lg font-normal text-current leading-snug">
                         {binder.title}
                       </h4>
@@ -801,10 +801,10 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
         </button>
 
         {isBreakdownExpanded && (
-          <div className="p-5 sm:p-6 pt-0 border-t border-current/10 flex flex-wrap gap-4 md:gap-5 mt-5">
+          <div className="p-5 sm:p-6 pt-0 border-t border-current/10 grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-5 mt-5">
             {/* Panel 1 */}
             <div
-              className={`flex-1 min-w-[260px] p-5 rounded-xl border flex flex-col justify-between ${
+              className={`w-full min-w-0 p-5 rounded-xl border flex flex-col justify-between ${
                 isDark
                   ? 'bg-[#141210] border-[#2C2621]'
                   : 'bg-[#FDFBF7] border-[#E0D7C7]'
@@ -838,7 +838,7 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
 
             {/* Panel 2 */}
             <div
-              className={`flex-1 min-w-[260px] p-5 rounded-xl border flex flex-col justify-between ${
+              className={`w-full min-w-0 p-5 rounded-xl border flex flex-col justify-between ${
                 isDark
                   ? 'bg-[#141210] border-[#2C2621]'
                   : 'bg-[#FDFBF7] border-[#E0D7C7]'
@@ -868,7 +868,7 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
 
             {/* Panel 3 */}
             <div
-              className={`flex-1 min-w-[260px] p-5 rounded-xl border flex flex-col justify-between ${
+              className={`w-full min-w-0 p-5 rounded-xl border flex flex-col justify-between ${
                 isDark
                   ? 'bg-[#141210] border-[#2C2621]'
                   : 'bg-[#FDFBF7] border-[#E0D7C7]'

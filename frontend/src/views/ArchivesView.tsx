@@ -75,7 +75,7 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({ onNavigate, isDark }
     <div className="w-full max-w-full overflow-x-hidden pt-6 sm:pt-8 pb-12 md:pb-16">
       <div className="max-w-340 mx-auto px-4 sm:px-6 md:px-8 lg:px-12 space-y-12">
         {/* Breadcrumb & Navigation */}
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <button
             onClick={() => onNavigate('/')}
             type="button"
@@ -252,7 +252,7 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({ onNavigate, isDark }
             onClick={() => setPreviewImage(null)}
           >
             <div
-              className={`relative max-w-4xl max-h-[90vh] w-full rounded-2xl overflow-hidden border p-4 sm:p-6 shadow-2xl flex flex-col items-center ${
+              className={`relative w-[92vw] max-w-4xl max-h-[88vh] overflow-y-auto rounded-2xl border p-4 sm:p-6 shadow-2xl flex flex-col items-center ${
                 isDark ? 'bg-[#181614] border-[#2C2621]' : 'bg-[#FAF6EE] border-[#E0D7C7]'
               }`}
               onClick={(e) => e.stopPropagation()}

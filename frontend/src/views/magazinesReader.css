@@ -33,10 +33,14 @@
   }
 }
 
-/* Override page-level shadows inside scaled screen preview for clean card framing */
+/* Override page-level shadows and prevent flex shrinking inside scaled screen preview */
 .mag-reader-scaled-frame .mag-page,
 .mag-reader-scaled-frame .mag8-page {
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.28);
+  flex: 0 0 210mm;
+  width: 210mm;
+  height: 297mm;
+  margin: 0;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.26);
   break-after: auto;
   page-break-after: auto;
 }

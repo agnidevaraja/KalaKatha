@@ -378,7 +378,7 @@ export const HallOfPerspectivesView: React.FC<HallOfPerspectivesViewProps> = ({
 
           {/* Story Body Excerpt (~100-120 words, clamped for uniform height) */}
           <p className="text-sm text-current/80 leading-relaxed line-clamp-6 font-sans flex-1">
-            {excerpt || 'Draft in progress — click to inspect or continue writing.'}
+            {excerpt || 'Draft in progress. Click to inspect or continue writing.'}
           </p>
         </div>
 

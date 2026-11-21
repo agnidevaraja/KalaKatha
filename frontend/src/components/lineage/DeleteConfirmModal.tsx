@@ -47,7 +47,7 @@ export const DeleteConfirmModal: React.FC<DeleteConfirmModalProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`w-full max-w-md rounded-2xl border p-6 shadow-2xl space-y-5 ${
+        className={`w-[92vw] max-w-md max-h-[88vh] overflow-y-auto rounded-2xl border p-6 shadow-2xl space-y-5 ${
           isDark ? 'bg-[#181614] border-[#2C2621] text-[#EDE5D8]' : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513]'
         }`}
       >

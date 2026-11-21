@@ -40,7 +40,7 @@ export const NotFoundView: React.FC<NotFoundViewProps> = ({ isDark, onNavigate }
             Uninscribed Coordinate
           </span>
           <h1 className="font-serif text-3xl sm:text-4xl font-normal tracking-tight">
-            404 — Thread Not Found
+            404: Thread Not Found
           </h1>
           <p className="font-serif italic text-base sm:text-lg text-current/75 max-w-md mx-auto leading-relaxed">
             The path you are seeking has not been inscribed in the lineage archive.

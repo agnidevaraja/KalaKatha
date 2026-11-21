@@ -60,7 +60,7 @@ export const PerspectiveReaderModal: React.FC<PerspectiveReaderModalProps> = ({
       aria-labelledby="perspective-reader-title"
     >
       <div
-        className={`relative my-4 sm:my-6 w-full max-w-3xl rounded-2xl border shadow-2xl overflow-hidden cursor-default ${
+        className={`relative my-4 sm:my-6 w-[92vw] max-w-3xl max-h-[88vh] overflow-y-auto rounded-2xl border shadow-2xl cursor-default ${
           isDark
             ? 'bg-[#141210] border-[#2C2621] text-[#EDE5D8]'
             : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513]'

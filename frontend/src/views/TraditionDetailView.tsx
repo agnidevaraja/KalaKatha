@@ -371,10 +371,10 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
             </h2>
           </div>
 
-          <div className="flex flex-wrap gap-4 md:gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
             {/* Card 1: Sacred Purpose */}
             <div
-              className={`flex-1 min-w-[280px] p-6 sm:p-7 rounded-2xl border shadow-sm flex flex-col justify-between ${
+              className={`w-full min-w-0 p-5 sm:p-7 rounded-2xl border shadow-sm flex flex-col justify-between ${
                 isDark
                   ? 'bg-[#181614] border-[#2C2621]'
                   : 'bg-[#FAF6EE] border-[#E0D7C7]'
@@ -413,7 +413,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
 
             {/* Card 2: Oral & Musical Heritage */}
             <div
-              className={`flex-1 min-w-[280px] p-6 sm:p-7 rounded-2xl border shadow-sm flex flex-col justify-between ${
+              className={`w-full min-w-0 p-5 sm:p-7 rounded-2xl border shadow-sm flex flex-col justify-between ${
                 isDark
                   ? 'bg-[#181614] border-[#2C2621]'
                   : 'bg-[#FAF6EE] border-[#E0D7C7]'
@@ -462,7 +462,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
 
             {/* Card 3: Indigenous Tools & Material Craft */}
             <div
-              className={`flex-1 min-w-[280px] p-6 sm:p-7 rounded-2xl border shadow-sm flex flex-col justify-between ${
+              className={`w-full min-w-0 p-5 sm:p-7 rounded-2xl border shadow-sm flex flex-col justify-between md:col-span-2 lg:col-span-1 ${
                 isDark
                   ? 'bg-[#181614] border-[#2C2621]'
                   : 'bg-[#FAF6EE] border-[#E0D7C7]'
@@ -1252,7 +1252,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                 )}
 
                 {/* Question Navigation Controls */}
-                <div className="flex items-center justify-between pt-4 border-t border-current/10">
+                <div className="flex flex-wrap items-center justify-between gap-2.5 pt-4 border-t border-current/10">
                   <button
                     onClick={() => setCurrentQuestionIdx(Math.max(0, currentQuestionIdx - 1))}
                     disabled={currentQuestionIdx === 0}
@@ -1402,11 +1402,11 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
       {/* Artwork Modal Inspection Viewer */}
       {selectedArtwork && (
         <div
-          className="fixed inset-0 z-50 overflow-y-auto bg-black/85 backdrop-blur-md p-4 sm:p-6 sm:py-8 flex justify-center items-start animate-fade-in"
+          className="fixed inset-0 z-50 overflow-y-auto bg-black/85 backdrop-blur-md p-4 sm:p-6 sm:py-8 flex justify-center items-center animate-fade-in"
           onClick={() => setSelectedArtwork(null)}
         >
           <div
-            className={`relative my-4 sm:my-6 w-11/12 max-w-3xl rounded-2xl border shadow-2xl overflow-hidden ${
+            className={`relative my-auto w-[92vw] max-w-3xl max-h-[88vh] overflow-y-auto rounded-2xl border shadow-2xl ${
               isDark
                 ? 'bg-[#141210] border-[#2C2621] text-[#EDE5D8]'
                 : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513]'
@@ -1483,7 +1483,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                 <span className="text-[11px] uppercase tracking-wider font-semibold opacity-70 block mb-2">
                   Extracted Mineral & Botanical Swatches:
                 </span>
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3">
                   {selectedArtwork.palette.map((hex, i) => (
                     <div key={i} className="flex items-center gap-1.5 text-xs font-mono">
                       <span

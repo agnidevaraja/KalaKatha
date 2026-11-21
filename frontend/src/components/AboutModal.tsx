@@ -55,7 +55,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose, isDark 
       {/* Modal Dialog Card */}
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`relative w-full max-w-xl max-h-[85vh] flex flex-col rounded-2xl border shadow-2xl overflow-hidden my-auto animate-fade-in z-10 ${
+        className={`relative w-[92vw] max-w-xl max-h-[88vh] flex flex-col rounded-2xl border shadow-2xl overflow-hidden my-auto animate-fade-in z-10 ${
           isDark
             ? 'bg-[#181614] border-[#2C2621] text-[#EDE5D8] sanctum-grain'
             : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513] parchment-grain'
@@ -112,7 +112,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose, isDark 
               <span>Gurukulam (Anaadi Foundation)</span>
               <ExternalLink size={13} className="shrink-0" />
             </a>{' '}
-            changed that—learning systems like Ayurveda and Ganita showed me there was actual observational science and reasoning behind Indian traditions.
+            changed that, as learning systems like Ayurveda and Ganita showed me there was actual observational science and reasoning behind Indian traditions.
           </p>
 
           <p className={isDark ? 'text-[#EDE5D8]/95' : 'text-[#2C221E]'}>

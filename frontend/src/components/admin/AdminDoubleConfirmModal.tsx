@@ -96,7 +96,7 @@ export const AdminDoubleConfirmModal: React.FC<AdminDoubleConfirmModalProps> = (
       {/* Modal Container */}
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`relative z-10 w-full max-w-lg max-h-[90vh] flex flex-col rounded-2xl border shadow-2xl overflow-hidden transition-colors ${
+        className={`relative z-10 w-[92vw] max-w-lg max-h-[88vh] flex flex-col rounded-2xl border shadow-2xl overflow-hidden transition-colors ${
           isDark
             ? 'bg-[#181614] border-rose-500/40 text-[#EDE5D8]'
             : 'bg-[#FAF6EE] border-rose-600/40 text-[#181513]'

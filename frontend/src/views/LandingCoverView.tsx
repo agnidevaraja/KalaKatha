@@ -59,7 +59,7 @@ export const LandingCoverView: React.FC<LandingCoverViewProps> = ({
     <div
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className="h-screen w-full overflow-hidden relative flex items-center justify-center select-none bg-[#0D0C0B]"
+      className="min-h-screen w-full overflow-x-hidden overflow-y-auto relative flex flex-col items-center justify-center select-none bg-[#0D0C0B] pt-8 sm:pt-0"
     >
       {/* Background: Continuous slow horizontal looping pan marquee */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
@@ -94,7 +94,7 @@ export const LandingCoverView: React.FC<LandingCoverViewProps> = ({
 
       {/* Centered Content Card */}
       <div
-        className={`relative z-10 max-w-2xl mx-auto px-6 text-center flex flex-col items-center pointer-events-auto transition-all duration-500 ease-in-out ${
+        className={`relative z-10 max-w-2xl mx-auto px-5 sm:px-6 text-center flex flex-col items-center pointer-events-auto transition-all duration-500 ease-in-out ${
           isOpening ? 'opacity-40 scale-[0.98] blur-[1px]' : 'animate-fade-in'
         }`}
       >
@@ -103,7 +103,7 @@ export const LandingCoverView: React.FC<LandingCoverViewProps> = ({
           onClick={() => {
             onTapLogo?.();
           }}
-          className="relative w-28 h-28 sm:w-32 sm:h-32 rounded-2xl overflow-hidden border p-1 shadow-2xl mb-6 bg-[#FAF6EE] border-[#EBB146]/60 shadow-[0_0_35px_rgba(235,177,70,0.3)] flex items-center justify-center transition-transform hover:scale-105 duration-300"
+          className="relative w-24 h-24 sm:w-32 sm:h-32 rounded-2xl overflow-hidden border p-1 shadow-2xl mb-5 sm:mb-6 bg-[#FAF6EE] border-[#EBB146]/60 shadow-[0_0_35px_rgba(235,177,70,0.3)] flex items-center justify-center transition-transform hover:scale-105 duration-300"
         >
           <img
             src="/logo.png"
@@ -119,19 +119,19 @@ export const LandingCoverView: React.FC<LandingCoverViewProps> = ({
           }}
           className="flex items-baseline justify-center gap-2 mb-1.5"
         >
-          <h1 className="font-serif text-5xl sm:text-6xl md:text-7xl font-normal tracking-tight text-[#FAF6EE] drop-shadow-lg">
+          <h1 className="font-serif text-4xl sm:text-6xl md:text-7xl font-normal tracking-tight text-[#FAF6EE] drop-shadow-lg">
             KalāKathā
           </h1>
           <span className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#EBB146] shadow-[0_0_12px_#EBB146] mb-2 sm:mb-3" />
         </div>
 
         {/* Subtitle */}
-        <p className="text-xs sm:text-sm uppercase tracking-[0.25em] font-semibold text-[#EBB146] mb-5">
+        <p className="text-xs sm:text-sm uppercase tracking-[0.22em] sm:tracking-[0.25em] font-semibold text-[#EBB146] mb-4 sm:mb-5">
           Indigenous Indian Art as Living Identity
         </p>
 
         {/* Description */}
-        <p className="text-sm sm:text-base leading-relaxed text-[#EDE5D8]/95 max-w-xl font-sans mb-8 sm:mb-10 text-center drop-shadow">
+        <p className="text-xs sm:text-base leading-relaxed text-[#EDE5D8]/95 max-w-xl font-sans mb-7 sm:mb-10 text-center drop-shadow">
           An interactive living archival atlas exploring five unbroken indigenous Indian art lineages: Phad, Warli, Madhubani, Gond, and Srikalahasti Kalamkari. Centering ancestral community custody, empirical pigment science, ritual geometries, and living oral traditions.
         </p>
 
@@ -156,27 +156,34 @@ export const LandingCoverView: React.FC<LandingCoverViewProps> = ({
         </button>
       </div>
 
-      {onOpenMagazines && (
-        <button
-          type="button"
-          onClick={onOpenMagazines}
-          aria-label="View KalāKathā Magazines"
-          className="absolute bottom-4 left-4 z-20 inline-flex min-h-11 items-center gap-1.5 sm:gap-2 rounded-lg border border-[#EBB146]/50 bg-[#0D0C0B]/85 px-2.5 py-2 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#EBB146] shadow-lg backdrop-blur-sm transition-colors hover:bg-[#1E1B18] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EBB146] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D0C0B] sm:bottom-6 sm:left-6 sm:px-4 cursor-pointer"
-        >
-          <ParchmentFolio size={16} aria-hidden="true" monochrome />
-          <span>View Magazines</span>
-        </button>
-      )}
+      {/* Shared Responsive Bottom Action Container:
+          - Mobile (< 640px): stacked vertically (flex-col, full width up to max-w-xs, centered with gap-3 and pb-6) below Open KalāKathā
+          - Tablet/Desktop (>= 640px): anchored in bottom-left (View Magazines) and bottom-right (Download Android App) corners */}
+      <div className="relative z-20 mt-6 w-full max-w-xs mx-auto px-4 pb-6 flex flex-col items-stretch justify-center gap-3 sm:mt-0 sm:max-w-none sm:px-0 sm:pb-0 sm:absolute sm:inset-x-6 sm:bottom-6 sm:w-auto sm:flex-row sm:items-center sm:justify-between pointer-events-auto">
+        {onOpenMagazines ? (
+          <button
+            type="button"
+            onClick={onOpenMagazines}
+            aria-label="View KalāKathā Magazines"
+            className="inline-flex min-h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-[#EBB146]/50 bg-[#0D0C0B]/85 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#EBB146] shadow-lg backdrop-blur-sm transition-colors hover:bg-[#1E1B18] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EBB146] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D0C0B] cursor-pointer"
+          >
+            <ParchmentFolio size={16} aria-hidden="true" monochrome />
+            <span>View Magazines</span>
+          </button>
+        ) : (
+          <span className="hidden sm:block" />
+        )}
 
-      <a
-        href="/kala-katha.apk"
-        download
-        aria-label="Download the KalāKathā Android app"
-        className="absolute bottom-4 right-4 z-20 inline-flex min-h-11 items-center gap-1.5 sm:gap-2 rounded-lg border border-[#EBB146]/50 bg-[#0D0C0B]/85 px-2.5 py-2 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#EBB146] shadow-lg backdrop-blur-sm transition-colors hover:bg-[#1E1B18] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EBB146] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D0C0B] sm:bottom-6 sm:right-6 sm:px-4"
-      >
-        <Download size={16} aria-hidden="true" monochrome />
-        <span>Download Android App</span>
-      </a>
+        <a
+          href="/kala-katha.apk"
+          download
+          aria-label="Download the KalāKathā Android app"
+          className="inline-flex min-h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-[#EBB146]/50 bg-[#0D0C0B]/85 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#EBB146] shadow-lg backdrop-blur-sm transition-colors hover:bg-[#1E1B18] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EBB146] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D0C0B]"
+        >
+          <Download size={16} aria-hidden="true" monochrome />
+          <span>Download Android App</span>
+        </a>
+      </div>
     </div>
   );
 };

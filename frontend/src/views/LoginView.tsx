@@ -949,7 +949,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
                   isDark ? 'text-[#EDE5D8]/50' : 'text-[#181513]/50'
                 }`}
               >
-                — or explore without an account —
+                or explore without an account
               </span>
             </div>
           </div>

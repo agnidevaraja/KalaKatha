@@ -234,7 +234,7 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
       aria-label="Certificate of Knowledge and Custodianship"
     >
       <div
-        className={`relative my-4 w-full max-w-4xl rounded-2xl border shadow-2xl ${surface}`}
+        className={`relative my-auto w-[92vw] max-w-4xl max-h-[88vh] overflow-y-auto rounded-2xl border shadow-2xl ${surface}`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-4 px-5 sm:px-7 py-4 border-b border-current/10">

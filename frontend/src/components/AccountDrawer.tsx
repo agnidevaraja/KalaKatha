@@ -56,7 +56,7 @@ export const AccountDrawer: React.FC<AccountDrawerProps> = ({
     { label: 'Name', value: isGuest ? 'Guest Explorer' : user?.name || 'Explorer' },
     {
       label: 'Email',
-      value: isGuest ? 'Guest Mode (Local session only)' : user?.email || user?.explorerId || '—',
+      value: isGuest ? 'Guest Mode (Local session only)' : user?.email || user?.explorerId || 'Not provided',
     },
     { label: 'Grade / Role', value: isGuest ? 'Guest Explorer' : user?.grade || 'Independent Explorer' },
   ];

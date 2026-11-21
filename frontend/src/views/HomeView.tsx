@@ -37,7 +37,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
   return (
     <div className="w-full max-w-full overflow-x-hidden">
       {/* ============================================================== */}
-      {/* CARTOGRAPHY SECTION — INTERACTIVE INDIA MAP & DIRECT DOSSIERS   */}
+      {/* CARTOGRAPHY SECTION: INTERACTIVE INDIA MAP & DIRECT DOSSIERS   */}
       {/* ============================================================== */}
       <section className="w-full pt-6 md:pt-8 pb-12 md:pb-16">
         <div className="max-w-340 mx-auto px-4 sm:px-6 md:px-8 lg:px-12">
@@ -85,7 +85,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               }`}
             >
               <div
-                className={`flex items-center justify-between text-xs uppercase tracking-wider font-sans mb-3 pb-3 border-b ${
+                className={`flex flex-wrap items-center justify-between gap-2 text-xs uppercase tracking-wider font-sans mb-3 pb-3 border-b ${
                   isDark ? 'border-[#2C2621] text-[#EDE5D8]/70' : 'border-[#E0D7C7] text-[#181513]/70'
                 }`}
               >
@@ -210,7 +210,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
           </div>
 
           {/* ============================================================== */}
-          {/* DISCOVERY PORTALS CONTAINER — 4 STACKED DISCOVERY BANNERS      */}
+          {/* DISCOVERY PORTALS CONTAINER: 5 STACKED DISCOVERY BANNERS       */}
           {/* ============================================================== */}
           <div className="mt-12 md:mt-16 space-y-4">
             <div className="border-b border-current/10 pb-3 mb-6">
@@ -223,12 +223,12 @@ export const HomeView: React.FC<HomeViewProps> = ({
             </div>
 
             {/* Banner 0: KalāKathā Magazines */}
-            <div className="rounded-2xl bg-[#FAF6EE] dark:bg-[#181614] border border-[#E0D7C7] dark:border-[#2C2621] p-5 md:p-6 mb-4 flex flex-wrap items-center justify-between gap-4 transition-all duration-300 hover:border-[#B33925]/40 dark:hover:border-[#EBB146]/40 shadow-xs">
-              <div className="flex items-center gap-4 min-w-[240px] flex-1">
+            <div className="rounded-2xl bg-[#FAF6EE] dark:bg-[#181614] border border-[#E0D7C7] dark:border-[#2C2621] p-4 sm:p-5 md:p-6 mb-4 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-4 transition-all duration-300 hover:border-[#B33925]/40 dark:hover:border-[#EBB146]/40 shadow-xs">
+              <div className="flex items-start sm:items-center gap-3.5 sm:gap-4 min-w-0 sm:min-w-[240px] flex-1">
                 <div className="bg-[#B33925]/10 dark:bg-[#EBB146]/10 text-[#B33925] dark:text-[#EBB146] p-3 rounded-full shrink-0">
                   <ParchmentFolio size={24} />
                 </div>
-                <div className="flex flex-col">
+                <div className="flex flex-col min-w-0">
                   <span className="text-xs font-semibold text-[#B33925] dark:text-[#E05A47] uppercase tracking-widest">
                     Printed &amp; Digital Editions
                   </span>
@@ -243,19 +243,19 @@ export const HomeView: React.FC<HomeViewProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigate('/magazines')}
-                className="bg-[#B33925] hover:bg-[#8F2C1B] text-[#FAF6EE] dark:bg-[#EBB146] dark:hover:bg-[#D9A136] dark:text-[#181513] px-5 py-2.5 rounded-lg font-medium text-sm transition-colors whitespace-normal sm:whitespace-nowrap break-words cursor-pointer shrink-0"
+                className="w-full sm:w-auto text-center bg-[#B33925] hover:bg-[#8F2C1B] text-[#FAF6EE] dark:bg-[#EBB146] dark:hover:bg-[#D9A136] dark:text-[#181513] px-5 py-2.5 rounded-lg font-medium text-sm transition-colors whitespace-normal sm:whitespace-nowrap break-words cursor-pointer shrink-0"
               >
                 VIEW MAGAZINES &rarr;
               </button>
             </div>
 
             {/* Banner 1: Hall of Living Lineage */}
-            <div className="rounded-2xl bg-[#FAF6EE] dark:bg-[#181614] border border-[#E0D7C7] dark:border-[#2C2621] p-5 md:p-6 mb-4 flex flex-wrap items-center justify-between gap-4 transition-all duration-300 hover:border-[#B33925]/40 dark:hover:border-[#EBB146]/40 shadow-xs">
-              <div className="flex items-center gap-4 min-w-[280px] flex-1">
+            <div className="rounded-2xl bg-[#FAF6EE] dark:bg-[#181614] border border-[#E0D7C7] dark:border-[#2C2621] p-4 sm:p-5 md:p-6 mb-4 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-4 transition-all duration-300 hover:border-[#B33925]/40 dark:hover:border-[#EBB146]/40 shadow-xs">
+              <div className="flex items-start sm:items-center gap-3.5 sm:gap-4 min-w-0 sm:min-w-[240px] flex-1">
                 <div className="bg-[#B33925]/10 dark:bg-[#EBB146]/10 text-[#B33925] dark:text-[#EBB146] p-3 rounded-full shrink-0">
                   <KalamNib size={24} />
                 </div>
-                <div className="flex flex-col">
+                <div className="flex flex-col min-w-0">
                   <span className="text-xs font-semibold text-[#B33925] dark:text-[#E05A47] uppercase tracking-widest">
                     Community Artworks &amp; Student Tributes
                   </span>
@@ -270,19 +270,19 @@ export const HomeView: React.FC<HomeViewProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigate('/lineage')}
-                className="bg-[#B33925] hover:bg-[#8F2C1B] text-[#FAF6EE] dark:bg-[#EBB146] dark:hover:bg-[#D9A136] dark:text-[#181513] px-5 py-2.5 rounded-lg font-medium text-sm transition-colors whitespace-normal sm:whitespace-nowrap break-words cursor-pointer shrink-0"
+                className="w-full sm:w-auto text-center bg-[#B33925] hover:bg-[#8F2C1B] text-[#FAF6EE] dark:bg-[#EBB146] dark:hover:bg-[#D9A136] dark:text-[#181513] px-5 py-2.5 rounded-lg font-medium text-sm transition-colors whitespace-normal sm:whitespace-nowrap break-words cursor-pointer shrink-0"
               >
                 EXPLORE LINEAGE &rarr;
               </button>
             </div>
 
             {/* Banner 2: Hall of Living Perspectives */}
-            <div className="rounded-2xl bg-[#FAF6EE] dark:bg-[#181614] border border-[#E0D7C7] dark:border-[#2C2621] p-5 md:p-6 mb-4 flex flex-wrap items-center justify-between gap-4 transition-all duration-300 hover:border-[#B33925]/40 dark:hover:border-[#EBB146]/40 shadow-xs">
-              <div className="flex items-center gap-4 min-w-[280px] flex-1">
+            <div className="rounded-2xl bg-[#FAF6EE] dark:bg-[#181614] border border-[#E0D7C7] dark:border-[#2C2621] p-4 sm:p-5 md:p-6 mb-4 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-4 transition-all duration-300 hover:border-[#B33925]/40 dark:hover:border-[#EBB146]/40 shadow-xs">
+              <div className="flex items-start sm:items-center gap-3.5 sm:gap-4 min-w-0 sm:min-w-[240px] flex-1">
                 <div className="bg-[#B33925]/10 dark:bg-[#EBB146]/10 text-[#B33925] dark:text-[#EBB146] p-3 rounded-full shrink-0">
                   <TalapatraScroll size={24} />
                 </div>
-                <div className="flex flex-col">
+                <div className="flex flex-col min-w-0">
                   <span className="text-xs font-semibold text-[#B33925] dark:text-[#E05A47] uppercase tracking-widest">
                     Community Cultural Exchange &amp; Perspectives
                   </span>
@@ -297,19 +297,19 @@ export const HomeView: React.FC<HomeViewProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigate('/prayoga/perspectives')}
-                className="bg-[#B33925] hover:bg-[#8F2C1B] text-[#FAF6EE] dark:bg-[#EBB146] dark:hover:bg-[#D9A136] dark:text-[#181513] px-5 py-2.5 rounded-lg font-medium text-sm transition-colors whitespace-normal sm:whitespace-nowrap break-words cursor-pointer shrink-0"
+                className="w-full sm:w-auto text-center bg-[#B33925] hover:bg-[#8F2C1B] text-[#FAF6EE] dark:bg-[#EBB146] dark:hover:bg-[#D9A136] dark:text-[#181513] px-5 py-2.5 rounded-lg font-medium text-sm transition-colors whitespace-normal sm:whitespace-nowrap break-words cursor-pointer shrink-0"
               >
                 VISIT STORIES &rarr;
               </button>
             </div>
 
-            {/* Banner 2: Rasāyana Studio */}
-            <div className="rounded-2xl bg-[#FAF6EE] dark:bg-[#181614] border border-[#E0D7C7] dark:border-[#2C2621] p-5 md:p-6 mb-4 flex flex-wrap items-center justify-between gap-4 transition-all duration-300 hover:border-[#B33925]/40 dark:hover:border-[#EBB146]/40 shadow-xs">
-              <div className="flex items-center gap-4 min-w-[280px] flex-1">
+            {/* Banner 3: Rasāyana Studio */}
+            <div className="rounded-2xl bg-[#FAF6EE] dark:bg-[#181614] border border-[#E0D7C7] dark:border-[#2C2621] p-4 sm:p-5 md:p-6 mb-4 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-4 transition-all duration-300 hover:border-[#B33925]/40 dark:hover:border-[#EBB146]/40 shadow-xs">
+              <div className="flex items-start sm:items-center gap-3.5 sm:gap-4 min-w-0 sm:min-w-[240px] flex-1">
                 <div className="bg-[#B33925]/10 dark:bg-[#EBB146]/10 text-[#B33925] dark:text-[#EBB146] p-3 rounded-full shrink-0">
                   <KharalMortar size={24} />
                 </div>
-                <div className="flex flex-col">
+                <div className="flex flex-col min-w-0">
                   <span className="text-xs font-semibold text-[#B33925] dark:text-[#E05A47] uppercase tracking-widest">
                     Material Chemistry &amp; Natural Binders
                   </span>
@@ -324,19 +324,19 @@ export const HomeView: React.FC<HomeViewProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigate('/prayoga/rasayana')}
-                className="bg-[#B33925] hover:bg-[#8F2C1B] text-[#FAF6EE] dark:bg-[#EBB146] dark:hover:bg-[#D9A136] dark:text-[#181513] px-5 py-2.5 rounded-lg font-medium text-sm transition-colors whitespace-normal sm:whitespace-nowrap break-words cursor-pointer shrink-0"
+                className="w-full sm:w-auto text-center bg-[#B33925] hover:bg-[#8F2C1B] text-[#FAF6EE] dark:bg-[#EBB146] dark:hover:bg-[#D9A136] dark:text-[#181513] px-5 py-2.5 rounded-lg font-medium text-sm transition-colors whitespace-normal sm:whitespace-nowrap break-words cursor-pointer shrink-0"
               >
                 ENTER STUDIO &rarr;
               </button>
             </div>
 
-            {/* Banner 3: Parallel Canvases */}
-            <div className="rounded-2xl bg-[#FAF6EE] dark:bg-[#181614] border border-[#E0D7C7] dark:border-[#2C2621] p-5 md:p-6 mb-4 flex flex-wrap items-center justify-between gap-4 transition-all duration-300 hover:border-[#B33925]/40 dark:hover:border-[#EBB146]/40 shadow-xs">
-              <div className="flex items-center gap-4 min-w-[280px] flex-1">
+            {/* Banner 4: Parallel Canvases */}
+            <div className="rounded-2xl bg-[#FAF6EE] dark:bg-[#181614] border border-[#E0D7C7] dark:border-[#2C2621] p-4 sm:p-5 md:p-6 mb-4 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-4 transition-all duration-300 hover:border-[#B33925]/40 dark:hover:border-[#EBB146]/40 shadow-xs">
+              <div className="flex items-start sm:items-center gap-3.5 sm:gap-4 min-w-0 sm:min-w-[240px] flex-1">
                 <div className="bg-[#B33925]/10 dark:bg-[#EBB146]/10 text-[#B33925] dark:text-[#EBB146] p-3 rounded-full shrink-0">
                   <Layers size={24} />
                 </div>
-                <div className="flex flex-col">
+                <div className="flex flex-col min-w-0">
                   <span className="text-xs font-semibold text-[#B33925] dark:text-[#E05A47] uppercase tracking-widest">
                     Cross-Tradition Comparative Study
                   </span>
@@ -351,7 +351,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigate('/parallel-canvases')}
-                className="bg-[#B33925] hover:bg-[#8F2C1B] text-[#FAF6EE] dark:bg-[#EBB146] dark:hover:bg-[#D9A136] dark:text-[#181513] px-5 py-2.5 rounded-lg font-medium text-sm transition-colors whitespace-normal sm:whitespace-nowrap break-words cursor-pointer shrink-0 inline-block text-center"
+                className="w-full sm:w-auto text-center bg-[#B33925] hover:bg-[#8F2C1B] text-[#FAF6EE] dark:bg-[#EBB146] dark:hover:bg-[#D9A136] dark:text-[#181513] px-5 py-2.5 rounded-lg font-medium text-sm transition-colors whitespace-normal sm:whitespace-nowrap break-words cursor-pointer shrink-0 inline-block"
               >
                 COMPARE CANVASES &rarr;
               </button>

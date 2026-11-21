@@ -8,7 +8,7 @@ interface FooterProps {
 export const Footer: React.FC<FooterProps> = ({ isDark, onNavigate }) => {
   return (
     <footer
-      className={`w-full max-w-full overflow-x-hidden py-12 border-t transition-colors duration-300 ${
+      className={`w-full max-w-full overflow-x-hidden pt-12 pb-24 sm:pb-14 border-t transition-colors duration-300 ${
         isDark
           ? 'bg-[#141210] border-[#2C2621] text-[#EDE5D8]'
           : 'bg-[#F4EFE5] border-[#E2DACD] text-[#181513]'
