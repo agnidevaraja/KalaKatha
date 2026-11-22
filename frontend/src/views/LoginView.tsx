@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, ArrowLeft, Eye, EyeOff, Mail, CheckCircle } from '../components/ArchivalIcons';
 import {
   signInWithPopup,
+  signInWithRedirect,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   updateProfile,
@@ -9,7 +10,17 @@ import {
   type User as FirebaseUser,
 } from 'firebase/auth';
 import { doc, getDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
-import { auth, db, googleProvider } from '../lib/firebase';
+import {
+  auth,
+  clearPendingOAuthRedirect,
+  clearStaleFirebaseRedirectState,
+  db,
+  ensureAuthPersistence,
+  googleProvider,
+  isAndroidWebView,
+  isPopupUnsupportedWebView,
+  markPendingOAuthRedirect,
+} from '../lib/firebase';
 import { UserProfile } from '../types';
 import { CustomSelect } from '../components/CustomSelect';
 import { GRADE_ROLE_OPTIONS } from '../data/formOptions';
@@ -85,9 +96,15 @@ function mapFirebaseAuthError(err: unknown): string {
     case 'auth/weak-password':
       return 'Password must be at least 6 characters long.';
     case 'auth/popup-closed-by-user':
-      return 'Google sign-in popup was closed before finishing. Please try again.';
+    case 'auth/cancelled-popup-request':
+      return 'Google sign-in window was closed before finishing. Please try again.';
     case 'auth/popup-blocked':
       return 'Sign-in popup was blocked by your browser. Please allow popups for this site and try again.';
+    case 'auth/missing-initial-state':
+    case 'auth/operation-not-supported-in-this-environment':
+      clearStaleFirebaseRedirectState();
+      clearPendingOAuthRedirect();
+      return 'Google Sign-In could not restore its browser session state inside this WebView. We have reset the temporary login cache. Please tap "Log in with Google" to try again, use Email and Password, or tap "Log in as Guest" below.';
     case 'auth/network-request-failed':
       return 'Network error while connecting to Firebase Authentication. Please check your connection.';
     case 'auth/too-many-requests':
@@ -105,6 +122,8 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
     firebaseUser,
     needsProfileCompletion,
     isLoading: isUserLoading,
+    authError,
+    clearAuthError,
     completeUserRegistration,
     enterGuestMode,
   } = useUser();
@@ -116,6 +135,13 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
   const [createStep, setCreateStep] = useState<CreateStep>('choose');
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  // Surface any OAuth redirect error recovered on boot by UserContext
+  useEffect(() => {
+    if (authError) {
+      setErrorMsg(authError);
+    }
+  }, [authError]);
 
   // Email Login state
   const [loginEmail, setLoginEmail] = useState('');
@@ -173,10 +199,12 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
       setCreateStep('choose');
     }
     setErrorMsg(null);
+    clearAuthError();
   };
 
   // Immediate Guest Mode (local-only, zero Firestore account created)
   const handleGuestLogin = () => {
+    clearAuthError();
     hasEnteredPortalRef.current = true;
     const guestProfile = enterGuestMode();
     onEnter(guestProfile);
@@ -185,11 +213,43 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
   // Handle Google Auth (shared between "Log in with Google" and "Create with Google")
   const handleGoogleAuth = async () => {
     setErrorMsg(null);
+    clearAuthError();
     setIsLoading(true);
     manualAuthInProgressRef.current = true;
     try {
-      const result = await signInWithPopup(auth, googleProvider);
-      const fbUser = result.user;
+      await ensureAuthPersistence();
+      clearStaleFirebaseRedirectState();
+
+      // In legacy/single-window Android WebViews where window.open hijacks the main view
+      // without window.opener, use signInWithRedirect + getRedirectResult on boot.
+      if (isPopupUnsupportedWebView()) {
+        markPendingOAuthRedirect('login');
+        await signInWithRedirect(auth, googleProvider);
+        return;
+      }
+
+      let fbUser: FirebaseUser;
+      try {
+        const result = await signInWithPopup(auth, googleProvider);
+        fbUser = result.user;
+      } catch (popupErr: unknown) {
+        const errCode =
+          typeof popupErr === 'object' && popupErr !== null && 'code' in popupErr
+            ? String((popupErr as { code?: unknown }).code || '')
+            : '';
+        if (
+          errCode === 'auth/operation-not-supported-in-this-environment' ||
+          (isAndroidWebView() &&
+            (errCode === 'auth/popup-blocked' || errCode === 'auth/missing-initial-state'))
+        ) {
+          clearStaleFirebaseRedirectState();
+          markPendingOAuthRedirect('login');
+          await signInWithRedirect(auth, googleProvider);
+          return;
+        }
+        throw popupErr;
+      }
+
       const userRef = doc(db, 'users', fbUser.uid);
       const snap = await getDoc(userRef);
 

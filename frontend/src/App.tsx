@@ -116,6 +116,9 @@ export default function App() {
     currentUser,
     needsProfileCompletion,
     isLoading: isAuthLoading,
+    authError,
+    resolvedRedirectSource,
+    consumeResolvedRedirectSource,
     setCurrentUser,
     loginUser,
     logoutUser,
@@ -432,7 +435,10 @@ export default function App() {
   };
 
   const executePortalTransition = (onSwap: () => void) => {
-    if (isPortalTransitioningRef.current) return;
+    if (isPortalTransitioningRef.current) {
+      portalTransitionTimersRef.current.forEach((timer) => window.clearTimeout(timer));
+      portalTransitionTimersRef.current = [];
+    }
     isPortalTransitioningRef.current = true;
     setPortalTransitionStage('dimming');
 
@@ -450,6 +456,53 @@ export default function App() {
       }, 60);
     }, 500);
   };
+
+  // Recover seamlessly after an Android WebView Google OAuth redirect or unresolved redirect error
+  useEffect(() => {
+    if (isAuthLoading) return;
+
+    if (authError) {
+      if (resolvedRedirectSource) {
+        consumeResolvedRedirectSource();
+      }
+      setIsLoginView(true);
+      return;
+    }
+
+    if (needsProfileCompletion) {
+      if (resolvedRedirectSource) {
+        consumeResolvedRedirectSource();
+      }
+      setIsLoginView(true);
+      return;
+    }
+
+    if (resolvedRedirectSource) {
+      const source = consumeResolvedRedirectSource();
+      if (auth.currentUser && currentUser && !currentUser.isGuest) {
+        if (source === 'admin' && hasVerifiedAdminSession) {
+          setIsAdminModalOpen(false);
+          setIsLoginView(false);
+          setHasEntered(true);
+          handleNavigate('/admin');
+        } else {
+          setIsLoginView(false);
+          setHasEntered(true);
+          handleNavigate('/');
+        }
+      } else {
+        setIsLoginView(true);
+      }
+    }
+  }, [
+    isAuthLoading,
+    authError,
+    needsProfileCompletion,
+    resolvedRedirectSource,
+    consumeResolvedRedirectSource,
+    currentUser,
+    hasVerifiedAdminSession,
+  ]);
 
   const handleOpenFromCover = () => {
     executePortalTransition(() => {

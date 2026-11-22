@@ -1,7 +1,22 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { signInWithEmailAndPassword, signInWithPopup, type User as FirebaseUser } from 'firebase/auth';
+import {
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  signInWithRedirect,
+  type User as FirebaseUser,
+} from 'firebase/auth';
 import { doc, getDoc, serverTimestamp, updateDoc } from 'firebase/firestore';
-import { auth, db, googleProvider } from '../lib/firebase';
+import {
+  auth,
+  clearPendingOAuthRedirect,
+  clearStaleFirebaseRedirectState,
+  db,
+  ensureAuthPersistence,
+  googleProvider,
+  isAndroidWebView,
+  isPopupUnsupportedWebView,
+  markPendingOAuthRedirect,
+} from '../lib/firebase';
 import { ADMIN_BOOTSTRAP_EMAILS, useUser } from '../context/UserContext';
 import { AuthProviderType, UserProfile } from '../types';
 import { useModalBackdropLock } from '../utils/adminSettings';
@@ -74,9 +89,15 @@ function mapAuthError(err: unknown): string {
     case 'auth/invalid-credential':
       return 'Incorrect email or password.';
     case 'auth/popup-closed-by-user':
+    case 'auth/cancelled-popup-request':
       return 'Google sign-in popup was closed before completing.';
     case 'auth/popup-blocked':
       return 'Browser blocked the Google sign-in popup. Please allow popups and try again.';
+    case 'auth/missing-initial-state':
+    case 'auth/operation-not-supported-in-this-environment':
+      clearStaleFirebaseRedirectState();
+      clearPendingOAuthRedirect();
+      return 'Google Sign-In could not restore its session state in this WebView. Temporary redirect cache has been reset; please retry or sign in with Curator Email and Password below.';
     case 'auth/network-request-failed':
       return 'Network error while connecting to Firebase Authentication.';
     case 'auth/too-many-requests':
@@ -226,8 +247,35 @@ export const AdminAccessModal: React.FC<AdminAccessModalProps> = ({
     setError(null);
     setIsSubmitting(true);
     try {
-      const result = await signInWithPopup(auth, googleProvider);
-      await verifyAndEnterAdmin(result.user, 'google');
+      await ensureAuthPersistence();
+      clearStaleFirebaseRedirectState();
+
+      if (isPopupUnsupportedWebView()) {
+        markPendingOAuthRedirect('admin');
+        await signInWithRedirect(auth, googleProvider);
+        return;
+      }
+
+      try {
+        const result = await signInWithPopup(auth, googleProvider);
+        await verifyAndEnterAdmin(result.user, 'google');
+      } catch (popupErr: unknown) {
+        const errCode =
+          typeof popupErr === 'object' && popupErr !== null && 'code' in popupErr
+            ? String((popupErr as { code?: unknown }).code || '')
+            : '';
+        if (
+          errCode === 'auth/operation-not-supported-in-this-environment' ||
+          (isAndroidWebView() &&
+            (errCode === 'auth/popup-blocked' || errCode === 'auth/missing-initial-state'))
+        ) {
+          clearStaleFirebaseRedirectState();
+          markPendingOAuthRedirect('admin');
+          await signInWithRedirect(auth, googleProvider);
+          return;
+        }
+        throw popupErr;
+      }
     } catch (err: unknown) {
       console.error('[AdminAccessModal] Google sign-in error:', err);
       setError(mapAuthError(err));

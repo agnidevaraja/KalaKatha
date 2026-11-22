@@ -8,8 +8,22 @@ import {
   arrayUnion,
   serverTimestamp,
 } from 'firebase/firestore';
-import { onAuthStateChanged, signOut, type User as FirebaseUser } from 'firebase/auth';
-import { auth, db } from '../lib/firebase';
+import {
+  getRedirectResult,
+  onAuthStateChanged,
+  signOut,
+  type User as FirebaseUser,
+} from 'firebase/auth';
+import {
+  auth,
+  clearPendingOAuthRedirect,
+  clearStaleFirebaseRedirectState,
+  consumePendingOAuthRedirect,
+  db,
+  ensureAuthPersistence,
+  peekPendingOAuthRedirect,
+  type PendingOAuthRedirectSource,
+} from '../lib/firebase';
 import {
   AuthProviderType,
   CertificateRecord,
@@ -26,6 +40,7 @@ import {
   logCertificateGenerated,
   logRasayanaMilestone,
   logParallelComparison,
+  logUserLogin,
 } from '../lib/telemetry';
 
 export const ADMIN_BOOTSTRAP_EMAILS = new Set([
@@ -65,6 +80,10 @@ interface UserContextValue {
   needsProfileCompletion: boolean;
   setCurrentUser: React.Dispatch<React.SetStateAction<UserProfile | null>>;
   isLoading: boolean;
+  authError: string | null;
+  clearAuthError: () => void;
+  resolvedRedirectSource: PendingOAuthRedirectSource | null;
+  consumeResolvedRedirectSource: () => PendingOAuthRedirectSource | null;
   toastMessage: string | null;
   setToastMessage: (msg: string | null) => void;
   exploreMotif: (motifId: string) => Promise<void>;
@@ -217,12 +236,26 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(null);
   const [needsProfileCompletion, setNeedsProfileCompletion] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [resolvedRedirectSource, setResolvedRedirectSource] =
+    useState<PendingOAuthRedirectSource | null>(() => peekPendingOAuthRedirect());
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const userRef = useRef<UserProfile | null>(null);
   userRef.current = user;
   const hasLoadedDocForUidRef = useRef<string | null>(null);
   const exploredMotifIdsRef = useRef<Set<string>>(new Set());
+
+  const clearAuthError = useCallback(() => {
+    setAuthError(null);
+  }, []);
+
+  const consumeResolvedRedirectSource = useCallback((): PendingOAuthRedirectSource | null => {
+    const current = resolvedRedirectSource;
+    setResolvedRedirectSource(null);
+    clearPendingOAuthRedirect();
+    return current;
+  }, [resolvedRedirectSource]);
 
   useEffect(() => {
     exploredMotifIdsRef.current = new Set(user?.motifsExplored ?? []);
@@ -382,9 +415,74 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     []
   );
 
-  // Bind directly to Firebase onAuthStateChanged + real-time Firestore users/{uid}
+  // Bind directly to Firebase onAuthStateChanged + getRedirectResult + real-time Firestore users/{uid}
   useEffect(() => {
     let unsubDoc: (() => void) | null = null;
+    let isMounted = true;
+    const initialPendingRedirect = peekPendingOAuthRedirect();
+    let isAwaitingRedirectResult = Boolean(initialPendingRedirect);
+    let loggedRedirectLoginUid: string | null = null;
+
+    // Safety timeout so loading never stays stuck if an embedded WebView stalls getRedirectResult
+    const redirectSafetyTimer = window.setTimeout(() => {
+      if (!isMounted) return;
+      if (isAwaitingRedirectResult) {
+        isAwaitingRedirectResult = false;
+        clearPendingOAuthRedirect();
+        clearStaleFirebaseRedirectState();
+        if (!auth.currentUser) {
+          setIsLoading(false);
+        }
+      }
+    }, 6000);
+
+    // Ensure localStorage persistence and resolve any pending OAuth redirect on boot
+    void ensureAuthPersistence()
+      .then(() => getRedirectResult(auth))
+      .then((result) => {
+        if (!isMounted) return;
+        isAwaitingRedirectResult = false;
+        const pendingSource = consumePendingOAuthRedirect();
+        if (result?.user) {
+          setAuthError(null);
+          if (pendingSource) {
+            setResolvedRedirectSource(pendingSource);
+          } else {
+            setResolvedRedirectSource('login');
+          }
+        } else if (pendingSource && !auth.currentUser) {
+          clearStaleFirebaseRedirectState();
+          setResolvedRedirectSource(pendingSource);
+          setIsLoading(false);
+        }
+      })
+      .catch((err: unknown) => {
+        if (!isMounted) return;
+        isAwaitingRedirectResult = false;
+        const pendingSource = consumePendingOAuthRedirect();
+        clearStaleFirebaseRedirectState();
+        const errObj =
+          typeof err === 'object' && err !== null
+            ? (err as { code?: unknown; message?: unknown })
+            : {};
+        const code = typeof errObj.code === 'string' ? errObj.code : '';
+        console.warn('[UserContext] getRedirectResult recovery:', code || err);
+
+        if (
+          code === 'auth/missing-initial-state' ||
+          code === 'auth/internal-error' ||
+          code === 'auth/operation-not-supported-in-this-environment' ||
+          pendingSource
+        ) {
+          setResolvedRedirectSource(pendingSource || 'login');
+          setAuthError(
+            'Google Sign-In inside the Android WebView could not restore its browser session state. We have cleared the temporary redirect cache. Please tap "Log in with Google" to try again, sign in with Email and Password, or tap "Log in as Guest" below to enter immediately.'
+          );
+        }
+        if (!auth.currentUser) {
+          setIsLoading(false);
+        }
+      });
 
     const unsubAuth = onAuthStateChanged(auth, (fbUser) => {
       if (unsubDoc) {
@@ -417,8 +515,16 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
           clearLegacyAndSessionStorage(false);
           setUser(null);
         }
-        setIsLoading(false);
+        if (!isAwaitingRedirectResult) {
+          setIsLoading(false);
+        }
         return;
+      }
+
+      isAwaitingRedirectResult = false;
+      const pendingSource = consumePendingOAuthRedirect();
+      if (pendingSource) {
+        setResolvedRedirectSource(pendingSource);
       }
 
       const uid = fbUser.uid;
@@ -519,6 +625,12 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
             // ignore
           }
 
+          if (pendingSource && loggedRedirectLoginUid !== uid) {
+            loggedRedirectLoginUid = uid;
+            updateDoc(docRef, { lastActive: serverTimestamp() }).catch(() => {});
+            logUserLogin(uid, updatedProfile.name, updatedProfile.grade).catch(() => {});
+          }
+
           if (
             userRef.current &&
             userRef.current.role !== 'admin' &&
@@ -538,6 +650,8 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
 
     return () => {
+      isMounted = false;
+      window.clearTimeout(redirectSafetyTimer);
       unsubAuth();
       if (unsubDoc) unsubDoc();
     };
@@ -962,6 +1076,10 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         needsProfileCompletion,
         setCurrentUser: setUser,
         isLoading,
+        authError,
+        clearAuthError,
+        resolvedRedirectSource,
+        consumeResolvedRedirectSource,
         toastMessage,
         setToastMessage,
         exploreMotif,
