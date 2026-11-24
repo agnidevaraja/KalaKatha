@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { ArrowLeft, Download, Layers, ParchmentFolio } from '../components/ArchivalIcons';
 import { MagazineTheme } from '../magazine-complete/StudioCanvasesSvg';
 import { buildAllCompactMagazinePages } from './MagazineCompactPages';
+import { triggerPrintOrPdfExport } from '../lib/androidBridge';
 import './magazineCompactPrint.css';
 
 interface MagazineCompactViewProps {
@@ -94,7 +95,7 @@ export const MagazineCompactView: React.FC<MagazineCompactViewProps> = ({
 
           <button
             type="button"
-            onClick={() => window.print()}
+            onClick={() => triggerPrintOrPdfExport(editionLabel)}
             className="mag8-toolbar-btn mag8-toolbar-btn-primary"
           >
             <Download size={14} monochrome />

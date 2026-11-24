@@ -16,6 +16,7 @@ import { MOCK_PERSPECTIVES } from '../../data/mockPerspectives';
 import { ExampleEntryNotice, isExampleEntry } from '../ExampleEntryNotice';
 import { TributeDossierModal } from '../lineage/TributeDossierModal';
 import { PerspectiveReaderModal } from '../perspectives/PerspectiveReaderModal';
+import { sanitizeImageSrc } from '../../utils/urlSafety';
 
 interface CommunityShowcaseSectionProps {
   tributes: CommunityTribute[];
@@ -546,12 +547,15 @@ export const CommunityShowcaseSection: React.FC<CommunityShowcaseSectionProps> =
                     isDark ? 'bg-[#12100E] border-[#2C2621]' : 'bg-[#F4EFE5] border-[#E0D7C7]'
                   }`}
                 >
-                  <img
-                    src={tribute.imageUrl}
-                    alt={tribute.title}
-                    loading="lazy"
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
+                  {sanitizeImageSrc(tribute.imageUrl) && (
+                    <img
+                      src={sanitizeImageSrc(tribute.imageUrl)}
+                      alt={tribute.title}
+                      loading="lazy"
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                  )}
                   <div className="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full text-[10px] font-mono font-semibold uppercase tracking-wider bg-black/70 text-[#FAF6EE] backdrop-blur-xs">
                     {tribute.motifs?.length || 0} Motifs Decoded
                   </div>

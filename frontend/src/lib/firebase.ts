@@ -67,16 +67,10 @@ export function isAndroidWebView(): boolean {
 }
 
 /**
- * Detects whether the current environment is an Android WebView that lacks multi-window
- * popup transport (`WebChromeClient.onCreateWindow`), where `signInWithPopup` hijacks the
- * main WebView and strands the user on `/__/auth/handler`.
+ * Detects whether the current environment is an Android WebView where `signInWithPopup`
+ * cannot run reliably (Google blocks embedded WebView OAuth and popups lack browser cookies).
  */
 export function isPopupUnsupportedWebView(): boolean {
-  if (typeof navigator === 'undefined') return false;
-  const ua = navigator.userAgent || '';
-  if (/KalaKathaPopupSupported/i.test(ua)) {
-    return false;
-  }
   return isAndroidWebView();
 }
 

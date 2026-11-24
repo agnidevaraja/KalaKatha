@@ -123,19 +123,50 @@ export const ROUTE_LOOKUP: Record<string, string> = {
   'archives': '/archives',
 };
 
+const ALLOWED_AI_NAV_ROUTES = new Set<string>([
+  '/',
+  '/archives',
+  '/archive',
+  '/lineage',
+  '/lineage/submit',
+  '/parallel-canvases',
+  '/parallel',
+  '/prayoga/rasayana',
+  '/rasayana',
+  '/prayoga/perspectives',
+  '/prayoga/perspectives/submit',
+  '/hall-of-perspectives',
+  '/hall-of-perspectives/submit',
+  '/perspectives',
+  '/perspectives/submit',
+  '/magazines',
+  '/tradition/warli',
+  '/tradition/kalamkari',
+  '/tradition/phad',
+  '/tradition/gond',
+  '/tradition/madhubani',
+]);
+
+function normalizeAllowedRoute(candidate: string): string | null {
+  const cleanPath = candidate.split('?')[0].split('#')[0].replace(/\/+$/, '') || '/';
+  if (cleanPath === '/parallel') return '/parallel-canvases';
+  if (ALLOWED_AI_NAV_ROUTES.has(cleanPath)) return cleanPath;
+  return null;
+}
+
 export function resolveInternalPath(label: string, explicitPath?: string): string | null {
   if (explicitPath) {
     const trimmed = explicitPath.trim();
     if (trimmed.startsWith('/')) {
-      if (trimmed === '/parallel') return '/parallel-canvases';
-      return trimmed;
+      const allowed = normalizeAllowedRoute(trimmed);
+      if (allowed) return allowed;
     }
     try {
       if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
         const url = new URL(trimmed);
         if (url.pathname) {
-          if (url.pathname === '/parallel') return '/parallel-canvases';
-          return url.pathname;
+          const allowed = normalizeAllowedRoute(url.pathname);
+          if (allowed) return allowed;
         }
       }
     } catch {
@@ -148,7 +179,8 @@ export function resolveInternalPath(label: string, explicitPath?: string): strin
       trimmed.startsWith('parallel') ||
       trimmed.startsWith('prayoga')
     ) {
-      return `/${trimmed}`;
+      const allowed = normalizeAllowedRoute(`/${trimmed}`);
+      if (allowed) return allowed;
     }
   }
 
@@ -646,6 +678,7 @@ export const KalaKathaAiWidget: React.FC<KalaKathaAiWidgetProps> = ({ isDark, on
             <input
               ref={inputRef}
               type="text"
+              maxLength={500}
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask about art traditions or navigation..."

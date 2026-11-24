@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
 import { ArrowRight, Download, ParchmentFolio } from '../components/ArchivalIcons';
+import { triggerNativeDownloadIfAvailable } from '../lib/androidBridge';
 
 interface LandingCoverViewProps {
   onOpen: () => void;
@@ -177,6 +178,17 @@ export const LandingCoverView: React.FC<LandingCoverViewProps> = ({
         <a
           href="/kala-katha.apk"
           download
+          onClick={(e) => {
+            if (
+              triggerNativeDownloadIfAvailable(
+                '/kala-katha.apk',
+                'kala-katha.apk',
+                'application/vnd.android.package-archive',
+              )
+            ) {
+              e.preventDefault();
+            }
+          }}
           aria-label="Download the KalāKathā Android app"
           className="inline-flex min-h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-[#EBB146]/50 bg-[#0D0C0B]/85 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#EBB146] shadow-lg backdrop-blur-sm transition-colors hover:bg-[#1E1B18] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EBB146] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D0C0B]"
         >

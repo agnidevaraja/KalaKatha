@@ -504,23 +504,26 @@ export default function App() {
     hasVerifiedAdminSession,
   ]);
 
+  const isPersistedGuestSession = (() => {
+    if (currentUser?.isGuest) return true;
+    try {
+      return (
+        localStorage.getItem('kalakatha_is_guest') === 'true' &&
+        localStorage.getItem('kalakatha_explorer_id') === 'guest_explorer'
+      );
+    } catch {
+      return false;
+    }
+  })();
+
+  const hasValidAuthSession = Boolean(
+    auth.currentUser && currentUser && !currentUser.isGuest && !needsProfileCompletion
+  );
+  const hasActiveExplorerAccess = hasValidAuthSession || isPersistedGuestSession;
+
   const handleOpenFromCover = () => {
     executePortalTransition(() => {
-      let isValidGuest = Boolean(currentUser?.isGuest);
-      if (!isValidGuest) {
-        try {
-          isValidGuest =
-            localStorage.getItem('kalakatha_is_guest') === 'true' &&
-            localStorage.getItem('kalakatha_explorer_id') === 'guest_explorer';
-        } catch {
-          isValidGuest = false;
-        }
-      }
-      const hasValidAuthSession = Boolean(
-        auth.currentUser && currentUser && !currentUser.isGuest && !needsProfileCompletion
-      );
-
-      if (hasValidAuthSession || isValidGuest) {
+      if (hasActiveExplorerAccess) {
         setHasEntered(true);
         handleNavigate('/');
       } else {
@@ -530,30 +533,23 @@ export default function App() {
     });
   };
 
-  const handleEnterFromLogin = (user: UserProfile) => {
+  const handleEnterFromLogin = (user: UserProfile, destinationPath: string = '/') => {
     executePortalTransition(() => {
       void loginUser(user);
       setIsLoginView(false);
       setHasEntered(true);
-      handleNavigate('/');
+      handleNavigate(destinationPath);
     });
   };
 
+  const handleBackToCover = () => {
+    setIsLoginView(false);
+    setHasEntered(false);
+    handleNavigate('/');
+  };
+
   const handleBackFromMagazines = () => {
-    let isValidGuest = Boolean(currentUser?.isGuest);
-    if (!isValidGuest) {
-      try {
-        isValidGuest =
-          localStorage.getItem('kalakatha_is_guest') === 'true' &&
-          localStorage.getItem('kalakatha_explorer_id') === 'guest_explorer';
-      } catch {
-        isValidGuest = false;
-      }
-    }
-    const hasValidAuthSession = Boolean(
-      auth.currentUser && currentUser && !currentUser.isGuest && !needsProfileCompletion
-    );
-    if (hasValidAuthSession || isValidGuest) {
+    if (hasActiveExplorerAccess) {
       setHasEntered(true);
       handleNavigate('/');
     } else {
@@ -585,8 +581,8 @@ export default function App() {
       ) : isLoginView ? (
         <LoginView
           isDark={isDark}
-          onEnter={handleEnterFromLogin}
-          onBack={() => setIsLoginView(false)}
+          onEnter={(user) => handleEnterFromLogin(user, '/')}
+          onBack={handleBackToCover}
         />
       ) : isMagazinesHub ? (
         <MagazinesReaderView
@@ -597,22 +593,22 @@ export default function App() {
       ) : isMagazineCompleteParchment ? (
         <MagazineCompleteView
           theme="parchment-terracotta"
-          onNavigateHome={() => handleNavigate('/')}
+          onNavigateHome={handleBackFromMagazines}
         />
       ) : isMagazineCompleteKohl ? (
         <MagazineCompleteView
           theme="kohl-mustard"
-          onNavigateHome={() => handleNavigate('/')}
+          onNavigateHome={handleBackFromMagazines}
         />
       ) : isMagazineCompactParchment ? (
         <MagazineCompactView
           theme="parchment-terracotta"
-          onNavigateHome={() => handleNavigate('/')}
+          onNavigateHome={handleBackFromMagazines}
         />
       ) : isMagazineCompactKohl ? (
         <MagazineCompactView
           theme="kohl-mustard"
-          onNavigateHome={() => handleNavigate('/')}
+          onNavigateHome={handleBackFromMagazines}
         />
       ) : (!hasEntered && currentPath === '/') || currentPath === '/cover' ? (
         <LandingCoverView
@@ -621,6 +617,30 @@ export default function App() {
           isOpening={portalTransitionStage !== 'idle'}
           onTapLogo={() => handleRhythmicTap('logo')}
           onTapName={() => handleRhythmicTap('name')}
+        />
+      ) : !isAdminRoute && isAuthLoading ? (
+        <div
+          className={`min-h-screen flex items-center justify-center p-6 ${
+            isDark ? 'bg-[#0D0C0B] text-[#EDE5D8]' : 'bg-[#FAF6EE] text-[#181513]'
+          }`}
+        >
+          <div className="text-center space-y-2">
+            <span className="text-[11px] font-bold uppercase tracking-widest opacity-60 block">
+              KalāKathā Living Archive
+            </span>
+            <p className="font-serif text-xl font-normal">Restoring explorer session…</p>
+          </div>
+        </div>
+      ) : !isAdminRoute && !hasActiveExplorerAccess ? (
+        <LoginView
+          isDark={isDark}
+          onEnter={(user) =>
+            handleEnterFromLogin(
+              user,
+              currentPath && currentPath !== '/cover' ? currentPath : '/'
+            )
+          }
+          onBack={handleBackToCover}
         />
       ) : (
         <div

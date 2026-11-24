@@ -9,6 +9,9 @@
     "lint": "npm --prefix frontend run lint",
     "deploy:rules": "firebase deploy --only firestore:rules"
   },
+  "dependencies": {
+    "@google/genai": "^2.4.0"
+  },
   "devDependencies": {
     "firebase-tools": "^15.34.0"
   }

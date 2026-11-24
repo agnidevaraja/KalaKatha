@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, ArrowLeft, Eye, EyeOff, Mail, CheckCircle } from '../components/ArchivalIcons';
 import {
   signInWithPopup,
-  signInWithRedirect,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   updateProfile,
@@ -15,12 +14,13 @@ import {
   clearPendingOAuthRedirect,
   clearStaleFirebaseRedirectState,
   db,
-  ensureAuthPersistence,
   googleProvider,
   isAndroidWebView,
-  isPopupUnsupportedWebView,
-  markPendingOAuthRedirect,
 } from '../lib/firebase';
+import {
+  hasNativeAndroidGoogleAuth,
+  signInWithGoogleViaAndroidBridge,
+} from '../lib/androidBridge';
 import { UserProfile } from '../types';
 import { CustomSelect } from '../components/CustomSelect';
 import { GRADE_ROLE_OPTIONS } from '../data/formOptions';
@@ -217,37 +217,23 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
     setIsLoading(true);
     manualAuthInProgressRef.current = true;
     try {
-      await ensureAuthPersistence();
       clearStaleFirebaseRedirectState();
 
-      // In legacy/single-window Android WebViews where window.open hijacks the main view
-      // without window.opener, use signInWithRedirect + getRedirectResult on boot.
-      if (isPopupUnsupportedWebView()) {
-        markPendingOAuthRedirect('login');
-        await signInWithRedirect(auth, googleProvider);
-        return;
-      }
-
       let fbUser: FirebaseUser;
-      try {
+      if (hasNativeAndroidGoogleAuth()) {
+        // Android APK wrapper: launch system Chrome/browser OAuth bridge & return via kalakatha://oauth-callback
+        const result = await signInWithGoogleViaAndroidBridge('login', isDark);
+        fbUser = result.user;
+      } else if (isAndroidWebView()) {
+        // Legacy embedded WebView without the native bridge: Google blocks embedded WebView OAuth
+        setErrorMsg(
+          'Google Sign-In cannot complete inside an embedded WebView. Please update the KalāKathā Android app (Download latest APK on Cover), open in Chrome, sign in with Email and Password, or continue as Guest below.'
+        );
+        return;
+      } else {
+        // Desktop & Mobile Web: invoke signInWithPopup immediately without pre-popup await to preserve user gesture
         const result = await signInWithPopup(auth, googleProvider);
         fbUser = result.user;
-      } catch (popupErr: unknown) {
-        const errCode =
-          typeof popupErr === 'object' && popupErr !== null && 'code' in popupErr
-            ? String((popupErr as { code?: unknown }).code || '')
-            : '';
-        if (
-          errCode === 'auth/operation-not-supported-in-this-environment' ||
-          (isAndroidWebView() &&
-            (errCode === 'auth/popup-blocked' || errCode === 'auth/missing-initial-state'))
-        ) {
-          clearStaleFirebaseRedirectState();
-          markPendingOAuthRedirect('login');
-          await signInWithRedirect(auth, googleProvider);
-          return;
-        }
-        throw popupErr;
       }
 
       const userRef = doc(db, 'users', fbUser.uid);

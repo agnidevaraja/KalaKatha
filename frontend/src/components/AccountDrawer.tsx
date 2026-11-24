@@ -14,6 +14,7 @@ import { UserProfile } from '../types';
 import { useModalBackdropLock } from '../utils/adminSettings';
 import { FeedbackDraft } from './FeedbackModal';
 import { LineageSeals } from './LineageSeals';
+import { sanitizeImageSrc } from '../utils/urlSafety';
 
 interface AccountDrawerProps {
   isOpen: boolean;
@@ -109,10 +110,10 @@ export const AccountDrawer: React.FC<AccountDrawerProps> = ({
 
         <div className="flex-1 px-4 sm:px-6 py-6 sm:py-8 overflow-y-auto overflow-x-hidden">
           <div className="flex flex-col items-center mb-6 gap-3">
-            {!isGuest && user?.photoURL ? (
+            {!isGuest && sanitizeImageSrc(user?.photoURL) ? (
               <img
-                src={user.photoURL}
-                alt={user.name || 'Explorer avatar'}
+                src={sanitizeImageSrc(user?.photoURL)}
+                alt={user?.name || 'Explorer avatar'}
                 referrerPolicy="no-referrer"
                 className={`w-20 h-20 rounded-full object-cover border-2 shadow-sm ${
                   isDark ? 'border-[#EBB146]/50' : 'border-[#B33925]/40'

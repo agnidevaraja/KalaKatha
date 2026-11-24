@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   signInWithEmailAndPassword,
   signInWithPopup,
-  signInWithRedirect,
   type User as FirebaseUser,
 } from 'firebase/auth';
 import { doc, getDoc, serverTimestamp, updateDoc } from 'firebase/firestore';
@@ -11,12 +10,13 @@ import {
   clearPendingOAuthRedirect,
   clearStaleFirebaseRedirectState,
   db,
-  ensureAuthPersistence,
   googleProvider,
   isAndroidWebView,
-  isPopupUnsupportedWebView,
-  markPendingOAuthRedirect,
 } from '../lib/firebase';
+import {
+  hasNativeAndroidGoogleAuth,
+  signInWithGoogleViaAndroidBridge,
+} from '../lib/androidBridge';
 import { ADMIN_BOOTSTRAP_EMAILS, useUser } from '../context/UserContext';
 import { AuthProviderType, UserProfile } from '../types';
 import { useModalBackdropLock } from '../utils/adminSettings';
@@ -247,35 +247,23 @@ export const AdminAccessModal: React.FC<AdminAccessModalProps> = ({
     setError(null);
     setIsSubmitting(true);
     try {
-      await ensureAuthPersistence();
       clearStaleFirebaseRedirectState();
 
-      if (isPopupUnsupportedWebView()) {
-        markPendingOAuthRedirect('admin');
-        await signInWithRedirect(auth, googleProvider);
+      if (hasNativeAndroidGoogleAuth()) {
+        const result = await signInWithGoogleViaAndroidBridge('admin', isDark);
+        await verifyAndEnterAdmin(result.user, 'google');
         return;
       }
 
-      try {
-        const result = await signInWithPopup(auth, googleProvider);
-        await verifyAndEnterAdmin(result.user, 'google');
-      } catch (popupErr: unknown) {
-        const errCode =
-          typeof popupErr === 'object' && popupErr !== null && 'code' in popupErr
-            ? String((popupErr as { code?: unknown }).code || '')
-            : '';
-        if (
-          errCode === 'auth/operation-not-supported-in-this-environment' ||
-          (isAndroidWebView() &&
-            (errCode === 'auth/popup-blocked' || errCode === 'auth/missing-initial-state'))
-        ) {
-          clearStaleFirebaseRedirectState();
-          markPendingOAuthRedirect('admin');
-          await signInWithRedirect(auth, googleProvider);
-          return;
-        }
-        throw popupErr;
+      if (isAndroidWebView()) {
+        setError(
+          'Google Sign-In cannot complete inside an embedded WebView. Update the KalāKathā app or sign in with Curator Email and Password below.'
+        );
+        return;
       }
+
+      const result = await signInWithPopup(auth, googleProvider);
+      await verifyAndEnterAdmin(result.user, 'google');
     } catch (err: unknown) {
       console.error('[AdminAccessModal] Google sign-in error:', err);
       setError(mapAuthError(err));

@@ -48,16 +48,16 @@ service cloud.firestore {
     //    - artistRole: string (max 100) [optional]
     //    - authorId: string (1..128) [required on create, immutable]
     //    - explorerId: string (1..128) [optional, immutable]
-    //    - userId: string (1..128) [optional]
+    //    - userId: string (1..128) [optional, immutable]
     //    - featured: bool [optional]
     //    - description: string (max 2000) [optional]
     //    - statement: string (max 3000) [optional]
     //    - mediumUsed: string (max 500) [optional]
-    //    - imageUrl: string (max 500000) [optional] - Base64 canvas data URI or image URL
+    //    - imageUrl: string (max 500000, safe relative/https/raster data URI) [optional]
     //    - createdAt: timestamp / string [optional, immutable]
     //    - updatedAt: timestamp / string [optional]
-    //    - adminId: string (1..128) [optional]
-    //    - updatedBy: string (1..128) [optional]
+    //    - adminId: string (1..128) [optional, admin-only]
+    //    - updatedBy: string (1..128) [optional, self or admin]
     //
     // 3. users/{uid}
     //    - uid: string (1..128) [required, matches uid, immutable]
@@ -67,7 +67,7 @@ service cloud.firestore {
     //    - name: string (1..120) [required]
     //    - email: string (3..254) [required, immutable]
     //    - grade: string (1..100) [required]
-    //    - photoURL: string / null (max 2000) [optional]
+    //    - photoURL: string / null (max 2000, safe relative/https/raster data URI) [optional]
     //    - authProvider: string in ['google', 'email'] [optional]
     //    - role: string in ['explorer', 'admin'] [optional]
     //    - motifsExplored: list (max 200) [optional]
@@ -79,8 +79,8 @@ service cloud.firestore {
     //    - feedbackSubmitted: bool / number [optional]
     //    - createdAt: timestamp / string [optional, immutable]
     //    - lastActive: timestamp / string [optional]
-    //    - adminId: string (1..128) [optional]
-    //    - updatedBy: string (1..128) [optional]
+    //    - adminId: string (1..128) [optional, admin-only]
+    //    - updatedBy: string (1..128) [optional, self or admin]
     //
     //    Subcollections:
     //    - users/{uid}/feedback_drafts/{draftId}
@@ -94,14 +94,14 @@ service cloud.firestore {
     //    - category: string in ['Perspective Shifts', 'Living Traditions', 'Global Parallels', 'Hands-on Memories', 'Other Reflections'] [required]
     //    - tradition: string (1..120, or 0..120 for draft) [required]
     //    - story: string (1..50000 for published, 0..50000 for draft) [required]
-    //    - status: string in ['published', 'draft', 'pending', 'approved', 'archived'] [required]
+    //    - status: string in ['published', 'draft', 'pending', 'approved', 'archived'] [required; non-admins restricted to 'published', 'draft', 'pending']
     //    - id: string (1..100) [optional]
     //    - authorId: string (1..128) [optional, immutable]
     //    - featured: bool [optional]
     //    - createdAt: timestamp / string [optional, immutable]
     //    - updatedAt: timestamp / string [optional]
-    //    - adminId: string (1..128) [optional]
-    //    - updatedBy: string (1..128) [optional]
+    //    - adminId: string (1..128) [optional, admin-only]
+    //    - updatedBy: string (1..128) [optional, self or admin]
     //
     // 5. feedback/{feedbackId}
     //    - explorerId: string (1..128) [required]
@@ -185,6 +185,15 @@ service cloud.firestore {
              (data[field] is string && data[field].size() <= 100);
     }
 
+    function isValidSafeImageUrl(url, maxLen) {
+      return url is string &&
+             url.size() <= maxLen &&
+             (url == '' ||
+              (url.matches('^/[A-Za-z0-9_./-]+$') && !url.matches('^//.*') && !url.matches('.*\\.\\..*')) ||
+              url.matches('^https://[^\\s]+$') ||
+              url.matches('^data:image/(jpeg|jpg|png|webp|gif|JPEG|JPG|PNG|WEBP|GIF);base64,[A-Za-z0-9+/=\\s]+$'));
+    }
+
     // ===============================================================
     // Authentication & RBAC Helper Functions
     // ===============================================================
@@ -212,6 +221,19 @@ service cloud.firestore {
          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin') ||
         ('role' in request.auth.token && request.auth.token.role == 'admin')
       );
+    }
+
+    function hasNoUnauthorizedCreateAuditFields(data) {
+      return !('adminId' in data) &&
+             (!('updatedBy' in data) || data.updatedBy == request.auth.uid);
+    }
+
+    function hasNoUnauthorizedAdminAuditFields(data, prevData) {
+      return ((!('adminId' in data) && !('adminId' in prevData)) ||
+              ('adminId' in prevData && 'adminId' in data && data.adminId == prevData.adminId)) &&
+             (!('updatedBy' in data) ||
+              data.updatedBy == request.auth.uid ||
+              ('updatedBy' in prevData && data.updatedBy == prevData.updatedBy));
     }
 
     // ===============================================================
@@ -295,7 +317,7 @@ service cloud.firestore {
       validOptionalString(data, 'description', 0, 2000) &&
       validOptionalString(data, 'statement', 0, 3000) &&
       validOptionalString(data, 'mediumUsed', 0, 500) &&
-      validOptionalString(data, 'imageUrl', 0, 500000) &&
+      (!('imageUrl' in data) || isValidSafeImageUrl(data.imageUrl, 500000)) &&
       validTimestampOrString(data, 'createdAt') &&
       validTimestampOrString(data, 'updatedAt') &&
       validOptionalString(data, 'adminId', 1, 128) &&
@@ -303,12 +325,27 @@ service cloud.firestore {
     }
 
     function isTributeUpdateValid() {
-      return (!('createdAt' in resource.data) || !('createdAt' in request.resource.data) ||
-              request.resource.data.createdAt == resource.data.createdAt) &&
-             (!('authorId' in resource.data) || !('authorId' in request.resource.data) ||
-              request.resource.data.authorId == resource.data.authorId) &&
-             (!('explorerId' in resource.data) || !('explorerId' in request.resource.data) ||
-              request.resource.data.explorerId == resource.data.explorerId);
+      return (!('createdAt' in resource.data) ||
+              ('createdAt' in request.resource.data &&
+               request.resource.data.createdAt == resource.data.createdAt)) &&
+             (('authorId' in resource.data &&
+               'authorId' in request.resource.data &&
+               request.resource.data.authorId == resource.data.authorId) ||
+              (!('authorId' in resource.data) &&
+               (!('authorId' in request.resource.data) ||
+                request.resource.data.authorId == request.auth.uid))) &&
+             (('explorerId' in resource.data &&
+               'explorerId' in request.resource.data &&
+               request.resource.data.explorerId == resource.data.explorerId) ||
+              (!('explorerId' in resource.data) &&
+               (!('explorerId' in request.resource.data) ||
+                request.resource.data.explorerId == request.auth.uid))) &&
+             (('userId' in resource.data &&
+               'userId' in request.resource.data &&
+               request.resource.data.userId == resource.data.userId) ||
+              (!('userId' in resource.data) &&
+               (!('userId' in request.resource.data) ||
+                request.resource.data.userId == request.auth.uid)));
     }
 
     function isTributeOwner(data) {
@@ -372,12 +409,17 @@ service cloud.firestore {
     }
 
     function isLivingPerspectiveUpdateValid() {
-      return (!('createdAt' in resource.data) || !('createdAt' in request.resource.data) ||
-              request.resource.data.createdAt == resource.data.createdAt) &&
-             (!('userId' in resource.data) || !('userId' in request.resource.data) ||
+      return (!('createdAt' in resource.data) ||
+              ('createdAt' in request.resource.data &&
+               request.resource.data.createdAt == resource.data.createdAt)) &&
+             ('userId' in request.resource.data &&
               request.resource.data.userId == resource.data.userId) &&
-             (!('authorId' in resource.data) || !('authorId' in request.resource.data) ||
-              request.resource.data.authorId == resource.data.authorId);
+             (('authorId' in resource.data &&
+               'authorId' in request.resource.data &&
+               request.resource.data.authorId == resource.data.authorId) ||
+              (!('authorId' in resource.data) &&
+               (!('authorId' in request.resource.data) ||
+                request.resource.data.authorId == request.auth.uid)));
     }
 
     // ===============================================================
@@ -400,7 +442,7 @@ service cloud.firestore {
       validOptionalString(data, 'explorerId', 1, 128) &&
       validOptionalString(data, 'lastName', 0, 100) &&
       (!('photoURL' in data) || data.photoURL == null ||
-       (data.photoURL is string && data.photoURL.size() <= 2000)) &&
+       isValidSafeImageUrl(data.photoURL, 2000)) &&
       (!('authProvider' in data) ||
        (data.authProvider is string && data.authProvider in ['google', 'email'])) &&
       (!('role' in data) ||
@@ -420,12 +462,18 @@ service cloud.firestore {
 
     function isUserUpdateValid() {
       return request.resource.data.uid == resource.data.uid &&
-             (!('explorerId' in resource.data) || !('explorerId' in request.resource.data) ||
-              request.resource.data.explorerId == resource.data.explorerId) &&
-             (!('email' in resource.data) || !('email' in request.resource.data) ||
-              request.resource.data.email == resource.data.email) &&
-             (!('createdAt' in resource.data) || !('createdAt' in request.resource.data) ||
-              request.resource.data.createdAt == resource.data.createdAt);
+             (('explorerId' in resource.data &&
+               'explorerId' in request.resource.data &&
+               request.resource.data.explorerId == resource.data.explorerId) ||
+              (!('explorerId' in resource.data) &&
+               (!('explorerId' in request.resource.data) ||
+                request.resource.data.explorerId == resource.data.uid))) &&
+             (!('email' in resource.data) ||
+              ('email' in request.resource.data &&
+               request.resource.data.email == resource.data.email)) &&
+             (!('createdAt' in resource.data) ||
+              ('createdAt' in request.resource.data &&
+               request.resource.data.createdAt == resource.data.createdAt));
     }
 
     // ===============================================================
@@ -474,7 +522,7 @@ service cloud.firestore {
       validOptionalString(data, 'description', 0, 2000) &&
       validOptionalString(data, 'statement', 0, 3000) &&
       validOptionalString(data, 'mediumUsed', 0, 500) &&
-      validOptionalString(data, 'imageUrl', 0, 500000) &&
+      (!('imageUrl' in data) || isValidSafeImageUrl(data.imageUrl, 500000)) &&
       validTimestampOrString(data, 'createdAt') &&
       validTimestampOrString(data, 'updatedAt');
     }
@@ -627,12 +675,15 @@ service cloud.firestore {
                        request.resource.data.authorId == request.auth.uid &&
                        (!('explorerId' in request.resource.data) || request.resource.data.explorerId == request.auth.uid) &&
                        (!('userId' in request.resource.data) || request.resource.data.userId == request.auth.uid) &&
-                       (!('featured' in request.resource.data) || request.resource.data.featured == false || isAdminRole()) &&
-                       (isAllowedInitialTributeStatus(request.resource.data.status) || isAdminRole());
+                       (((!('featured' in request.resource.data) || request.resource.data.featured == false) &&
+                         isAllowedInitialTributeStatus(request.resource.data.status) &&
+                         hasNoUnauthorizedCreateAuditFields(request.resource.data)) ||
+                        isAdminRole());
       allow update: if isSignedIn() &&
                        isValidTribute(request.resource.data) &&
                        ((isTributeOwner(resource.data) &&
                          isTributeUpdateValid() &&
+                         hasNoUnauthorizedAdminAuditFields(request.resource.data, resource.data) &&
                          (!('featured' in request.resource.data) ||
                           ('featured' in resource.data && request.resource.data.featured == resource.data.featured) ||
                           (!('featured' in resource.data) && request.resource.data.featured == false)) &&
@@ -653,11 +704,16 @@ service cloud.firestore {
                        isValidLivingPerspective(request.resource.data) &&
                        request.resource.data.userId == request.auth.uid &&
                        (!('authorId' in request.resource.data) || request.resource.data.authorId == request.auth.uid) &&
-                       (!('featured' in request.resource.data) || request.resource.data.featured == false || isAdminRole());
+                       ((request.resource.data.status in ['published', 'draft', 'pending'] &&
+                         (!('featured' in request.resource.data) || request.resource.data.featured == false) &&
+                         hasNoUnauthorizedCreateAuditFields(request.resource.data)) ||
+                        isAdminRole());
       allow update: if isSignedIn() &&
                        isValidLivingPerspective(request.resource.data) &&
                        ((resource.data.userId == request.auth.uid &&
                          isLivingPerspectiveUpdateValid() &&
+                         request.resource.data.status in ['published', 'draft', 'pending'] &&
+                         hasNoUnauthorizedAdminAuditFields(request.resource.data, resource.data) &&
                          (!('featured' in request.resource.data) ||
                           ('featured' in resource.data && request.resource.data.featured == resource.data.featured) ||
                           (!('featured' in resource.data) && request.resource.data.featured == false))) ||
@@ -673,6 +729,7 @@ service cloud.firestore {
                        isValidUser(request.resource.data) &&
                        request.resource.data.uid == uid &&
                        (!('explorerId' in request.resource.data) || request.resource.data.explorerId == uid) &&
+                       (hasNoUnauthorizedCreateAuditFields(request.resource.data) || isAdminRole()) &&
                        (!('role' in request.resource.data) ||
                         request.resource.data.role == 'explorer' ||
                         (request.resource.data.role == 'admin' && isVerifiedOwnerEmail()));
@@ -680,6 +737,7 @@ service cloud.firestore {
                        isValidUser(request.resource.data) &&
                        isUserUpdateValid() &&
                        ((request.auth.uid == uid &&
+                         hasNoUnauthorizedAdminAuditFields(request.resource.data, resource.data) &&
                          ((!('role' in request.resource.data) && !('role' in resource.data)) ||
                           ('role' in resource.data && 'role' in request.resource.data && request.resource.data.role == resource.data.role) ||
                           (!('role' in resource.data) && request.resource.data.role == 'explorer'))) ||

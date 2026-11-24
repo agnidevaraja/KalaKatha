@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { ArrowLeft, Download, Layers, ParchmentFolio } from '../components/ArchivalIcons';
 import { buildAllCompleteMagazinePages } from './MagazineCompletePages';
 import { MagazineTheme } from './StudioCanvasesSvg';
+import { triggerPrintOrPdfExport } from '../lib/androidBridge';
 import './magazineCompletePrint.css';
 
 interface MagazineCompleteViewProps {
@@ -94,7 +95,7 @@ export const MagazineCompleteView: React.FC<MagazineCompleteViewProps> = ({
 
           <button
             type="button"
-            onClick={() => window.print()}
+            onClick={() => triggerPrintOrPdfExport(editionLabel)}
             className="mag-toolbar-btn mag-toolbar-btn-primary"
           >
             <Download size={14} monochrome />

@@ -49,17 +49,24 @@ android {
 
     signingConfigs {
         create("stableDebug") {
-            storeFile = rootProject.file("kala-katha.keystore")
-            storePassword = System.getenv("KALAKATHA_KEYSTORE_PASSWORD")
-            keyAlias = resolvedKeyAlias
-            keyPassword = System.getenv("KALAKATHA_KEY_PASSWORD") ?: System.getenv("KALAKATHA_KEYSTORE_PASSWORD")
-            storeType = "PKCS12"
+            val ksFile = rootProject.file("kala-katha.keystore")
+            val storePwd = System.getenv("KALAKATHA_KEYSTORE_PASSWORD")
+            if (ksFile.exists() && !storePwd.isNullOrBlank()) {
+                storeFile = ksFile
+                storePassword = storePwd
+                keyAlias = resolvedKeyAlias
+                keyPassword = System.getenv("KALAKATHA_KEY_PASSWORD") ?: storePwd
+                storeType = "PKCS12"
+            }
         }
     }
 
     buildTypes {
         getByName("debug") {
-            signingConfig = signingConfigs.getByName("stableDebug")
+            val stableSigning = signingConfigs.getByName("stableDebug")
+            if (stableSigning.storeFile != null) {
+                signingConfig = stableSigning
+            }
         }
 
         release {
@@ -92,6 +99,7 @@ android {
 dependencies {
     implementation(platform("androidx.compose:compose-bom:2024.12.01"))
     implementation("androidx.activity:activity-compose:1.10.0")
+    implementation("androidx.browser:browser:1.8.0")
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material3:material3")

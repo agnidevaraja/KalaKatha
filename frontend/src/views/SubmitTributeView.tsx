@@ -25,6 +25,12 @@ import {
   TributeTraditionId,
 } from '../data/mockTributes';
 import { compressImage } from '../utils/imageCompressor';
+import {
+  ALLOWED_RASTER_IMAGE_MIMES,
+  MAX_RAW_IMAGE_UPLOAD_BYTES,
+  isSafeExternalImageUrl,
+  sanitizeImageSrc,
+} from '../utils/urlSafety';
 import { saveCommunityTribute, updateCommunityTribute, saveLineageDraft } from '../services/tributeService';
 import { UserProfile } from '../types';
 import { auth } from '../lib/firebase';
@@ -174,7 +180,10 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
   const [refineStatementError, setRefineStatementError] = useState<string>('');
 
   // Section B: Image & Dual Upload
-  const [imageUrl, setImageUrl] = useState<string | null>(() => initialDraft?.imageUrl || null);
+  const [imageUrl, setImageUrl] = useState<string | null>(() => {
+    const safeInitial = sanitizeImageSrc(initialDraft?.imageUrl);
+    return safeInitial || null;
+  });
   const [originalFile, setOriginalFile] = useState<File | null>(null);
   const [imageName, setImageName] = useState<string>(() =>
     initialDraft?.imageUrl ? 'Saved Draft Artwork' : ''
@@ -257,8 +266,13 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
 
   const loadFile = async (file: File | undefined | null) => {
     if (!file) return;
-    if (!file.type.startsWith('image/')) {
-      setImageError('Please choose an image file (JPG, PNG, WebP or similar).');
+    const normalizedType = (file.type || '').toLowerCase();
+    if (!ALLOWED_RASTER_IMAGE_MIMES.has(normalizedType)) {
+      setImageError('Please choose a raster image file (JPG, PNG, WebP, or GIF). SVG and non-image files are not permitted.');
+      return;
+    }
+    if (file.size > MAX_RAW_IMAGE_UPLOAD_BYTES) {
+      setImageError('Image file exceeds the 15 MB upload limit. Please select a smaller image.');
       return;
     }
     setOriginalFile(file);
@@ -283,8 +297,8 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
       setImageError('Enter an image URL.');
       return;
     }
-    if (!/^https?:\/\/.+/i.test(rawUrl)) {
-      setImageError('Enter a valid image URL starting with http:// or https://');
+    if (!isSafeExternalImageUrl(rawUrl)) {
+      setImageError('Enter a valid public https:// image URL.');
       return;
     }
 

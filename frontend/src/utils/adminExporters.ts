@@ -1,3 +1,5 @@
+import { triggerNativeBlobOrDataDownload } from '../lib/androidBridge';
+
 /**
  * Context-Aware Exporter Utilities for KalāKathā Admin Portal.
  * Provides browser-native blob downloads and Google Workspace handoffs
@@ -42,25 +44,44 @@ export function getReadableExportDate(): string {
 }
 
 /**
- * Triggers a browser file download from a Blob.
+ * Triggers a browser file download from a Blob, routing through the native Android download bridge when running inside the APK.
  */
 function downloadBlob(blob: Blob, filename: string): void {
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.download = filename;
-  document.body.appendChild(anchor);
-  anchor.click();
-  anchor.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  void triggerNativeBlobOrDataDownload(blob, filename, blob.type || 'application/octet-stream').then(
+    (handledNatively) => {
+      if (handledNatively) return;
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = filename;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    },
+  );
+}
+
+/**
+ * Neutralizes spreadsheet formula injection (CSV/TSV injection via `=`, `+`, `-`, `@`, `\t`, `\r`)
+ * while preserving genuine numeric values.
+ */
+function neutralizeSpreadsheetFormula(val: unknown): string {
+  if (val === null || val === undefined) return '';
+  if (typeof val === 'number') return String(val);
+  const str = String(val);
+  if (/^[=+\-@\t\r]/.test(str) && !/^[-+]?\d+(?:\.\d+)?$/.test(str.trim())) {
+    return `'${str}`;
+  }
+  return str;
 }
 
 /**
  * Escapes a cell string for CSV output.
  */
 function escapeCSVCell(val: unknown): string {
-  const str = val === null || val === undefined ? '' : String(val);
-  return `"${str.replace(/"/g, '""')}"`;
+  const safeStr = neutralizeSpreadsheetFormula(val);
+  return `"${safeStr.replace(/"/g, '""')}"`;
 }
 
 /**
@@ -131,9 +152,9 @@ export async function exportTabularGoogleSheets(
 
   // Also copy TSV to clipboard so user can press Ctrl+V / Cmd+V directly in cell A1
   const tsvLines = [
-    headers.join('\t'),
+    headers.map(neutralizeSpreadsheetFormula).join('\t'),
     ...rows.map((r) =>
-      r.map((cell) => String(cell ?? '').replace(/[\t\r\n]+/g, ' ')).join('\t')
+      r.map((cell) => neutralizeSpreadsheetFormula(cell).replace(/[\t\r\n]+/g, ' ')).join('\t')
     ),
   ];
   try {

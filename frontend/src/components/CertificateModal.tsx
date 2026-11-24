@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { CloseX, Download, Copy, Check } from './ArchivalIcons';
 import { CERTIFICATE_TEMPLATE_SRC, getScoreTier } from '../data/certificateData';
 import { useUser } from '../context/UserContext';
+import { triggerNativeBlobOrDataDownload } from '../lib/androidBridge';
 
 interface CertificateModalProps {
   isOpen: boolean;
@@ -173,15 +174,21 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
   const safeName = traditionName.replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
   const tKey = traditionKey || traditionName.toLowerCase().replace(/[^a-z]/g, '');
 
-  const handleDownload = () => {
+  const handleDownload = async () => {
     const canvas = canvasRef.current;
     if (!canvas || status !== 'ready') return;
-    const link = document.createElement('a');
-    link.href = canvas.toDataURL('image/png');
-    link.download = `KalaKatha_${safeName}_Certificate.png`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    const dataUrl = canvas.toDataURL('image/png');
+    const fileName = `KalaKatha_${safeName}_Certificate.png`;
+
+    const handledNatively = await triggerNativeBlobOrDataDownload(dataUrl, fileName, 'image/png');
+    if (!handledNatively) {
+      const link = document.createElement('a');
+      link.href = dataUrl;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
 
     // Record certificate generation in UserContext & Firestore
     const tierTitle = `${tier.sanskrit} (${tier.english})`;

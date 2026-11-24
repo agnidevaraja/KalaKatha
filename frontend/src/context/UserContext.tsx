@@ -25,6 +25,10 @@ import {
   type PendingOAuthRedirectSource,
 } from '../lib/firebase';
 import {
+  clearAndroidOAuthState,
+  consumePendingAndroidOAuthCallbackOnBoot,
+} from '../lib/androidBridge';
+import {
   AuthProviderType,
   CertificateRecord,
   QuizProgress,
@@ -272,6 +276,11 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     async (reason?: string) => {
       hasLoadedDocForUidRef.current = null;
       clearLegacyAndSessionStorage(false);
+      clearPendingOAuthRedirect();
+      clearStaleFirebaseRedirectState();
+      clearAndroidOAuthState();
+      setAuthError(null);
+      setResolvedRedirectSource(null);
       setUser(null);
       setNeedsProfileCompletion(false);
       try {
@@ -436,14 +445,21 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
     }, 6000);
 
-    // Ensure localStorage persistence and resolve any pending OAuth redirect on boot
+    // Ensure localStorage persistence and resolve any native Android or Web OAuth redirect on boot
     void ensureAuthPersistence()
-      .then(() => getRedirectResult(auth))
-      .then((result) => {
+      .then(async () => {
+        const nativeResult = await consumePendingAndroidOAuthCallbackOnBoot();
+        if (nativeResult) {
+          return nativeResult;
+        }
+        const redirectResult = await getRedirectResult(auth);
+        return redirectResult ? { userCredential: redirectResult, source: null } : null;
+      })
+      .then((resolved) => {
         if (!isMounted) return;
         isAwaitingRedirectResult = false;
-        const pendingSource = consumePendingOAuthRedirect();
-        if (result?.user) {
+        const pendingSource = resolved?.source || consumePendingOAuthRedirect();
+        if (resolved?.userCredential?.user) {
           setAuthError(null);
           if (pendingSource) {
             setResolvedRedirectSource(pendingSource);
@@ -726,6 +742,11 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // Enter Guest Mode locally (zero Firestore writes)
   const enterGuestMode = useCallback((): UserProfile => {
     clearLegacyAndSessionStorage(true);
+    clearPendingOAuthRedirect();
+    clearStaleFirebaseRedirectState();
+    clearAndroidOAuthState();
+    setAuthError(null);
+    setResolvedRedirectSource(null);
     try {
       localStorage.setItem(LOCAL_STORAGE_USER_KEY, 'guest_explorer');
       localStorage.setItem(LOCAL_STORAGE_IS_GUEST_KEY, 'true');
@@ -735,6 +756,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const guestProfile = buildGuestProfileFromStorage();
     setNeedsProfileCompletion(false);
     setUser(guestProfile);
+    setIsLoading(false);
     return guestProfile;
   }, []);
 

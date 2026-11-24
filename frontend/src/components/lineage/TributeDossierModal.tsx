@@ -4,6 +4,7 @@ import { CommunityTribute } from '../../types/communityTribute';
 import { TRIBUTE_TRADITION_LABELS } from '../../data/mockTributes';
 import { ExampleEntryNotice, isExampleEntry } from '../ExampleEntryNotice';
 import { useModalBackdropLock } from '../../utils/adminSettings';
+import { sanitizeImageSrc } from '../../utils/urlSafety';
 
 /** Circled numerals used for motif pins and pills (supports up to 10 motifs). */
 export const CIRCLED_NUMERALS = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨', '⑩'];
@@ -34,7 +35,8 @@ export const TributeDossierModal: React.FC<TributeDossierModalProps> = ({
 }) => {
   const [isBackdropLocked] = useModalBackdropLock();
   const [showMotifs, setShowMotifs] = useState<boolean>(true);
-  const [imageFailed, setImageFailed] = useState<boolean>(false);
+  const safeImageUrl = sanitizeImageSrc(tribute.imageUrl);
+  const [imageFailed, setImageFailed] = useState<boolean>(!safeImageUrl);
   const [activeMotifId, setActiveMotifId] = useState<number | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const onCloseRef = useRef(onClose);
@@ -149,7 +151,7 @@ export const TributeDossierModal: React.FC<TributeDossierModalProps> = ({
             ) : (
               <div className="relative inline-block max-w-full">
                 <img
-                  src={tribute.imageUrl}
+                  src={safeImageUrl}
                   alt={tribute.title}
                   onError={() => setImageFailed(true)}
                   className="block w-auto max-w-full h-auto max-h-[44vh] sm:max-h-[48vh] object-contain rounded-lg shadow-sm"

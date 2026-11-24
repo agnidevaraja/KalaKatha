@@ -31,6 +31,7 @@ import { EditTributeModal } from '../components/lineage/EditTributeModal';
 import { DeleteConfirmModal } from '../components/lineage/DeleteConfirmModal';
 import { deleteCommunityTribute } from '../services/tributeService';
 import { logTributeModeratorDeleted } from '../lib/telemetry';
+import { sanitizeImageSrc } from '../utils/urlSafety';
 import { UserProfile } from '../types';
 
 interface HallOfLineageViewProps {
@@ -84,11 +85,12 @@ const TributeThumb: React.FC<{ src: string; alt: string; isDark: boolean; motifC
   isDark,
   motifCount,
 }) => {
-  const [hasError, setHasError] = useState(!src);
+  const safeSrc = sanitizeImageSrc(src);
+  const [hasError, setHasError] = useState(!safeSrc);
 
   React.useEffect(() => {
-    setHasError(!src);
-  }, [src]);
+    setHasError(!safeSrc);
+  }, [safeSrc]);
 
   return (
     <div
@@ -101,8 +103,9 @@ const TributeThumb: React.FC<{ src: string; alt: string; isDark: boolean; motifC
         </div>
       ) : (
         <img
-          src={src}
+          src={safeSrc}
           alt={alt}
+          referrerPolicy="no-referrer"
           onError={() => setHasError(true)}
           className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03] block"
         />

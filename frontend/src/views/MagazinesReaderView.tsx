@@ -15,6 +15,10 @@ import {
 import { buildAllCompleteMagazinePages } from '../magazine-complete/MagazineCompletePages';
 import { buildAllCompactMagazinePages } from '../magazine-compact/MagazineCompactPages';
 import { MagazineTheme } from '../magazine-complete/StudioCanvasesSvg';
+import {
+  triggerNativeDownloadIfAvailable,
+  triggerPrintOrPdfExport,
+} from '../lib/androidBridge';
 import '../magazine-complete/magazineCompletePrint.css';
 import '../magazine-compact/magazineCompactPrint.css';
 import './magazinesReader.css';
@@ -402,6 +406,17 @@ export const MagazinesReaderView: React.FC<MagazinesReaderViewProps> = ({
                 <a
                   href={activeEdition.pdfUrl}
                   download={activeEdition.pdfFileName}
+                  onClick={(e) => {
+                    if (
+                      triggerNativeDownloadIfAvailable(
+                        activeEdition.pdfUrl,
+                        activeEdition.pdfFileName,
+                        'application/pdf',
+                      )
+                    ) {
+                      e.preventDefault();
+                    }
+                  }}
                   className={`inline-flex min-h-9 sm:min-h-10 items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg text-[11px] sm:text-xs font-bold uppercase tracking-wider transition-colors shadow-sm shrink-0 ${
                     isDark
                       ? 'bg-[#EBB146] text-[#181513] hover:bg-[#D9A136]'
@@ -414,7 +429,7 @@ export const MagazinesReaderView: React.FC<MagazinesReaderViewProps> = ({
 
                 <button
                   type="button"
-                  onClick={() => window.print()}
+                  onClick={() => triggerPrintOrPdfExport(activeEdition.title)}
                   className={`inline-flex min-h-9 sm:min-h-10 items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg border text-[11px] sm:text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer shrink-0 ${
                     isDark
                       ? 'bg-[#1B1815] border-[#332C25] text-[#EDE5D8] hover:border-[#EBB146] hover:text-[#EBB146]'
