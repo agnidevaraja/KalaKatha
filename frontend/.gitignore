@@ -2,6 +2,8 @@ node_modules/
 build/
 dist/
 coverage/
+.vercel
+**/.vercel
 .DS_Store
 *.log
 .env
@@ -11,3 +13,6 @@ coverage/
 !.env.example
 !**/.env.example
 *.local
+
+.vercel
+.env*

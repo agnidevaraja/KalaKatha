@@ -8,6 +8,17 @@ const MAX_REQUESTS_PER_WINDOW = 24;
 const MAX_TRACKED_IPS = 2000;
 const ipBuckets = new Map();
 
+// Active 2026 Gemini API model fallback chain (exact priority order)
+const GEMINI_MODEL_FALLBACK_CHAIN = [
+  'gemini-4-hydrogen',
+  'gemini-3.8-flash',
+  'gemini-3.6-flash',
+  'gemini-3.5-flash-lite',
+  'gemini-3.1-flash-lite',
+];
+
+const RETRYABLE_HTTP_STATUSES = new Set([400, 402, 403, 404, 429, 500, 502, 503, 504]);
+
 const ALLOWED_ORIGIN_PATTERNS = [
   /^https:\/\/kalaa?-?kathaa?(?:-[a-z0-9-]+)?\.vercel\.app$/i,
   /^https:\/\/[a-z0-9-]+-agnidevaraja[a-z0-9-]*\.vercel\.app$/i,
@@ -73,6 +84,29 @@ function sanitizeXmlTagContent(val, maxLen) {
     .replace(/<\/?(?:untrusted_|system|instruction)/gi, '[filtered]');
 }
 
+function sanitizeErrorForLog(err, secretValues = []) {
+  let msg = err instanceof Error ? err.message : String(err ?? 'Unknown upstream error');
+  for (const secret of secretValues) {
+    if (secret && typeof secret === 'string') {
+      msg = msg.split(secret).join('[REDACTED]');
+    }
+  }
+  return msg
+    .replace(/([?&]key=)[^&\s"']+/gi, '$1[REDACTED]')
+    .replace(/AIza[0-9A-Za-z_-]{20,}/g, '[REDACTED]')
+    .replace(/AQ\.[0-9A-Za-z_.-]{20,}/g, '[REDACTED]');
+}
+
+function extractHttpStatus(err) {
+  if (!err || typeof err !== 'object') return null;
+  if (typeof err.status === 'number') return err.status;
+  if (typeof err.statusCode === 'number') return err.statusCode;
+  if (typeof err.code === 'number') return err.code;
+  const msg = typeof err.message === 'string' ? err.message : '';
+  const match = msg.match(/"code"\s*:\s*(\d{3})/);
+  return match ? Number(match[1]) : null;
+}
+
 async function parseJsonBody(req) {
   let body = req.body;
   if (body === undefined || body === null) {
@@ -103,26 +137,42 @@ async function parseJsonBody(req) {
   return body && typeof body === 'object' ? body : null;
 }
 
-async function generateWithFailover(client, contents, config) {
-  try {
-    return await client.models.generateContent({
-      model: 'gemini-3.8-flash',
-      contents,
-      config,
-    });
-  } catch (primaryErr) {
-    console.warn(
-      '[api/ai] Primary model gemini-3.8-flash failed, failing over to gemini-3.5-flash-lite:',
-      primaryErr instanceof Error ? primaryErr.message : primaryErr
-    );
-    const fallbackConfig = { ...(config || {}) };
-    delete fallbackConfig.thinkingConfig;
-    return await client.models.generateContent({
-      model: 'gemini-3.5-flash-lite',
-      contents,
-      config: fallbackConfig,
-    });
+async function generateWithFailover(client, contents, config, apiKey) {
+  let lastErr = null;
+
+  for (let i = 0; i < GEMINI_MODEL_FALLBACK_CHAIN.length; i += 1) {
+    const model = GEMINI_MODEL_FALLBACK_CHAIN[i];
+    const attemptConfig = { ...(config || {}) };
+    if (model.includes('flash-lite')) {
+      delete attemptConfig.thinkingConfig;
+    }
+
+    try {
+      return await client.models.generateContent({
+        model,
+        contents,
+        config: attemptConfig,
+      });
+    } catch (err) {
+      lastErr = err;
+      const status = extractHttpStatus(err);
+      const safeDetail = sanitizeErrorForLog(err, [apiKey]);
+      const hasNext = i < GEMINI_MODEL_FALLBACK_CHAIN.length - 1;
+
+      console.warn(
+        `[api/ai] Model ${model} failed (status=${status ?? 'unknown'})${
+          hasNext ? `, advancing to ${GEMINI_MODEL_FALLBACK_CHAIN[i + 1]}` : ''
+        }: ${safeDetail}`
+      );
+
+      // Stop early only for genuinely non-retryable client mistakes that aren't in the retryable HTTP set
+      if (status !== null && !RETRYABLE_HTTP_STATUSES.has(status)) {
+        throw err;
+      }
+    }
   }
+
+  throw lastErr || new Error('All configured Gemini fallback models failed.');
 }
 
 export default async function handler(req, res) {
@@ -177,6 +227,7 @@ export default async function handler(req, res) {
   }
 
   const action = String(body.action || '');
+  const activeKey = action === 'chat' ? introSupportKey : lineageKey;
 
   try {
     if (action === 'refine') {
@@ -202,11 +253,16 @@ Rules:
         field === 'description' ? 'artwork description' : 'curatorial reflection'
       }:\n<untrusted_user_text>\n${rawText}\n</untrusted_user_text>`;
 
-      const response = await generateWithFailover(client, prompt, {
-        systemInstruction,
-        thinkingConfig: { thinkingBudget: 0 },
-        maxOutputTokens: 300,
-      });
+      const response = await generateWithFailover(
+        client,
+        prompt,
+        {
+          systemInstruction,
+          thinkingConfig: { thinkingBudget: 0 },
+          maxOutputTokens: 300,
+        },
+        lineageKey
+      );
 
       const outText = typeof response?.text === 'string' ? response.text.trim() : '';
       if (!outText) {
@@ -271,7 +327,8 @@ Return ONLY valid JSON matching the schema.`;
           responseMimeType: 'application/json',
           thinkingConfig: { thinkingBudget: 0 },
           maxOutputTokens: 400,
-        }
+        },
+        lineageKey
       );
 
       const outText = typeof response?.text === 'string' ? response.text.trim() : '';
@@ -312,10 +369,15 @@ Return a strict JSON array of string IDs representing matched artworks in descen
         safeCatalog
       )}\n</untrusted_catalog_json>\nReturn ONLY the JSON array of matching IDs.`;
 
-      const response = await generateWithFailover(client, prompt, {
-        systemInstruction,
-        responseMimeType: 'application/json',
-      });
+      const response = await generateWithFailover(
+        client,
+        prompt,
+        {
+          systemInstruction,
+          responseMimeType: 'application/json',
+        },
+        lineageKey
+      );
 
       const outText = typeof response?.text === 'string' ? response.text.trim() : '';
       if (!outText) {
@@ -375,11 +437,16 @@ Strict Security & Behavior Rules:
         transcript ? `<prior_conversation>\n${transcript}\n</prior_conversation>\n` : ''
       }<untrusted_visitor_message>\n${userMessage}\n</untrusted_visitor_message>\nKalāKathā AI:`;
 
-      const response = await generateWithFailover(client, prompt, {
-        systemInstruction,
-        thinkingConfig: { thinkingBudget: 0 },
-        maxOutputTokens: 400,
-      });
+      const response = await generateWithFailover(
+        client,
+        prompt,
+        {
+          systemInstruction,
+          thinkingConfig: { thinkingBudget: 0 },
+          maxOutputTokens: 400,
+        },
+        introSupportKey
+      );
 
       const outText = typeof response?.text === 'string' ? response.text.trim() : '';
       if (!outText) {
@@ -390,7 +457,10 @@ Strict Security & Behavior Rules:
 
     return res.status(400).json({ error: 'Unsupported AI action.' });
   } catch (err) {
-    console.error('[api/ai] Upstream generation error:', err instanceof Error ? err.message : err);
+    console.error(
+      '[api/ai] Upstream generation error:',
+      sanitizeErrorForLog(err, [activeKey, lineageKey, introSupportKey])
+    );
     return res.status(502).json({ error: 'Upstream AI service temporarily unavailable.' });
   }
 }
