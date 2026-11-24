@@ -34,10 +34,11 @@ const OfficialGoogleGLogo: React.FC<{ className?: string }> = ({ className = 'w-
 
 function buildAndroidReturnIntentUrl(fragmentParams: URLSearchParams): string {
   const hash = fragmentParams.toString();
-  const fallbackOrigin =
-    typeof window !== 'undefined' ? window.location.origin : 'https://kalaa-kathaa.vercel.app';
-  const fallbackUrl = encodeURIComponent(`${fallbackOrigin}/`);
-  return `intent://oauth-callback#${hash}#Intent;scheme=kalakatha;package=com.kalakatha.app;S.browser_fallback_url=${fallbackUrl};end`;
+  return `intent://oauth-callback#${hash}#Intent;scheme=kalakatha;package=com.kalakatha.app;end`;
+}
+
+function buildCustomSchemeReturnUrl(fragmentParams: URLSearchParams): string {
+  return `kalakatha://oauth-callback#${fragmentParams.toString()}`;
 }
 
 function mapBridgeAuthError(err: unknown): string {
@@ -75,14 +76,15 @@ export const MobileGoogleAuthBridgeView: React.FC = () => {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [verifiedEmail, setVerifiedEmail] = useState<string>('');
   const [returnHref, setReturnHref] = useState<string>('');
+  const [customSchemeHref, setCustomSchemeHref] = useState<string>('');
   const returnAnchorRef = useRef<HTMLAnchorElement | null>(null);
 
   const cancelReturnHref = useMemo(() => {
     const params = new URLSearchParams();
+    params.set('error', 'cancelled');
     if (stateToken) params.set('state', stateToken);
     params.set('source', source);
-    params.set('cancelled', '1');
-    return buildAndroidReturnIntentUrl(params);
+    return `kalakatha://oauth-callback?${params.toString()}`;
   }, [stateToken, source]);
 
   useEffect(() => {
@@ -123,12 +125,14 @@ export const MobileGoogleAuthBridgeView: React.FC = () => {
         if (accessToken) fragment.set('accessToken', accessToken);
 
         const nextIntentUrl = buildAndroidReturnIntentUrl(fragment);
+        const nextCustomSchemeUrl = buildCustomSchemeReturnUrl(fragment);
         setVerifiedEmail(result.user.email || result.user.displayName || '');
         setReturnHref(nextIntentUrl);
+        setCustomSchemeHref(nextCustomSchemeUrl);
         setPhase('completed');
 
         void signOut(auth).catch(() => {});
-        window.location.assign(nextIntentUrl);
+        window.location.replace(nextIntentUrl);
       })
       .catch((err: unknown) => {
         setErrorMessage(mapBridgeAuthError(err));
@@ -263,9 +267,18 @@ export const MobileGoogleAuthBridgeView: React.FC = () => {
               href={returnHref}
               className={`w-full min-h-12 py-3.5 px-4 rounded-xl text-xs uppercase tracking-widest font-bold flex items-center justify-center gap-2 transition-colors shadow-sm ${primaryBtn}`}
             >
-              <span>Return to KalāKathā App</span>
+              <span>OPEN KALĀKATHĀ APP</span>
               <ArrowRight size={15} monochrome />
             </a>
+
+            {customSchemeHref && (
+              <a
+                href={customSchemeHref}
+                className={`w-full min-h-11 py-2.5 px-4 rounded-xl border text-xs uppercase tracking-widest font-semibold flex items-center justify-center transition-colors ${secondaryBtn}`}
+              >
+                Return via Deep Link
+              </a>
+            )}
           </div>
         )}
       </div>

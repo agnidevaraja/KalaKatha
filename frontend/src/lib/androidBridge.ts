@@ -136,19 +136,22 @@ export function clearAndroidOAuthState(): void {
 export function parseAndroidOAuthCallbackUri(rawUri: string): ParsedAndroidOAuthCallback {
   const hashPart = rawUri.includes('#') ? rawUri.split('#').slice(1).join('#') : '';
   const queryPart = rawUri.includes('?') ? rawUri.split('?')[1]?.split('#')[0] || '' : '';
-  const params = new URLSearchParams(hashPart || queryPart);
+  const queryParams = new URLSearchParams(queryPart);
+  const hashParams = new URLSearchParams(hashPart);
 
-  const rawSource = params.get('source');
+  const getParam = (key: string): string => hashParams.get(key) || queryParams.get(key) || '';
+  const rawSource = getParam('source');
   const source: PendingOAuthRedirectSource = rawSource === 'admin' ? 'admin' : 'login';
+  const error = getParam('error');
 
   return {
-    state: params.get('state') || '',
+    state: getParam('state'),
     source,
-    idToken: params.get('idToken') || '',
-    accessToken: params.get('accessToken') || '',
-    error: params.get('error') || '',
-    errorDescription: params.get('errorDescription') || '',
-    cancelled: params.get('cancelled') === '1',
+    idToken: getParam('idToken'),
+    accessToken: getParam('accessToken'),
+    error,
+    errorDescription: getParam('errorDescription'),
+    cancelled: getParam('cancelled') === '1' || error === 'cancelled',
   };
 }
 
@@ -162,14 +165,14 @@ async function completeSignInFromParsedCallback(
   parsed: ParsedAndroidOAuthCallback,
   expectedState: string | null,
 ): Promise<UserCredential> {
+  if (parsed.cancelled) {
+    throw createAuthError('auth/popup-closed-by-user', 'Google sign-in was cancelled.');
+  }
   if (!expectedState || !parsed.state || parsed.state !== expectedState) {
     throw createAuthError(
       'auth/invalid-credential',
       'Security verification failed for mobile Google Sign-In response. Please initiate sign-in from KalāKathā again.',
     );
-  }
-  if (parsed.cancelled) {
-    throw createAuthError('auth/popup-closed-by-user', 'Google sign-in was cancelled.');
   }
   if (parsed.error) {
     throw createAuthError(
