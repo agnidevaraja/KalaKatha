@@ -3,27 +3,46 @@ KALAKATHA - WORKSPACE FOLDER GUIDE
 This guide explains what each folder in our workspace is for and what it contains, without listing individual files.
 
 
-1. .jules
+1. frontend
 Purpose:
-  Security logs and architectural guidance.
+  The complete web application, Vercel serverless endpoint, and static assets for Kalakatha.
 What is in here:
-  Contains learning notes on security audits, input sanitization rules, and guidelines for preventing client-side credential leaks.
-
-
-2. frontend
-Purpose:
-  The complete web application for Kalakatha.
-What is in here:
-  - src/views: The main pages of the website, including Home, the 5 Tradition pages, Rasayana Studio, Parallel Canvases, Hall of Living Lineage, Verified Archives, and Admin.
-  - src/components: Reusable interface pieces like the navbar, footer, India map, dropdowns, and popup modals.
-  - src/data: The core cultural data, tradition details, quiz questions, and curated exhibit information.
-  - src/services: Connections to Firebase Firestore, analytics, tribute handling, and AI services.
-  - src/context and src/types: Global app state, theme settings (light and dark mode), and data structure definitions.
-  - public: Site images, logos, and artwork photos shown in the app.
+  - api: Vercel ESM serverless proxy handling server-side Gemini AI requests for chat, refinement, semantic search, and artwork verification.
+  - src/views: The main pages of the website, including HomeView, LandingCoverView, LoginView, MobileGoogleAuthBridgeView, TraditionDetailView (5 heritage art pages), RasayanaStudioView, ParallelCanvasesView, HallOfLineageView, SubmitTributeView, HallOfPerspectivesView, SubmitPerspectiveView, ArchivesView, MagazinesReaderView (/magazines reader), AdminDashboardView, TelemetryPortal, and NotFoundView.
+  - src/magazine-complete and src/magazine-compact: Complete and compact A4 print and preview magazine layouts in Parchment Terracotta and Kohl Mustard themes.
+  - src/components: Reusable interface pieces including the navbar, announcement ribbon, footer, India map, archival icons, dropdowns, Rasayana module, lineage/perspective views, AI guide widget, and admin/curator modals.
+  - src/data: Core cultural data, tradition details, quiz questions, form options, and baseline showcase entries.
+  - src/services, src/lib, and src/utils: Connections to Firebase Auth and Cloud Firestore, Chrome-to-APK Google sign-in bridge, server-side AI proxy calls, telemetry, image compression, URL validation, and admin exporters.
+  - src/context and src/types: Global user and theme state, light and dark mode handling, and TypeScript data definitions.
+  - public: Static assets including artwork images, icons, badges, certificate templates, public/magazines downloadable PDF editions, and public/kala-katha.apk for Android app downloads.
   - scripts: Build and asset helper scripts.
 
 
-3. information platform
+2. android
+Purpose:
+  Native Android wrapper application for Kalakatha (Jetpack Compose and Android WebView).
+What is in here:
+  - Gradle build configuration, Android manifest, signing setup, and MainActivity WebView host supporting multi-window OAuth popups, Chrome Custom Tabs handoff, and PDF/asset downloads.
+
+
+3. api
+Purpose:
+  Root-level CommonJS mirror of the Vercel serverless AI proxy.
+What is in here:
+  - Server-side Gemini API proxy mirroring frontend/api for parity when building or running from the repository root.
+
+
+4. magazines
+Purpose:
+  Source editorial assets and archival backups for Kalakatha magazine publications.
+What is in here:
+  - artwork-assets: High-resolution illustrations and tradition canvas imagery prepared for magazine layouts.
+  - exportable-magazines: Standalone exportable magazine builds and PDFs.
+  - research-and-plans: Editorial outlines and formatting notes.
+  - source-archive: Historical magazine source snapshots.
+
+
+5. information platform
 Purpose:
   Cultural and scientific research library.
 What is in here:
@@ -33,25 +52,54 @@ What is in here:
   - Verified artisan cooperative records and GI craft certification details.
 
 
-4. scratch
+6. audits-and-updates
+Purpose:
+  Codebase audit logs, security reports, and bug tracking documentation.
+What is in here:
+  - Security and Firestore audit reports (Markdown and PDF), resolved bug logs, and the custom archival icon audit inventory.
+
+
+7. project-docs
+Purpose:
+  Product planning and visual design specifications.
+What is in here:
+  - PROJECT.md: Core product scope, milestones, and architectural decisions.
+  - DESIGN.md: Visual design system, color palettes, typography rules, and spacing guidelines.
+
+
+8. .github
+Purpose:
+  GitHub repository automation workflows.
+What is in here:
+  - CI workflow definitions for building and packaging the Android debug APK artifact.
+
+
+9. .jules
+Purpose:
+  Security logs and architectural guidance.
+What is in here:
+  Contains learning notes on security audits, input sanitization rules, and guidelines for preventing client-side credential leaks.
+
+
+10. scratch
 Purpose:
   Temporary workspace for testing and preparation.
 What is in here:
   Folder used for testing image crops, image downloads, and trying out scripts or files before adding anything to the main app.
 
 
-5. .vscode
+11. .vscode
 Purpose:
   Editor configuration.
 What is in here:
   Settings and preferences for the code editor.
 
 
-6. Root Files
+12. Root Files
 Purpose:
-  Project setup and governance.
+  Project setup, deployment configuration, and security governance.
 What is in here:
-  - AGENTS.md and PROJECT.md: Project rules, guidelines, and instructions.
-  - DESIGN.md: Design system, colors, and typography choices.
-  - firebase.json and firestore.rules: Firebase hosting settings and database security rules.
-
+  - WORKSPACE_GUIDE.txt and README.md: Workspace overview and developer documentation.
+  - AGENTS.md: Repository-level coding agent rules loaded automatically from the root directory.
+  - package.json, package-lock.json, vercel.json, .gitignore, .env, and .firebaserc: Root package scripts, Vercel configuration, environment ignore rules, and Firebase project linkage.
+  - firebase.json, firestore.rules, firestore.indexes.json, and storage.rules: Firebase CLI configuration, database indexes, and Cloud Firestore/Storage security rules.
