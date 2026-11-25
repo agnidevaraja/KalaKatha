@@ -713,8 +713,8 @@ export async function askKalakathaChatbot(
   const q = sanitizeUntrustedTagText(userMessage.trim(), 800);
   if (!q) return 'Please share a question about our five traditions or portal navigation.';
 
-  // Layer 1-4 Multi-Layer Local Retrieval Engine (0 API tokens, <30ms)
-  const localMatch = queryLocalCuratorEngine(q, currentPath);
+  // Layer 1-4 Multi-Layer Neural & Local Retrieval Engine (0 API tokens, <40ms)
+  const localMatch = await queryLocalCuratorEngine(q, currentPath);
   if (localMatch.handledLocally && localMatch.formattedResponse) {
     const botResponse = ensureClickableLinks(localMatch.formattedResponse.slice(0, 4500), q);
     logChatTelemetryAsync(sessionId, q, botResponse, userId);

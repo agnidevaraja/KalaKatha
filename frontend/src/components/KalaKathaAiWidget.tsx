@@ -7,7 +7,12 @@ import {
   ArrowUpRight,
   RefreshSync,
 } from './ArchivalIcons';
-import { askKalakathaChatbot, getCuratorialFallbackResponse, ChatTurn } from '../services/curatorialAiService';
+import {
+  askKalakathaChatbot,
+  getCuratorialFallbackResponse,
+  ChatTurn,
+} from '../services/curatorialAiService';
+import { warmupLocalCuratorWorker } from '../services/localCuratorEngine';
 
 interface KalaKathaAiWidgetProps {
   isDark: boolean;
@@ -311,6 +316,31 @@ export const KalaKathaAiWidget: React.FC<KalaKathaAiWidgetProps> = ({
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const focusTimerRef = useRef<number | null>(null);
+
+  // Silently warm up neural Web Worker + Int8 embeddings on browser idle (non-blocking)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof win.requestIdleCallback === 'function') {
+      const idleId = win.requestIdleCallback(() => warmupLocalCuratorWorker(), { timeout: 2500 });
+      return () => {
+        win.cancelIdleCallback?.(idleId);
+      };
+    }
+    const timerId = window.setTimeout(() => warmupLocalCuratorWorker(), 1200);
+    return () => {
+      window.clearTimeout(timerId);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (isOpen) {
+      warmupLocalCuratorWorker();
+    }
+  }, [isOpen]);
 
   // Persistent session identifier per browsing session
   const [sessionId] = useState<string>(() => {

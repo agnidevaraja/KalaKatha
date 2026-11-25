@@ -1,15 +1,18 @@
 import { LOCAL_CURATOR_MATRIX, LocalCuratorEntry } from '../data/localCuratorMatrix';
+import type { NeuralCandidateMatch } from '../workers/curatorEmbeddingWorker';
 
 export interface LocalCuratorResult {
   handledLocally: boolean;
   entry?: LocalCuratorEntry;
   score?: number;
-  layer?: 'exact' | 'substring' | 'bm25_fuzzy';
+  layer?: 'exact' | 'substring' | 'neural_hybrid' | 'bm25_fuzzy';
   formattedResponse?: string;
   escalationReason?: string;
 }
 
-const CONFIDENCE_THRESHOLD = 0.62;
+const LEXICAL_CONFIDENCE_THRESHOLD = 0.62;
+const NEURAL_CONFIDENCE_THRESHOLD = 0.52;
+const WORKER_SEARCH_TIMEOUT_MS = 1800;
 
 const STOPWORDS = new Set<string>([
   'a',
@@ -78,9 +81,28 @@ const STOPWORDS = new Set<string>([
   'give',
   'any',
   'some',
+  'few',
+  'several',
   'more',
   'there',
   'here',
+]);
+
+const LIGHT_QUANTIFIERS = new Set<string>([
+  'what',
+  'how',
+  'when',
+  'where',
+  'why',
+  'who',
+  'which',
+  'happens',
+  'list',
+  'main',
+  'key',
+  'top',
+  'most',
+  'all',
 ]);
 
 const NAV_VERBS = new Set<string>([
@@ -113,6 +135,9 @@ const MULTI_WORD_PHONETICS: Array<[RegExp, string]> = [
   [/\bpigment\s+lab\b/g, 'rasayana studio'],
   [/\bchemistry\s+lab\b/g, 'rasayana studio'],
   [/\bmaterial\s+science\s+lab\b/g, 'rasayana studio'],
+  [/\bgum\s+arabic\b/g, 'babool gum'],
+  [/\barabic\s+gum\b/g, 'babool gum'],
+  [/\bacacia\s+gum\b/g, 'babool gum'],
   [/\bchay\s+root\b/g, 'chay root'],
   [/\bkalpa\s+vriksha\b/g, 'kalpavriksha'],
   [/(^|\s)path\s+(scroll|painting|art|tradition|rajasthan|mewar|bhilwara|shahpura|bhopa)\b/g, '$1phad $2'],
@@ -121,6 +146,7 @@ const MULTI_WORD_PHONETICS: Array<[RegExp, string]> = [
 
 const SINGLE_WORD_PHONETICS: Record<string, string> = {
   worley: 'warli',
+  warly: 'warli',
   wallet: 'warli',
   wally: 'warli',
   varli: 'warli',
@@ -168,17 +194,13 @@ const SINGLE_WORD_PHONETICS: Record<string, string> = {
 };
 
 const EXTERNAL_OR_EXTENDED_PATTERNS: RegExp[] = [
-  // External artists, movements, and non-Indian art cultures
   /\b(?:picasso|van\s+gogh|monet|da\s+vinci|michelangelo|rembrandt|frida\s+kahlo|warhol|banksy|basquiat)\b/i,
   /\b(?:renaissance|baroque|impressionis\w*|cubis\w*|surrealis\w*|bauhaus|pop\s+art|ukiyo|origami|aboriginal|maori|aztec|mayan|egyptian)\b/i,
   /\b(?:european|western\s+art|outside\s+india|other\s+countries|chinese\s+art|japanese|korean|african\s+art|greek\s+art|roman\s+art|street\s+art|graffiti)\b/i,
-  // Synthetic/modern materials & commercial shopping queries
   /\b(?:modern\s+acrylic|acrylic\s+paint\w*|synthetic\s+paint\w*|synthetic\s+dye\w*|oil\s+paint\w*|watercolor\w*|watercolour\w*|gouache|spray\s+paint|latex\s+paint|enamel\s+paint|epoxy|resin\s+art)\b/i,
   /\b(?:digital\s+art|photoshop|procreate|illustrator|nft|midjourney|ai\s+generated|3d\s+print|commercial\s+paint|store\s+bought|amazon|etsy|buy\s+online|price|cost|how\s+much\s+does|shipping|ticket)\b/i,
-  // Extended synthesis, essay writing, translation, or multi-step external reasoning
   /\b(?:write\s+(?:an?\s+)?(?:essay|poem|article|report|paper)|lesson\s+plan|syllabus|research\s+paper|thesis|bibliography)\b/i,
   /\b(?:translate\s+into|in\s+hindi|in\s+tamil|in\s+french|in\s+spanish|in\s+telugu|hypothetical|what\s+if|deeply\s+analyze|critique)\b/i,
-  // Restricted admin routes (must never be answered locally with internal details)
   /(?:\/admin\b|\badmin\s+portal\b|\badmin\s+dashboard\b|\bcurator\s+password\b|\badmin\s+password\b)/i,
 ];
 
@@ -194,7 +216,7 @@ function stripDiacriticsAndPunct(text: string): string {
 }
 
 /**
- * Layer 1: Normalizes punctuation, Unicode diacritics, and common voice-dictation typos.
+ * Layer 1: Normalizes Unicode diacritics, punctuation, synonyms, and voice-dictation typos.
  */
 export function normalizeCuratorQuery(rawQuery: string): string {
   let cleaned = stripDiacriticsAndPunct(rawQuery).replace(/[/-]+/g, ' ').replace(/\s+/g, ' ').trim();
@@ -253,13 +275,14 @@ function boundedLevenshtein(a: string, b: string, maxDist: number): number {
 }
 
 // ---------------------------------------------------------------------------
-// LAZY SINGLETON INVERTED INDEX FOR 1,200-2,000+ ENTRIES
+// LAZY SINGLETON INVERTED INDEX FOR 1,646 ENTRIES
 // ---------------------------------------------------------------------------
 
 interface IndexedEntryMeta {
   entry: LocalCuratorEntry;
   normTriggers: string[];
   triggerTokenSets: Set<string>[];
+  allTokenSet: Set<string>;
   dl: number;
 }
 
@@ -298,11 +321,13 @@ function getOrBuildIndex(): CuratorIndex {
     const entry = LOCAL_CURATOR_MATRIX[idx];
     const normTriggers: string[] = [];
     const triggerTokenSets: Set<string>[] = [];
+    const allTokenSet = new Set<string>();
     const termWeights = new Map<string, number>();
 
     const addWeightedTokens = (tokens: string[], weight: number) => {
       for (const tok of tokens) {
         termWeights.set(tok, (termWeights.get(tok) || 0) + weight);
+        allTokenSet.add(tok);
       }
     };
 
@@ -329,10 +354,10 @@ function getOrBuildIndex(): CuratorIndex {
     }
 
     const answerTokens = tokenizeContent(stripDiacriticsAndPunct(entry.answer).replace(/[/-]+/g, ' '));
-    // Cap answer contribution per unique token to avoid favoring verbose answers unfairly
     const answerFreq = new Map<string, number>();
     for (const tok of answerTokens) {
       answerFreq.set(tok, Math.min(3, (answerFreq.get(tok) || 0) + 1));
+      allTokenSet.add(tok);
     }
     for (const [tok, count] of answerFreq.entries()) {
       termWeights.set(tok, (termWeights.get(tok) || 0) + count * 0.55);
@@ -353,11 +378,11 @@ function getOrBuildIndex(): CuratorIndex {
       entry,
       normTriggers,
       triggerTokenSets,
+      allTokenSet,
       dl,
     });
   }
 
-  // Longer trigger phrases checked first in substring layer
   substringTriggers.sort((a, b) => b.phrase.length - a.phrase.length);
 
   const idf = new Map<string, number>();
@@ -391,9 +416,9 @@ function getOrBuildIndex(): CuratorIndex {
 function getRouteContextBoost(entry: LocalCuratorEntry, currentRoute?: string): number {
   if (!currentRoute || !entry.route) return 0;
   const cleanRoute = currentRoute.split('?')[0].replace(/\/+$/, '') || '/';
-  if (entry.route === cleanRoute) return 0.04;
+  if (entry.route === cleanRoute) return 0.03;
   const match = cleanRoute.match(/\/tradition\/([a-z]+)/i);
-  if (match && entry.route.includes(match[1].toLowerCase())) return 0.03;
+  if (match && entry.route.includes(match[1].toLowerCase())) return 0.025;
   return 0;
 }
 
@@ -429,8 +454,8 @@ function formatCuratorialEntryResponse(entry: LocalCuratorEntry): string {
 }
 
 /**
- * Layer 4 Pre-Check: Detects external world knowledge, commercial/synthetic paint comparisons,
- * multi-clause open synthesis, or restricted queries that must escalate out of local matching.
+ * Layer 4 Gate: Detects external world knowledge, commercial/synthetic paint comparisons,
+ * multi-clause open synthesis, or restricted queries that must escalate to `/api/ai`.
  */
 function shouldEscalateExternally(rawQuery: string, normalizedQuery: string): string | null {
   for (const pattern of EXTERNAL_OR_EXTENDED_PATTERNS) {
@@ -448,29 +473,174 @@ function shouldEscalateExternally(rawQuery: string, normalizedQuery: string): st
   return null;
 }
 
+function resolveFuzzyVocabToken(
+  qt: string,
+  index: CuratorIndex
+): { vocabToken: string | null; weight: number; idfVal: number } {
+  const exactIdf = index.idf.get(qt);
+  if (exactIdf !== undefined) {
+    return { vocabToken: qt, weight: 1.0, idfVal: exactIdf };
+  }
+
+  if (qt.length >= 4) {
+    let matchedWord: string | null = null;
+    let bestDist = 99;
+    const maxDist = qt.length >= 6 ? 2 : 1;
+
+    for (let len = qt.length - maxDist; len <= qt.length + maxDist; len += 1) {
+      const candidates = index.vocabByLength.get(len);
+      if (!candidates) continue;
+      for (const cand of candidates) {
+        if (maxDist === 1 && cand[0] !== qt[0] && cand[cand.length - 1] !== qt[qt.length - 1]) {
+          continue;
+        }
+        const d = boundedLevenshtein(qt, cand, maxDist);
+        if (d < bestDist) {
+          bestDist = d;
+          matchedWord = cand;
+          if (d === 1) break;
+        }
+      }
+      if (bestDist === 1) break;
+    }
+
+    if (matchedWord) {
+      return {
+        vocabToken: matchedWord,
+        weight: bestDist === 1 ? 0.86 : 0.72,
+        idfVal: index.idf.get(matchedWord) || 1,
+      };
+    }
+  }
+
+  return {
+    vocabToken: null,
+    weight: 0,
+    idfVal: Math.max(2.0, index.maxIdf * 0.75),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// WEB WORKER NEURAL EMBEDDING CLIENT (SINGLETON, NON-BLOCKING COLD START)
+// ---------------------------------------------------------------------------
+
+interface PendingSearch {
+  resolve: (matches: NeuralCandidateMatch[] | null) => void;
+  timer: number;
+}
+
+let workerInstance: Worker | null = null;
+let isWorkerReady = false;
+let workerFailed = false;
+let nextSearchId = 1;
+const pendingSearches = new Map<number, PendingSearch>();
+
 /**
- * Resolves user queries locally across 4 layers:
- * 1) Normalization & voice-dictation phonetic cleanup
- * 2) Exact & whole-phrase trigger match
- * 3) Weighted BM25 + bounded Levenshtein fuzzy matching
- * 4) Confidence threshold & External/Extended-Thinking gate
+ * Starts loading `Xenova/all-MiniLM-L6-v2` (q8) and `/curator-embeddings.bin` in a
+ * dedicated Web Worker on idle/mount without blocking initial render or user clicks.
  */
-export function queryLocalCuratorEngine(
+export function warmupLocalCuratorWorker(): void {
+  if (typeof window === 'undefined' || typeof Worker === 'undefined') return;
+  if (workerInstance || workerFailed) return;
+
+  try {
+    const worker = new Worker(
+      new URL('../workers/curatorEmbeddingWorker.ts', import.meta.url),
+      { type: 'module' }
+    );
+
+    worker.onmessage = (event: MessageEvent) => {
+      const data = event.data;
+      if (!data || typeof data !== 'object') return;
+
+      if (data.type === 'ready') {
+        isWorkerReady = true;
+        return;
+      }
+
+      if (data.type === 'results' && typeof data.id === 'number') {
+        isWorkerReady = true;
+        const pending = pendingSearches.get(data.id);
+        if (pending) {
+          window.clearTimeout(pending.timer);
+          pendingSearches.delete(data.id);
+          pending.resolve(Array.isArray(data.matches) ? data.matches : null);
+        }
+        return;
+      }
+
+      if (data.type === 'error') {
+        if (typeof data.id === 'number') {
+          const pending = pendingSearches.get(data.id);
+          if (pending) {
+            window.clearTimeout(pending.timer);
+            pendingSearches.delete(data.id);
+            pending.resolve(null);
+          }
+        } else {
+          workerFailed = true;
+          console.warn('[LocalCuratorWorker] Neural warmup error, keeping lexical fallback:', data.error);
+        }
+      }
+    };
+
+    worker.onerror = (err) => {
+      workerFailed = true;
+      for (const [id, pending] of pendingSearches.entries()) {
+        window.clearTimeout(pending.timer);
+        pendingSearches.delete(id);
+        pending.resolve(null);
+      }
+      console.warn('[LocalCuratorWorker] Worker runtime error, keeping lexical fallback:', err);
+    };
+
+    workerInstance = worker;
+    worker.postMessage({ type: 'warmup' });
+  } catch (err) {
+    workerFailed = true;
+    console.warn('[LocalCuratorWorker] Unable to instantiate worker:', err);
+  }
+}
+
+async function searchWithWorker(query: string, topK = 8): Promise<NeuralCandidateMatch[] | null> {
+  if (!workerInstance && !workerFailed) {
+    warmupLocalCuratorWorker();
+  }
+  if (!workerInstance || !isWorkerReady || workerFailed || typeof window === 'undefined') {
+    return null;
+  }
+
+  return new Promise((resolve) => {
+    const id = nextSearchId++;
+    const timer = window.setTimeout(() => {
+      pendingSearches.delete(id);
+      resolve(null);
+    }, WORKER_SEARCH_TIMEOUT_MS);
+
+    pendingSearches.set(id, { resolve, timer });
+    workerInstance!.postMessage({ type: 'search', id, query, topK });
+  });
+}
+
+// ---------------------------------------------------------------------------
+// HYBRID NEURAL + TYPO-TOLERANT FUSION & LEXICAL COLD-START FALLBACK
+// ---------------------------------------------------------------------------
+
+/**
+ * Pure fusion stage combining neural cosine similarity (`0.78`) with typo-tolerant domain-term
+ * boost (`0.22`) and route alignment (`<= 0.03`), enforcing the `>= 0.52` confidence gate.
+ */
+export function fuseNeuralMatches(
   rawQuery: string,
+  neuralMatches: NeuralCandidateMatch[],
   currentRoute?: string
 ): LocalCuratorResult {
   const trimmed = String(rawQuery || '').trim();
-  if (!trimmed) {
-    return { handledLocally: false, escalationReason: 'empty_query' };
-  }
-
-  // Layer 1: Normalization & Voice-Dictation Correction
   const normalized = normalizeCuratorQuery(trimmed);
-  if (!normalized) {
-    return { handledLocally: false, escalationReason: 'empty_normalized_query' };
+  if (!normalized || neuralMatches.length === 0) {
+    return { handledLocally: false, escalationReason: 'empty_neural_candidates' };
   }
 
-  // Layer 4 Pre-Check: External Knowledge / Synthetic / Extended Thinking Gate
   const externalReason = shouldEscalateExternally(trimmed, normalized);
   if (externalReason) {
     return { handledLocally: false, escalationReason: externalReason };
@@ -478,12 +648,89 @@ export function queryLocalCuratorEngine(
 
   const index = getOrBuildIndex();
   const normalizedWords = normalized.split(' ').filter(Boolean);
-  const queryTokens = tokenizeContent(normalized);
-  if (queryTokens.length === 0) {
-    return { handledLocally: false, escalationReason: 'no_content_tokens' };
+  const hasNavVerb = normalizedWords.some((w) => NAV_VERBS.has(w));
+  const rawTokens = tokenizeContent(normalized);
+  const coreTokens = rawTokens.filter((t) => !LIGHT_QUANTIFIERS.has(t) && !NAV_VERBS.has(t));
+  const evalTokens = Array.from(new Set(coreTokens.length > 0 ? coreTokens : rawTokens));
+
+  const resolvedTerms = evalTokens.map((qt) => resolveFuzzyVocabToken(qt, index));
+  const totalDomainWeight = resolvedTerms.reduce((sum, rt) => sum + rt.idfVal, 0);
+
+  let bestIdx = -1;
+  let bestFusedScore = 0;
+
+  for (const cand of neuralMatches) {
+    const meta = index.entriesMeta[cand.index];
+    if (!meta) continue;
+
+    const neuralScore = Math.max(0, Math.min(1, cand.score));
+
+    // Lightweight typo-tolerant domain-term match against candidate tokens (exact or Levenshtein <= 2)
+    let matchedWeight = 0;
+    if (totalDomainWeight > 0) {
+      for (const rt of resolvedTerms) {
+        if (!rt.vocabToken) continue;
+        if (meta.allTokenSet.has(rt.vocabToken)) {
+          matchedWeight += rt.idfVal * rt.weight;
+        } else if (rt.vocabToken.length >= 4) {
+          const maxD = rt.vocabToken.length >= 6 ? 2 : 1;
+          for (const entryTok of meta.allTokenSet) {
+            if (Math.abs(entryTok.length - rt.vocabToken.length) <= maxD) {
+              const d = boundedLevenshtein(rt.vocabToken, entryTok, maxD);
+              if (d <= maxD) {
+                matchedWeight += rt.idfVal * (d === 1 ? 0.85 : 0.72);
+                break;
+              }
+            }
+          }
+        }
+      }
+    }
+
+    const domainMatch = totalDomainWeight > 0 ? Math.min(1, matchedWeight / totalDomainWeight) : 0;
+    const routeBoost = getRouteContextBoost(meta.entry, currentRoute);
+    const intentBoost =
+      hasNavVerb && meta.entry.category === 'navigation'
+        ? 0.025
+        : !hasNavVerb && meta.entry.category !== 'navigation'
+        ? 0.015
+        : 0;
+
+    const fusedScore = 0.78 * neuralScore + 0.22 * domainMatch + routeBoost + intentBoost;
+    if (fusedScore > bestFusedScore) {
+      bestFusedScore = fusedScore;
+      bestIdx = cand.index;
+    }
   }
 
-  // Layer 2A: Exact Trigger Match (<2ms)
+  if (bestIdx >= 0 && bestFusedScore >= NEURAL_CONFIDENCE_THRESHOLD) {
+    const entry = index.entriesMeta[bestIdx].entry;
+    return {
+      handledLocally: true,
+      entry,
+      score: Math.min(0.99, Number(bestFusedScore.toFixed(4))),
+      layer: 'neural_hybrid',
+      formattedResponse: formatCuratorialEntryResponse(entry),
+    };
+  }
+
+  return {
+    handledLocally: false,
+    score: Number(bestFusedScore.toFixed(4)),
+    escalationReason: 'below_neural_threshold',
+  };
+}
+
+function runFastExactOrSubstringMatch(
+  normalized: string,
+  currentRoute?: string
+): LocalCuratorResult | null {
+  const index = getOrBuildIndex();
+  const normalizedWords = normalized.split(' ').filter(Boolean);
+  const queryTokens = tokenizeContent(normalized);
+  if (queryTokens.length === 0) return null;
+
+  // Fast exact trigger match
   const exactMatches = index.exactTriggerMap.get(normalized);
   if (exactMatches && exactMatches.length > 0) {
     const entry = pickBestCandidate(exactMatches, index, normalizedWords, currentRoute);
@@ -496,10 +743,11 @@ export function queryLocalCuratorEngine(
     };
   }
 
-  // Layer 2B: Word-Bounded Substring Intent Match (when trigger covers >= 72% of query meaning)
+  // Word-bounded strong substring intent match (>= 72% meaningful coverage, or >= 60% with nav verb)
   const paddedQuery = ` ${normalized} `;
-  const nonNavQueryTokens = queryTokens.filter((t) => !NAV_VERBS.has(t));
+  const nonNavQueryTokens = queryTokens.filter((t) => !NAV_VERBS.has(t) && !LIGHT_QUANTIFIERS.has(t));
   const denomTokens = nonNavQueryTokens.length > 0 ? nonNavQueryTokens : queryTokens;
+  const hasNavVerb = normalizedWords.some((w) => NAV_VERBS.has(w));
 
   let bestSubIdx = -1;
   let bestSubScore = 0;
@@ -509,14 +757,14 @@ export function queryLocalCuratorEngine(
     const subTokens = tokenizeContent(sub.phrase);
     const matchedQueryCount = denomTokens.filter((qt) => subTokens.includes(qt)).length;
     const coverage = matchedQueryCount / denomTokens.length;
-    const requiredCoverage = normalizedWords.some((w) => NAV_VERBS.has(w)) ? 0.6 : 0.72;
+    const requiredCoverage = hasNavVerb ? 0.6 : 0.72;
     if (coverage >= requiredCoverage) {
       const candidate = index.entriesMeta[sub.idx].entry;
       const candidateScore =
         0.88 +
         coverage * 0.08 +
         getRouteContextBoost(candidate, currentRoute) +
-        (normalizedWords.some((w) => NAV_VERBS.has(w)) && candidate.category === 'navigation' ? 0.03 : 0);
+        (hasNavVerb && candidate.category === 'navigation' ? 0.03 : 0);
       if (candidateScore > bestSubScore) {
         bestSubScore = candidateScore;
         bestSubIdx = sub.idx;
@@ -525,7 +773,7 @@ export function queryLocalCuratorEngine(
     }
   }
 
-  if (bestSubIdx >= 0 && bestSubScore >= CONFIDENCE_THRESHOLD) {
+  if (bestSubIdx >= 0 && bestSubScore >= LEXICAL_CONFIDENCE_THRESHOLD) {
     const entry = index.entriesMeta[bestSubIdx].entry;
     return {
       handledLocally: true,
@@ -536,64 +784,27 @@ export function queryLocalCuratorEngine(
     };
   }
 
-  // Layer 3: Weighted BM25 + Bounded Levenshtein Fuzzy Matching
+  return null;
+}
+
+function runLexicalColdStartFallback(
+  normalized: string,
+  currentRoute?: string
+): LocalCuratorResult {
+  const index = getOrBuildIndex();
+  const normalizedWords = normalized.split(' ').filter(Boolean);
+  const rawTokens = tokenizeContent(normalized);
+  const strippedTokens = rawTokens.filter((t) => !LIGHT_QUANTIFIERS.has(t));
+  const queryTokens = strippedTokens.length > 0 ? strippedTokens : rawTokens;
+  if (queryTokens.length === 0) {
+    return { handledLocally: false, escalationReason: 'no_content_tokens' };
+  }
+
   const k1 = 1.5;
   const b = 0.75;
   const uniqueQueryTokens = Array.from(new Set(queryTokens));
-
-  interface ResolvedTerm {
-    vocabToken: string | null;
-    idfVal: number;
-    fuzzyWeight: number;
-  }
-
-  const resolvedTerms: ResolvedTerm[] = [];
-  let totalQueryIdf = 0;
-
-  for (const qt of uniqueQueryTokens) {
-    const exactIdf = index.idf.get(qt);
-    if (exactIdf !== undefined) {
-      totalQueryIdf += exactIdf;
-      resolvedTerms.push({ vocabToken: qt, idfVal: exactIdf, fuzzyWeight: 1.0 });
-      continue;
-    }
-
-    // Try bounded Levenshtein for words >= 4 chars
-    let matchedWord: string | null = null;
-    let bestDist = 99;
-    if (qt.length >= 4) {
-      const maxDist = qt.length >= 6 ? 2 : 1;
-      for (let len = qt.length - maxDist; len <= qt.length + maxDist; len += 1) {
-        const candidates = index.vocabByLength.get(len);
-        if (!candidates) continue;
-        for (const cand of candidates) {
-          // Fast prefix/first-char heuristic for len <= 5
-          if (maxDist === 1 && cand[0] !== qt[0] && cand[cand.length - 1] !== qt[qt.length - 1]) {
-            continue;
-          }
-          const d = boundedLevenshtein(qt, cand, maxDist);
-          if (d < bestDist) {
-            bestDist = d;
-            matchedWord = cand;
-            if (d === 1) break;
-          }
-        }
-        if (bestDist === 1) break;
-      }
-    }
-
-    if (matchedWord) {
-      const mIdf = index.idf.get(matchedWord) || 1;
-      const weight = bestDist === 1 ? 0.86 : 0.72;
-      totalQueryIdf += mIdf;
-      resolvedTerms.push({ vocabToken: matchedWord, idfVal: mIdf, fuzzyWeight: weight });
-    } else {
-      // Unknown out-of-vocabulary term penalizes local coverage so external terms escalate cleanly
-      const oovPenalty = Math.max(2.0, index.maxIdf * 0.75);
-      totalQueryIdf += oovPenalty;
-      resolvedTerms.push({ vocabToken: null, idfVal: 0, fuzzyWeight: 0 });
-    }
-  }
+  const resolvedTerms = uniqueQueryTokens.map((qt) => resolveFuzzyVocabToken(qt, index));
+  const totalQueryIdf = resolvedTerms.reduce((acc, rt) => acc + rt.idfVal, 0);
 
   if (totalQueryIdf <= 0) {
     return { handledLocally: false, escalationReason: 'zero_idf' };
@@ -609,7 +820,7 @@ export function queryLocalCuratorEngine(
     for (const posting of pList) {
       const dl = index.entriesMeta[posting.idx].dl || 1;
       const tfNorm = (posting.tf * (k1 + 1)) / (posting.tf + k1 * (1 - b + b * (dl / index.avgDl)));
-      const delta = rt.idfVal * tfNorm * rt.fuzzyWeight;
+      const delta = rt.idfVal * tfNorm * rt.weight;
 
       let acc = docAccum.get(posting.idx);
       if (!acc) {
@@ -619,7 +830,7 @@ export function queryLocalCuratorEngine(
       acc.bm25 += delta;
       if (!acc.matchedTerms.has(rt.vocabToken)) {
         acc.matchedTerms.add(rt.vocabToken);
-        acc.matchedIdf += rt.idfVal * rt.fuzzyWeight;
+        acc.matchedIdf += rt.idfVal * rt.weight;
       }
     }
   }
@@ -637,7 +848,6 @@ export function queryLocalCuratorEngine(
     const idfCoverage = acc.matchedIdf / totalQueryIdf;
     const bm25Strength = acc.bm25 / (acc.bm25 + 2.1 * Math.sqrt(uniqueQueryTokens.length));
 
-    // Highest fraction of non-stopword query tokens overlapping any single canonicalTrigger
     let maxTriggerOverlap = 0;
     for (const tSet of meta.triggerTokenSets) {
       if (tSet.size === 0) continue;
@@ -669,7 +879,7 @@ export function queryLocalCuratorEngine(
     }
   }
 
-  if (bestIdx >= 0 && bestScore >= CONFIDENCE_THRESHOLD) {
+  if (bestIdx >= 0 && bestScore >= LEXICAL_CONFIDENCE_THRESHOLD) {
     const entry = index.entriesMeta[bestIdx].entry;
     return {
       handledLocally: true,
@@ -685,4 +895,47 @@ export function queryLocalCuratorEngine(
     score: Number(bestScore.toFixed(4)),
     escalationReason: 'below_confidence_threshold',
   };
+}
+
+/**
+ * Resolves user queries locally across:
+ * 1) Layer 1 phonetic & synonym normalization
+ * 2) Layer 4 External / Extended-Thinking escalation gate
+ * 3) Fast Exact / Direct-Route match (<2ms)
+ * 4) Dedicated Web Worker neural semantic search (`Xenova/all-MiniLM-L6-v2` q8 + Int8 embeddings)
+ *    fused with typo-tolerant domain-term match (`0.78 / 0.22`)
+ * 5) Graceful non-blocking BM25 + fuzzy fallback during initial worker cold start
+ */
+export async function queryLocalCuratorEngine(
+  rawQuery: string,
+  currentRoute?: string
+): Promise<LocalCuratorResult> {
+  const trimmed = String(rawQuery || '').trim();
+  if (!trimmed) {
+    return { handledLocally: false, escalationReason: 'empty_query' };
+  }
+
+  const normalized = normalizeCuratorQuery(trimmed);
+  if (!normalized) {
+    return { handledLocally: false, escalationReason: 'empty_normalized_query' };
+  }
+
+  const externalReason = shouldEscalateExternally(trimmed, normalized);
+  if (externalReason) {
+    return { handledLocally: false, escalationReason: externalReason };
+  }
+
+  const fastMatch = runFastExactOrSubstringMatch(normalized, currentRoute);
+  if (fastMatch) {
+    return fastMatch;
+  }
+
+  // Primary semantic inference inside Web Worker when warmed up
+  const neuralCandidates = await searchWithWorker(normalized, 8);
+  if (neuralCandidates && neuralCandidates.length > 0) {
+    return fuseNeuralMatches(trimmed, neuralCandidates, currentRoute);
+  }
+
+  // Graceful non-blocking cold-start fallback while worker loads ONNX/WASM + model
+  return runLexicalColdStartFallback(normalized, currentRoute);
 }
