@@ -948,7 +948,12 @@ export default function App() {
       </main>
 
       {/* KalāKathā AI Curatorial Assistant Widget */}
-      <KalaKathaAiWidget isDark={isDark} onNavigate={handleNavigate} userId={currentUser?.explorerId || null} />
+      <KalaKathaAiWidget
+        isDark={isDark}
+        onNavigate={handleNavigate}
+        userId={currentUser?.explorerId || null}
+        currentPath={currentPath}
+      />
 
       {/* Footer with official logo lockup and archival links */}
       <Footer isDark={isDark} onNavigate={handleNavigate} />

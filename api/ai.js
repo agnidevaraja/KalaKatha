@@ -7,14 +7,16 @@ const MAX_REQUESTS_PER_WINDOW = 24;
 const MAX_TRACKED_IPS = 2000;
 const ipBuckets = new Map();
 
-// Active 2026 Gemini API model fallback chain (exact priority order)
+// Active 2026 free-tier Gemini API model fallback chain (lowest-latency order)
 const GEMINI_MODEL_FALLBACK_CHAIN = [
-  'gemini-4-hydrogen',
   'gemini-3.8-flash',
   'gemini-3.6-flash',
   'gemini-3.5-flash-lite',
+  'gemini-4-hydrogen',
   'gemini-3.1-flash-lite',
 ];
+
+const MODEL_ATTEMPT_TIMEOUT_MS = 5000;
 
 const RETRYABLE_HTTP_STATUSES = new Set([400, 402, 403, 404, 429, 500, 502, 503, 504]);
 
@@ -141,7 +143,15 @@ async function generateWithFailover(client, contents, config, apiKey) {
 
   for (let i = 0; i < GEMINI_MODEL_FALLBACK_CHAIN.length; i += 1) {
     const model = GEMINI_MODEL_FALLBACK_CHAIN[i];
-    const attemptConfig = { ...(config || {}) };
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => {
+      controller.abort(new Error(`Model ${model} timed out after ${MODEL_ATTEMPT_TIMEOUT_MS}ms`));
+    }, MODEL_ATTEMPT_TIMEOUT_MS);
+
+    const attemptConfig = {
+      ...(config || {}),
+      abortSignal: controller.signal,
+    };
     if (model.includes('flash-lite')) {
       delete attemptConfig.thinkingConfig;
     }
@@ -154,19 +164,22 @@ async function generateWithFailover(client, contents, config, apiKey) {
       });
     } catch (err) {
       lastErr = err;
+      const isTimeout = controller.signal.aborted || (err && err.name === 'AbortError');
       const status = extractHttpStatus(err);
       const safeDetail = sanitizeErrorForLog(err, [apiKey]);
       const hasNext = i < GEMINI_MODEL_FALLBACK_CHAIN.length - 1;
 
       console.warn(
-        `[api/ai] Model ${model} failed (status=${status ?? 'unknown'})${
-          hasNext ? `, advancing to ${GEMINI_MODEL_FALLBACK_CHAIN[i + 1]}` : ''
-        }: ${safeDetail}`
+        `[api/ai] Model ${model} failed (${
+          isTimeout ? `timeout>${MODEL_ATTEMPT_TIMEOUT_MS}ms` : `status=${status ?? 'unknown'}`
+        })${hasNext ? `, advancing to ${GEMINI_MODEL_FALLBACK_CHAIN[i + 1]}` : ''}: ${safeDetail}`
       );
 
-      if (status !== null && !RETRYABLE_HTTP_STATUSES.has(status)) {
+      if (!isTimeout && status !== null && !RETRYABLE_HTTP_STATUSES.has(status)) {
         throw err;
       }
+    } finally {
+      clearTimeout(timeoutId);
     }
   }
 
@@ -394,7 +407,7 @@ Return a strict JSON array of string IDs representing matched artworks in descen
       if (!userMessage) {
         return res.status(400).json({ error: 'Empty message.' });
       }
-      const rawHistory = Array.isArray(body.history) ? body.history.slice(-6) : [];
+      const rawHistory = Array.isArray(body.history) ? body.history.slice(-4) : [];
       const transcript = rawHistory
         .map((turn) => {
           const roleLabel = turn?.role === 'assistant' ? 'KalāKathā AI' : 'Visitor';
@@ -443,7 +456,7 @@ Strict Security & Behavior Rules:
         {
           systemInstruction,
           thinkingConfig: { thinkingBudget: 0 },
-          maxOutputTokens: 400,
+          maxOutputTokens: 320,
         },
         introSupportKey
       );

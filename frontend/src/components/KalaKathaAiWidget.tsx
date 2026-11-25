@@ -13,6 +13,7 @@ interface KalaKathaAiWidgetProps {
   isDark: boolean;
   onNavigate: (path: string) => void;
   userId?: string | null;
+  currentPath?: string;
 }
 
 interface ChatMessage {
@@ -121,6 +122,17 @@ export const ROUTE_LOOKUP: Record<string, string> = {
   'open verified archives': '/archives',
   'curatorial archives': '/archives',
   'archives': '/archives',
+
+  // Magazines
+  'kalakatha magazines': '/magazines',
+  'open kalakatha magazines': '/magazines',
+  'magazines': '/magazines',
+  'magazine': '/magazines',
+  'read complete parchment edition': '/magazine-complete-parchment-terracotta',
+  'read complete kohl edition': '/magazine-complete-kohl-mustard',
+  'read compact parchment booklet': '/magazine-compact-parchment-terracotta',
+  'read compact kohl booklet': '/magazine-compact-kohl-mustard',
+  'open magazine edition': '/magazines',
 };
 
 const ALLOWED_AI_NAV_ROUTES = new Set<string>([
@@ -140,6 +152,10 @@ const ALLOWED_AI_NAV_ROUTES = new Set<string>([
   '/perspectives',
   '/perspectives/submit',
   '/magazines',
+  '/magazine-complete-parchment-terracotta',
+  '/magazine-complete-kohl-mustard',
+  '/magazine-compact-parchment-terracotta',
+  '/magazine-compact-kohl-mustard',
   '/tradition/warli',
   '/tradition/kalamkari',
   '/tradition/phad',
@@ -177,7 +193,8 @@ export function resolveInternalPath(label: string, explicitPath?: string): strin
       trimmed.startsWith('lineage') ||
       trimmed.startsWith('archives') ||
       trimmed.startsWith('parallel') ||
-      trimmed.startsWith('prayoga')
+      trimmed.startsWith('prayoga') ||
+      trimmed.startsWith('magazine')
     ) {
       const allowed = normalizeAllowedRoute(`/${trimmed}`);
       if (allowed) return allowed;
@@ -255,6 +272,9 @@ export function getAssistantMessageActions(text: string): { label: string; route
   if (lower.includes('archive') || lower.includes('gi registry') || lower.includes('cooperative')) {
     actions.push({ label: 'Verified Archives', route: '/archives' });
   }
+  if (lower.includes('magazine') || lower.includes('booklet') || lower.includes('pdf')) {
+    actions.push({ label: 'KalāKathā Magazines', route: '/magazines' });
+  }
 
   if (actions.length === 0) {
     actions.push(
@@ -272,7 +292,12 @@ export function getAssistantMessageActions(text: string): { label: string; route
   }).slice(0, 3);
 }
 
-export const KalaKathaAiWidget: React.FC<KalaKathaAiWidgetProps> = ({ isDark, onNavigate, userId }) => {
+export const KalaKathaAiWidget: React.FC<KalaKathaAiWidgetProps> = ({
+  isDark,
+  onNavigate,
+  userId,
+  currentPath,
+}) => {
   const [isOpen, setIsOpen] = useState<boolean>(false);
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
@@ -341,7 +366,8 @@ export const KalaKathaAiWidget: React.FC<KalaKathaAiWidgetProps> = ({ isDark, on
         sessionId,
         userId || 'anonymous',
         query,
-        historyTurns
+        historyTurns,
+        currentPath
       );
       setMessages((prev) => [
         ...prev,
