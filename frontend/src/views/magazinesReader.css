@@ -7,7 +7,30 @@
   display: none;
 }
 
+.mag-page-sheet {
+  flex: 0 0 794px;
+  width: 794px;
+  height: 1123px;
+  margin: 0;
+  background: #fdfbf7;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.26);
+  overflow: hidden;
+}
+
+.mag-page-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+}
+
 @media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+
   .mag-reader-screen-only {
     display: none !important;
   }
@@ -16,31 +39,18 @@
     display: block !important;
   }
 
-  .mag-reader-print-only .mag-root,
-  .mag-reader-print-only .mag8-root {
-    background: transparent !important;
-    min-height: 0 !important;
+  .mag-print-page {
+    width: 210mm;
+    height: 296.85mm;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    page-break-after: always;
+    break-after: page;
   }
 
-  .mag-reader-print-only .mag-page,
-  .mag-reader-print-only .mag8-page {
-    width: 210mm !important;
-    height: 296.85mm !important;
-    margin: 0 !important;
-    box-shadow: none !important;
-    border-radius: 0 !important;
-    overflow: hidden !important;
+  .mag-print-page:last-child {
+    page-break-after: auto;
+    break-after: auto;
   }
-}
-
-/* Override page-level shadows and prevent flex shrinking inside scaled screen preview */
-.mag-reader-scaled-frame .mag-page,
-.mag-reader-scaled-frame .mag8-page {
-  flex: 0 0 210mm;
-  width: 210mm;
-  height: 297mm;
-  margin: 0;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.26);
-  break-after: auto;
-  page-break-after: auto;
 }

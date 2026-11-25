@@ -12,28 +12,26 @@ import {
   Sun,
   TalapatraScroll,
 } from '../components/ArchivalIcons';
-import { buildAllCompleteMagazinePages } from '../magazine-complete/MagazineCompletePages';
-import { buildAllCompactMagazinePages } from '../magazine-compact/MagazineCompactPages';
-import { MagazineTheme } from '../magazine-complete/StudioCanvasesSvg';
 import {
   triggerNativeDownloadIfAvailable,
   triggerPrintOrPdfExport,
 } from '../lib/androidBridge';
-import '../magazine-complete/magazineCompletePrint.css';
-import '../magazine-compact/magazineCompactPrint.css';
 import './magazinesReader.css';
+
+export type EditionId = 'Complete_Edition' | 'Compact_Version';
 
 interface MagazinesReaderViewProps {
   isDark: boolean;
   onToggleTheme: () => void;
   onBack: () => void;
+  initialEdition?: EditionId;
 }
 
-type EditionId =
-  | 'Complete_Version_Parchment_Terracotta'
-  | 'Complete_Version_Kohl_Mustard'
-  | 'Compact_Version_Parchment_Terracotta'
-  | 'Compact_Version_Kohl_Mustard';
+interface MagazinePageMeta {
+  pageNumber: number;
+  title: string;
+  imageUrl: string;
+}
 
 interface MagazineEditionMeta {
   id: EditionId;
@@ -41,96 +39,99 @@ interface MagazineEditionMeta {
   shortTitle: string;
   pageCount: number;
   variant: 'complete' | 'compact';
-  theme: MagazineTheme;
-  paletteLabel: string;
   summary: string;
   pdfUrl: string;
   pdfFileName: string;
-  swatchPrimary: string;
-  swatchAccent: string;
+  pages: MagazinePageMeta[];
+}
+
+const COMPLETE_PAGE_TITLES: string[] = [
+  'Cover: KalāKathā Complete Edition',
+  'Opening Spread: Living Art Heritage',
+  'Contents & Regional Index',
+  'Warli: Cultural & Historical Lineage',
+  'Studio I: Warli Tarpa Dance Spiral',
+  'Kalamkari: Cultural & Historical Lineage',
+  'Studio II: Coromandel Kalpavriksha Palampore',
+  'Madhubani: Cultural & Historical Lineage',
+  'Studio III: Matsya in Kachni & Bharni',
+  'Pardhan Gond: Cultural & Historical Lineage',
+  'Studio IV: Gond Forest Metamorphosis',
+  'Phad: Cultural & Historical Lineage',
+  'Studio V: Phad Heroic Scroll Panel',
+  'Parallel Canvases: Part I',
+  'Parallel Canvases: Part II',
+  'Hall of Living Perspectives',
+  'Hall of Living Lineage',
+  'Verified Archives & GI Registry',
+  'Knowledge Check: Five Living Lineages',
+  'Closing Spread: Reader Dialogue',
+];
+
+const COMPACT_PAGE_TITLES: string[] = [
+  'Cover: KalāKathā Compact Version',
+  'Orientation & Regional Overview',
+  'Chapter 01: Warli Tribal Art',
+  'Chapter 02: Srikalahasti & Machilipatnam Kalamkari',
+  'Chapter 03: Madhubani (Mithila) Painting',
+  'Chapter 04: Pardhan Gond Tribal Art',
+  'Chapter 05: Phad & Material Comparison',
+  'Closing Spread: Reader Dialogue',
+];
+
+function buildPageList(folder: 'complete' | 'compact', titles: string[]): MagazinePageMeta[] {
+  return titles.map((title, idx) => {
+    const pageNumber = idx + 1;
+    const padded = String(pageNumber).padStart(2, '0');
+    return {
+      pageNumber,
+      title,
+      imageUrl: `/magazine-pages/${folder}/page-${padded}.webp`,
+    };
+  });
 }
 
 const EDITIONS: MagazineEditionMeta[] = [
   {
-    id: 'Complete_Version_Parchment_Terracotta',
-    title: 'Complete Edition (20 Pages) - Parchment & Terracotta',
-    shortTitle: 'Complete (20p) · Parchment & Terracotta',
+    id: 'Complete_Edition',
+    title: 'Complete Edition',
+    shortTitle: 'Complete Edition · 20 Pages',
     pageCount: 20,
     variant: 'complete',
-    theme: 'parchment-terracotta',
-    paletteLabel: 'Parchment & Terracotta',
     summary:
-      'All five lineages with full motif decoders, Rasayana chemistry boxes, studio canvases, Parallel Canvases matrix, community pages, archives, and quiz.',
-    pdfUrl: '/magazines/KalaKatha_Complete_Version_Parchment_Terracotta.pdf',
-    pdfFileName: 'KalaKatha_Complete_Version_Parchment_Terracotta.pdf',
-    swatchPrimary: '#FAF6EE',
-    swatchAccent: '#B33925',
+      'Twenty-page archival edition covering all five living lineages, hands-on studio canvases, Parallel Canvases, community studios, and verified archives.',
+    pdfUrl: '/magazines/KalaKatha_Complete_Edition.pdf',
+    pdfFileName: 'KalaKatha_Complete_Edition.pdf',
+    pages: buildPageList('complete', COMPLETE_PAGE_TITLES),
   },
   {
-    id: 'Complete_Version_Kohl_Mustard',
-    title: 'Complete Edition (20 Pages) - Kohl & Mustard',
-    shortTitle: 'Complete (20p) · Kohl & Mustard',
-    pageCount: 20,
-    variant: 'complete',
-    theme: 'kohl-mustard',
-    paletteLabel: 'Kohl & Mustard',
-    summary:
-      'Deep kohl editorial pages with mustard gold accents and warm parchment inset panels for studio canvases, swatch tests, writing boxes, and QR codes.',
-    pdfUrl: '/magazines/KalaKatha_Complete_Version_Kohl_Mustard.pdf',
-    pdfFileName: 'KalaKatha_Complete_Version_Kohl_Mustard.pdf',
-    swatchPrimary: '#0D0C0B',
-    swatchAccent: '#EBB146',
-  },
-  {
-    id: 'Compact_Version_Parchment_Terracotta',
-    title: 'Compact Edition (8 Pages) - Parchment & Terracotta',
-    shortTitle: 'Compact (8p) · Parchment & Terracotta',
+    id: 'Compact_Version',
+    title: 'Compact Version',
+    shortTitle: 'Compact Version · 8 Pages',
     pageCount: 8,
     variant: 'compact',
-    theme: 'parchment-terracotta',
-    paletteLabel: 'Parchment & Terracotta',
     summary:
-      'Saddle-stitch booklet featuring the subcontinental map, three hands-on studio pages, Kalamkari and Phad spotlights, quick matrix, and community studio.',
-    pdfUrl: '/magazines/KalaKatha_Compact_Version_Parchment_Terracotta.pdf',
-    pdfFileName: 'KalaKatha_Compact_Version_Parchment_Terracotta.pdf',
-    swatchPrimary: '#FAF6EE',
-    swatchAccent: '#B33925',
-  },
-  {
-    id: 'Compact_Version_Kohl_Mustard',
-    title: 'Compact Edition (8 Pages) - Kohl & Mustard',
-    shortTitle: 'Compact (8p) · Kohl & Mustard',
-    pageCount: 8,
-    variant: 'compact',
-    theme: 'kohl-mustard',
-    paletteLabel: 'Kohl & Mustard',
-    summary:
-      'Compact 8-page booklet in deep kohl black and mustard gold with warm parchment studio insets for drawing, pigment testing, and reflections.',
-    pdfUrl: '/magazines/KalaKatha_Compact_Version_Kohl_Mustard.pdf',
-    pdfFileName: 'KalaKatha_Compact_Version_Kohl_Mustard.pdf',
-    swatchPrimary: '#0D0C0B',
-    swatchAccent: '#EBB146',
+      'Concise eight-page overview of India\'s five living art lineages, regional roots, material traditions, and studio highlights.',
+    pdfUrl: '/magazines/KalaKatha_Compact_Version.pdf',
+    pdfFileName: 'KalaKatha_Compact_Version.pdf',
+    pages: buildPageList('compact', COMPACT_PAGE_TITLES),
   },
 ];
 
-// A4 at 96 CSS DPI: 210mm = 793.7px (~794px), 297mm = 1122.5px
+// A4 at 96dpi: 210mm x 297mm = 794px x 1123px
 const SINGLE_PAGE_WIDTH_PX = 794;
-const A4_HEIGHT_PX = 1122.5;
-const SPREAD_GAP_PX = 24;
-const SPREAD_TARGET_WIDTH_PX = SINGLE_PAGE_WIDTH_PX * 2 + SPREAD_GAP_PX; // 1612px
+const A4_HEIGHT_PX = 1123;
+const SPREAD_GAP_PX = 16;
+const SPREAD_TARGET_WIDTH_PX = SINGLE_PAGE_WIDTH_PX * 2 + SPREAD_GAP_PX; // 1604px
 
 export const MagazinesReaderView: React.FC<MagazinesReaderViewProps> = ({
   isDark,
   onToggleTheme,
   onBack,
+  initialEdition = 'Complete_Edition',
 }) => {
-  const [selectedEditionId, setSelectedEditionId] = useState<EditionId>(
-    'Complete_Version_Parchment_Terracotta'
-  );
-  // Start open on large desktop screens (>= 1024px) and collapsed on mobile/tablet so pages are immediately readable
-  const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(() =>
-    typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
-  );
+  const [selectedEditionId, setSelectedEditionId] = useState<EditionId>(initialEdition);
+  const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(false);
   const [viewMode, setViewMode] = useState<'single' | 'spread'>('single');
   const [currentIndex, setCurrentIndex] = useState<number>(0);
   const [containerWidth, setContainerWidth] = useState<number>(() =>
@@ -138,18 +139,17 @@ export const MagazinesReaderView: React.FC<MagazinesReaderViewProps> = ({
   );
   const stageRef = useRef<HTMLDivElement | null>(null);
 
+  useEffect(() => {
+    setSelectedEditionId(initialEdition);
+    setCurrentIndex(0);
+  }, [initialEdition]);
+
   const activeEdition = useMemo(
     () => EDITIONS.find((ed) => ed.id === selectedEditionId) || EDITIONS[0],
     [selectedEditionId]
   );
 
-  // Build pages for the currently selected edition
-  const allPages = useMemo(() => {
-    if (activeEdition.variant === 'complete') {
-      return buildAllCompleteMagazinePages(activeEdition.theme);
-    }
-    return buildAllCompactMagazinePages(activeEdition.theme);
-  }, [activeEdition]);
+  const allPages = activeEdition.pages;
 
   // Build facing spread groups: [0], [1,2], [3,4], ..., [last]
   const spreadGroups = useMemo(() => {
@@ -179,7 +179,8 @@ export const MagazinesReaderView: React.FC<MagazinesReaderViewProps> = ({
 
     const observer = new ResizeObserver((entries) => {
       for (const entry of entries) {
-        const nextWidth = entry.target instanceof HTMLElement ? entry.target.clientWidth : entry.contentRect.width;
+        const nextWidth =
+          entry.target instanceof HTMLElement ? entry.target.clientWidth : entry.contentRect.width;
         if (nextWidth > 0) {
           setContainerWidth(nextWidth);
         }
@@ -216,13 +217,23 @@ export const MagazinesReaderView: React.FC<MagazinesReaderViewProps> = ({
     setIsDrawerOpen(false);
   };
 
+  const handleJumpToPage = (pageIdx: number) => {
+    if (viewMode === 'single') {
+      setCurrentIndex(pageIdx);
+    } else {
+      const found = spreadGroups.findIndex((grp) => grp.includes(pageIdx));
+      setCurrentIndex(found >= 0 ? found : 0);
+    }
+    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+      setIsDrawerOpen(false);
+    }
+  };
+
   const totalSteps = viewMode === 'single' ? allPages.length : spreadGroups.length;
   const safeIndex = Math.min(currentIndex, Math.max(0, totalSteps - 1));
 
   const visiblePageIndices =
-    viewMode === 'single'
-      ? [safeIndex]
-      : spreadGroups[safeIndex] || [0];
+    viewMode === 'single' ? [safeIndex] : spreadGroups[safeIndex] || [0];
 
   const pageCounterLabel =
     visiblePageIndices.length === 2
@@ -233,19 +244,14 @@ export const MagazinesReaderView: React.FC<MagazinesReaderViewProps> = ({
   const targetWidth =
     viewMode === 'spread' ? SPREAD_TARGET_WIDTH_PX : SINGLE_PAGE_WIDTH_PX;
   const horizontalPadding = containerWidth < 768 ? 24 : 48;
-  const availableWidth = Math.max(200, containerWidth - horizontalPadding);
+  const availableWidth = Math.max(240, containerWidth - horizontalPadding);
   const scale = Math.min(1, availableWidth / targetWidth);
-  const scaledBoundingWidth = targetWidth * scale;
-  const scaledBoundingHeight = A4_HEIGHT_PX * scale;
 
-  const editionThemeClass =
-    activeEdition.variant === 'complete'
-      ? activeEdition.theme === 'kohl-mustard'
-        ? 'mag-root mag-theme-kohl-mustard'
-        : 'mag-root mag-theme-parchment-terracotta'
-      : activeEdition.theme === 'kohl-mustard'
-      ? 'mag8-root mag8-theme-kohl-mustard'
-      : 'mag8-root mag8-theme-parchment-terracotta';
+  const visibleCount = visiblePageIndices.length;
+  const unscaledFrameWidth =
+    visibleCount === 2 ? SPREAD_TARGET_WIDTH_PX : SINGLE_PAGE_WIDTH_PX;
+  const scaledBoundingWidth = unscaledFrameWidth * scale;
+  const scaledBoundingHeight = A4_HEIGHT_PX * scale;
 
   return (
     <>
@@ -259,8 +265,7 @@ export const MagazinesReaderView: React.FC<MagazinesReaderViewProps> = ({
             : 'bg-[#FAF6EE] text-[#181513] parchment-grain'
         }`}
       >
-        {/* Top Archival Reader Toolbar:
-            Wraps cleanly across two neat rows on mobile (< 768px) so no buttons are hidden or pushed off-screen */}
+        {/* Top Archival Reader Toolbar */}
         <header
           className={`sticky top-0 z-40 w-full border-b backdrop-blur-xl transition-colors ${
             isDark
@@ -269,7 +274,7 @@ export const MagazinesReaderView: React.FC<MagazinesReaderViewProps> = ({
           }`}
         >
           <div className="max-w-full mx-auto px-2.5 sm:px-5 lg:px-8 py-2 flex flex-col md:flex-row md:flex-wrap md:items-center md:justify-between gap-2">
-            {/* Row 1 on mobile (< 768px) / Left + Mode Group: Back to KalāKathā + Editions + Single/Spread Toggle */}
+            {/* Left + Mode Group */}
             <div className="w-full md:w-auto flex items-center justify-between md:justify-start gap-1.5 sm:gap-2.5 flex-wrap">
               <div className="flex items-center gap-1.5 sm:gap-2">
                 <button
@@ -305,7 +310,7 @@ export const MagazinesReaderView: React.FC<MagazinesReaderViewProps> = ({
                 </button>
               </div>
 
-              {/* View Mode Toggle: Single / Spread (visible on all screen sizes, defaults to Single) */}
+              {/* View Mode Toggle: Single / Spread */}
               <div
                 role="group"
                 aria-label="Page display mode"
@@ -370,7 +375,7 @@ export const MagazinesReaderView: React.FC<MagazinesReaderViewProps> = ({
               </div>
             </div>
 
-            {/* Row 2 on mobile (< 768px) / Right Group: Prev/Next Page X of Y + Download PDF + Print + Theme Toggle */}
+            {/* Right Group: Prev/Next + Download PDF + Print + Theme Toggle */}
             <div className="w-full md:w-auto flex items-center justify-between md:justify-end gap-1.5 sm:gap-2 flex-wrap">
               {/* Prev / Page Counter / Next */}
               <div
@@ -401,7 +406,7 @@ export const MagazinesReaderView: React.FC<MagazinesReaderViewProps> = ({
                 </button>
               </div>
 
-              {/* Direct Download PDF + Print + Theme Toggle */}
+              {/* Direct Download PDF + Print + App Theme Toggle */}
               <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                 <a
                   href={activeEdition.pdfUrl}
@@ -411,7 +416,7 @@ export const MagazinesReaderView: React.FC<MagazinesReaderViewProps> = ({
                       triggerNativeDownloadIfAvailable(
                         activeEdition.pdfUrl,
                         activeEdition.pdfFileName,
-                        'application/pdf',
+                        'application/pdf'
                       )
                     ) {
                       e.preventDefault();
@@ -468,7 +473,7 @@ export const MagazinesReaderView: React.FC<MagazinesReaderViewProps> = ({
             />
           )}
 
-          {/* Auto-Collapsing Left Edition Drawer */}
+          {/* Auto-Collapsing Left Edition & Page Index Drawer */}
           <aside
             aria-label="Magazine editions selector"
             className={`fixed lg:sticky top-0 lg:top-[61px] left-0 z-50 lg:z-30 h-screen lg:h-[calc(100vh-61px)] shrink-0 overflow-y-auto border-r transition-all duration-300 ease-in-out ${
@@ -523,23 +528,13 @@ export const MagazinesReaderView: React.FC<MagazinesReaderViewProps> = ({
                           : 'bg-[#FAF6EE] border-[#E0D7C7] hover:border-[#B33925]/45'
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-2 mb-1.5">
+                      <div className="flex items-center justify-between gap-2 mb-1">
                         <span
                           className={`font-mono text-[10px] font-bold uppercase tracking-wider ${
                             isDark ? 'text-[#EBB146]' : 'text-[#B33925]'
                           }`}
                         >
-                          {ed.variant === 'complete' ? 'Complete · 20 Pages' : 'Compact · 8 Pages'}
-                        </span>
-                        <span className="inline-flex items-center gap-1 shrink-0" aria-hidden="true">
-                          <span
-                            className="w-3.5 h-3.5 rounded-full border border-current/30"
-                            style={{ backgroundColor: ed.swatchPrimary }}
-                          />
-                          <span
-                            className="w-3.5 h-3.5 rounded-full border border-current/30"
-                            style={{ backgroundColor: ed.swatchAccent }}
-                          />
+                          {ed.pageCount} Pages · A4
                         </span>
                       </div>
 
@@ -549,11 +544,45 @@ export const MagazinesReaderView: React.FC<MagazinesReaderViewProps> = ({
                   );
                 })}
               </div>
+
+              {/* Page Index for Active Edition */}
+              <div className="pt-3 border-t border-current/10">
+                <span
+                  className={`font-mono text-[10px] font-bold uppercase tracking-widest block mb-2 ${
+                    isDark ? 'text-[#EBB146]' : 'text-[#B33925]'
+                  }`}
+                >
+                  Page Index ({activeEdition.pageCount} Pages)
+                </span>
+                <div className="space-y-1">
+                  {allPages.map((pg, idx) => {
+                    const isCurrent = visiblePageIndices.includes(idx);
+                    return (
+                      <button
+                        key={`${activeEdition.id}-nav-${pg.pageNumber}`}
+                        type="button"
+                        onClick={() => handleJumpToPage(idx)}
+                        className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs flex items-center gap-2 transition-colors cursor-pointer ${
+                          isCurrent
+                            ? isDark
+                              ? 'bg-[#EBB146]/20 text-[#EBB146] font-semibold'
+                              : 'bg-[#B33925]/12 text-[#B33925] font-semibold'
+                            : 'opacity-80 hover:opacity-100 hover:bg-current/5'
+                        }`}
+                      >
+                        <span className="font-mono text-[10px] opacity-70 w-5 shrink-0">
+                          {String(pg.pageNumber).padStart(2, '0')}
+                        </span>
+                        <span className="truncate">{pg.title}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
           </aside>
 
-          {/* Non-Overlapping Desktop Left-Edge Drawer Handle (visible on lg+ when drawer is collapsed;
-              sits in its own flex column so it never overlaps or covers page text) */}
+          {/* Non-Overlapping Desktop Left-Edge Drawer Handle */}
           {!isDrawerOpen && (
             <div className="hidden lg:flex shrink-0 items-start pt-6">
               <button
@@ -574,7 +603,7 @@ export const MagazinesReaderView: React.FC<MagazinesReaderViewProps> = ({
             </div>
           )}
 
-          {/* Main Responsive Reader Stage (measured by ResizeObserver) */}
+          {/* Main Responsive Reader Stage */}
           <main
             ref={stageRef}
             className="flex-1 min-w-0 w-full overflow-x-hidden flex flex-col items-center py-4 sm:py-7"
@@ -590,7 +619,7 @@ export const MagazinesReaderView: React.FC<MagazinesReaderViewProps> = ({
                     isDark ? 'text-[#EBB146]' : 'text-[#B33925]'
                   }`}
                 >
-                  Now Reading · {activeEdition.paletteLabel}
+                  Now Reading · {activeEdition.pageCount} Pages
                 </span>
                 <h2 className="font-serif text-base sm:text-xl leading-tight break-words">
                   {activeEdition.title}
@@ -601,8 +630,7 @@ export const MagazinesReaderView: React.FC<MagazinesReaderViewProps> = ({
               </span>
             </div>
 
-            {/* CRITICAL CSS BOUNDING BOX WRAPPER:
-                Explicit scaled width & height centered with margin: 0 auto, and inner container scaled from top-left */}
+            {/* Scaled A4 Page Frame */}
             <div
               className="relative"
               style={{
@@ -612,7 +640,7 @@ export const MagazinesReaderView: React.FC<MagazinesReaderViewProps> = ({
               }}
             >
               <div
-                className={`mag-reader-scaled-frame ${editionThemeClass}`}
+                className="mag-reader-scaled-frame"
                 style={{
                   position: 'absolute',
                   top: 0,
@@ -630,15 +658,26 @@ export const MagazinesReaderView: React.FC<MagazinesReaderViewProps> = ({
                   gap: `${SPREAD_GAP_PX}px`,
                 }}
               >
-                {visiblePageIndices.map((pageIdx) => (
-                  <React.Fragment key={`${activeEdition.id}-screen-${pageIdx}`}>
-                    {allPages[pageIdx]}
-                  </React.Fragment>
-                ))}
+                {visiblePageIndices.map((pageIdx) => {
+                  const pg = allPages[pageIdx];
+                  return (
+                    <div
+                      key={`${activeEdition.id}-screen-${pg.pageNumber}`}
+                      className="mag-page-sheet"
+                    >
+                      <img
+                        src={pg.imageUrl}
+                        alt={`${activeEdition.title} - Page ${pg.pageNumber}: ${pg.title}`}
+                        className="mag-page-img"
+                        decoding="async"
+                      />
+                    </div>
+                  );
+                })}
               </div>
             </div>
 
-            {/* Bottom Page Navigation Bar (Touch-Friendly on Mobile) */}
+            {/* Bottom Page Navigation Bar */}
             <div className="mt-5 sm:mt-6 px-3 flex items-center justify-center gap-3 flex-wrap">
               <button
                 type="button"
@@ -680,7 +719,15 @@ export const MagazinesReaderView: React.FC<MagazinesReaderViewProps> = ({
       {/* FULL A4 PRINT-ONLY STACK FOR THE CURRENTLY ACTIVE EDITION            */}
       {/* ==================================================================== */}
       <div className="mag-reader-print-only" aria-hidden="true">
-        <div className={editionThemeClass}>{allPages}</div>
+        {allPages.map((pg) => (
+          <div key={`${activeEdition.id}-print-${pg.pageNumber}`} className="mag-print-page">
+            <img
+              src={pg.imageUrl}
+              alt={`${activeEdition.title} - Page ${pg.pageNumber}`}
+              className="mag-page-img"
+            />
+          </div>
+        ))}
       </div>
     </>
   );

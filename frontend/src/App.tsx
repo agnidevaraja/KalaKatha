@@ -20,8 +20,6 @@ import { SubmitTributeView } from './views/SubmitTributeView';
 import { SubmitPerspectiveView } from './views/SubmitPerspectiveView';
 import { ParallelCanvasesView } from './views/ParallelCanvasesView';
 import { RasayanaStudioView } from './views/RasayanaStudioView';
-import { MagazineCompleteView } from './magazine-complete/MagazineCompleteView';
-import { MagazineCompactView } from './magazine-compact/MagazineCompactView';
 import { MagazinesReaderView } from './views/MagazinesReaderView';
 import { NotFoundView } from './views/NotFoundView';
 import { TRADITIONS } from './data/traditionsData';
@@ -590,25 +588,19 @@ export default function App() {
           onToggleTheme={() => setIsDark(!isDark)}
           onBack={handleBackFromMagazines}
         />
-      ) : isMagazineCompleteParchment ? (
-        <MagazineCompleteView
-          theme="parchment-terracotta"
-          onNavigateHome={handleBackFromMagazines}
+      ) : isMagazineCompleteParchment || isMagazineCompleteKohl ? (
+        <MagazinesReaderView
+          isDark={isDark}
+          onToggleTheme={() => setIsDark(!isDark)}
+          onBack={handleBackFromMagazines}
+          initialEdition="Complete_Edition"
         />
-      ) : isMagazineCompleteKohl ? (
-        <MagazineCompleteView
-          theme="kohl-mustard"
-          onNavigateHome={handleBackFromMagazines}
-        />
-      ) : isMagazineCompactParchment ? (
-        <MagazineCompactView
-          theme="parchment-terracotta"
-          onNavigateHome={handleBackFromMagazines}
-        />
-      ) : isMagazineCompactKohl ? (
-        <MagazineCompactView
-          theme="kohl-mustard"
-          onNavigateHome={handleBackFromMagazines}
+      ) : isMagazineCompactParchment || isMagazineCompactKohl ? (
+        <MagazinesReaderView
+          isDark={isDark}
+          onToggleTheme={() => setIsDark(!isDark)}
+          onBack={handleBackFromMagazines}
+          initialEdition="Compact_Version"
         />
       ) : (!hasEntered && currentPath === '/') || currentPath === '/cover' ? (
         <LandingCoverView

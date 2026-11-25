@@ -133,10 +133,14 @@ export const ROUTE_LOOKUP: Record<string, string> = {
   'open kalakatha magazines': '/magazines',
   'magazines': '/magazines',
   'magazine': '/magazines',
-  'read complete parchment edition': '/magazine-complete-parchment-terracotta',
-  'read complete kohl edition': '/magazine-complete-kohl-mustard',
-  'read compact parchment booklet': '/magazine-compact-parchment-terracotta',
-  'read compact kohl booklet': '/magazine-compact-kohl-mustard',
+  'complete edition': '/magazines',
+  'compact version': '/magazines',
+  'read complete edition': '/magazines',
+  'read compact version': '/magazines',
+  'read complete parchment edition': '/magazines',
+  'read complete kohl edition': '/magazines',
+  'read compact parchment booklet': '/magazines',
+  'read compact kohl booklet': '/magazines',
   'open magazine edition': '/magazines',
 };
 
