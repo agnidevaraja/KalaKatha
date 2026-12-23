@@ -1,22 +1,15 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  ChevronLeft,
-  ChevronRight,
-  ArrowRight,
-  TerritorialPin,
-  SpotlightRosette,
-  KalamNib,
-  TalapatraScroll,
-  CopperSeal,
-} from '../ArchivalIcons';
+import { ArrowRight, ChevronLeft, ChevronRight } from '../ArchivalIcons';
 import { CommunityTribute } from '../../types/communityTribute';
 import { LivingPerspective } from '../../types/livingPerspective';
-import { TRIBUTE_TRADITION_LABELS, MOCK_TRIBUTES } from '../../data/mockTributes';
-import { MOCK_PERSPECTIVES } from '../../data/mockPerspectives';
-import { ExampleEntryNotice, isExampleEntry } from '../ExampleEntryNotice';
+import { TRIBUTE_TRADITION_LABELS } from '../../data/mockTributes';
+import { SPARK_PROMPTS } from '../../data/mockPerspectives';
+import { TRADITIONS } from '../../data/traditionsData';
+import { ART_ORDER, ART_THEME } from '../../data/artTheme';
 import { TributeDossierModal } from '../lineage/TributeDossierModal';
 import { PerspectiveReaderModal } from '../perspectives/PerspectiveReaderModal';
 import { sanitizeImageSrc } from '../../utils/urlSafety';
+import { accentText, card, cardHover, headingText, primaryButton, quietButton } from '../../lib/ui';
 
 interface CommunityShowcaseSectionProps {
   tributes: CommunityTribute[];
@@ -25,25 +18,44 @@ interface CommunityShowcaseSectionProps {
   onNavigate: (path: string) => void;
 }
 
-interface AutoScrollShelfProps {
-  ariaLabel: string;
-  isDark: boolean;
-  itemCount: number;
-  speedPxPerSecond?: number;
-  children: React.ReactNode;
+/** One card in a moving row. The row draws every card three times to loop without a gap. */
+interface ShelfCard {
+  id: string;
+  render: (isCopy: boolean) => React.ReactNode;
 }
 
-/**
- * Apple-style horizontal card shelf that combines gentle continuous auto-gliding
- * with floating < (Left) and > (Right) navigation buttons.
- */
+interface AutoScrollShelfProps {
+  title: string;
+  text: string;
+  linkLabel: string;
+  onOpenLink: () => void;
+  isDark: boolean;
+  cards: ShelfCard[];
+  speedPxPerSecond: number;
+}
+
+/** Fewer cards than this would let the same card show twice on a wide screen. */
+const MIN_CARDS = 10;
+
+/** Questions about one art, shown beside its picture until enough people have written. */
+const ART_QUESTIONS: Record<(typeof ART_ORDER)[number], string> = {
+  warli: 'Have you seen Warli figures on a wall, a bag or a train station?',
+  madhubani: 'Does anyone in your family draw on the walls or the floor for a festival?',
+  gond: 'Which animal or tree would you fill with your own pattern?',
+  kalamkari: 'Is there an old cloth at home that somebody has kept for years?',
+  phad: 'Who told you stories when you were small, and how?',
+};
+
 const AutoScrollShelf: React.FC<AutoScrollShelfProps> = ({
-  ariaLabel,
+  title,
+  text,
+  linkLabel,
+  onOpenLink,
   isDark,
-  itemCount,
-  speedPxPerSecond = 27,
-  children,
+  cards,
+  speedPxPerSecond,
 }) => {
+  const itemCount = cards.length;
   const trackRef = useRef<HTMLDivElement>(null);
   const isHoveredRef = useRef(false);
   const manualPauseUntilRef = useRef<number>(0);
@@ -123,81 +135,95 @@ const AutoScrollShelf: React.FC<AutoScrollShelfProps> = ({
       }
     }
 
-    const stepDistance = 372;
+    const stepDistance = 340;
     el.scrollBy({
       left: direction === 'left' ? -stepDistance : stepDistance,
       behavior: 'smooth',
     });
   };
 
-  const navBtnTone = isDark
-    ? 'bg-[#1E1B18]/90 hover:bg-[#282420] text-[#FAF6EE] border-[#3A332C] shadow-black/60'
-    : 'bg-[#FAF6EE]/95 hover:bg-white text-[#181513] border-[#D8CFC0] shadow-stone-900/15';
+  const stepButton = `w-11 h-11 rounded-full border flex items-center justify-center transition-colors cursor-pointer ${
+    isDark
+      ? 'border-[#3A332C] text-[#EBB146] hover:bg-[#EBB146]/10'
+      : 'border-[#D8CFC0] text-[#B33925] hover:bg-[#B33925]/10'
+  }`;
 
   return (
-    <div
-      className="relative group/shelf"
-      onMouseEnter={() => {
-        isHoveredRef.current = true;
-      }}
-      onMouseLeave={() => {
-        isHoveredRef.current = false;
-      }}
-      onTouchStart={() => {
-        isHoveredRef.current = true;
-      }}
-      onTouchEnd={() => {
-        manualPauseUntilRef.current = Date.now() + 3000;
-        isHoveredRef.current = false;
-      }}
-    >
-      {/* Floating Left (<) Button */}
-      <button
-        type="button"
-        onClick={() => handleManualStep('left')}
-        aria-label={`Scroll ${ariaLabel} left`}
-        title="Move left"
-        className={`absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full border shadow-lg backdrop-blur-md flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer ${navBtnTone}`}
-      >
-        <ChevronLeft size={20} />
-      </button>
+    <section>
+      <div className="max-w-340 mx-auto px-4 sm:px-6 lg:px-12 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+        <div>
+          <h2 className={`text-3xl sm:text-4xl tracking-tight ${headingText(isDark)}`}>{title}</h2>
+          <p className="mt-2 text-base leading-relaxed max-w-[38em]">{text}</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onOpenLink}
+            className={`min-h-11 mr-3 inline-flex items-center gap-2 text-[15px] font-semibold cursor-pointer hover:underline underline-offset-4 ${accentText(
+              isDark
+            )}`}
+          >
+            <span>{linkLabel}</span>
+            <ArrowRight size={16} />
+          </button>
+          <button
+            type="button"
+            onClick={() => handleManualStep('left')}
+            aria-label={`Move ${title} left`}
+            className={stepButton}
+          >
+            <ChevronLeft size={20} />
+          </button>
+          <button
+            type="button"
+            onClick={() => handleManualStep('right')}
+            aria-label={`Move ${title} right`}
+            className={stepButton}
+          >
+            <ChevronRight size={20} />
+          </button>
+        </div>
+      </div>
 
-      {/* Floating Right (>) Button */}
-      <button
-        type="button"
-        onClick={() => handleManualStep('right')}
-        aria-label={`Scroll ${ariaLabel} right`}
-        title="Move right"
-        className={`absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full border shadow-lg backdrop-blur-md flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer ${navBtnTone}`}
-      >
-        <ChevronRight size={20} />
-      </button>
-
-      {/* Edge Fade Masks */}
-      <div
-        aria-hidden="true"
-        className={`pointer-events-none absolute inset-y-0 left-0 w-8 sm:w-12 z-10 bg-linear-to-r ${
-          isDark ? 'from-[#0D0C0B] to-transparent' : 'from-[#FAF6EE] to-transparent'
-        }`}
-      />
-      <div
-        aria-hidden="true"
-        className={`pointer-events-none absolute inset-y-0 right-0 w-8 sm:w-12 z-10 bg-linear-to-l ${
-          isDark ? 'from-[#0D0C0B] to-transparent' : 'from-[#FAF6EE] to-transparent'
-        }`}
-      />
-
-      {/* Horizontal Track */}
       <div
         ref={trackRef}
         role="region"
-        aria-label={ariaLabel}
+        aria-label={title}
+        onMouseEnter={() => {
+          isHoveredRef.current = true;
+        }}
+        onMouseLeave={() => {
+          isHoveredRef.current = false;
+        }}
+        onFocus={() => {
+          isHoveredRef.current = true;
+        }}
+        onBlur={() => {
+          isHoveredRef.current = false;
+        }}
+        onTouchStart={() => {
+          isHoveredRef.current = true;
+        }}
+        onTouchEnd={() => {
+          manualPauseUntilRef.current = Date.now() + 3000;
+          isHoveredRef.current = false;
+        }}
         style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-        className="flex items-stretch gap-5 overflow-x-auto py-2 px-6 sm:px-10 [&::-webkit-scrollbar]:hidden"
+        className="mt-4 flex items-stretch overflow-x-auto py-3 [&::-webkit-scrollbar]:hidden"
       >
-        {children}
+        {[0, 1, 2].map((copy) =>
+          cards.map((item) => (
+            <div
+              key={`${item.id}-${copy}`}
+              aria-hidden={copy !== 1}
+              className="shrink-0 flex pr-5"
+            >
+              {item.render(copy !== 1)}
+            </div>
+          ))
+        )}
       </div>
-    </div>
+    </section>
   );
 };
 
@@ -212,30 +238,25 @@ export const CommunityShowcaseSection: React.FC<CommunityShowcaseSectionProps> =
 
   // 1. Prioritize and rank Hall of Living Lineage tributes
   const prioritizedTributes = useMemo(() => {
-    const source = tributes && tributes.length > 0 ? tributes : MOCK_TRIBUTES;
-    const published = source.filter(
+    const list = tributes.filter(
       (t) => t.status !== 'draft' && t.status !== 'pending' && t.status !== 'archived'
     );
-    const list = published.length > 0 ? published : MOCK_TRIBUTES;
 
     // Count how many published artworks each contributor has submitted
     const authorCounts = new Map<string, number>();
     list.forEach((t) => {
-      if (!isExampleEntry(t.id)) {
-        const key = (t.authorId || t.artistName || '').trim().toLowerCase();
-        if (key) {
-          authorCounts.set(key, (authorCounts.get(key) || 0) + 1);
-        }
+      const key = (t.authorId || t.artistName || '').trim().toLowerCase();
+      if (key) {
+        authorCounts.set(key, (authorCounts.get(key) || 0) + 1);
       }
     });
 
     const scoreTribute = (t: CommunityTribute): number => {
-      const isExample = isExampleEntry(t.id);
-      let score = isExample ? 0 : 10000;
+      let score = 0;
       if (t.featured) score += 5000;
       const key = (t.authorId || t.artistName || '').trim().toLowerCase();
       const count = authorCounts.get(key) || 1;
-      if (!isExample && count > 1) {
+      if (count > 1) {
         score += Math.min(count - 1, 5) * 450;
       }
       const motifBonus = (t.motifs?.length || 0) * 90;
@@ -256,28 +277,23 @@ export const CommunityShowcaseSection: React.FC<CommunityShowcaseSectionProps> =
 
   // 2. Prioritize and rank Hall of Living Perspectives stories
   const prioritizedPerspectives = useMemo(() => {
-    const source = perspectives && perspectives.length > 0 ? perspectives : MOCK_PERSPECTIVES;
-    const published = source.filter((p) => p.status === 'published');
-    const list = published.length > 0 ? published : MOCK_PERSPECTIVES;
+    const list = perspectives.filter((p) => p.status === 'published');
 
     // Count how many published reflections each contributor has submitted
     const contributorCounts = new Map<string, number>();
     list.forEach((p) => {
-      if (!isExampleEntry(p.id)) {
-        const key = (
-          p.userId && p.userId !== 'kalakatha_seed' ? p.userId : p.contributorName
-        )
-          .trim()
-          .toLowerCase();
-        if (key) {
-          contributorCounts.set(key, (contributorCounts.get(key) || 0) + 1);
-        }
+      const key = (
+        p.userId && p.userId !== 'kalakatha_seed' ? p.userId : p.contributorName
+      )
+        .trim()
+        .toLowerCase();
+      if (key) {
+        contributorCounts.set(key, (contributorCounts.get(key) || 0) + 1);
       }
     });
 
     const scorePerspective = (p: LivingPerspective): number => {
-      const isExample = isExampleEntry(p.id);
-      let score = isExample ? 0 : 10000;
+      let score = 0;
       if (p.featured) score += 5000;
       const key = (
         p.userId && p.userId !== 'kalakatha_seed' ? p.userId : p.contributorName
@@ -285,7 +301,7 @@ export const CommunityShowcaseSection: React.FC<CommunityShowcaseSectionProps> =
         .trim()
         .toLowerCase();
       const count = contributorCounts.get(key) || 1;
-      if (!isExample && count > 1) {
+      if (count > 1) {
         score += Math.min(count - 1, 5) * 450;
       }
       const storyDepth = Math.min(p.story?.length || 0, 1200);
@@ -299,398 +315,191 @@ export const CommunityShowcaseSection: React.FC<CommunityShowcaseSectionProps> =
     });
   }, [perspectives]);
 
-  // Collect unique real community contributor names for the honour roll strip
-  const communityContributors = useMemo(() => {
-    const seen = new Set<string>();
-    const roster: { name: string; tag: string }[] = [];
+  const cardLook = `overflow-hidden text-left cursor-pointer group ${card(isDark)} ${cardHover(isDark)}`;
 
-    prioritizedTributes.forEach((t) => {
-      if (!isExampleEntry(t.id) && t.artistName) {
-        const clean = t.artistName.trim();
-        const k = clean.toLowerCase();
-        if (clean && !seen.has(k)) {
-          seen.add(k);
-          roster.push({
-            name: clean,
-            tag: TRIBUTE_TRADITION_LABELS[t.traditionId] || 'Living Lineage',
-          });
-        }
-      }
-    });
-
-    prioritizedPerspectives.forEach((p) => {
-      if (!isExampleEntry(p.id) && p.contributorName) {
-        const clean = p.contributorName.trim();
-        const k = clean.toLowerCase();
-        if (clean && !seen.has(k)) {
-          seen.add(k);
-          roster.push({
-            name: clean,
-            tag: p.tradition || 'Living Perspectives',
-          });
-        }
-      }
-    });
-
-    return roster;
-  }, [prioritizedTributes, prioritizedPerspectives]);
-
-  // Build 3x repeated sets (ensuring each single set has at least 4 cards so the shelf always spans wide screens)
-  const lineageSingleSet = useMemo(() => {
-    const base = prioritizedTributes;
-    if (base.length === 0) return [];
-    const padded: CommunityTribute[] = [];
-    while (padded.length < 4) {
-      padded.push(...base);
-    }
-    return padded;
-  }, [prioritizedTributes]);
-
-  const lineageDisplayList = useMemo(
-    () => [...lineageSingleSet, ...lineageSingleSet, ...lineageSingleSet],
-    [lineageSingleSet]
+  const pictureCard = (
+    image: string | undefined,
+    title: string,
+    caption: string,
+    onOpen: () => void,
+    isCopy: boolean
+  ) => (
+    <button
+      type="button"
+      tabIndex={isCopy ? -1 : undefined}
+      onClick={onOpen}
+      className={`w-[270px] sm:w-[320px] flex flex-col ${cardLook}`}
+    >
+      <span className={`block w-full h-64 sm:h-72 overflow-hidden ${isDark ? 'bg-[#12100E]' : 'bg-[#F4EFE5]'}`}>
+        <img
+          src={image}
+          alt=""
+          loading="lazy"
+          referrerPolicy="no-referrer"
+          onError={(e) => {
+            e.currentTarget.style.visibility = 'hidden';
+          }}
+          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+        />
+      </span>
+      <span className="block px-5 py-4">
+        <span className={`font-serif text-xl leading-snug line-clamp-2 ${headingText(isDark)}`}>
+          {title}
+        </span>
+        <span className="block mt-1 text-[15px] leading-snug">{caption}</span>
+      </span>
+    </button>
   );
 
-  const perspectiveSingleSet = useMemo(() => {
-    const base = prioritizedPerspectives;
-    if (base.length === 0) return [];
-    const padded: LivingPerspective[] = [];
-    while (padded.length < 4) {
-      padded.push(...base);
-    }
-    return padded;
-  }, [prioritizedPerspectives]);
-
-  const perspectiveDisplayList = useMemo(
-    () => [...perspectiveSingleSet, ...perspectiveSingleSet, ...perspectiveSingleSet],
-    [perspectiveSingleSet]
+  // Shared artworks come first. Photos from the art pages fill the row until there are enough.
+  const artworkCards: ShelfCard[] = prioritizedTributes.map((tribute) => ({
+    id: tribute.id,
+    render: (isCopy) =>
+      pictureCard(
+        sanitizeImageSrc(tribute.imageUrl) || undefined,
+        tribute.title,
+        `${TRIBUTE_TRADITION_LABELS[tribute.traditionId]} by ${tribute.artistName}`,
+        () => setSelectedTribute(tribute),
+        isCopy
+      ),
+  }));
+  const galleryCards: ShelfCard[] = [1, 2, 3].flatMap((picture) =>
+    ART_ORDER.map((key) => {
+      const item = TRADITIONS[key].gallery[picture];
+      return {
+        id: item.id,
+        render: (isCopy: boolean) =>
+          pictureCard(
+            item.imageUrl,
+            item.title,
+            `From our ${ART_THEME[key].shortName} page`,
+            () => onNavigate(`/tradition/${key}`),
+            isCopy
+          ),
+      };
+    })
   );
+  const lineageCards = [
+    ...artworkCards,
+    ...galleryCards.slice(0, Math.max(0, MIN_CARDS - artworkCards.length)),
+  ];
 
-  const cardSurface = isDark
-    ? 'bg-[#181614] border-[#2C2621] hover:border-[#EBB146]/50 hover:bg-[#1E1B18] text-[#FAF6EE]'
-    : 'bg-[#FAF6EE] border-[#E0D7C7] hover:border-[#B33925]/40 hover:bg-white text-[#181513]';
+  const storyLook = `w-[290px] sm:w-[400px] min-h-56 ${cardLook}`;
 
-  const accentText = isDark ? 'text-[#EBB146]' : 'text-[#B33925]';
-  const eyebrowTone = isDark ? 'text-[#E05A47]' : 'text-[#B33925]';
+  const storyCards: ShelfCard[] = prioritizedPerspectives.map((story) => ({
+    id: story.id,
+    render: (isCopy) => (
+      <button
+        type="button"
+        tabIndex={isCopy ? -1 : undefined}
+        onClick={() => setSelectedPerspective(story)}
+        className={`p-6 flex flex-col justify-between gap-4 ${storyLook}`}
+      >
+        <span className="text-lg leading-relaxed line-clamp-5 break-words">{story.story}</span>
+        <span className={`font-serif text-lg leading-snug ${accentText(isDark)}`}>
+          {story.contributorName}
+          {story.location ? `, ${story.location}` : ''}
+        </span>
+      </button>
+    ),
+  }));
+
+  const askToWrite = () => onNavigate('/prayoga/perspectives/submit');
+  const questionCards: ShelfCard[] = ART_ORDER.flatMap((key, index) => {
+    const art = ART_THEME[key];
+    const cardsForArt: ShelfCard[] = [
+      {
+        id: `question-${key}`,
+        render: (isCopy) => (
+          <button
+            type="button"
+            tabIndex={isCopy ? -1 : undefined}
+            onClick={askToWrite}
+            className={`grid grid-cols-[38%_62%] ${storyLook}`}
+          >
+            <span
+              aria-hidden="true"
+              className="block h-full bg-cover"
+              style={{
+                backgroundImage: `url(${TRADITIONS[key].gallery[4].imageUrl})`,
+                backgroundPosition: 'center',
+              }}
+            />
+            <span className="p-5 flex flex-col justify-between gap-4">
+              <span className={`font-serif text-lg sm:text-xl leading-snug ${headingText(isDark)}`}>
+                {ART_QUESTIONS[key]}
+              </span>
+              <span className={`text-[15px] font-semibold ${accentText(isDark)}`}>Tell us</span>
+            </span>
+          </button>
+        ),
+      },
+    ];
+    const prompt = SPARK_PROMPTS[index];
+    if (prompt) {
+      cardsForArt.push({
+        id: `prompt-${index}`,
+        render: (isCopy) => (
+          <button
+            type="button"
+            tabIndex={isCopy ? -1 : undefined}
+            onClick={askToWrite}
+            style={{ backgroundColor: art.wall, color: art.text }}
+            className="art-wall w-[290px] sm:w-[400px] min-h-56 rounded-2xl p-6 text-left cursor-pointer flex flex-col justify-between gap-4 transition-transform duration-300 hover:-translate-y-1"
+          >
+            <span className="font-serif text-xl sm:text-2xl leading-snug">{prompt}</span>
+            <span className="text-[15px] font-semibold">Tell us</span>
+          </button>
+        ),
+      });
+    }
+    return cardsForArt;
+  });
+  const perspectiveCards = [
+    ...storyCards,
+    ...questionCards.slice(0, Math.max(0, MIN_CARDS - storyCards.length)),
+  ];
 
   return (
-    <div className="mt-14 md:mt-20 space-y-14">
-      {/* ================================================================== */}
-      {/* CONTRIBUTOR SPOTLIGHT BANNER & HONOUR ROLL                         */}
-      {/* ================================================================== */}
-      <div
-        className={`rounded-2xl border p-5 sm:p-6 flex flex-col gap-4 ${
-          isDark
-            ? 'bg-[#161412] border-[#2C2621] text-[#EDE5D8]'
-            : 'bg-[#F5EFE4]/80 border-[#E0D7C7] text-[#181513]'
-        }`}
-      >
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <CopperSeal size={15} className={accentText} />
-              <span className={`text-[11px] font-mono uppercase tracking-widest font-bold ${eyebrowTone}`}>
-                Homepage Exhibition Spotlight
-              </span>
-            </div>
-            <h2 className="font-serif text-xl sm:text-2xl font-normal">
-              Featured Community Voices &amp; Living Lineages
-            </h2>
-            <p className="text-xs sm:text-sm opacity-80 leading-relaxed max-w-3xl">
-              Detailed artworks and thoughtful cultural reflections submitted to the Hall of Living Lineage and Hall of Living Perspectives are prioritized and featured directly on the KalāKathā Homepage showcase.
-            </p>
-          </div>
+    <div className="py-14 md:py-20 space-y-14 md:space-y-20">
+      <AutoScrollShelf
+        title="Hall of Living Lineage"
+        text="Artworks that visitors have made and shared, next to photos from our five art pages."
+        linkLabel="Open the hall"
+        onOpenLink={() => onNavigate('/lineage')}
+        isDark={isDark}
+        cards={lineageCards}
+        speedPxPerSecond={27}
+      />
 
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-            <button
-              type="button"
-              onClick={() => onNavigate('/lineage/submit')}
-              className={`px-4 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
-                isDark
-                  ? 'bg-[#EBB146] text-[#181513] hover:bg-[#D9A136]'
-                  : 'bg-[#B33925] text-[#FAF6EE] hover:bg-[#8F2C1B]'
-              }`}
-            >
-              <KalamNib size={13} monochrome={!isDark} />
-              <span>Submit Artwork</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('/prayoga/perspectives/submit')}
-              className={`px-4 py-2 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
-                isDark
-                  ? 'border-[#EBB146]/50 text-[#EBB146] hover:bg-[#EBB146]/10'
-                  : 'border-[#B33925]/50 text-[#B33925] hover:bg-[#B33925]/10'
-              }`}
-            >
-              <TalapatraScroll size={13} />
-              <span>Share Your Story</span>
-            </button>
-          </div>
-        </div>
+      <AutoScrollShelf
+        title="Hall of Living Perspectives"
+        text="Stories and memories from visitors. Pick a question and tell us yours."
+        linkLabel="Read the stories"
+        onOpenLink={() => onNavigate('/prayoga/perspectives')}
+        isDark={isDark}
+        cards={perspectiveCards}
+        speedPxPerSecond={24}
+      />
 
-        {communityContributors.length > 0 && (
-          <div className="pt-3 border-t border-current/10 flex flex-wrap items-center gap-2">
-            <span className="text-[10px] font-mono uppercase tracking-widest font-bold opacity-65 mr-1">
-              Featured Contributors:
-            </span>
-            {communityContributors.map((c, idx) => (
-              <span
-                key={`${c.name}-${idx}`}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${
-                  isDark
-                    ? 'bg-[#1E1B18] border-[#EBB146]/30 text-[#FAF6EE]'
-                    : 'bg-[#FAF6EE] border-[#B33925]/25 text-[#181513]'
-                }`}
-              >
-                <SpotlightRosette size={11} className={accentText} />
-                <span className="font-semibold">{c.name}</span>
-                <span className="opacity-55 text-[10px] font-mono uppercase">· {c.tag}</span>
-              </span>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* ================================================================== */}
-      {/* SHELF 1: HALL OF LIVING LINEAGE (APPLE-STYLE HORIZONTAL CARDS)     */}
-      {/* ================================================================== */}
-      <div className="space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-current/10 pb-3">
-          <div>
-            <span className={`text-xs uppercase tracking-widest font-bold block ${eyebrowTone}`}>
-              Community Artwork Exhibition
-            </span>
-            <h2 className="font-serif text-2xl sm:text-3xl font-normal mt-0.5">
-              Hall of Living Lineage.{' '}
-              <span className="text-current/60 text-lg sm:text-2xl">
-                Interpretations and decoded motifs from our community.
-              </span>
-            </h2>
-          </div>
+      <div className="max-w-340 mx-auto px-4 sm:px-6 lg:px-12 flex flex-wrap items-center gap-x-6 gap-y-4">
+        <p className={`font-serif text-2xl leading-snug ${headingText(isDark)}`}>
+          Add your own. You don’t need an account.
+        </p>
+        <div className="flex flex-wrap gap-3">
           <button
             type="button"
-            onClick={() => onNavigate('/lineage')}
-            className={`inline-flex items-center gap-1.5 text-xs uppercase tracking-widest font-semibold transition-colors cursor-pointer shrink-0 ${accentText} hover:underline`}
+            onClick={() => onNavigate('/lineage/submit')}
+            className={primaryButton(isDark)}
           >
-            <span>Open Hall of Lineage</span>
-            <ArrowRight size={14} />
+            Share an artwork
+          </button>
+          <button type="button" onClick={askToWrite} className={quietButton(isDark)}>
+            Tell a story
           </button>
         </div>
-
-        <AutoScrollShelf
-          ariaLabel="Hall of Living Lineage Showcase"
-          isDark={isDark}
-          itemCount={lineageDisplayList.length}
-          speedPxPerSecond={27}
-        >
-          {lineageDisplayList.map((tribute, idx) => {
-            const isExample = isExampleEntry(tribute.id);
-            const tagline = tribute.description || tribute.statement || '';
-
-            return (
-              <div
-                key={`${tribute.id}-shelf-${idx}`}
-                role="button"
-                tabIndex={0}
-                onClick={() => setSelectedTribute(tribute)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    setSelectedTribute(tribute);
-                  }
-                }}
-                aria-label={`Inspect ${tribute.title} by ${tribute.artistName}`}
-                className={`w-[300px] sm:w-[350px] h-[425px] shrink-0 rounded-2xl border p-5 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 shadow-sm cursor-pointer group ${cardSurface}`}
-              >
-                {/* Top Editorial Header (Matches Apple Card Top Layout) */}
-                <div className="space-y-2">
-                  {isExample ? (
-                    <ExampleEntryNotice isDark={isDark} kind="artwork" />
-                  ) : (
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <span
-                        className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider border ${
-                          isDark
-                            ? 'bg-emerald-950/50 text-emerald-300 border-emerald-500/40'
-                            : 'bg-emerald-50 text-emerald-800 border-emerald-300'
-                        }`}
-                      >
-                        Featured Contributor
-                      </span>
-                    </div>
-                  )}
-
-                  <div className="flex items-center justify-between gap-2 pt-0.5">
-                    <span
-                      className={`text-[10px] font-mono font-bold uppercase tracking-widest ${eyebrowTone}`}
-                    >
-                      {TRIBUTE_TRADITION_LABELS[tribute.traditionId] || tribute.traditionId}
-                    </span>
-                    <span className="text-[11px] font-medium opacity-75 truncate">
-                      By <strong className="font-semibold">{tribute.artistName}</strong>
-                    </span>
-                  </div>
-
-                  <h3 className="font-serif text-xl sm:text-2xl font-normal leading-snug line-clamp-1">
-                    {tribute.title}
-                  </h3>
-
-                  <p className="text-xs opacity-75 leading-relaxed line-clamp-2 font-sans">
-                    {tagline}
-                  </p>
-                </div>
-
-                {/* Bottom Visual Artwork Frame (Matches Apple Card Bottom Product Showcase) */}
-                <div
-                  className={`relative h-48 w-full rounded-xl overflow-hidden border mt-3 shrink-0 ${
-                    isDark ? 'bg-[#12100E] border-[#2C2621]' : 'bg-[#F4EFE5] border-[#E0D7C7]'
-                  }`}
-                >
-                  {sanitizeImageSrc(tribute.imageUrl) && (
-                    <img
-                      src={sanitizeImageSrc(tribute.imageUrl)}
-                      alt={tribute.title}
-                      loading="lazy"
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                  )}
-                  <div className="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full text-[10px] font-mono font-semibold uppercase tracking-wider bg-black/70 text-[#FAF6EE] backdrop-blur-xs">
-                    {tribute.motifs?.length || 0} Motifs Decoded
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </AutoScrollShelf>
       </div>
 
-      {/* ================================================================== */}
-      {/* SHELF 2: HALL OF LIVING PERSPECTIVES (APPLE-STYLE STORY CARDS)     */}
-      {/* ================================================================== */}
-      <div className="space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-current/10 pb-3">
-          <div>
-            <span className={`text-xs uppercase tracking-widest font-bold block ${eyebrowTone}`}>
-              Community Cultural Exchange &amp; Reflections
-            </span>
-            <h2 className="font-serif text-2xl sm:text-3xl font-normal mt-0.5">
-              Hall of Living Perspectives.{' '}
-              <span className="text-current/60 text-lg sm:text-2xl">
-                Personal encounters and evolving perspectives on living traditions.
-              </span>
-            </h2>
-          </div>
-          <button
-            type="button"
-            onClick={() => onNavigate('/prayoga/perspectives')}
-            className={`inline-flex items-center gap-1.5 text-xs uppercase tracking-widest font-semibold transition-colors cursor-pointer shrink-0 ${accentText} hover:underline`}
-          >
-            <span>Visit Stories</span>
-            <ArrowRight size={14} />
-          </button>
-        </div>
-
-        <AutoScrollShelf
-          ariaLabel="Hall of Living Perspectives Showcase"
-          isDark={isDark}
-          itemCount={perspectiveDisplayList.length}
-          speedPxPerSecond={24}
-        >
-          {perspectiveDisplayList.map((perspective, idx) => {
-            const isExample = isExampleEntry(perspective.id);
-
-            return (
-              <div
-                key={`${perspective.id}-shelf-${idx}`}
-                role="button"
-                tabIndex={0}
-                onClick={() => setSelectedPerspective(perspective)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    setSelectedPerspective(perspective);
-                  }
-                }}
-                aria-label={`Read reflection by ${perspective.contributorName}`}
-                className={`w-[300px] sm:w-[350px] h-[390px] shrink-0 rounded-2xl border p-5 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 shadow-sm cursor-pointer group ${cardSurface}`}
-              >
-                {/* Top Editorial Header */}
-                <div className="space-y-2">
-                  {isExample ? (
-                    <ExampleEntryNotice isDark={isDark} kind="story" />
-                  ) : (
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <span
-                        className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider border ${
-                          isDark
-                            ? 'bg-emerald-950/50 text-emerald-300 border-emerald-500/40'
-                            : 'bg-emerald-50 text-emerald-800 border-emerald-300'
-                        }`}
-                      >
-                        Featured Contributor
-                      </span>
-                    </div>
-                  )}
-
-                  <div className="flex items-center justify-between gap-2 pt-0.5">
-                    <span
-                      className={`text-[10px] font-mono font-bold uppercase tracking-widest ${eyebrowTone}`}
-                    >
-                      {perspective.category}
-                    </span>
-                    <span
-                      className={`px-2 py-0.5 rounded text-[10px] font-mono font-semibold uppercase tracking-wider border ${
-                        isDark
-                          ? 'bg-[#141210] text-[#EDE5D8]/85 border-[#2C2621]'
-                          : 'bg-[#F4EFE5] text-[#181513]/85 border-[#E0D7C7]'
-                      }`}
-                    >
-                      {perspective.tradition}
-                    </span>
-                  </div>
-
-                  <h3 className="font-serif text-xl sm:text-2xl font-normal leading-snug line-clamp-1">
-                    {perspective.contributorName}
-                  </h3>
-
-                  <div className="text-xs opacity-75 inline-flex items-center gap-1.5">
-                    <TerritorialPin size={12} className="shrink-0 opacity-70" />
-                    <span className="truncate">{perspective.location}</span>
-                  </div>
-                </div>
-
-                {/* Bottom Inset Reflection Frame */}
-                <div
-                  className={`rounded-xl border p-4 mt-3 flex-1 flex flex-col justify-between ${
-                    isDark
-                      ? 'bg-[#13110F] border-[#2C2621]'
-                      : 'bg-[#F5EFE4]/75 border-[#E0D7C7]'
-                  }`}
-                >
-                  <p className="text-xs sm:text-sm leading-relaxed opacity-85 line-clamp-5 font-sans">
-                    &ldquo;{perspective.story}&rdquo;
-                  </p>
-                  <div className="pt-2 border-t border-current/10 flex items-center justify-between">
-                    <span
-                      className={`text-[11px] font-mono uppercase tracking-wider font-semibold inline-flex items-center gap-1 ${accentText}`}
-                    >
-                      <span>Visit Stories</span>
-                      <ArrowRight
-                        size={12}
-                        className="transition-transform group-hover:translate-x-0.5"
-                      />
-                    </span>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </AutoScrollShelf>
-      </div>
-
-      {/* Inspection Modals */}
       {selectedTribute && (
         <TributeDossierModal
           tribute={selectedTribute}
@@ -709,4 +518,3 @@ export const CommunityShowcaseSection: React.FC<CommunityShowcaseSectionProps> =
     </div>
   );
 };
-

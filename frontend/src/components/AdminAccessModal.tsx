@@ -21,15 +21,9 @@ import { ADMIN_BOOTSTRAP_EMAILS, useUser } from '../context/UserContext';
 import { AuthProviderType, UserProfile } from '../types';
 import { useModalBackdropLock } from '../utils/adminSettings';
 import { logUserLogin, logUserRegistered } from '../lib/telemetry';
-import {
-  ArrowRight,
-  CloseX,
-  Eye,
-  EyeOff,
-  Lock,
-  Mail,
-  MudraVerified,
-} from './ArchivalIcons';
+import { CloseX } from './ArchivalIcons';
+import { FieldLabel, Notice } from './FormParts';
+import { field, iconButton, primaryButton, quietButton } from '../lib/ui';
 
 interface AdminAccessModalProps {
   isDark: boolean;
@@ -83,29 +77,29 @@ function mapAuthError(err: unknown): string {
   const code = typeof errObj.code === 'string' ? errObj.code : '';
   switch (code) {
     case 'auth/invalid-email':
-      return 'Please enter a valid email address.';
+      return 'This email address doesn’t look right.';
     case 'auth/user-not-found':
     case 'auth/wrong-password':
     case 'auth/invalid-credential':
-      return 'Incorrect email or password.';
+      return 'The email or the password is wrong.';
     case 'auth/popup-closed-by-user':
     case 'auth/cancelled-popup-request':
-      return 'Google sign-in popup was closed before completing.';
+      return 'The Google window was closed too early. Try again.';
     case 'auth/popup-blocked':
-      return 'Browser blocked the Google sign-in popup. Please allow popups and try again.';
+      return 'Your browser blocked the Google window. Allow pop-ups for this site and try again.';
     case 'auth/missing-initial-state':
     case 'auth/operation-not-supported-in-this-environment':
       clearStaleFirebaseRedirectState();
       clearPendingOAuthRedirect();
-      return 'Google Sign-In could not restore its session state in this WebView. Temporary redirect cache has been reset; please retry or sign in with Curator Email and Password below.';
+      return 'Google sign-in did not work this time. Try again, or use your email and password.';
     case 'auth/network-request-failed':
-      return 'Network error while connecting to Firebase Authentication.';
+      return 'There is no connection. Check your internet and try again.';
     case 'auth/too-many-requests':
-      return 'Too many attempts. Please wait a moment before trying again.';
+      return 'Too many tries. Wait a few minutes and try again.';
     default:
       return typeof errObj.message === 'string'
         ? errObj.message
-        : 'Unable to verify curator credentials right now.';
+        : 'Signing in did not work. Try again.';
   }
 }
 
@@ -239,7 +233,7 @@ export const AdminAccessModal: React.FC<AdminAccessModalProps> = ({
     }
 
     setError(
-      'This Firebase account does not have an active Curator Admin profile in Cloud Firestore.'
+      'This account is not an admin account.'
     );
   };
 
@@ -257,7 +251,7 @@ export const AdminAccessModal: React.FC<AdminAccessModalProps> = ({
 
       if (isAndroidWebView()) {
         setError(
-          'Google Sign-In cannot complete inside an embedded WebView. Update the KalāKathā app or sign in with Curator Email and Password below.'
+          'Google sign-in does not work in this version of the app. Get the newest app, or use your email and password.'
         );
         return;
       }
@@ -276,11 +270,11 @@ export const AdminAccessModal: React.FC<AdminAccessModalProps> = ({
     e.preventDefault();
     const cleanEmail = email.trim();
     if (!cleanEmail) {
-      setError('Please enter your curator email address.');
+      setError('Enter your email address.');
       return;
     }
     if (!password) {
-      setError('Please enter your password.');
+      setError('Enter your password.');
       return;
     }
 
@@ -297,190 +291,106 @@ export const AdminAccessModal: React.FC<AdminAccessModalProps> = ({
     }
   };
 
-  const surface = isDark
-    ? 'bg-[#181614] border-[#2C2621] text-[#EDE5D8]'
-    : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513]';
-
-  const inputClass = isDark
-    ? 'w-full px-4 py-2.5 rounded-lg border border-[#3A332C] bg-[#1E1B18] text-[#EDE5D8] text-sm placeholder:text-[#EDE5D8]/35 focus:outline-none focus:border-[#EBB146] focus:ring-2 focus:ring-[#EBB146]/20 transition-colors'
-    : 'w-full px-4 py-2.5 rounded-lg border border-[#E0D7C7] bg-[#FDFBF6] text-[#181513] text-sm placeholder:text-[#181513]/40 focus:outline-none focus:border-[#B33925] focus:ring-2 focus:ring-[#B33925]/15 transition-colors';
-
-  const primaryBtnClass = isDark
-    ? 'bg-[#EBB146] text-[#0D0C0B] hover:bg-[#F2BE5E]'
-    : 'bg-[#B33925] text-[#FAF6EE] hover:bg-[#C9422D]';
-
   return (
-    <div className="fixed inset-0 z-[80] flex items-center justify-center p-4">
-      <div
-        onClick={() => {
-          if (!isBackdropLocked && !isSubmitting) onClose();
-        }}
-        className={`absolute inset-0 bg-black/60 backdrop-blur-[2px] animate-fade-in ${
-          isBackdropLocked || isSubmitting ? 'cursor-not-allowed' : 'cursor-pointer'
-        }`}
-      />
-
+    <div
+      className="fixed inset-0 z-[80] flex items-center justify-center p-4 bg-ink/80"
+      onClick={() => {
+        if (!isBackdropLocked && !isSubmitting) onClose();
+      }}
+    >
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="admin-access-title"
-        className={`relative w-[92vw] max-w-md max-h-[88vh] overflow-y-auto rounded-2xl border p-6 sm:p-8 shadow-2xl animate-fade-in ${surface} ${
-          isDark ? 'sanctum-grain' : 'parchment-grain'
+        onClick={(e) => e.stopPropagation()}
+        className={`w-full max-w-md max-h-[92vh] overflow-y-auto p-6 sm:p-8 text-base rounded-2xl ${
+          isDark ? 'bg-night-card text-moon border border-night-line' : 'bg-paper-card text-ink'
         }`}
       >
-        <button
-          type="button"
-          onClick={onClose}
-          disabled={isSubmitting}
-          aria-label="Close curator sign-in modal"
-          className="absolute top-4 right-4 w-9 h-9 rounded-full flex items-center justify-center hover:bg-current/10 transition-colors cursor-pointer disabled:opacity-40"
-        >
-          <CloseX size={18} />
-        </button>
-
-        <div className="flex flex-col items-center text-center mb-6">
-          <div
-            className={`w-14 h-14 rounded-2xl flex items-center justify-center border mb-4 shadow-sm ${
-              isDark
-                ? 'bg-[#221F1C] border-[#EBB146]/40 text-[#EBB146]'
-                : 'bg-[#F2ECE1] border-[#E0D7C7] text-[#B33925]'
-            }`}
-          >
-            <MudraVerified size={28} />
-          </div>
-          <h2 id="admin-access-title" className="font-serif text-2xl font-normal mb-1">
-            Curatorial Governance Portal
+        <div className="flex items-start justify-between gap-4">
+          <h2 id="admin-access-title" className="text-3xl">
+            Admin sign-in
           </h2>
-          <p className="text-xs leading-relaxed opacity-75 max-w-xs">
-            Sign in with an authorized Curator Admin account to read and manage live Cloud Firestore telemetry.
-          </p>
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={isSubmitting}
+            aria-label="Close"
+            className={`${iconButton(isDark)} -mt-1 -mr-2 shrink-0 disabled:opacity-60`}
+          >
+            <CloseX size={22} monochrome />
+          </button>
         </div>
+        <p className="mt-2">Only for the people who run this site.</p>
 
         {currentUser && !currentUser.isGuest && currentUser.role !== 'admin' && (
-          <div
-            className={`mb-4 px-3.5 py-2.5 rounded-lg border text-xs ${
-              isDark
-                ? 'bg-[#221F1C] border-[#3A332C] text-[#EDE5D8]/80'
-                : 'bg-[#F2ECE1] border-[#E0D7C7] text-[#181513]/80'
-            }`}
-          >
-            Active session: <span className="font-semibold">{currentUser.email || currentUser.name}</span> (Explorer). Switch to an authorized Curator account below.
-          </div>
+          <p className={`mt-5 p-4 rounded-xl break-words ${isDark ? 'bg-night-raised' : 'bg-mist'}`}>
+            You are signed in as {currentUser.email || currentUser.name}, which is not an admin
+            account.
+          </p>
         )}
 
         <button
           type="button"
           onClick={handleGoogleAdminSignIn}
           disabled={isSubmitting}
-          className={`w-full py-3 px-4 rounded-xl border text-xs uppercase tracking-widest font-bold flex items-center justify-center gap-2.5 transition-colors cursor-pointer disabled:opacity-50 ${
-            isDark
-              ? 'border-[#3A332C] bg-[#1E1B18] hover:bg-[#26221E] text-[#EDE5D8]'
-              : 'border-[#E0D7C7] bg-white hover:bg-[#F5EFE4] text-[#181513]'
-          }`}
+          className={`mt-6 w-full ${quietButton(isDark)}`}
         >
           <OfficialGoogleGLogo />
-          <span>{isSubmitting ? 'Verifying Curator Session…' : 'Sign in with Google Curator'}</span>
+          <span>{isSubmitting ? 'Checking' : 'Continue with Google'}</span>
         </button>
 
-        <div className="relative my-5 flex items-center">
-          <div className="grow border-t border-current/15" />
-          <span className="px-3 text-[10px] uppercase tracking-widest font-semibold opacity-50">
-            or email credentials
-          </span>
-          <div className="grow border-t border-current/15" />
-        </div>
-
-        <form onSubmit={handleEmailAdminSignIn} className="space-y-3.5">
+        <form onSubmit={handleEmailAdminSignIn} className="mt-7 space-y-5">
           <div>
-            <label
-              htmlFor="admin-modal-email"
-              className="block text-[11px] uppercase tracking-widest font-semibold opacity-70 mb-1.5"
-            >
-              Curator Email
-            </label>
-            <div className="relative">
-              <input
-                id="admin-modal-email"
-                ref={emailInputRef}
-                type="email"
-                value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value);
-                  if (error) setError(null);
-                }}
-                placeholder="curator@kalakatha.app"
-                className={`${inputClass} pr-10`}
-                autoComplete="email"
-                disabled={isSubmitting}
-              />
-              <div className="absolute right-3 top-3 pointer-events-none opacity-45">
-                <Mail size={16} />
-              </div>
-            </div>
+            <FieldLabel htmlFor="admin-modal-email">Email</FieldLabel>
+            <input
+              id="admin-modal-email"
+              ref={emailInputRef}
+              type="email"
+              value={email}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (error) setError(null);
+              }}
+              className={field(isDark)}
+              autoComplete="email"
+              disabled={isSubmitting}
+            />
           </div>
 
           <div>
-            <label
-              htmlFor="admin-modal-password"
-              className="block text-[11px] uppercase tracking-widest font-semibold opacity-70 mb-1.5"
+            <FieldLabel htmlFor="admin-modal-password">Password</FieldLabel>
+            <input
+              id="admin-modal-password"
+              type={showPassword ? 'text' : 'password'}
+              value={password}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                if (error) setError(null);
+              }}
+              className={field(isDark)}
+              autoComplete="current-password"
+              disabled={isSubmitting}
+            />
+            <button
+              type="button"
+              aria-pressed={showPassword}
+              onClick={() => setShowPassword(!showPassword)}
+              className="min-h-11 font-semibold underline underline-offset-4 cursor-pointer"
             >
-              Password
-            </label>
-            <div className="relative">
-              <input
-                id="admin-modal-password"
-                type={showPassword ? 'text' : 'password'}
-                value={password}
-                onChange={(e) => {
-                  setPassword(e.target.value);
-                  if (error) setError(null);
-                }}
-                placeholder="Enter password"
-                className={`${inputClass} pr-10`}
-                autoComplete="current-password"
-                disabled={isSubmitting}
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="absolute right-3 top-2.5 p-0.5 opacity-55 hover:opacity-100 cursor-pointer"
-              >
-                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-              </button>
-            </div>
+              {showPassword ? 'Hide the password' : 'Show the password'}
+            </button>
           </div>
 
           {error && (
-            <p
-              role="alert"
-              className={`text-xs font-semibold pt-1 ${
-                isDark ? 'text-[#E06A55]' : 'text-[#B33925]'
-              }`}
-            >
+            <Notice isDark={isDark} tone="problem">
               {error}
-            </p>
+            </Notice>
           )}
 
-          <div className="flex items-center gap-3 pt-2">
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={isSubmitting}
-              className="flex-1 px-4 py-2.5 rounded-lg text-xs uppercase tracking-widest font-bold border border-current/20 hover:bg-current/5 transition-colors cursor-pointer disabled:opacity-40"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className={`flex-1 px-4 py-2.5 rounded-lg text-xs uppercase tracking-widest font-bold transition-colors cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 ${primaryBtnClass}`}
-            >
-              <Lock size={13} />
-              <span>Unlock</span>
-              <ArrowRight size={14} />
-            </button>
-          </div>
+          <button type="submit" disabled={isSubmitting} className={`w-full ${primaryButton(isDark)}`}>
+            Log in
+          </button>
         </form>
       </div>
     </div>

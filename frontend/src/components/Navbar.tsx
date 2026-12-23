@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Sun, Moon, ChevronDown, User, Menu, CloseX } from './ArchivalIcons';
-import { TraditionKey } from '../types';
+import { Sun, Moon, ChevronDown, User, Menu, CloseX, DeepamAI } from './ArchivalIcons';
+import { ART_ORDER, ART_THEME } from '../data/artTheme';
 
 interface NavbarProps {
   currentPath: string;
@@ -10,9 +10,79 @@ interface NavbarProps {
   onOpenAccount?: () => void;
   onOpenAbout?: () => void;
   isAboutOpen?: boolean;
+  onToggleAskAi: () => void;
+  isAskAiOpen: boolean;
   onTapLogo?: () => boolean | void;
   onTapName?: () => boolean | void;
 }
+
+interface MenuLink {
+  label: string;
+  hint: string;
+  path: string;
+  isActive: (currentPath: string) => boolean;
+}
+
+interface MenuGroup {
+  id: string;
+  label: string;
+  links: MenuLink[];
+}
+
+const MENU_GROUPS: MenuGroup[] = [
+  {
+    id: 'arts',
+    label: 'The five arts',
+    links: ART_ORDER.map((key) => ({
+      label: ART_THEME[key].shortName,
+      hint: ART_THEME[key].homeState,
+      path: `/tradition/${key}`,
+      isActive: (p) => p.toLowerCase() === `/tradition/${key}`,
+    })),
+  },
+  {
+    id: 'try',
+    label: 'Things to try',
+    links: [
+      {
+        label: 'Rasāyana Studio',
+        hint: 'Mix a paint',
+        path: '/prayoga/rasayana',
+        isActive: (p) => p === '/prayoga/rasayana' || p === '/rasayana',
+      },
+      {
+        label: 'Parallel Canvases',
+        hint: 'Compare two arts',
+        path: '/parallel-canvases',
+        isActive: (p) => p === '/parallel-canvases' || p === '/parallel',
+      },
+    ],
+  },
+  {
+    id: 'community',
+    label: 'Community',
+    links: [
+      {
+        label: 'Hall of Living Lineage',
+        hint: 'Artworks people made',
+        path: '/lineage',
+        isActive: (p) => p.startsWith('/lineage'),
+      },
+      {
+        label: 'Hall of Living Perspectives',
+        hint: 'Stories people told',
+        path: '/prayoga/perspectives',
+        isActive: (p) => p.startsWith('/prayoga/perspectives') || p === '/hall-of-perspectives',
+      },
+      {
+        label: 'Verified Archives',
+        hint: 'Artists and organisations',
+        path: '/archives',
+        isActive: (p) => p === '/archives' || p === '/archive',
+      },
+    ],
+  },
+];
 
 export const Navbar: React.FC<NavbarProps> = ({
   currentPath,
@@ -22,586 +92,280 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenAccount,
   onOpenAbout,
   isAboutOpen,
+  onToggleAskAi,
+  isAskAiOpen,
   onTapLogo,
   onTapName,
 }) => {
-  const [isTraditionsOpen, setIsTraditionsOpen] = useState(false);
-  const [isPrayogaOpen, setIsPrayogaOpen] = useState(false);
+  const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [isMobileTraditionsOpen, setIsMobileTraditionsOpen] = useState(false);
-  const [isMobilePrayogaOpen, setIsMobilePrayogaOpen] = useState(false);
-  const menuCloseTimersRef = useRef<number[]>([]);
+  const headerRef = useRef<HTMLElement>(null);
 
+  // Close menus when the person clicks elsewhere or presses Escape
   useEffect(() => {
-    return () => {
-      menuCloseTimersRef.current.forEach((timer) => window.clearTimeout(timer));
-      menuCloseTimersRef.current = [];
+    if (!openMenu && !isMobileMenuOpen) return;
+    const closeAll = () => {
+      setOpenMenu(null);
+      setIsMobileMenuOpen(false);
     };
-  }, []);
+    const handlePointerDown = (e: PointerEvent) => {
+      if (headerRef.current && !headerRef.current.contains(e.target as Node)) closeAll();
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeAll();
+    };
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [openMenu, isMobileMenuOpen]);
 
-  const scheduleMenuClose = (closeMenu: () => void) => {
-    const timer = window.setTimeout(() => {
-      menuCloseTimersRef.current = menuCloseTimersRef.current.filter(
-        (pendingTimer) => pendingTimer !== timer
-      );
-      closeMenu();
-    }, 200);
-    menuCloseTimersRef.current.push(timer);
+  const closeMenus = () => {
+    setOpenMenu(null);
+    setIsMobileMenuOpen(false);
+  };
+  const goTo = (path: string) => {
+    closeMenus();
+    onNavigate(path);
   };
 
-  const traditionLinks: { key: TraditionKey; name: string; zone: string; path: string }[] = [
-    { key: 'kalamkari', name: 'Srikalahasti Kalamkari', zone: 'South', path: '/tradition/kalamkari' },
-    { key: 'warli', name: 'Warli Tribal Painting', zone: 'West', path: '/tradition/warli' },
-    { key: 'madhubani', name: 'Madhubani (Mithila)', zone: 'East', path: '/tradition/madhubani' },
-    { key: 'gond', name: 'Gond Pardhan Art', zone: 'Central', path: '/tradition/gond' },
-    { key: 'phad', name: 'Phad Scroll Painting', zone: 'North', path: '/tradition/phad' }
-  ];
+  const topLink = (active: boolean) =>
+    `min-h-11 text-[15px] font-semibold whitespace-nowrap transition-colors flex items-center gap-1 border-b-2 cursor-pointer ${
+      isDark ? 'text-[#EDE5D8] hover:text-[#EBB146]' : 'text-[#181513] hover:text-[#B33925]'
+    } ${active ? (isDark ? 'border-[#EBB146]' : 'border-[#B33925]') : 'border-transparent'}`;
+  const itemTone = (active: boolean) =>
+    active
+      ? isDark
+        ? 'bg-[#EBB146]/15 text-[#EBB146]'
+        : 'bg-[#B33925]/10 text-[#B33925]'
+      : isDark
+      ? 'hover:bg-[#EDE5D8]/8 hover:text-[#EBB146]'
+      : 'hover:bg-[#181513]/5 hover:text-[#B33925]';
+  const roundButton = `w-11 h-11 rounded-full flex items-center justify-center border transition-colors shrink-0 cursor-pointer ${
+    isDark
+      ? 'bg-[#181614] border-[#2C2621] text-[#EBB146] hover:bg-[#221F1C] hover:border-[#EBB146]/50'
+      : 'bg-[#F2ECE1] border-[#E0D7C7] text-[#B33925] hover:bg-[#EAE2D4]'
+  }`;
+  const panel = isDark
+    ? 'bg-[#181614] border-[#2C2621] text-[#EDE5D8]'
+    : 'bg-[#FDFAF4] border-[#E0D7C7] text-[#181513]';
+  const themeLabel = isDark ? 'Change to light mode' : 'Change to dark mode';
+
+  const menuItem = (link: MenuLink) => (
+    <button
+      key={link.path}
+      type="button"
+      onClick={() => goTo(link.path)}
+      aria-current={link.isActive(currentPath) ? 'page' : undefined}
+      className={`w-full min-h-11 text-left px-3 py-2 rounded-lg transition-colors cursor-pointer ${itemTone(
+        link.isActive(currentPath)
+      )}`}
+    >
+      <span className="block text-[15px] font-semibold leading-snug">{link.label}</span>
+      <span className="block text-sm leading-snug opacity-75">{link.hint}</span>
+    </button>
+  );
 
   return (
     <header
-      className={`sticky top-0 z-50 w-full relative transition-colors duration-300 backdrop-blur-xl border-b ${
+      ref={headerRef}
+      className={`sticky top-0 z-50 w-full transition-colors duration-300 border-b ${
         isDark
-          ? 'bg-[#0D0C0B]/90 border-[#2C2621] shadow-[0_4px_24px_rgba(0,0,0,0.7)]'
-          : 'bg-[#FAF6EE]/90 border-[#E2DACD] shadow-[0_1px_8px_rgba(24,21,19,0.04)]'
+          ? 'bg-[#0D0C0B] border-[#2C2621]'
+          : 'bg-[#FAF6EE] border-[#E2DACD] shadow-[0_1px_8px_rgba(24,21,19,0.04)]'
       }`}
     >
-      <div className="max-w-340 mx-auto px-4 sm:px-6 lg:px-12 h-20 flex items-center justify-between gap-4">
-        {/* Left: Brand with official logo emblem and typography lockup */}
+      <div className="max-w-340 mx-auto px-4 sm:px-6 lg:px-12 h-20 flex items-center justify-between gap-3">
         <button
-          onClick={() => onNavigate('/')}
-          className="flex items-center gap-2.5 sm:gap-3.5 text-left focus:outline-none group cursor-pointer shrink-0"
-          aria-label="Return to KalāKathā Home"
+          type="button"
+          onClick={() => goTo('/')}
+          className="flex items-center gap-2.5 sm:gap-3.5 text-left group cursor-pointer shrink-0"
+          aria-label="KalāKathā, go to the home page"
         >
-          <div
+          <span
             onClick={(e) => {
               if (onTapLogo?.() === true) {
                 e.stopPropagation();
               }
             }}
-            className={`relative w-10 h-10 sm:w-12 sm:h-12 rounded-xl overflow-hidden border transition-all duration-300 group-hover:scale-105 shrink-0 flex items-center justify-center p-0.5 shadow-sm ${
-              isDark
-                ? 'bg-[#FAF6EE] border-[#EBB146]/50 shadow-[0_0_12px_rgba(235,177,70,0.18)]'
-                : 'bg-[#FAF6EE] border-[#E0D7C7] hover:border-[#B33925]/40'
+            className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl overflow-hidden border bg-[#FAF6EE] p-0.5 shrink-0 flex items-center justify-center ${
+              isDark ? 'border-[#EBB146]/50' : 'border-[#E0D7C7]'
             }`}
           >
-            <img
-              src="/logo.png"
-              alt="KalāKathā Logo"
-              className="w-full h-full object-contain rounded-lg"
-            />
-          </div>
-          <div
+            <img src="/logo.png" alt="" className="w-full h-full object-contain rounded-lg" />
+          </span>
+          <span
             onClick={(e) => {
               if (onTapName?.() === true) {
                 e.stopPropagation();
               }
             }}
-            className="flex flex-col"
+            className={`font-serif text-2xl sm:text-3xl ${
+              isDark ? 'text-[#FAF6EE]' : 'text-[#181513]'
+            }`}
           >
-            <div className="flex items-baseline gap-1.5">
-              <span
-                className={`font-serif text-2xl sm:text-3xl font-normal tracking-tight transition-colors ${
-                  isDark ? 'text-[#FAF6EE]' : 'text-[#181513]'
-                }`}
-              >
-                KalāKathā
-              </span>
-              <span
-                className={`inline-block w-2 h-2 rounded-full mb-1 transition-transform group-hover:scale-125 shrink-0 ${
-                  isDark ? 'bg-[#EBB146] shadow-[0_0_8px_#EBB146]' : 'bg-[#B33925]'
-                }`}
-              />
-            </div>
-            <span
-              className={`hidden sm:block text-[11px] tracking-wide -mt-0.5 ${
-                isDark ? 'text-[#EDE5D8]/70' : 'text-[#181513]/70'
-              }`}
-            >
-              Indigenous Indian Art as Living Identity
-            </span>
-          </div>
+            KalāKathā
+          </span>
         </button>
 
-        {/* Right: Sequence: 1. HOME, 2. TRADITIONS ▾, 3. PRAYOGA ▾, 4. PARALLEL CANVASES, 5. VERIFIED ARCHIVES + Theme/Account */}
-        <div className="flex items-center gap-3 sm:gap-6 lg:gap-8">
-          <nav className="hidden lg:flex items-center gap-4 sm:gap-6 lg:gap-8 shrink-0 relative z-50">
-            {/* 1. HOME */}
-            <button
-              onClick={() => onNavigate('/')}
-              className={`text-xs uppercase tracking-widest font-semibold transition-colors pb-1 border-b-2 text-stone-800 dark:text-stone-100 hover:text-[#B33925] dark:hover:text-[#EBB146] cursor-pointer ${
-                currentPath === '/'
-                  ? isDark
-                    ? 'border-[#EBB146] text-[#FAF6EE]'
-                    : 'border-[#B33925] text-[#181513]'
-                  : 'border-transparent opacity-85 hover:opacity-100'
-              }`}
-            >
-              Home
-            </button>
-
-            {/* 2. TRADITIONS ▾ */}
-            <div className="relative">
+        <nav aria-label="Main" className="hidden lg:flex items-center gap-4 xl:gap-8">
+          {MENU_GROUPS.map((group) => (
+            <div key={group.id} className="relative">
               <button
-                onClick={() => {
-                  setIsTraditionsOpen(!isTraditionsOpen);
-                  setIsPrayogaOpen(false);
-                }}
-                onBlur={() => scheduleMenuClose(() => setIsTraditionsOpen(false))}
-                className={`text-xs uppercase tracking-widest font-semibold transition-colors pb-1 flex items-center gap-1 border-b-2 text-stone-800 dark:text-stone-100 hover:text-[#B33925] dark:hover:text-[#EBB146] cursor-pointer ${
-                  currentPath.startsWith('/tradition')
-                    ? isDark
-                      ? 'border-[#EBB146] text-[#FAF6EE]'
-                      : 'border-[#B33925] text-[#181513]'
-                    : 'border-transparent opacity-85 hover:opacity-100'
-                }`}
-                aria-expanded={isTraditionsOpen}
+                type="button"
+                aria-expanded={openMenu === group.id}
+                onClick={() => setOpenMenu(openMenu === group.id ? null : group.id)}
+                className={topLink(group.links.some((link) => link.isActive(currentPath)))}
               >
-                <span>Traditions</span>
-                <ChevronDown size={14} className={`transition-transform duration-200 ${isTraditionsOpen ? 'rotate-180' : ''}`} />
-              </button>
-
-              {isTraditionsOpen && (
-                <div
-                  className={`absolute top-full left-0 mt-2 w-64 h-auto rounded-xl border p-2 shadow-xl backdrop-blur-xl z-50 animate-fade-in ${
-                    isDark
-                      ? 'bg-[#181614] border-[#2C2621] text-[#EDE5D8]'
-                      : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513]'
+                <span>{group.label}</span>
+                <ChevronDown
+                  size={14}
+                  className={`transition-transform duration-200 ${
+                    openMenu === group.id ? 'rotate-180' : ''
                   }`}
+                />
+              </button>
+              {openMenu === group.id && (
+                <div
+                  className={`absolute top-full left-0 mt-2 w-64 rounded-xl border p-2 shadow-xl animate-fade-in ${panel}`}
                 >
-                  <div className="px-3 py-1.5 text-[10px] uppercase font-bold tracking-wider text-current/50 border-b border-current/10 mb-1">
-                    5 Regional Lineages
-                  </div>
-                  {traditionLinks.map((t) => (
-                    <button
-                      key={t.key}
-                      onClick={() => {
-                        onNavigate(t.path);
-                        setIsTraditionsOpen(false);
-                      }}
-                      className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition-colors flex items-center justify-between cursor-pointer ${
-                        currentPath === t.path
-                          ? isDark
-                            ? 'bg-[#EBB146]/15 text-[#EBB146] font-semibold'
-                            : 'bg-[#B33925]/10 text-[#B33925] font-semibold'
-                          : 'text-stone-800 dark:text-stone-100 hover:text-[#B33925] dark:hover:text-[#EBB146] hover:bg-current/10'
-                      }`}
-                    >
-                      <span>{t.name}</span>
-                      <span className="text-[10px] uppercase opacity-60">{t.zone}</span>
-                    </button>
-                  ))}
+                  {group.links.map(menuItem)}
                 </div>
               )}
             </div>
-
-            {/* 3. PRAYOGA ▾ */}
-            <div className="relative">
-              <button
-                onClick={() => {
-                  setIsPrayogaOpen(!isPrayogaOpen);
-                  setIsTraditionsOpen(false);
-                }}
-                onBlur={() => scheduleMenuClose(() => setIsPrayogaOpen(false))}
-                className={`text-xs uppercase tracking-widest font-semibold transition-colors pb-1 flex items-center gap-1 border-b-2 text-stone-800 dark:text-stone-100 hover:text-[#B33925] dark:hover:text-[#EBB146] cursor-pointer ${
-                  currentPath.startsWith('/lineage') ||
-                  currentPath.startsWith('/prayoga') ||
-                  currentPath === '/hall-of-perspectives' ||
-                  currentPath === '/magazines'
-                    ? isDark
-                      ? 'border-[#EBB146] text-[#FAF6EE]'
-                      : 'border-[#B33925] text-[#181513]'
-                    : 'border-transparent opacity-85 hover:opacity-100'
-                }`}
-                aria-expanded={isPrayogaOpen}
-              >
-                <span>Prayoga</span>
-                <ChevronDown size={14} className={`transition-transform duration-200 ${isPrayogaOpen ? 'rotate-180' : ''}`} />
-              </button>
-
-              {isPrayogaOpen && (
-                <div
-                  className={`absolute top-full left-0 mt-2 w-64 h-auto rounded-xl border p-2 shadow-xl backdrop-blur-xl z-50 animate-fade-in ${
-                    isDark
-                      ? 'bg-[#181614] border-[#2C2621] text-[#EDE5D8]'
-                      : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513]'
-                  }`}
-                >
-                  <div className="px-3 py-1.5 text-[10px] uppercase font-bold tracking-wider text-current/50 border-b border-current/10 mb-1">
-                    Praxis &amp; Creative Studios
-                  </div>
-                  <button
-                    onClick={() => {
-                      onNavigate('/lineage');
-                      setIsPrayogaOpen(false);
-                    }}
-                    className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition-colors flex items-center justify-between cursor-pointer ${
-                      currentPath === '/lineage' || currentPath.startsWith('/lineage')
-                        ? isDark
-                          ? 'bg-[#EBB146]/15 text-[#EBB146] font-semibold'
-                          : 'bg-[#B33925]/10 text-[#B33925] font-semibold'
-                        : 'text-stone-800 dark:text-stone-100 hover:text-[#B33925] dark:hover:text-[#EBB146] hover:bg-current/10'
-                    }`}
-                  >
-                    <span>Hall of Living Lineage</span>
-                  </button>
-
-                  <button
-                    onClick={() => {
-                      onNavigate('/prayoga/perspectives');
-                      setIsPrayogaOpen(false);
-                    }}
-                    className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition-colors flex items-center justify-between cursor-pointer ${
-                      currentPath === '/prayoga/perspectives' || currentPath === '/hall-of-perspectives'
-                        ? isDark
-                          ? 'bg-[#EBB146]/15 text-[#EBB146] font-semibold'
-                          : 'bg-[#B33925]/10 text-[#B33925] font-semibold'
-                        : 'text-stone-800 dark:text-stone-100 hover:text-[#B33925] dark:hover:text-[#EBB146] hover:bg-current/10'
-                    }`}
-                  >
-                    <span>Hall of Living Perspectives</span>
-                  </button>
-
-                  <button
-                    onClick={() => {
-                      onNavigate('/prayoga/rasayana');
-                      setIsPrayogaOpen(false);
-                    }}
-                    className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition-colors flex items-center justify-between cursor-pointer ${
-                      currentPath === '/prayoga/rasayana'
-                        ? isDark
-                          ? 'bg-[#EBB146]/15 text-[#EBB146] font-semibold'
-                          : 'bg-[#B33925]/10 text-[#B33925] font-semibold'
-                        : 'text-stone-800 dark:text-stone-100 hover:text-[#B33925] dark:hover:text-[#EBB146] hover:bg-current/10'
-                    }`}
-                  >
-                    <span>Rasāyana Studio</span>
-                  </button>
-
-                  <button
-                    onClick={() => {
-                      onNavigate('/magazines');
-                      setIsPrayogaOpen(false);
-                    }}
-                    className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition-colors flex items-center justify-between cursor-pointer ${
-                      currentPath === '/magazines'
-                        ? isDark
-                          ? 'bg-[#EBB146]/15 text-[#EBB146] font-semibold'
-                          : 'bg-[#B33925]/10 text-[#B33925] font-semibold'
-                        : 'text-stone-800 dark:text-stone-100 hover:text-[#B33925] dark:hover:text-[#EBB146] hover:bg-current/10'
-                    }`}
-                  >
-                    <span>Magazines</span>
-                  </button>
-                </div>
-              )}
-            </div>
-
-            {/* 4. PARALLEL CANVASES */}
-            <button
-              onClick={() => onNavigate('/parallel-canvases')}
-              className={`text-xs uppercase tracking-widest font-semibold transition-colors pb-1 border-b-2 text-stone-800 dark:text-stone-100 hover:text-[#B33925] dark:hover:text-[#EBB146] cursor-pointer flex items-center gap-1.5 ${
-                currentPath === '/parallel-canvases'
-                  ? isDark
-                    ? 'border-[#EBB146] text-[#FAF6EE]'
-                    : 'border-[#B33925] text-[#181513]'
-                  : 'border-transparent opacity-85 hover:opacity-100'
-              }`}
-              title="Parallel Canvases (Comparative Studies)"
-            >
-              <span>Parallel Canvases</span>
-            </button>
-
-            {/* 5. VERIFIED ARCHIVES */}
-            <button
-              onClick={() => onNavigate('/archives')}
-              className={`text-xs uppercase tracking-widest font-semibold transition-colors pb-1 border-b-2 text-stone-800 dark:text-stone-100 hover:text-[#B33925] dark:hover:text-[#EBB146] cursor-pointer ${
-                currentPath === '/archives'
-                  ? isDark
-                    ? 'border-[#EBB146] text-[#FAF6EE]'
-                    : 'border-[#B33925] text-[#181513]'
-                  : 'border-transparent opacity-85 hover:opacity-100'
-              }`}
-            >
-              Verified Archives
-            </button>
-
-            {/* 6. ABOUT */}
-            <button
-              onClick={onOpenAbout}
-              className={`text-xs uppercase tracking-widest font-semibold transition-colors pb-1 border-b-2 text-stone-800 dark:text-stone-100 hover:text-[#B33925] dark:hover:text-[#EBB146] cursor-pointer ${
-                isAboutOpen
-                  ? isDark
-                    ? 'border-[#EBB146] text-[#FAF6EE]'
-                    : 'border-[#B33925] text-[#181513]'
-                  : 'border-transparent opacity-85 hover:opacity-100'
-              }`}
-            >
-              About
-            </button>
-          </nav>
-
-          {/* Theme Toggle Icon Button */}
+          ))}
           <button
-            onClick={onToggleTheme}
             type="button"
-            className={`w-10 h-10 rounded-full flex items-center justify-center border transition-all duration-200 shrink-0 ${
+            onClick={() => goTo('/magazines')}
+            className={topLink(currentPath === '/magazines')}
+          >
+            Magazine
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              closeMenus();
+              onOpenAbout?.();
+            }}
+            className={topLink(Boolean(isAboutOpen))}
+          >
+            About
+          </button>
+        </nav>
+
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => {
+              closeMenus();
+              onToggleAskAi();
+            }}
+            aria-expanded={isAskAiOpen}
+            className={`min-h-11 px-3 sm:px-4 rounded-full inline-flex items-center gap-2 text-[15px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
               isDark
-                ? 'bg-[#181614] border-[#2C2621] text-[#EBB146] hover:bg-[#221F1C] hover:border-[#EBB146]/50 shadow-[0_0_12px_rgba(235,177,70,0.2)]'
-                : 'bg-[#F2ECE1] border-[#E0D7C7] text-[#B33925] hover:bg-[#EAE2D4]'
+                ? 'bg-[#EBB146] text-[#0D0C0B] hover:bg-[#F2BE5E]'
+                : 'bg-[#B33925] text-[#FAF6EE] hover:bg-[#8F2C1B]'
             }`}
-            aria-label={isDark ? 'Switch to Parchment Light Mode' : 'Switch to Sanctum Dark Mode'}
-            title={isDark ? 'Switch to Parchment Light Mode' : 'Switch to Sanctum Dark Mode'}
+          >
+            <DeepamAI size={17} monochrome className="hidden sm:block" />
+            <span>Ask AI</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            aria-label={themeLabel}
+            title={themeLabel}
+            className={`${roundButton} hidden sm:flex`}
           >
             {isDark ? <Sun size={18} /> : <Moon size={18} />}
           </button>
 
-          {/* Account Icon Button */}
           {onOpenAccount && (
             <button
-              onClick={onOpenAccount}
               type="button"
-              className={`w-10 h-10 rounded-full flex items-center justify-center border transition-all duration-200 cursor-pointer shrink-0 ${
-                isDark
-                  ? 'bg-[#181614] border-[#2C2621] text-[#EDE5D8] hover:bg-[#221F1C] hover:border-[#EBB146]/50'
-                  : 'bg-[#F2ECE1] border-[#E0D7C7] text-[#181513] hover:bg-[#EAE2D4]'
-              }`}
-              aria-label="Open account profile"
-              title="Account"
+              onClick={() => {
+                closeMenus();
+                onOpenAccount();
+              }}
+              aria-label="Open your account"
+              title="Your account"
+              className={`${roundButton} hidden sm:flex`}
             >
               <User size={18} />
             </button>
           )}
 
-          {/* Mobile & Tablet Hamburger Menu Button (under 1024px) */}
           <button
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             type="button"
-            className={`lg:hidden w-10 h-10 rounded-full flex items-center justify-center border transition-all duration-200 cursor-pointer shrink-0 ${
-              isDark
-                ? 'bg-[#181614] border-[#2C2621] text-[#EDE5D8] hover:bg-[#221F1C] hover:border-[#EBB146]/50'
-                : 'bg-[#F2ECE1] border-[#E0D7C7] text-[#181513] hover:bg-[#EAE2D4]'
-            }`}
-            aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            onClick={() => {
+              setOpenMenu(null);
+              setIsMobileMenuOpen(!isMobileMenuOpen);
+            }}
             aria-expanded={isMobileMenuOpen}
-            title={isMobileMenuOpen ? 'Close menu' : 'Open navigation menu'}
+            aria-label={isMobileMenuOpen ? 'Close the menu' : 'Open the menu'}
+            className={`lg:hidden ${roundButton}`}
           >
             {isMobileMenuOpen ? <CloseX size={20} /> : <Menu size={20} />}
           </button>
         </div>
       </div>
 
-      {/* Mobile & Tablet Slide-Down Menu (screens < 1024px) */}
       {isMobileMenuOpen && (
         <div
-          className={`lg:hidden border-t px-4 sm:px-6 md:px-8 py-4 max-h-[calc(100vh-5rem)] overflow-y-auto animate-fade-in ${
-            isDark
-              ? 'bg-[#0D0C0B]/98 border-[#2C2621] text-[#EDE5D8]'
-              : 'bg-[#FAF6EE]/98 border-[#E2DACD] text-[#181513]'
-          }`}
+          className={`lg:hidden absolute inset-x-0 top-full max-h-[calc(100dvh-5rem)] overflow-y-auto border-b shadow-xl px-3 sm:px-5 pt-3 pb-6 space-y-4 ${panel}`}
         >
-          <div className="flex flex-col space-y-2">
-            {/* 1. HOME */}
-            <button
-              onClick={() => {
-                onNavigate('/');
-                setIsMobileMenuOpen(false);
-              }}
-              className={`w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
-                currentPath === '/'
-                  ? isDark
-                    ? 'bg-[#EBB146]/15 text-[#EBB146]'
-                    : 'bg-[#B33925]/10 text-[#B33925]'
-                  : 'hover:bg-current/10'
-              }`}
-            >
-              Home
-            </button>
-
-            {/* 2. TRADITIONS */}
-            <div>
+          {MENU_GROUPS.map((group) => (
+            <section key={group.id}>
+              <h2 className="px-3 pb-1 text-xl">{group.label}</h2>
+              <div className="grid grid-cols-2 gap-x-2">{group.links.map(menuItem)}</div>
+            </section>
+          ))}
+          <section>
+            <h2 className="px-3 pb-1 text-xl">More</h2>
+            <div className="grid grid-cols-2 gap-x-2 text-[15px] font-semibold">
               <button
-                onClick={() => setIsMobileTraditionsOpen(!isMobileTraditionsOpen)}
-                className={`w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold uppercase tracking-wider transition-colors flex items-center justify-between cursor-pointer ${
-                  currentPath.startsWith('/tradition')
-                    ? isDark
-                      ? 'bg-[#EBB146]/15 text-[#EBB146]'
-                      : 'bg-[#B33925]/10 text-[#B33925]'
-                    : 'hover:bg-current/10'
-                }`}
-              >
-                <span>Traditions</span>
-                <ChevronDown
-                  size={16}
-                  className={`transition-transform duration-200 ${
-                    isMobileTraditionsOpen ? 'rotate-180' : ''
-                  }`}
-                />
-              </button>
-              {isMobileTraditionsOpen && (
-                <div className="pl-4 pr-1 py-1 space-y-1 mt-1 border-l-2 border-current/15 ml-3">
-                  {traditionLinks.map((t) => (
-                    <button
-                      key={`mob-${t.key}`}
-                      onClick={() => {
-                        onNavigate(t.path);
-                        setIsMobileMenuOpen(false);
-                      }}
-                      className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition-colors flex items-center justify-between cursor-pointer ${
-                        currentPath === t.path
-                          ? isDark
-                            ? 'bg-[#EBB146]/20 text-[#EBB146] font-semibold'
-                            : 'bg-[#B33925]/15 text-[#B33925] font-semibold'
-                          : 'hover:bg-current/10 opacity-80 hover:opacity-100'
-                      }`}
-                    >
-                      <span>{t.name}</span>
-                      <span className="text-[10px] uppercase opacity-60 font-mono">{t.zone}</span>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* 3. PRAYOGA */}
-            <div>
-              <button
-                onClick={() => setIsMobilePrayogaOpen(!isMobilePrayogaOpen)}
-                className={`w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold uppercase tracking-wider transition-colors flex items-center justify-between cursor-pointer ${
-                  currentPath.startsWith('/lineage') ||
-                  currentPath.startsWith('/prayoga') ||
-                  currentPath === '/hall-of-perspectives' ||
+                type="button"
+                onClick={() => goTo('/magazines')}
+                className={`min-h-11 px-3 text-left rounded-lg cursor-pointer ${itemTone(
                   currentPath === '/magazines'
-                    ? isDark
-                      ? 'bg-[#EBB146]/15 text-[#EBB146]'
-                      : 'bg-[#B33925]/10 text-[#B33925]'
-                    : 'hover:bg-current/10'
-                }`}
+                )}`}
               >
-                <span>Prayoga</span>
-                <ChevronDown
-                  size={16}
-                  className={`transition-transform duration-200 ${
-                    isMobilePrayogaOpen ? 'rotate-180' : ''
-                  }`}
-                />
+                Magazine
               </button>
-              {isMobilePrayogaOpen && (
-                <div className="pl-4 pr-1 py-1 space-y-1 mt-1 border-l-2 border-current/15 ml-3">
-                  <button
-                    onClick={() => {
-                      onNavigate('/lineage');
-                      setIsMobileMenuOpen(false);
-                    }}
-                    className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
-                      currentPath === '/lineage' || currentPath.startsWith('/lineage')
-                        ? isDark
-                          ? 'bg-[#EBB146]/20 text-[#EBB146] font-semibold'
-                          : 'bg-[#B33925]/15 text-[#B33925] font-semibold'
-                        : 'hover:bg-current/10 opacity-80 hover:opacity-100'
-                    }`}
-                  >
-                    Hall of Living Lineage
-                  </button>
-                  <button
-                    onClick={() => {
-                      onNavigate('/prayoga/perspectives');
-                      setIsMobileMenuOpen(false);
-                    }}
-                    className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
-                      currentPath === '/prayoga/perspectives' || currentPath === '/hall-of-perspectives'
-                        ? isDark
-                          ? 'bg-[#EBB146]/20 text-[#EBB146] font-semibold'
-                          : 'bg-[#B33925]/15 text-[#B33925] font-semibold'
-                        : 'hover:bg-current/10 opacity-80 hover:opacity-100'
-                    }`}
-                  >
-                    Hall of Living Perspectives
-                  </button>
-                  <button
-                    onClick={() => {
-                      onNavigate('/prayoga/rasayana');
-                      setIsMobileMenuOpen(false);
-                    }}
-                    className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
-                      currentPath === '/prayoga/rasayana'
-                        ? isDark
-                          ? 'bg-[#EBB146]/20 text-[#EBB146] font-semibold'
-                          : 'bg-[#B33925]/15 text-[#B33925] font-semibold'
-                        : 'hover:bg-current/10 opacity-80 hover:opacity-100'
-                    }`}
-                  >
-                    Rasāyana Studio
-                  </button>
-                  <button
-                    onClick={() => {
-                      onNavigate('/magazines');
-                      setIsMobileMenuOpen(false);
-                    }}
-                    className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
-                      currentPath === '/magazines'
-                        ? isDark
-                          ? 'bg-[#EBB146]/20 text-[#EBB146] font-semibold'
-                          : 'bg-[#B33925]/15 text-[#B33925] font-semibold'
-                        : 'hover:bg-current/10 opacity-80 hover:opacity-100'
-                    }`}
-                  >
-                    Magazines
-                  </button>
-                </div>
+              <button
+                type="button"
+                onClick={() => {
+                  closeMenus();
+                  onOpenAbout?.();
+                }}
+                className={`min-h-11 px-3 text-left rounded-lg cursor-pointer ${itemTone(false)}`}
+              >
+                About
+              </button>
+              {onOpenAccount && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    closeMenus();
+                    onOpenAccount();
+                  }}
+                  className={`sm:hidden min-h-11 px-3 text-left rounded-lg cursor-pointer ${itemTone(false)}`}
+                >
+                  Your account
+                </button>
               )}
+              <button
+                type="button"
+                onClick={onToggleTheme}
+                className={`sm:hidden min-h-11 px-3 text-left rounded-lg cursor-pointer ${itemTone(false)}`}
+              >
+                {isDark ? 'Light mode' : 'Dark mode'}
+              </button>
             </div>
-
-            {/* 4. PARALLEL CANVASES */}
-            <button
-              onClick={() => {
-                onNavigate('/parallel-canvases');
-                setIsMobileMenuOpen(false);
-              }}
-              className={`w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
-                currentPath === '/parallel-canvases'
-                  ? isDark
-                    ? 'bg-[#EBB146]/15 text-[#EBB146]'
-                    : 'bg-[#B33925]/10 text-[#B33925]'
-                  : 'hover:bg-current/10'
-              }`}
-            >
-              Parallel Canvases
-            </button>
-
-            {/* 5. VERIFIED ARCHIVES */}
-            <button
-              onClick={() => {
-                onNavigate('/archives');
-                setIsMobileMenuOpen(false);
-              }}
-              className={`w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
-                currentPath === '/archives'
-                  ? isDark
-                    ? 'bg-[#EBB146]/15 text-[#EBB146]'
-                    : 'bg-[#B33925]/10 text-[#B33925]'
-                  : 'hover:bg-current/10'
-              }`}
-            >
-              Verified Archives
-            </button>
-
-            {/* 6. ABOUT */}
-            <button
-              onClick={() => {
-                onOpenAbout?.();
-                setIsMobileMenuOpen(false);
-              }}
-              className={`w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
-                isAboutOpen
-                  ? isDark
-                    ? 'bg-[#EBB146]/15 text-[#EBB146]'
-                    : 'bg-[#B33925]/10 text-[#B33925]'
-                  : 'hover:bg-current/10'
-              }`}
-            >
-              About
-            </button>
-          </div>
+          </section>
         </div>
       )}
     </header>

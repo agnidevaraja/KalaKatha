@@ -108,7 +108,7 @@ export const LandingCoverView: React.FC<LandingCoverViewProps> = ({
         >
           <img
             src="/logo.png"
-            alt="KalāKathā Kalpavriksha Logo Mark"
+            alt=""
             className="w-full h-full object-contain rounded-xl"
           />
         </div>
@@ -127,13 +127,13 @@ export const LandingCoverView: React.FC<LandingCoverViewProps> = ({
         </div>
 
         {/* Subtitle */}
-        <p className="text-xs sm:text-sm uppercase tracking-[0.22em] sm:tracking-[0.25em] font-semibold text-[#EBB146] mb-4 sm:mb-5">
+        <p className="font-serif text-lg sm:text-2xl text-[#EBB146] mb-4 sm:mb-5">
           Indigenous Indian Art as Living Identity
         </p>
 
         {/* Description */}
-        <p className="text-xs sm:text-base leading-relaxed text-[#EDE5D8]/95 max-w-xl font-sans mb-7 sm:mb-10 text-center drop-shadow">
-          An interactive living archival atlas exploring five unbroken indigenous Indian art lineages: Phad, Warli, Madhubani, Gond, and Srikalahasti Kalamkari. Centering ancestral community custody, empirical pigment science, ritual geometries, and living oral traditions.
+        <p className="text-base sm:text-lg leading-relaxed text-[#EDE5D8] max-w-xl font-sans mb-7 sm:mb-10 text-center drop-shadow">
+          Warli, Madhubani, Gond, Kalamkari and Phad: five Indian arts, and the stories people paint with them.
         </p>
 
         {/* Button: "Open KalāKathā" */}
@@ -141,13 +141,13 @@ export const LandingCoverView: React.FC<LandingCoverViewProps> = ({
           onClick={onOpen}
           disabled={isOpening}
           type="button"
-          className={`group relative px-8 py-3.5 sm:px-10 sm:py-4 rounded-xl text-xs sm:text-sm uppercase tracking-widest font-bold transition-all duration-500 bg-[#B33925] text-[#FAF6EE] border border-[#EBB146]/40 flex items-center gap-3 ${
+          className={`group relative px-8 py-3.5 sm:px-10 sm:py-4 rounded-xl text-base sm:text-lg font-semibold transition-all duration-500 bg-[#B33925] text-[#FAF6EE] border border-[#EBB146]/40 flex items-center gap-3 ${
             isOpening
               ? 'opacity-85 scale-95 pointer-events-none shadow-[0_0_30px_rgba(235,177,70,0.45)]'
               : 'hover:bg-[#C9422D] shadow-[0_4px_24px_rgba(179,57,37,0.5)] hover:shadow-[0_8px_32px_rgba(179,57,37,0.7)] hover:scale-105 cursor-pointer'
           }`}
         >
-          <span>{isOpening ? 'Entering KalāKathā...' : 'Open KalāKathā'}</span>
+          <span>{isOpening ? 'Opening…' : 'Open KalāKathā'}</span>
           <ArrowRight
             size={16}
             className={`transition-transform duration-500 ${
@@ -159,17 +159,16 @@ export const LandingCoverView: React.FC<LandingCoverViewProps> = ({
 
       {/* Shared Responsive Bottom Action Container:
           - Mobile (< 640px): stacked vertically (flex-col, full width up to max-w-xs, centered with gap-3 and pb-6) below Open KalāKathā
-          - Tablet/Desktop (>= 640px): anchored in bottom-left (View Magazines) and bottom-right (Download Android App) corners */}
+          - Tablet/Desktop (>= 640px): anchored in bottom-left (View Magazines) and bottom-right (Get the Android app) corners */}
       <div className="relative z-20 mt-6 w-full max-w-xs mx-auto px-4 pb-6 flex flex-col items-stretch justify-center gap-3 sm:mt-0 sm:max-w-none sm:px-0 sm:pb-0 sm:absolute sm:inset-x-6 sm:bottom-6 sm:w-auto sm:flex-row sm:items-center sm:justify-between pointer-events-auto">
         {onOpenMagazines ? (
           <button
             type="button"
             onClick={onOpenMagazines}
-            aria-label="View KalāKathā Magazines"
-            className="inline-flex min-h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-[#EBB146]/50 bg-[#0D0C0B]/85 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#EBB146] shadow-lg backdrop-blur-sm transition-colors hover:bg-[#1E1B18] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EBB146] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D0C0B] cursor-pointer"
+            className="inline-flex min-h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-[#EBB146]/50 bg-[#0D0C0B]/85 px-4 py-2.5 text-[15px] font-semibold text-[#EBB146] shadow-lg backdrop-blur-sm transition-colors hover:bg-[#1E1B18] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EBB146] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D0C0B] cursor-pointer"
           >
             <ParchmentFolio size={16} aria-hidden="true" monochrome />
-            <span>View Magazines</span>
+            <span>Read the magazine</span>
           </button>
         ) : (
           <span className="hidden sm:block" />
@@ -189,11 +188,10 @@ export const LandingCoverView: React.FC<LandingCoverViewProps> = ({
               e.preventDefault();
             }
           }}
-          aria-label="Download the KalāKathā Android app"
-          className="inline-flex min-h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-[#EBB146]/50 bg-[#0D0C0B]/85 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#EBB146] shadow-lg backdrop-blur-sm transition-colors hover:bg-[#1E1B18] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EBB146] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D0C0B]"
+          className="inline-flex min-h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-[#EBB146]/50 bg-[#0D0C0B]/85 px-4 py-2.5 text-[15px] font-semibold text-[#EBB146] shadow-lg backdrop-blur-sm transition-colors hover:bg-[#1E1B18] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EBB146] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D0C0B]"
         >
           <Download size={16} aria-hidden="true" monochrome />
-          <span>Download Android App</span>
+          <span>Get the Android app</span>
         </a>
       </div>
     </div>

@@ -7,7 +7,8 @@ import {
   signOut,
 } from 'firebase/auth';
 import { auth, googleProvider } from '../lib/firebase';
-import { ArrowRight, CheckCircle, MudraVerified } from '../components/ArchivalIcons';
+import { Notice } from '../components/FormParts';
+import { card, primaryButton, quietButton } from '../lib/ui';
 
 type BridgePhase = 'ready' | 'authenticating' | 'completed' | 'error' | 'invalid';
 
@@ -140,147 +141,77 @@ export const MobileGoogleAuthBridgeView: React.FC = () => {
       });
   };
 
-  const surfaceCard = isDark
-    ? 'bg-[#181614] border-[#2C2621] text-[#EDE5D8]'
-    : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513]';
-
-  const primaryBtn = isDark
-    ? 'bg-[#EBB146] text-[#0D0C0B] hover:bg-[#F2BE5E]'
-    : 'bg-[#B33925] text-[#FAF6EE] hover:bg-[#C9422D]';
-
-  const secondaryBtn = isDark
-    ? 'border-[#3A332C] bg-[#1E1B18] text-[#EDE5D8] hover:bg-[#26221E]'
-    : 'border-[#E0D7C7] bg-[#F2ECE1] text-[#181513] hover:bg-[#EAE2D4]';
-
-  const accentText = isDark ? 'text-[#EBB146]' : 'text-[#B33925]';
+  const wide = `w-full ${primaryButton(isDark)}`;
+  const wideQuiet = `w-full ${quietButton(isDark)}`;
 
   return (
     <div
-      className={`min-h-screen w-full overflow-x-hidden flex items-center justify-center p-4 sm:p-6 font-sans selection:bg-[#B33925] selection:text-[#FAF6EE] ${
-        isDark
-          ? 'bg-[#0D0C0B] text-[#EDE5D8] sanctum-grain'
-          : 'bg-[#FAF6EE] text-[#181513] parchment-grain'
+      className={`min-h-dvh w-full flex items-center justify-center p-4 sm:p-6 text-base ${
+        isDark ? 'bg-night text-moon' : 'bg-paper text-ink'
       }`}
     >
-      <div className={`w-full max-w-md rounded-2xl border p-6 sm:p-8 shadow-2xl ${surfaceCard}`}>
-        <div className="flex flex-col items-center text-center mb-6">
-          <div
-            className={`w-14 h-14 rounded-xl overflow-hidden border p-0.5 mb-4 flex items-center justify-center shadow-sm ${
-              isDark
-                ? 'bg-[#FAF6EE] border-[#EBB146]/50 shadow-[0_0_12px_rgba(235,177,70,0.2)]'
-                : 'bg-[#FAF6EE] border-[#E0D7C7]'
-            }`}
-          >
-            <img src="/logo.png" alt="KalāKathā Logo" className="w-full h-full object-contain rounded-lg" />
-          </div>
+      <div className={`w-full max-w-md p-6 sm:p-9 ${card(isDark)}`}>
+        <img src="/logo.png" alt="KalāKathā" className="w-16 h-16 rounded-xl object-contain bg-paper" />
+        <h1 className="mt-5 text-4xl">
+          {phase === 'completed' ? 'You are signed in' : 'Sign in with Google'}
+        </h1>
+        <p className="mt-3">
+          {phase === 'invalid'
+            ? 'Start signing in from the KalāKathā app, and this page will open by itself.'
+            : phase === 'completed'
+              ? 'Now go back to the KalāKathā app.'
+              : 'Google opens here in your browser. After that you go straight back to the app.'}
+        </p>
 
-          <span className={`text-[11px] font-bold uppercase tracking-widest mb-1.5 ${accentText}`}>
-            {source === 'admin' ? 'Curator Verification' : 'Explorer Sign-In'}
-          </span>
-
-          <h1 className="font-serif text-2xl sm:text-3xl font-normal tracking-tight">
-            {phase === 'completed' ? 'Verification Complete' : 'Sign In with Google'}
-          </h1>
-
-          <p className="text-sm leading-relaxed opacity-75 mt-2">
-            {phase === 'invalid'
-              ? 'Open Google Sign-In directly from the KalāKathā Android app to continue.'
-              : phase === 'completed'
-              ? 'Your Google session is verified. Return to the KalāKathā app to enter the archive.'
-              : 'Authenticate securely in your device browser, then return directly to the KalāKathā Android app.'}
-          </p>
-        </div>
-
-        {phase === 'invalid' && (
-          <a
-            href="/"
-            className={`w-full min-h-11 py-3 px-4 rounded-xl text-xs uppercase tracking-widest font-bold flex items-center justify-center gap-2 transition-colors shadow-sm ${primaryBtn}`}
-          >
-            <span>Open KalāKathā Portal</span>
-            <ArrowRight size={15} monochrome />
-          </a>
-        )}
-
-        {(phase === 'ready' || phase === 'authenticating' || phase === 'error') && (
-          <div className="space-y-4">
-            {errorMessage && (
-              <div
-                role="alert"
-                className={`p-3.5 rounded-xl border text-xs leading-relaxed ${
-                  isDark
-                    ? 'bg-rose-950/40 border-rose-500/40 text-rose-200'
-                    : 'bg-rose-50 border-rose-300 text-rose-900'
-                }`}
-              >
-                {errorMessage}
-              </div>
-            )}
-
-            <button
-              type="button"
-              onClick={handleStartGoogleSignIn}
-              disabled={phase === 'authenticating'}
-              className={`w-full min-h-12 py-3.5 px-4 rounded-xl text-xs uppercase tracking-widest font-bold flex items-center justify-center gap-2.5 transition-colors shadow-sm cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${primaryBtn}`}
-            >
-              <OfficialGoogleGLogo className="w-5 h-5 bg-white rounded-full p-0.5 shrink-0" />
-              <span>
-                {phase === 'authenticating'
-                  ? 'Waiting for Google Sign-In…'
-                  : phase === 'error'
-                  ? 'Try Google Sign-In Again'
-                  : 'Continue with Google'}
-              </span>
-            </button>
-
-            <a
-              href={cancelReturnHref}
-              className={`w-full min-h-11 py-2.5 px-4 rounded-xl border text-xs uppercase tracking-widest font-semibold flex items-center justify-center transition-colors ${secondaryBtn}`}
-            >
-              Cancel &amp; Return to KalāKathā
+        <div className="mt-7 space-y-4">
+          {phase === 'invalid' && (
+            <a href="/" className={wide}>
+              Open the KalāKathā website
             </a>
-          </div>
-        )}
+          )}
 
-        {phase === 'completed' && returnHref && (
-          <div className="space-y-4">
-            <div
-              className={`p-4 rounded-xl border flex items-start gap-3 ${
-                isDark
-                  ? 'bg-[#221F1C] border-[#EBB146]/40 text-[#EDE5D8]'
-                  : 'bg-[#F2ECE1] border-[#E0D7C7] text-[#181513]'
-              }`}
-            >
-              <CheckCircle size={20} className={`${accentText} shrink-0 mt-0.5`} monochrome />
-              <div className="min-w-0 text-left">
-                <p className="text-xs font-bold uppercase tracking-wider flex items-center gap-1.5">
-                  <MudraVerified size={14} className={accentText} monochrome />
-                  <span>Google Account Confirmed</span>
-                </p>
-                {verifiedEmail && (
-                  <p className="text-sm font-medium mt-1 break-all opacity-90">{verifiedEmail}</p>
-                )}
-              </div>
-            </div>
-
-            <a
-              ref={returnAnchorRef}
-              href={returnHref}
-              className={`w-full min-h-12 py-3.5 px-4 rounded-xl text-xs uppercase tracking-widest font-bold flex items-center justify-center gap-2 transition-colors shadow-sm ${primaryBtn}`}
-            >
-              <span>OPEN KALĀKATHĀ APP</span>
-              <ArrowRight size={15} monochrome />
-            </a>
-
-            {customSchemeHref && (
-              <a
-                href={customSchemeHref}
-                className={`w-full min-h-11 py-2.5 px-4 rounded-xl border text-xs uppercase tracking-widest font-semibold flex items-center justify-center transition-colors ${secondaryBtn}`}
+          {(phase === 'ready' || phase === 'authenticating' || phase === 'error') && (
+            <>
+              {errorMessage && (
+                <Notice isDark={isDark} tone="problem">
+                  {errorMessage}
+                </Notice>
+              )}
+              <button
+                type="button"
+                onClick={handleStartGoogleSignIn}
+                disabled={phase === 'authenticating'}
+                className={wide}
               >
-                Return via Deep Link
+                <OfficialGoogleGLogo className="w-6 h-6 rounded-full bg-white p-0.5 shrink-0" />
+                <span>
+                  {phase === 'authenticating'
+                    ? 'Waiting for Google'
+                    : phase === 'error'
+                      ? 'Try again'
+                      : 'Continue with Google'}
+                </span>
+              </button>
+              <a href={cancelReturnHref} className={wideQuiet}>
+                Cancel and go back to the app
               </a>
-            )}
-          </div>
-        )}
+            </>
+          )}
+
+          {phase === 'completed' && returnHref && (
+            <>
+              {verifiedEmail && <p className="font-bold break-all">{verifiedEmail}</p>}
+              <a ref={returnAnchorRef} href={returnHref} className={wide}>
+                Go back to the app
+              </a>
+              {customSchemeHref && (
+                <a href={customSchemeHref} className={wideQuiet}>
+                  Nothing happened? Try this
+                </a>
+              )}
+            </>
+          )}
+        </div>
       </div>
     </div>
   );

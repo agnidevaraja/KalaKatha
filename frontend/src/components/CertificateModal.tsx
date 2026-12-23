@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { CloseX, Download, Copy, Check } from './ArchivalIcons';
+import { CloseX } from './ArchivalIcons';
+import { iconButton, primaryButton, quietButton } from '../lib/ui';
 import { CERTIFICATE_TEMPLATE_SRC, getScoreTier } from '../data/certificateData';
 import { useUser } from '../context/UserContext';
 import { triggerNativeBlobOrDataDownload } from '../lib/androidBridge';
@@ -222,93 +223,77 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
     }, 'image/png');
   };
 
-  const surface = isDark
-    ? 'bg-[#181614] border-[#2C2621] text-[#EDE5D8]'
-    : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513]';
-  const ghostBtn = isDark
-    ? 'border-[#2C2621] text-[#EDE5D8] hover:bg-[#2C2621]'
-    : 'border-[#E0D7C7] text-[#181513] hover:bg-[#EAE2D4]';
-  const primaryBtn = isDark
-    ? 'bg-[#EBB146] text-[#0D0C0B] hover:bg-[#EBB146]/90'
-    : 'bg-[#B33925] text-[#FAF6EE] hover:bg-[#B33925]/90';
 
   return (
     <div
-      className="fixed inset-0 z-70 overflow-y-auto bg-black/70 backdrop-blur-sm p-3 sm:p-6 flex justify-center items-start"
+      className="fixed inset-0 z-70 flex items-center justify-center p-3 sm:p-6 bg-ink/80"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label="Certificate of Knowledge and Custodianship"
+      aria-labelledby="certificate-title"
     >
       <div
-        className={`relative my-auto w-[92vw] max-w-4xl max-h-[88vh] overflow-y-auto rounded-2xl border shadow-2xl ${surface}`}
+        className={`w-full max-w-3xl max-h-[92vh] overflow-y-auto p-5 sm:p-8 rounded-2xl ${
+          isDark ? 'bg-night-card text-moon border border-night-line' : 'bg-paper-card text-ink'
+        }`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between gap-4 px-5 sm:px-7 py-4 border-b border-current/10">
-          <h2 className="font-serif text-xl sm:text-2xl font-normal">
-            Certificate of Knowledge &amp; Custodianship
+        <div className="flex items-start justify-between gap-4">
+          <h2 id="certificate-title" className="text-3xl md:text-4xl">
+            Your certificate
           </h2>
           <button
             type="button"
+            autoFocus
             onClick={onClose}
-            aria-label="Close certificate"
-            className="w-9 h-9 shrink-0 rounded-full flex items-center justify-center hover:bg-current/10 transition-colors cursor-pointer"
+            aria-label="Close"
+            className={`${iconButton(isDark)} shrink-0 -mt-1 -mr-2`}
           >
-            <CloseX size={18} />
+            <CloseX size={24} monochrome />
           </button>
         </div>
 
-        <div className="p-4 sm:p-7">
-          <div className="relative">
-            <canvas
-              ref={canvasRef}
-              className={`w-full h-auto rounded-lg shadow-lg border ${
-                isDark ? 'border-[#2C2621]' : 'border-[#E0D7C7]'
-              } ${status === 'ready' ? 'opacity-100' : 'opacity-0'}`}
-              style={{ aspectRatio: '1226 / 1074' }}
-            />
-            {status === 'loading' && (
-              <div className="absolute inset-0 flex items-center justify-center text-sm opacity-70">
-                Preparing your certificate…
-              </div>
-            )}
-            {status === 'error' && (
-              <div className="absolute inset-0 flex items-center justify-center text-sm text-center px-6">
-                The certificate could not be prepared. Please close and try again.
-              </div>
-            )}
-          </div>
+        <div className="relative mt-5 max-w-[calc(60vh*1.14)] mx-auto">
+          <canvas
+            ref={canvasRef}
+            className={`block w-full h-auto rounded-lg border ${isDark ? 'border-night-line' : 'border-line'} ${
+              status === 'ready' ? 'opacity-100' : 'opacity-0'
+            }`}
+            style={{ aspectRatio: '1226 / 1074' }}
+          />
+          {status !== 'ready' && (
+            <p
+              role="status"
+              className="absolute inset-0 p-6 flex items-center justify-center text-center text-lg"
+            >
+              {status === 'loading'
+                ? 'Getting your certificate ready'
+                : 'The certificate could not be made. Close this window and try again.'}
+            </p>
+          )}
         </div>
 
-        <div className="flex flex-wrap items-center justify-end gap-3 px-5 sm:px-7 py-4 border-t border-current/10">
-          {copied && (
-            <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 inline-flex items-center gap-1.5">
-              <Check size={14} /> Copied to Clipboard!
-            </span>
-          )}
-          {copyError && (
-            <span className="text-xs font-semibold text-rose-600 dark:text-rose-400">
-              Copy is not supported here. Please use Download.
-            </span>
-          )}
-          <button
-            type="button"
-            onClick={handleCopy}
-            disabled={status !== 'ready'}
-            className={`px-4 py-2.5 rounded-lg text-xs font-semibold uppercase tracking-wider border inline-flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${ghostBtn}`}
-          >
-            <Copy size={14} />
-            <span>Copy Image</span>
-          </button>
+        <div className="mt-6 flex flex-wrap items-center gap-3">
           <button
             type="button"
             onClick={handleDownload}
             disabled={status !== 'ready'}
-            className={`px-4 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider inline-flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${primaryBtn}`}
+            className={primaryButton(isDark)}
           >
-            <Download size={14} monochrome={!isDark} />
-            <span>Download Certificate (PNG)</span>
+            Download it
           </button>
+          <button
+            type="button"
+            onClick={handleCopy}
+            disabled={status !== 'ready'}
+            className={quietButton(isDark)}
+          >
+            Copy the picture
+          </button>
+          <span role="status" className="text-base font-semibold">
+            {copied && 'Copied'}
+            {copyError && 'Copying does not work here. Download it instead.'}
+          </span>
         </div>
       </div>
     </div>

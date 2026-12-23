@@ -1,70 +1,20 @@
 import React, { useState } from 'react';
 import IndiaMapData from '@svg-maps/india';
-import { SpotlightRosette } from './ArchivalIcons';
+import { ART_THEME } from '../data/artTheme';
 import { TraditionKey } from '../types';
-import { useSettings } from '../context/SettingsContext';
 
 interface IndiaMapProps {
   onSelectTradition: (key: TraditionKey) => void;
   isDark: boolean;
 }
 
-interface ZoneMeta {
-  key: TraditionKey;
-  label: string;
-  tradition: string;
-  state: string;
-  epicenter: string;
-  pin: { x: number; y: number };
-  description: string;
-}
-
-const ZONE_METAS: Record<TraditionKey, ZoneMeta> = {
-  phad: {
-    key: 'phad',
-    label: 'North Zone',
-    tradition: 'Phad Scroll Painting',
-    state: 'Rajasthan & Northern Plains',
-    epicenter: 'Bhilwara / Shahpura',
-    pin: { x: 135, y: 245 },
-    description: 'All-night scroll recitations on handwoven khadi using mineral cinnabar and raw gum.'
-  },
-  warli: {
-    key: 'warli',
-    label: 'West Zone',
-    tradition: 'Warli Tribal Painting',
-    state: 'Maharashtra & Western Coast',
-    epicenter: 'Dahanu / Sahyadri',
-    pin: { x: 165, y: 430 },
-    description: 'Ancestral ritual murals painted with soaked rice emulsion and bamboo chewing sticks.'
-  },
-  gond: {
-    key: 'gond',
-    label: 'Central Zone',
-    tradition: 'Gond Pardhan Art',
-    state: 'Madhya Pradesh & Chhattisgarh',
-    epicenter: 'Patangarh / Dindori',
-    pin: { x: 220, y: 330 },
-    description: 'Sacred Bana bardic songs translated into intricate stippled dot-and-line cosmologies.'
-  },
-  madhubani: {
-    key: 'madhubani',
-    label: 'East Zone',
-    tradition: 'Madhubani (Mithila) Painting',
-    state: 'Bihar, Bengal & Eastern Realm',
-    epicenter: 'Jitwarpur / Madhubani',
-    pin: { x: 370, y: 275 },
-    description: 'Kachni fine-line double hatching and Bharni ochres on handmade paper and kohbar walls.'
-  },
-  kalamkari: {
-    key: 'kalamkari',
-    label: 'South Zone',
-    tradition: 'Srikalahasti Kalamkari',
-    state: 'Andhra Pradesh & Peninsular South',
-    epicenter: 'Srikalahasti / Swarnamukhi',
-    pin: { x: 260, y: 510 },
-    description: 'Sacred temple hangings drawn freehand with bamboo kalam and myrobalan iron mordant.'
-  }
+/** Where the pin for each art sits on the map, and the places it is best known from. */
+const ZONE_METAS: Record<TraditionKey, { places: string; pin: { x: number; y: number } }> = {
+  phad: { places: 'Bhilwara and Shahpura', pin: { x: 135, y: 245 } },
+  warli: { places: 'The north Sahyadri hills', pin: { x: 165, y: 430 } },
+  gond: { places: 'Dindori and Patangarh', pin: { x: 220, y: 330 } },
+  madhubani: { places: 'Jitwarpur and Madhubani', pin: { x: 370, y: 275 } },
+  kalamkari: { places: 'Srikalahasti', pin: { x: 260, y: 510 } },
 };
 
 // Map all 36 Indian states and union territories into the 5 cultural zones
@@ -118,10 +68,7 @@ const STATE_ZONE_MAP: Record<string, TraditionKey> = {
 };
 
 export const IndiaMap: React.FC<IndiaMapProps> = ({ onSelectTradition, isDark }) => {
-  const { spotlightTradition, featuredTradition } = useSettings();
-  const activeSpotlight = (spotlightTradition || featuredTradition || 'NONE').toUpperCase();
   const [hoveredZone, setHoveredZone] = useState<TraditionKey | null>(null);
-  const [cursorPos, setCursorPos] = useState<{ x: number; y: number } | null>(null);
 
   // Group geographic state paths by their assigned cultural zone
   const zoneLocations: Record<TraditionKey, typeof IndiaMapData.locations> = {
@@ -139,7 +86,7 @@ export const IndiaMap: React.FC<IndiaMapProps> = ({ onSelectTradition, isDark })
     }
   });
 
-  const activeZoneMeta = hoveredZone ? ZONE_METAS[hoveredZone] : null;
+  const activeArt = hoveredZone ? ART_THEME[hoveredZone] : null;
 
   // Zone specific base styles (Stitch Parchment Light and Sanctum Dark palettes)
   const getZoneStyle = (key: TraditionKey, isHovered: boolean) => {
@@ -234,17 +181,9 @@ export const IndiaMap: React.FC<IndiaMapProps> = ({ onSelectTradition, isDark })
           viewBox={IndiaMapData.viewBox}
           className="w-full h-full filter drop-shadow-sm select-none transition-all duration-300"
           xmlns="http://www.w3.org/2000/svg"
-          aria-label="Accurate Geographic Vector Map of India Partitioned into Five Living Art Lineages"
-          onMouseMove={(e) => {
-            const rect = e.currentTarget.getBoundingClientRect();
-            setCursorPos({
-              x: e.clientX - rect.left,
-              y: e.clientY - rect.top
-            });
-          }}
+          aria-label="Map of India with the home of each of the five arts"
           onMouseLeave={() => {
             setHoveredZone(null);
-            setCursorPos(null);
           }}
         >
           <defs>
@@ -424,7 +363,7 @@ export const IndiaMap: React.FC<IndiaMapProps> = ({ onSelectTradition, isDark })
                 filter={isHovered ? 'url(#zone-glow)' : undefined}
                 role="button"
                 tabIndex={0}
-                aria-label={`${ZONE_METAS[key].label}: ${ZONE_METAS[key].tradition}`}
+                aria-label={`${ART_THEME[key].shortName}, ${ART_THEME[key].homeState}`}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
@@ -511,150 +450,45 @@ export const IndiaMap: React.FC<IndiaMapProps> = ({ onSelectTradition, isDark })
                   className="transition-all duration-200"
                 />
 
-                {/* Floating Zone Label Pill */}
-                <g
-                  transform="translate(10, -8)"
-                  className={`pointer-events-none transition-opacity duration-200 ${
-                    isHovered ? 'opacity-100' : 'opacity-85'
-                  }`}
+                <text
+                  x="12"
+                  y="6"
+                  className="text-[26px] sm:text-[19px] font-serif select-none pointer-events-none"
+                  fill={isDark ? '#FAF6EE' : '#181513'}
+                  stroke={isDark ? '#141210' : '#FAF6EE'}
+                  strokeWidth="4"
+                  strokeLinejoin="round"
+                  paintOrder="stroke"
                 >
-                  <rect
-                    x="-2"
-                    y="-8"
-                    width={meta.tradition.length * 5.6 + 14}
-                    height="17"
-                    rx="4"
-                    fill={isDark ? 'rgba(13, 12, 11, 0.88)' : 'rgba(250, 246, 238, 0.92)'}
-                    stroke={isHovered ? style.accent : isDark ? '#3D362E' : '#D1C4B2'}
-                    strokeWidth="0.8"
-                  />
-                  <text
-                    x="5"
-                    y="3.5"
-                    className="text-[9px] font-sans font-semibold tracking-wide select-none"
-                    fill={isDark ? '#EDE5D8' : '#181513'}
-                  >
-                    {meta.tradition}
-                  </text>
-                </g>
+                  {ART_THEME[key].shortName}
+                </text>
               </g>
             );
           })}
         </svg>
 
-        {/* Dynamic Cursor Tooltip */}
-        {activeZoneMeta && cursorPos && (() => {
-          const isFeatured =
-            activeSpotlight !== 'NONE' &&
-            (activeZoneMeta.tradition.toUpperCase().includes(activeSpotlight) ||
-              activeZoneMeta.key.toUpperCase() === activeSpotlight);
-
-          return (
-            <div
-              className={`pointer-events-none absolute z-30 transform -translate-x-1/2 -translate-y-full mb-3 px-3.5 py-2.5 rounded-xl border shadow-xl backdrop-blur-md transition-all duration-150 max-w-xs ${
-                isDark
-                  ? 'bg-[#181614]/95 border-[#EBB146]/50 text-[#EDE5D8]'
-                  : 'bg-[#FAF6EE]/95 border-[#B33925]/40 text-[#181513]'
-              }`}
+        {hoveredZone && activeArt && (
+          <div
+            className={`pointer-events-none absolute right-0 bottom-0 w-40 sm:w-52 rounded-xl overflow-hidden shadow-xl ${
+              isDark ? 'bg-[#181614] text-[#EDE5D8]' : 'bg-[#FDFAF4] text-[#181513]'
+            }`}
+          >
+            <span
+              aria-hidden="true"
+              className="block h-24 bg-cover"
               style={{
-                left: `${cursorPos.x}px`,
-                top: `${cursorPos.y}px`
+                backgroundImage: `url(${activeArt.doorImage})`,
+                backgroundPosition: activeArt.doorPosition,
               }}
-            >
-              {isFeatured && (
-                <div className="mb-1.5">
-                  <span
-                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-mono font-bold uppercase tracking-wider border shadow-sm ${
-                      isDark
-                        ? 'bg-[#EBB146] text-[#0D0C0B] border-[#EBB146]'
-                        : 'bg-[#B33925] text-[#FAF6EE] border-[#B33925]'
-                    }`}
-                  >
-                    <SpotlightRosette size={9} monochrome={!isDark} />
-                    <span>Featured Tradition</span>
-                  </span>
-                </div>
-              )}
-              <div className="flex items-center justify-between gap-3 mb-1">
-                <span
-                  className={`text-[10px] font-mono uppercase tracking-widest font-bold ${
-                    isDark ? 'text-[#EBB146]' : 'text-[#B33925]'
-                  }`}
-                >
-                  {activeZoneMeta.label}
-                </span>
-                <span className="text-[10px] opacity-60 font-sans">
-                  {activeZoneMeta.epicenter}
-                </span>
-              </div>
-              <p className="text-xs font-serif font-normal leading-tight mb-1">
-                {activeZoneMeta.tradition}
+            />
+            <div className="px-3.5 py-2.5">
+              <p className="font-serif text-lg leading-tight">{activeArt.shortName}</p>
+              <p className="text-sm leading-snug">
+                {ZONE_METAS[hoveredZone].places}, {activeArt.homeState}
               </p>
-              <p className="text-[11px] opacity-80 font-sans leading-snug mb-1.5">
-                {activeZoneMeta.state}
-              </p>
-              <div
-                className={`text-[10px] font-sans font-medium flex items-center gap-1 ${
-                  isDark ? 'text-[#EBB146]' : 'text-[#B33925]'
-                }`}
-              >
-                Click zone to enter archive &rarr;
-              </div>
             </div>
-          );
-        })()}
-      </div>
-
-      {/* Accessible Quick Zone Selector Strip */}
-      <div className="w-full mt-4 pt-3 border-t border-current/10 flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
-        {zonesList.map((key) => {
-          const meta = ZONE_METAS[key];
-          const isHovered = hoveredZone === key;
-          const isFeatured =
-            activeSpotlight !== 'NONE' &&
-            (meta.tradition.toUpperCase().includes(activeSpotlight) ||
-              key.toUpperCase() === activeSpotlight);
-
-          return (
-            <button
-              key={`btn-${key}`}
-              type="button"
-              onClick={() => onSelectTradition(key)}
-              onMouseEnter={() => setHoveredZone(key)}
-              onMouseLeave={() => setHoveredZone(null)}
-              className={`px-2 py-1 sm:px-3 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-sans font-medium transition-all duration-200 border flex items-center justify-center gap-1 sm:gap-1.5 shrink-0 whitespace-normal sm:whitespace-nowrap break-words cursor-pointer ${
-                isHovered
-                  ? isDark
-                    ? 'bg-[#EBB146]/20 border-[#EBB146] text-[#EDE5D8] scale-105'
-                    : 'bg-[#B33925]/10 border-[#B33925] text-[#181513] scale-105'
-                  : isFeatured
-                  ? isDark
-                    ? 'bg-[#1C1A17] border-[#EBB146] text-[#EBB146] shadow-[0_0_8px_rgba(235,177,70,0.2)]'
-                    : 'bg-[#FAF6EE] border-[#B33925] text-[#B33925] shadow-[0_0_8px_rgba(179,57,37,0.15)]'
-                  : isDark
-                  ? 'bg-[#1C1A17] border-[#2C2621] text-[#EDE5D8]/70 hover:border-[#EDE5D8]/30'
-                  : 'bg-[#F2ECE1] border-[#E0D7C7] text-[#181513]/70 hover:border-[#181513]/30'
-              }`}
-            >
-              <span
-                className={`w-2 h-2 rounded-full shrink-0 ${
-                  key === 'phad'
-                    ? 'bg-[#B33925]'
-                    : key === 'warli'
-                    ? 'bg-[#8B5E3C]'
-                    : key === 'gond'
-                    ? 'bg-[#EBB146]'
-                    : key === 'madhubani'
-                    ? 'bg-[#C2410C]'
-                    : 'bg-[#9A3412]'
-                }`}
-              />
-              <span className="font-semibold">{meta.label.replace(' Zone', '')}:</span>
-              <span>{meta.tradition.split(' ')[0]}</span>
-              {isFeatured && <SpotlightRosette size={11} className="shrink-0" />}
-            </button>
-          );
-        })}
+          </div>
+        )}
       </div>
     </div>
   );

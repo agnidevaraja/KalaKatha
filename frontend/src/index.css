@@ -2,10 +2,31 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-serif: "Rozha One", Georgia, serif;
-  --font-heading: "Rozha One", Georgia, serif;
+  --font-serif: "Rozha One", "Noto Serif Telugu", Georgia, serif;
+  --font-heading: "Rozha One", "Noto Serif Telugu", Georgia, serif;
   --font-sans: "Plus Jakarta Sans", "Hind", sans-serif;
   --font-body: "Hind", "Plus Jakarta Sans", sans-serif;
+
+  /* Light mode: parchment and ink. Dark mode: night and moon. */
+  --color-paper: #faf6ee;
+  --color-paper-card: #fdfaf4;
+  --color-mist: #f4efe5;
+  --color-mist-deep: #eae2d4;
+  --color-line: #e0d7c7;
+  --color-line-strong: #cfc3b0;
+  --color-ink: #181513;
+  --color-night: #0d0c0b;
+  --color-night-well: #141210;
+  --color-night-card: #181614;
+  --color-night-raised: #221f1c;
+  --color-night-line: #2c2621;
+  --color-moon: #ede5d8;
+  --color-madder: #b33925;
+  --color-geru: #8f2c1b;
+  --color-marigold: #ebb146;
+  --color-sun: #f2be5e;
+  --color-coral: #f0816e;
+  --color-leaf: #2f5a3c;
 }
 
 @layer base {
@@ -19,9 +40,33 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
+  :focus-visible {
+    outline: 3px solid #c98a1b;
+    outline-offset: 2px;
+  }
+
   h1, h2, h3, h4, .font-serif {
     font-family: var(--font-serif);
     font-weight: 400 !important;
+  }
+}
+
+/* The coloured top of an art page, with the same dotted texture as the paper */
+.art-wall {
+  background-image: radial-gradient(rgba(0, 0, 0, 0.12) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+/* The five artworks on the home page: the one you point at opens wider */
+.art-door {
+  flex: 1 1 0%;
+  transition: flex-grow 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (hover: hover) and (min-width: 1024px) {
+  .art-door:hover,
+  .art-door:focus-visible {
+    flex-grow: 1.9;
   }
 }
 
@@ -64,3 +109,16 @@
   animation: panoramaLoop 55s linear infinite;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

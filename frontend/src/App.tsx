@@ -22,6 +22,8 @@ import { ParallelCanvasesView } from './views/ParallelCanvasesView';
 import { RasayanaStudioView } from './views/RasayanaStudioView';
 import { MagazinesReaderView } from './views/MagazinesReaderView';
 import { NotFoundView } from './views/NotFoundView';
+import { PictureCreditsView } from './views/PictureCreditsView';
+import { readDarkMode, saveDarkMode } from './lib/themeChoice';
 import { TRADITIONS } from './data/traditionsData';
 import { MOCK_TRIBUTES } from './data/mockTributes';
 import { MOCK_PERSPECTIVES } from './data/mockPerspectives';
@@ -56,12 +58,12 @@ class PortalErrorBoundary extends Component<{ children: ReactNode }, PortalError
       return (
         <div className="min-h-screen bg-[#FAF6EE] text-[#181513] flex items-center justify-center p-6">
           <div className="max-w-md w-full rounded-2xl border border-[#E0D7C7] bg-[#F4EFE5] p-8 text-center shadow-lg space-y-4">
-            <span className="text-[11px] font-bold uppercase tracking-widest text-[#B33925] block">
-              KalāKathā Recovery
+            <span className="text-[13px] font-bold text-[#B33925] block">
+              KalāKathā
             </span>
-            <h1 className="font-serif text-2xl font-normal">Unable to Display View</h1>
+            <h1 className="font-serif text-2xl font-normal">This page did not open</h1>
             <p className="text-sm text-[#181513]/75 leading-relaxed">
-              We hit an unexpected interruption while opening this gallery. Please reload or return home.
+              Something went wrong while loading it. Try again, or go back to the home page.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
               <button
@@ -70,16 +72,16 @@ class PortalErrorBoundary extends Component<{ children: ReactNode }, PortalError
                   window.history.replaceState({}, '', '/');
                   window.location.reload();
                 }}
-                className="px-5 py-2.5 rounded-lg bg-[#B33925] text-[#FAF6EE] text-xs font-bold uppercase tracking-wider hover:bg-[#C9422D] transition-colors cursor-pointer"
+                className="px-5 py-2.5 rounded-lg bg-[#B33925] text-[#FAF6EE] text-sm font-bold hover:bg-[#C9422D] transition-colors cursor-pointer"
               >
-                Return Home
+                Go home
               </button>
               <button
                 type="button"
                 onClick={() => this.setState({ hasError: false })}
-                className="px-5 py-2.5 rounded-lg border border-[#181513]/20 text-xs font-semibold uppercase tracking-wider hover:bg-black/5 transition-colors cursor-pointer"
+                className="px-5 py-2.5 rounded-lg border border-[#181513]/20 text-sm font-semibold hover:bg-black/5 transition-colors cursor-pointer"
               >
-                Retry
+                Try again
               </button>
             </div>
           </div>
@@ -107,7 +109,12 @@ function ScrollRestorationHandler() {
 
 export default function App() {
   // Theme state: Parchment Light Mode (#FAF6EE) vs Sanctum Dark Mode (#0D0C0B)
-  const [isDark, setIsDark] = useState<boolean>(false);
+  // Light or dark. The choice is remembered on this browser.
+  const [isDark, setIsDark] = useState<boolean>(readDarkMode);
+  const toggleTheme = () => {
+    saveDarkMode(!isDark);
+    setIsDark(!isDark);
+  };
 
   // Active authenticated user state from UserContext (real-time onSnapshot)
   const {
@@ -128,6 +135,7 @@ export default function App() {
   const [isAccountOpen, setIsAccountOpen] = useState<boolean>(false);
   const [isFeedbackOpen, setIsFeedbackOpen] = useState<boolean>(false);
   const [isAboutOpen, setIsAboutOpen] = useState<boolean>(false);
+  const [isAskAiOpen, setIsAskAiOpen] = useState<boolean>(false);
   const [isAdminModalOpen, setIsAdminModalOpen] = useState<boolean>(false);
 
   // Hall of Living Lineage: community tributes synced from Firestore + baseline exhibits
@@ -239,6 +247,9 @@ export default function App() {
     } else {
       document.documentElement.classList.remove('dark');
     }
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', isDark ? '#0D0C0B' : '#FAF6EE');
   }, [isDark]);
 
   // Handle browser back / forward navigation
@@ -387,6 +398,7 @@ export default function App() {
   const isMagazineCompactParchment =
     currentPath === '/magazine-compact-parchment-terracotta';
   const isMagazineCompactKohl = currentPath === '/magazine-compact-kohl-mustard';
+  const isCredits = currentPath === '/credits';
   const isHome = currentPath === '/' || currentPath === '' || currentPath === '/cover';
   const isAdminRoute = currentPath === '/admin';
   const isAdminPending = isAdminRoute && isAuthLoading;
@@ -553,10 +565,10 @@ export default function App() {
           }`}
         >
           <div className="text-center space-y-2">
-            <span className="text-[11px] font-bold uppercase tracking-widest opacity-60 block">
-              KalāKathā Curator Sanctum
+            <span className="text-[13px] font-bold opacity-60 block">
+              Admin
             </span>
-            <p className="font-serif text-xl font-normal">Restoring curatorial session…</p>
+            <p className="font-serif text-xl font-normal">Signing you back in…</p>
           </div>
         </div>
       ) : isAdminView ? (
@@ -573,20 +585,20 @@ export default function App() {
       ) : isMagazinesHub ? (
         <MagazinesReaderView
           isDark={isDark}
-          onToggleTheme={() => setIsDark(!isDark)}
+          onToggleTheme={toggleTheme}
           onBack={handleBackFromMagazines}
         />
       ) : isMagazineCompleteParchment || isMagazineCompleteKohl ? (
         <MagazinesReaderView
           isDark={isDark}
-          onToggleTheme={() => setIsDark(!isDark)}
+          onToggleTheme={toggleTheme}
           onBack={handleBackFromMagazines}
           initialEdition="Complete_Edition"
         />
       ) : isMagazineCompactParchment || isMagazineCompactKohl ? (
         <MagazinesReaderView
           isDark={isDark}
-          onToggleTheme={() => setIsDark(!isDark)}
+          onToggleTheme={toggleTheme}
           onBack={handleBackFromMagazines}
           initialEdition="Compact_Version"
         />
@@ -605,10 +617,10 @@ export default function App() {
           }`}
         >
           <div className="text-center space-y-2">
-            <span className="text-[11px] font-bold uppercase tracking-widest opacity-60 block">
-              KalāKathā Living Archive
+            <span className="text-[13px] font-bold opacity-60 block">
+              KalāKathā
             </span>
-            <p className="font-serif text-xl font-normal">Restoring explorer session…</p>
+            <p className="font-serif text-xl font-normal">Loading…</p>
           </div>
         </div>
       ) : !isAdminRoute && !hasActiveExplorerAccess ? (
@@ -642,7 +654,7 @@ export default function App() {
           aria-live="polite"
           className="fixed top-20 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-2xl border animate-fade-in bg-[#181614] text-[#EDE5D8] border-[#EBB146] max-w-md"
         >
-          <span className="text-xs font-medium leading-snug">{userToastMessage}</span>
+          <span className="text-sm font-medium leading-snug">{userToastMessage}</span>
         </div>
       )}
 
@@ -651,10 +663,12 @@ export default function App() {
         currentPath={currentPath}
         onNavigate={handleNavigate}
         isDark={isDark}
-        onToggleTheme={() => setIsDark(!isDark)}
+        onToggleTheme={toggleTheme}
         onOpenAccount={() => setIsAccountOpen(true)}
         onOpenAbout={() => setIsAboutOpen(true)}
         isAboutOpen={isAboutOpen}
+        onToggleAskAi={() => setIsAskAiOpen(!isAskAiOpen)}
+        isAskAiOpen={isAskAiOpen}
         onTapLogo={() => handleRhythmicTap('logo')}
         onTapName={() => handleRhythmicTap('name')}
       />
@@ -868,6 +882,7 @@ export default function App() {
             tradition={activeTradition}
             onNavigateHome={() => handleNavigate('/')}
             onNavigateToLineage={() => handleNavigate('/lineage')}
+            onNavigateToPaintLab={() => handleNavigate('/prayoga/rasayana')}
             isDark={isDark}
             userName={currentUser?.name}
           />
@@ -876,6 +891,8 @@ export default function App() {
             onNavigate={handleNavigate}
             isDark={isDark}
           />
+        ) : isCredits ? (
+          <PictureCreditsView isDark={isDark} onNavigateHome={() => handleNavigate('/')} />
         ) : isHome ? (
           <HomeView
             onNavigate={handleNavigate}
@@ -890,31 +907,31 @@ export default function App() {
                 isDark ? 'bg-[#181614] border-[#2C2621] text-[#EDE5D8]' : 'bg-[#F4EFE5] border-[#E0D7C7] text-[#181513]'
               }`}
             >
-              <span className="text-[11px] font-bold uppercase tracking-widest opacity-60 block">
-                KalāKathā Curator Sanctum
+              <span className="text-[13px] font-bold opacity-60 block">
+                Admin
               </span>
-              <h1 className="font-serif text-2xl font-normal">Curator Authorization Required</h1>
+              <h1 className="font-serif text-2xl font-normal">Admins only</h1>
               <p className="text-sm opacity-75 leading-relaxed">
-                Sign in with an authorized Curator Admin account to view live Firestore telemetry and controls.
+                Sign in with an admin account to open this page.
               </p>
               <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
                 <button
                   type="button"
                   onClick={() => setIsAdminModalOpen(true)}
-                  className={`px-5 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${
+                  className={`px-5 py-2.5 rounded-lg text-sm font-bold transition-colors cursor-pointer ${
                     isDark
                       ? 'bg-[#EBB146] text-[#0D0C0B] hover:bg-[#F2BE5E]'
                       : 'bg-[#B33925] text-[#FAF6EE] hover:bg-[#C9422D]'
                   }`}
                 >
-                  Sign In as Curator
+                  Sign in as admin
                 </button>
                 <button
                   type="button"
                   onClick={() => handleNavigate('/')}
-                  className="px-5 py-2.5 rounded-lg border border-current/20 text-xs font-semibold uppercase tracking-wider hover:bg-current/5 transition-colors cursor-pointer"
+                  className="px-5 py-2.5 rounded-lg border border-current/20 text-sm font-semibold hover:bg-current/5 transition-colors cursor-pointer"
                 >
-                  Return Home
+                  Go home
                 </button>
               </div>
             </div>
@@ -929,14 +946,23 @@ export default function App() {
 
       {/* KalāKathā AI Curatorial Assistant Widget */}
       <KalaKathaAiWidget
+        isOpen={isAskAiOpen}
+        onClose={() => setIsAskAiOpen(false)}
         isDark={isDark}
         onNavigate={handleNavigate}
         userId={currentUser?.explorerId || null}
         currentPath={currentPath}
       />
 
-      {/* Footer with official logo lockup and archival links */}
-      <Footer isDark={isDark} onNavigate={handleNavigate} />
+      <Footer
+        isDark={isDark}
+        onNavigate={handleNavigate}
+        onOpenAbout={() => setIsAboutOpen(true)}
+        onOpenFeedback={() => {
+          setActiveFeedbackDraft(null);
+          setIsFeedbackOpen(true);
+        }}
+      />
         </div>
       )}
 
