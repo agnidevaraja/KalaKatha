@@ -1,13 +1,14 @@
 import { initializeApp, getApps, getApp, type FirebaseApp } from 'firebase/app';
 import {
   browserLocalPersistence,
+  connectAuthEmulator,
   getAuth,
   GoogleAuthProvider,
   indexedDBLocalPersistence,
   setPersistence,
   type Auth,
 } from 'firebase/auth';
-import { getFirestore, type Firestore } from 'firebase/firestore';
+import { connectFirestoreEmulator, getFirestore, type Firestore } from 'firebase/firestore';
 import { getAnalytics, isSupported, type Analytics } from 'firebase/analytics';
 
 const cleanEnv = (val?: string) => (typeof val === 'string' ? val.trim() : val);
@@ -162,6 +163,18 @@ export function clearStaleFirebaseRedirectState(): void {
 
 // Initialize Cloud Firestore
 export const db: Firestore = getFirestore(app);
+
+/**
+ * Points Firebase at the local emulators, only in `vite dev` with
+ * VITE_USE_FIREBASE_EMULATORS=true. Never active in a production build.
+ */
+export function connectToEmulators(targetAuth: Auth, targetDb: Firestore): void {
+  if (!import.meta.env.DEV || import.meta.env.VITE_USE_FIREBASE_EMULATORS !== 'true') return;
+  connectAuthEmulator(targetAuth, 'http://127.0.0.1:9099', { disableWarnings: true });
+  connectFirestoreEmulator(targetDb, '127.0.0.1', 8080);
+}
+
+connectToEmulators(auth, db);
 
 // Conditionally initialize Analytics (browser only, when supported)
 export let analytics: Analytics | null = null;

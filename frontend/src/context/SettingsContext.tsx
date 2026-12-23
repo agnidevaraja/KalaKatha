@@ -12,6 +12,8 @@ export interface AppSettings {
   submissionsEnabled: boolean;
   autoApprove: boolean;
   requireTributeApproval: boolean;
+  /** Guest posts in both Halls wait for a curator. Off means they publish instantly. */
+  requireGuestApproval: boolean;
   announcementBanner: AnnouncementBannerConfig;
   spotlightTradition: string; // 'NONE' | 'WARLI' | 'KALAMKARI' | 'PHAD' | 'GOND' | 'MADHUBANI'
   appCacheVersion: number;
@@ -28,6 +30,7 @@ export type EditableSettingKey =
   | 'submissionsEnabled'
   | 'autoApprove'
   | 'requireTributeApproval'
+  | 'requireGuestApproval'
   | 'announcementBanner'
   | 'spotlightTradition'
   | 'appCacheVersion';
@@ -37,6 +40,7 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   submissionsEnabled: true,
   autoApprove: true,
   requireTributeApproval: false,
+  requireGuestApproval: false,
   announcementBanner: {
     enabled: false,
     message: '',
@@ -51,6 +55,7 @@ interface SettingsContextValue {
   submissionsEnabled: boolean;
   autoApprove: boolean;
   requireTributeApproval: boolean;
+  requireGuestApproval: boolean;
   announcementBanner: AnnouncementBannerConfig;
   spotlightTradition: string;
   appCacheVersion: number;
@@ -148,6 +153,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             submissionsEnabled: normSubmissionsEnabled,
             autoApprove: normAutoApprove,
             requireTributeApproval: normRequireTributeApproval,
+            requireGuestApproval: data.requireGuestApproval === true,
             announcementBanner: normAnnouncementBanner,
             spotlightTradition: normSpotlightTradition,
             appCacheVersion: normCacheVersion,
@@ -164,6 +170,12 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                 const preservedKeys = new Set([
                   'kalakatha_active_admin_id',
                   'kalakatha_app_cache_version',
+                  // A guest's own posts and drafts exist only in this browser
+                  'kalakatha_guest_tributes',
+                  'kalakatha_guest_perspectives',
+                  'kalakatha_lineage_drafts',
+                  'kalakatha_perspective_drafts',
+                  'kalakatha_feedback_drafts',
                 ]);
                 const keysToRemove: string[] = [];
                 for (let i = 0; i < localStorage.length; i++) {
@@ -256,6 +268,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         submissionsEnabled: settings.submissionsEnabled,
         autoApprove: settings.autoApprove,
         requireTributeApproval: settings.requireTributeApproval,
+        requireGuestApproval: settings.requireGuestApproval,
         announcementBanner: settings.announcementBanner,
         spotlightTradition: settings.spotlightTradition,
         appCacheVersion: settings.appCacheVersion,

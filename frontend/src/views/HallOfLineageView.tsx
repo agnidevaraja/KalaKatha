@@ -174,6 +174,7 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
 
   const isOwner = (t: CommunityTribute) => {
     if (!activeExplorerId) return false;
+    if (t.privateOwner) return Boolean(t.isMine);
     const ownerId = t.authorId || t.userId || t.explorerId;
     if (!ownerId || ownerId === 'kalakatha_studio_artist') return false;
     if (activeExplorerId === 'guest_explorer' && !t.id.startsWith('guest-') && t.status !== 'draft') {
@@ -322,13 +323,7 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
       setDeletingTribute(null);
     } catch (err) {
       console.error('Failed to delete tribute:', err);
-      if (deletingTribute.status === 'draft' && onDeleteTribute) {
-        onDeleteTribute(deletingTribute.id);
-        showToast(`Draft "${deletingTribute.title}" was deleted.`);
-        setDeletingTribute(null);
-      } else {
-        showToast('Could not delete artwork. Please try again.');
-      }
+      showToast('Could not delete artwork. Please try again.');
     } finally {
       setIsDeleting(false);
     }
@@ -406,6 +401,16 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
                   Under Review
                 </span>
               )}
+              {t.status === 'archived' && (
+                <span className="px-2 py-0.5 rounded text-[10px] font-mono font-semibold uppercase tracking-wider bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30">
+                  Not Approved
+                </span>
+              )}
+              {t.id.startsWith('guest-') && (
+                <span className="px-2 py-0.5 rounded text-[10px] font-mono font-semibold uppercase tracking-wider bg-stone-500/15 text-stone-600 dark:text-stone-300 border border-stone-500/30">
+                  Only on This Device
+                </span>
+              )}
             </div>
             <span className="text-[11px] text-current/60">{formatTributeDate(t.createdAt)}</span>
           </div>
@@ -480,7 +485,7 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
                   onClick={(e) => e.stopPropagation()}
                   onKeyDown={(e) => e.stopPropagation()}
                 >
-                  {owned && (
+                  {owned && t.status !== 'archived' && (
                     <button
                       type="button"
                       onClick={(e) => {
@@ -883,7 +888,11 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
           onClose={() => setEditingTribute(null)}
           onUpdated={(updated) => {
             if (onUpdateTribute) onUpdateTribute(updated);
-            showToast(`"${updated.title}" updated successfully.`);
+            showToast(
+              updated.status === 'pending'
+                ? `"${updated.title}" was sent to a curator for approval.`
+                : `"${updated.title}" updated successfully.`
+            );
           }}
         />
       )}

@@ -1,0 +1,689 @@
+/* ============================================================================
+   KALĀKATHĀ COMPACT VERSION (8 PAGES) — FULL-COLOR EDITORIAL STYLESHEET
+   National Geographic x Marg Monograph | Strict A4 Portrait (210mm x 297mm)
+   Zero SVG Page Layouts | Zero Stroked Boxes | High-Contrast Grounds
+   ============================================================================ */
+
+@page {
+  size: 210mm 297mm;
+  margin: 0;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+html,
+body {
+  width: 210mm;
+  margin: 0;
+  padding: 0;
+  background: #F7F2E8;
+  color: #1E1B18;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+/* Core Fixed A4 Page Box */
+.sheet {
+  width: 210mm;
+  height: 297mm;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--p-bg, #F7F2E8);
+  color: var(--p-ink, #1E1B18);
+  page-break-after: always;
+  break-after: page;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.sheet:last-child {
+  page-break-after: auto;
+  break-after: auto;
+}
+
+.sheet-left {
+  padding: 13mm 17mm 13mm 14mm;
+}
+
+.sheet-right {
+  padding: 13mm 14mm 13mm 17mm;
+}
+
+.sheet-fullbleed {
+  padding: 0;
+}
+
+/* Per-Page Full-Bleed Color Grounds */
+.theme-ivory {
+  --p-bg: #F7F2E8;
+  --p-ink: #1E1B18;
+  --p-muted: #52483E;
+  --p-accent: #8F2E1A;
+  --p-wash: #ECE4D5;
+  --p-hairline: rgba(30, 27, 24, 0.20);
+}
+
+.theme-warli {
+  --p-bg: #7E331E;
+  --p-ink: #F7F4EE;
+  --p-muted: rgba(247, 244, 238, 0.84);
+  --p-accent: #F4C382;
+  --p-wash: rgba(38, 12, 6, 0.24);
+  --p-hairline: rgba(247, 244, 238, 0.26);
+}
+
+.theme-kalamkari {
+  --p-bg: #1D3145;
+  --p-ink: #F5EFE2;
+  --p-muted: rgba(245, 239, 226, 0.84);
+  --p-accent: #E66E5E;
+  --p-wash: rgba(10, 18, 28, 0.34);
+  --p-hairline: rgba(245, 239, 226, 0.24);
+}
+
+.theme-madhubani {
+  --p-bg: #D8A33E;
+  --p-ink: #1A1715;
+  --p-muted: rgba(26, 23, 21, 0.84);
+  --p-accent: #7D1915;
+  --p-wash: rgba(26, 23, 21, 0.085);
+  --p-hairline: rgba(26, 23, 21, 0.24);
+}
+
+.theme-gond {
+  --p-bg: #16261E;
+  --p-ink: #F5F2EA;
+  --p-muted: rgba(245, 242, 234, 0.84);
+  --p-accent: #E8A63A;
+  --p-wash: rgba(7, 14, 10, 0.40);
+  --p-hairline: rgba(245, 242, 234, 0.24);
+}
+
+.theme-phad {
+  --p-bg: #EAD7B4;
+  --p-ink: #1E1B18;
+  --p-muted: #4A3E33;
+  --p-accent: #A62C1E;
+  --p-wash: rgba(92, 52, 24, 0.09);
+  --p-hairline: rgba(30, 27, 24, 0.22);
+}
+
+/* Running Headers & Folios */
+.running-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 1.8mm;
+  margin-bottom: 4mm;
+  border-bottom: 0.5pt solid var(--p-hairline);
+  font-family: var(--font-mono);
+  font-size: 6.5pt;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--p-muted);
+  flex-shrink: 0;
+}
+
+.running-head .brand {
+  color: var(--p-ink);
+  font-weight: 600;
+}
+
+.folio-foot {
+  margin-top: auto;
+  padding-top: 1.8mm;
+  border-top: 0.5pt solid var(--p-hairline);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 6.5pt;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--p-muted);
+  flex-shrink: 0;
+}
+
+.folio-num {
+  color: var(--p-ink);
+  font-weight: 600;
+}
+
+/* Typography */
+.kicker {
+  font-family: var(--font-mono);
+  font-size: 6.6pt;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--p-accent);
+  display: block;
+}
+
+.serif-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.0;
+  letter-spacing: -0.01em;
+  color: var(--p-ink);
+}
+
+.serif-italic {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+}
+
+.editorial-copy {
+  font-family: var(--font-sans);
+  font-size: 8.4pt;
+  line-height: 1.5;
+  color: var(--p-ink);
+}
+
+.dropcap::first-letter {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 29pt;
+  line-height: 0.82;
+  float: left;
+  padding-right: 2.2mm;
+  padding-top: 1.1mm;
+  color: var(--p-accent);
+}
+
+.caption-micro {
+  font-family: var(--font-sans);
+  font-size: 6.8pt;
+  line-height: 1.38;
+  color: var(--p-muted);
+}
+
+.meta-micro {
+  font-family: var(--font-mono);
+  font-size: 6.3pt;
+  line-height: 1.38;
+  letter-spacing: 0.05em;
+  color: var(--p-muted);
+}
+
+/* ============================================================================
+   PAGE 1: FULL-BLEED FRONT COVER
+   ============================================================================ */
+.cover-front {
+  background: #14110F;
+  color: #FAF6EE;
+}
+
+.cover-art-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+}
+
+.cover-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(16, 12, 10, 0.84) 0%,
+    rgba(16, 12, 10, 0.44) 24%,
+    rgba(16, 12, 10, 0.06) 46%,
+    rgba(16, 12, 10, 0.16) 68%,
+    rgba(16, 12, 10, 0.82) 88%,
+    rgba(14, 10, 8, 0.94) 100%
+  );
+}
+
+.cover-inner {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 18mm 18mm 17mm 18mm;
+}
+
+.cover-top-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 6.8pt;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(248, 244, 236, 0.88);
+  padding-bottom: 3mm;
+  border-bottom: 0.5pt solid rgba(248, 244, 236, 0.36);
+  margin-bottom: 5mm;
+}
+
+.cover-masthead {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 56pt;
+  line-height: 0.92;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: center;
+  color: #FAF6EE;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.5);
+}
+
+.cover-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 3.5mm;
+}
+
+.cover-subtitle {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 22pt;
+  line-height: 1.15;
+  color: #FAF6EE;
+  max-width: 145mm;
+}
+
+.cover-lineage-bar {
+  padding-top: 3mm;
+  border-top: 0.5pt solid rgba(248, 244, 236, 0.38);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-family: var(--font-mono);
+  font-size: 6.7pt;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(248, 244, 236, 0.88);
+}
+
+/* ============================================================================
+   PAGE 2: ORIENTATION & REGIONAL INDEX (#F7F2E8)
+   ============================================================================ */
+.intro-masthead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding-bottom: 3.8mm;
+  border-bottom: 0.5pt solid var(--p-hairline);
+  margin-bottom: 4.5mm;
+}
+
+.intro-wordmark {
+  font-family: var(--font-display);
+  font-size: 28pt;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.two-col-essay {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6.5mm;
+}
+
+.panorama-ribbon {
+  width: 100%;
+  height: 50mm;
+  overflow: hidden;
+  margin-bottom: 1.5mm;
+}
+
+.panorama-ribbon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  display: block;
+}
+
+.index-table {
+  margin-top: 3mm;
+  margin-bottom: 4mm;
+}
+
+.index-row {
+  display: grid;
+  grid-template-columns: 33mm 46mm 1fr 13mm;
+  align-items: baseline;
+  gap: 3mm;
+  padding: 2.3mm 0;
+  border-bottom: 0.5pt solid var(--p-hairline);
+}
+
+.tonal-portal-bar {
+  background: var(--p-wash);
+  padding: 4.5mm 5mm;
+  display: grid;
+  grid-template-columns: 1fr 33mm;
+  gap: 5.5mm;
+  align-items: center;
+  margin-top: auto;
+  margin-bottom: 3mm;
+}
+
+.qr-img {
+  width: 24mm;
+  height: 24mm;
+  display: block;
+  image-rendering: pixelated;
+  background: #FFFFFF;
+  padding: 1.2mm;
+}
+
+/* ============================================================================
+   PAGES 3–6: FULL-COLOR TRADITION MONOGRAPH PAGES
+   ============================================================================ */
+.chapter-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 5mm;
+  padding-bottom: 3mm;
+  border-bottom: 0.5pt solid var(--p-hairline);
+  margin-bottom: 3.5mm;
+}
+
+.chapter-heading {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 31pt;
+  line-height: 0.95;
+  color: var(--p-ink);
+}
+
+.gi-pill-line {
+  font-family: var(--font-mono);
+  font-size: 6.2pt;
+  color: var(--p-muted);
+  text-align: right;
+  max-width: 72mm;
+  line-height: 1.38;
+}
+
+.featured-plate {
+  width: 100%;
+  height: 102mm;
+  overflow: hidden;
+  background: var(--p-wash);
+  margin-bottom: 1.6mm;
+}
+
+.featured-plate img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.gond-dual-plate {
+  width: 100%;
+  height: 102mm;
+  display: grid;
+  grid-template-columns: 1.38fr 1fr;
+  gap: 3.5mm;
+  margin-bottom: 1.6mm;
+}
+
+.gond-dual-plate > div {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--p-wash);
+}
+
+.gond-dual-plate img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.mono-wash-band {
+  background: var(--p-wash);
+  padding: 4mm 4.8mm;
+  margin-top: 3.5mm;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5mm;
+}
+
+.motif-mini {
+  display: grid;
+  grid-template-columns: 22mm 1fr;
+  gap: 3mm;
+  align-items: start;
+}
+
+.motif-mini-thumb {
+  width: 22mm;
+  height: 22mm;
+  overflow: hidden;
+}
+
+.motif-mini-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.chemistry-line {
+  margin-top: 3mm;
+  padding-top: 2.2mm;
+  border-top: 0.5pt solid var(--p-hairline);
+  font-size: 7.3pt;
+  line-height: 1.42;
+  color: var(--p-ink);
+}
+
+.swatch-strip-4 {
+  margin-top: auto;
+  margin-bottom: 2.8mm;
+  padding-top: 2.5mm;
+  border-top: 0.5pt solid var(--p-hairline);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3.5mm;
+}
+
+.swatch-chip-row {
+  display: flex;
+  align-items: center;
+  gap: 2.2mm;
+}
+
+.swatch-square {
+  width: 6.5mm;
+  height: 6.5mm;
+  border: 0.5pt solid var(--p-hairline);
+  flex-shrink: 0;
+}
+
+/* ============================================================================
+   PAGE 7: PHAD SCROLL PAINTING & RAPID MATERIAL COMPARISON (#EAD7B4)
+   ============================================================================ */
+.phad-top-split {
+  display: grid;
+  grid-template-columns: 1.12fr 1fr;
+  gap: 5.5mm;
+  align-items: stretch;
+  margin-bottom: 4mm;
+}
+
+.phad-plate {
+  height: 78mm;
+  overflow: hidden;
+  background: var(--p-wash);
+}
+
+.phad-plate img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.phad-swatches-mini {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2mm 3mm;
+  margin-top: 2.5mm;
+  padding-top: 2mm;
+  border-top: 0.5pt solid var(--p-hairline);
+}
+
+.compact-matrix-wash {
+  background: var(--p-wash);
+  padding: 4.2mm 4.8mm;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 3mm;
+  margin-bottom: 3mm;
+}
+
+.compact-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  flex: 1;
+}
+
+.compact-table thead th {
+  font-family: var(--font-sans);
+  font-size: 7.4pt;
+  font-weight: 700;
+  text-align: left;
+  padding: 2.2mm 2mm 2.2mm 0;
+  border-top: 0.9pt solid var(--p-ink);
+  border-bottom: 0.6pt solid var(--p-ink);
+  color: var(--p-ink);
+}
+
+.compact-table tbody td {
+  font-size: 7pt;
+  line-height: 1.38;
+  vertical-align: top;
+  padding: 3.1mm 2.2mm 3.1mm 0;
+  border-bottom: 0.5pt solid var(--p-hairline);
+  color: var(--p-ink);
+}
+
+.compact-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.compact-dim-cell {
+  font-family: var(--font-mono);
+  font-size: 6.2pt !important;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--p-accent) !important;
+}
+
+/* ============================================================================
+   PAGE 8: DEEP ARCHIVAL CHARCOAL BACK COVER (#171513)
+   ============================================================================ */
+.cover-back {
+  background-color: #171513;
+  color: #F4EFE6;
+  padding: 17mm 17mm 15mm 17mm;
+}
+
+.back-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 4.5mm;
+  border-bottom: 0.5pt solid rgba(244, 239, 230, 0.22);
+}
+
+.back-logo-wrap {
+  width: 13.5mm;
+  height: 13.5mm;
+  background: #F8F4EC;
+  padding: 1.3mm;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.back-logo-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.back-feedback-wash {
+  background-color: rgba(244, 239, 230, 0.06);
+  padding: 6mm 6.8mm;
+  margin-top: 6mm;
+}
+
+.back-guilds-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3mm 5mm;
+  margin-top: 2.6mm;
+}
+
+.back-guild-item {
+  padding-top: 1.8mm;
+  border-top: 0.5pt solid rgba(244, 239, 230, 0.16);
+}
+
+.back-publisher-bar {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 7mm;
+  padding-top: 5mm;
+  border-top: 0.5pt solid rgba(244, 239, 230, 0.2);
+}
+
+.back-qr-row {
+  display: flex;
+  gap: 6mm;
+  align-items: flex-end;
+}
+
+.back-qr-unit {
+  display: flex;
+  align-items: center;
+  gap: 3mm;
+}
+
+.back-qr-unit .qr-img {
+  width: 22mm;
+  height: 22mm;
+  padding: 1.2mm;
+  background: #FAF6EE;
+}

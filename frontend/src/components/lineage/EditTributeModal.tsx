@@ -9,6 +9,8 @@ import {
 } from '../../data/mockTributes';
 import { updateCommunityTribute } from '../../services/tributeService';
 import { useModalBackdropLock } from '../../utils/adminSettings';
+import { useSettings } from '../../context/SettingsContext';
+import { useUser } from '../../context/UserContext';
 
 interface EditTributeModalProps {
   tribute: CommunityTribute;
@@ -32,6 +34,11 @@ export const EditTributeModal: React.FC<EditTributeModalProps> = ({
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState('');
   const [isBackdropLocked] = useModalBackdropLock();
+  const { requireGuestApproval, requireTributeApproval } = useSettings();
+  const { currentUser } = useUser();
+  const returnsToQueue = Boolean(
+    currentUser?.isGuest && tribute.isMine && (requireGuestApproval || requireTributeApproval)
+  );
 
   useEffect(() => {
     if (!isOpen) return;
@@ -68,6 +75,7 @@ export const EditTributeModal: React.FC<EditTributeModalProps> = ({
         traditionId,
         description: description.trim(),
         statement: statement.trim(),
+        ...(returnsToQueue ? { status: 'pending' } : {}),
       };
       await updateCommunityTribute(tribute.id, updatedFields);
       onUpdated({

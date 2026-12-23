@@ -9,6 +9,8 @@ import {
   writeBatch,
 } from 'firebase/firestore';
 import { auth, db } from './firebase';
+import { confirmWrite } from './confirmedWrite';
+import { ensureGuestSession } from './guestSession';
 import { UserProfile } from '../types';
 
 export interface FeedbackObservationItem {
@@ -17,6 +19,8 @@ export interface FeedbackObservationItem {
 }
 
 export interface FeedbackSubmissionData {
+  /** Optional name a guest chose to give. */
+  guestName?: string;
   culturalAestheticRating?: number;
   navigationUsabilityRating?: number;
   interactiveLearningRating?: number;
@@ -349,17 +353,17 @@ export async function clearTelemetryLogs(): Promise<number> {
 
 /**
  * Submits feedback entry to the 'feedback' collection and updates user record.
+ * Resolves to true only once the server has confirmed the save.
  */
 export async function submitFeedbackEntry(
   feedbackData: FeedbackSubmissionData,
   currentUser?: UserProfile | null
 ): Promise<boolean> {
-  if (isGuestUser() || currentUser?.isGuest || !auth.currentUser) {
-    return true;
-  }
-  const explorerId = auth.currentUser.uid;
-  const name = currentUser?.name || auth.currentUser.displayName || 'Explorer';
-  const grade = currentUser?.grade || 'Independent Explorer';
+  const isGuest = isGuestUser() || Boolean(currentUser?.isGuest);
+  const name = isGuest
+    ? feedbackData.guestName?.trim() || 'Anonymous'
+    : currentUser?.name || auth.currentUser?.displayName || 'Explorer';
+  const grade = isGuest ? 'Guest' : currentUser?.grade || 'Independent Explorer';
 
   const aesthetic = feedbackData.culturalAestheticRating ?? 5;
   const navigation = feedbackData.navigationUsabilityRating ?? 5;
@@ -379,19 +383,27 @@ export async function submitFeedbackEntry(
     : (feedbackData.additionalNotes || '');
 
   try {
-    const feedbackRef = collection(db, 'feedback');
-    await addDoc(feedbackRef, {
+    const author = isGuest ? await ensureGuestSession() : { uid: auth.currentUser!.uid, db };
+    const explorerId = author.uid;
+    const entry = {
       explorerId,
       name,
       grade,
       category: primaryCategory,
       categoryOther: feedbackData.categoryOther || null,
       rating: rating10,
+      culturalAestheticRating: aesthetic,
+      navigationUsabilityRating: navigation,
+      interactiveLearningRating: learning,
       traditionFocus,
       primaryObservations: formattedObservations,
       additionalNotes,
       submittedAt: serverTimestamp(),
-    });
+    };
+    await confirmWrite(() => addDoc(collection(author.db, 'feedback'), entry));
+
+    // Guests have no user record or telemetry to update
+    if (isGuest) return true;
 
     if (explorerId && explorerId !== 'anonymous_explorer') {
       try {

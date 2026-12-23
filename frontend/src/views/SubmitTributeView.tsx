@@ -16,6 +16,8 @@ import {
   CloseX,
   Clock,
 } from '../components/ArchivalIcons';
+import { AnonymousChoice } from '../components/AnonymousChoice';
+import { ANONYMOUS_NAME } from '../services/privatePostService';
 import { CustomSelect } from '../components/CustomSelect';
 import { CommunityTribute, TributeSwatch } from '../types/communityTribute';
 import {
@@ -143,7 +145,12 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
   onSaveDraft,
 }) => {
   const formId = useId();
-  const { submissionsEnabled, autoApprove, requireTributeApproval } = useSettings();
+  const { submissionsEnabled, autoApprove, requireTributeApproval, requireGuestApproval } = useSettings();
+  const isGuest = !currentUser || Boolean(currentUser.isGuest);
+  const needsApproval = requireTributeApproval || (isGuest && requireGuestApproval);
+  const [isAnonymous, setIsAnonymous] = useState<boolean>(() =>
+    initialDraft ? initialDraft.artistName === ANONYMOUS_NAME : isGuest
+  );
   const [pendingSuccessTribute, setPendingSuccessTribute] = useState<CommunityTribute | null>(null);
   const isSubmissionsPaused = !submissionsEnabled;
 
@@ -160,7 +167,9 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
     initialDraft?.traditionId ? TRIBUTE_TRADITION_LABELS[initialDraft.traditionId] || '' : ''
   );
   const [artistName, setArtistName] = useState<string>(
-    () => initialDraft?.artistName || (currentUser?.isGuest ? '' : currentUser?.name || '')
+    () =>
+      (initialDraft?.artistName === ANONYMOUS_NAME ? '' : initialDraft?.artistName) ||
+      (currentUser?.isGuest ? '' : currentUser?.name || '')
   );
   const [title, setTitle] = useState<string>(() => initialDraft?.title || '');
   const [medium, setMedium] = useState<string>(() => initialDraft?.mediumUsed || '');
@@ -435,7 +444,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
   // Validation
   const errors = {
     tradition: !traditionId ? 'Choose a tradition.' : '',
-    artistName: !artistName.trim() && !currentUser?.isGuest ? 'Enter the artist’s name.' : '',
+    artistName: !isAnonymous && !artistName.trim() && !currentUser?.isGuest ? 'Enter the artist’s name.' : '',
     title: !title.trim() ? 'Enter a title for the work.' : '',
     medium: !medium.trim() ? 'Describe the medium used.' : '',
     description: !description.trim() ? 'Provide a description of what you have created.' : '',
@@ -454,7 +463,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
     const draftTraditionId: TributeTraditionId = traditionId || 'warli';
     const draftPayload: Omit<CommunityTribute, 'id' | 'createdAt'> = {
       traditionId: draftTraditionId,
-      artistName: artistName.trim() || currentUser?.name || 'Explorer',
+      artistName: isAnonymous ? ANONYMOUS_NAME : artistName.trim() || currentUser?.name || 'Explorer',
       authorId,
       status: 'draft',
       title: title.trim() || 'Untitled Draft',
@@ -485,7 +494,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
       onSaveDraft?.(savedTribute);
       setDraftSavedNotice('Draft saved to your archive. You can resume it anytime from Hall of Living Lineage → My Submissions.');
     } catch (err: unknown) {
-      console.warn('Could not sync draft to cloud, saving locally in session:', err);
+      console.warn('Could not save draft:', err);
       const isQuotaExceeded =
         err instanceof DOMException &&
         (err.name === 'QuotaExceededError' || err.code === 22 || err.code === 1014);
@@ -495,15 +504,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
           'Storage quota reached. Artwork was compressed to preserve space, but local draft storage is limited. Consider submitting your tribute directly.'
         );
       } else {
-        const fallbackId = activeDraftId || `draft-${Date.now()}`;
-        setActiveDraftId(fallbackId);
-        const savedTribute: CommunityTribute = {
-          ...draftPayload,
-          id: fallbackId,
-          createdAt: initialDraft?.createdAt || new Date().toISOString(),
-        };
-        onSaveDraft?.(savedTribute);
-        setDraftSavedNotice('Draft saved to your archive. You can resume it anytime from Hall of Living Lineage → My Submissions.');
+        setPublishError('Could not save your draft. Your work is still on this page. Please check your connection and try again.');
       }
     } finally {
       setIsSavingDraft(false);
@@ -513,10 +514,11 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
   const executePublish = async (finalTraditionId: TributeTraditionId) => {
     if (isSubmissionsPaused || !imageUrl || isPublishing) return;
 
-    const targetStatus = requireTributeApproval ? 'pending' : 'published';
+    const targetStatus = needsApproval ? 'pending' : 'published';
+    const keepsOwnerPrivate = isGuest || isAnonymous;
     const tributeInput: Omit<CommunityTribute, 'id' | 'createdAt'> = {
       traditionId: finalTraditionId,
-      artistName: artistName.trim() || currentUser?.name || 'Guest Explorer',
+      artistName: isAnonymous ? ANONYMOUS_NAME : artistName.trim() || currentUser?.name || 'Guest Explorer',
       authorId,
       explorerId: authorId,
       userId: authorId,
@@ -534,7 +536,12 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
     try {
       const createdAt = new Date().toISOString();
       let docId = activeDraftId;
-      if (docId && !docId.startsWith('draft-')) {
+      if (keepsOwnerPrivate) {
+        docId = await saveCommunityTribute(
+          { ...tributeInput, id: activeDraftId || undefined },
+          { anonymous: isAnonymous }
+        );
+      } else if (docId && !docId.startsWith('draft-')) {
         await updateCommunityTribute(docId, tributeInput);
       } else {
         docId = await saveCommunityTribute(tributeInput);
@@ -542,11 +549,14 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
 
       const publishedRecord: CommunityTribute = {
         ...tributeInput,
+        ...(keepsOwnerPrivate
+          ? { authorId: undefined, explorerId: undefined, userId: undefined, privateOwner: true, isMine: true }
+          : {}),
         id: docId,
         createdAt,
       };
 
-      if (requireTributeApproval) {
+      if (needsApproval) {
         setPendingSuccessTribute(publishedRecord);
         setVerifyModalState('pending_submitted');
       } else {
@@ -807,6 +817,12 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
           {/* SECTION A: Metadata */}
           <section className={cardClass}>
             <SectionHeading letter="A" title="Artwork Details" />
+            <AnonymousChoice
+              id={`${formId}-anonymous`}
+              checked={isAnonymous}
+              onChange={setIsAnonymous}
+              isDark={isDark}
+            />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div>
                 <span id={`${formId}-tradition`} className={fieldLabel}>
@@ -823,6 +839,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                 />
                 {attempted && errors.tradition && <p className={fieldError}>{errors.tradition}</p>}
               </div>
+              {!isAnonymous && (
               <div>
                 <label htmlFor={`${formId}-artist`} className={fieldLabel}>
                   Artist Name
@@ -837,6 +854,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                 />
                 {attempted && errors.artistName && <p className={fieldError}>{errors.artistName}</p>}
               </div>
+              )}
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <label htmlFor={`${formId}-title`} className="text-[11px] uppercase tracking-wider font-semibold opacity-80">

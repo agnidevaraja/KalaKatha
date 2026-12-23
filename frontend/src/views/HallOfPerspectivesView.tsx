@@ -125,6 +125,7 @@ export const HallOfPerspectivesView: React.FC<HallOfPerspectivesViewProps> = ({
 
   const isOwner = (p: LivingPerspective): boolean => {
     if (!activeExplorerId || p.id.startsWith('perspective-seed-')) return false;
+    if (p.privateOwner) return Boolean(p.isMine);
     if (activeExplorerId === 'guest_explorer' && !p.id.startsWith('guest-') && p.status !== 'draft') {
       return false;
     }
@@ -352,6 +353,21 @@ export const HallOfPerspectivesView: React.FC<HallOfPerspectivesViewProps> = ({
                   DRAFT
                 </span>
               )}
+              {p.status === 'pending' && (
+                <span className="px-2 py-0.5 rounded text-[10px] font-mono font-semibold uppercase tracking-wider bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+                  Under Review
+                </span>
+              )}
+              {p.status === 'archived' && (
+                <span className="px-2 py-0.5 rounded text-[10px] font-mono font-semibold uppercase tracking-wider bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30">
+                  Not Approved
+                </span>
+              )}
+              {(p.id.startsWith('guest-') || p.id.startsWith('local-')) && (
+                <span className="px-2 py-0.5 rounded text-[10px] font-mono font-semibold uppercase tracking-wider bg-stone-500/15 text-stone-600 dark:text-stone-300 border border-stone-500/30">
+                  Only on This Device
+                </span>
+              )}
             </div>
 
             {dateStr && (
@@ -401,7 +417,7 @@ export const HallOfPerspectivesView: React.FC<HallOfPerspectivesViewProps> = ({
               onClick={(e) => e.stopPropagation()}
               onKeyDown={(e) => e.stopPropagation()}
             >
-              {owned && (
+              {owned && p.status !== 'archived' && (
                 <button
                   type="button"
                   onClick={(e) => {
@@ -746,7 +762,7 @@ export const HallOfPerspectivesView: React.FC<HallOfPerspectivesViewProps> = ({
         <PerspectiveReaderModal
           perspective={selectedStory}
           isDark={isDark}
-          isOwner={isOwner(selectedStory)}
+          isOwner={isOwner(selectedStory) && selectedStory.status !== 'archived'}
           canDelete={canModifyOrDelete(selectedStory)}
           onEdit={() => {
             const storyToEdit = selectedStory;

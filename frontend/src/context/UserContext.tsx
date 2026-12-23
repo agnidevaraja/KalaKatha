@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
+import React, { createContext, useContext, useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import {
   doc,
   onSnapshot,
@@ -151,6 +151,27 @@ function safeWriteJson(key: string, value: unknown): void {
   }
 }
 
+// Posts and drafts cached in this browser. A guest's entries have no other copy, so signing out keeps them.
+const GUEST_CONTENT_KEYS = [
+  'kalakatha_feedback_drafts',
+  'kalakatha_lineage_drafts',
+  'kalakatha_perspective_drafts',
+  'kalakatha_guest_tributes',
+  'kalakatha_guest_perspectives',
+];
+
+function keepOnlyGuestEntries(key: string): void {
+  const entries = safeReadJson<Array<{ userId?: string; authorId?: string }>>(key, []);
+  const guestEntries = Array.isArray(entries)
+    ? entries.filter((e) => e?.userId === 'guest_explorer' || e?.authorId === 'guest_explorer')
+    : [];
+  if (guestEntries.length > 0) {
+    safeWriteJson(key, guestEntries);
+  } else {
+    localStorage.removeItem(key);
+  }
+}
+
 function clearLegacyAndSessionStorage(preserveGuest: boolean = false): void {
   try {
     localStorage.removeItem('kalakatha_active_admin_id');
@@ -166,11 +187,7 @@ function clearLegacyAndSessionStorage(preserveGuest: boolean = false): void {
       localStorage.removeItem(GUEST_CERTS_KEY);
       localStorage.removeItem(GUEST_RASAYANA_KEY);
       localStorage.removeItem(GUEST_PARALLEL_KEY);
-      localStorage.removeItem('kalakatha_feedback_drafts');
-      localStorage.removeItem('kalakatha_lineage_drafts');
-      localStorage.removeItem('kalakatha_perspective_drafts');
-      localStorage.removeItem('kalakatha_guest_tributes');
-      localStorage.removeItem('kalakatha_guest_perspectives');
+      GUEST_CONTENT_KEYS.forEach(keepOnlyGuestEntries);
     }
   } catch {
     // ignore
@@ -1089,32 +1106,57 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     []
   );
 
+  const contextValue = useMemo(
+    () => ({
+      user,
+      currentUser: user,
+      firebaseUser,
+      needsProfileCompletion,
+      setCurrentUser: setUser,
+      isLoading,
+      authError,
+      clearAuthError,
+      resolvedRedirectSource,
+      consumeResolvedRedirectSource,
+      toastMessage,
+      setToastMessage,
+      exploreMotif,
+      completeQuiz,
+      recordCertificate,
+      recordRasayanaExperiment,
+      recordParallelComparison,
+      loginUser,
+      completeUserRegistration,
+      enterGuestMode,
+      logoutUser,
+      refreshUser,
+    }),
+    [
+      user,
+      firebaseUser,
+      needsProfileCompletion,
+      isLoading,
+      authError,
+      clearAuthError,
+      resolvedRedirectSource,
+      consumeResolvedRedirectSource,
+      toastMessage,
+      exploreMotif,
+      completeQuiz,
+      recordCertificate,
+      recordRasayanaExperiment,
+      recordParallelComparison,
+      loginUser,
+      completeUserRegistration,
+      enterGuestMode,
+      logoutUser,
+      refreshUser,
+    ]
+  );
+
   return (
     <UserContext.Provider
-      value={{
-        user,
-        currentUser: user,
-        firebaseUser,
-        needsProfileCompletion,
-        setCurrentUser: setUser,
-        isLoading,
-        authError,
-        clearAuthError,
-        resolvedRedirectSource,
-        consumeResolvedRedirectSource,
-        toastMessage,
-        setToastMessage,
-        exploreMotif,
-        completeQuiz,
-        recordCertificate,
-        recordRasayanaExperiment,
-        recordParallelComparison,
-        loginUser,
-        completeUserRegistration,
-        enterGuestMode,
-        logoutUser,
-        refreshUser,
-      }}
+      value={contextValue}
     >
       {children}
     </UserContext.Provider>

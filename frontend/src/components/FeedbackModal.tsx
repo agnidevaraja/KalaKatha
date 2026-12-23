@@ -17,10 +17,13 @@ export interface FeedbackSubmissionPayload {
   tradition: string;
   observations: FeedbackObservation[];
   additionalFeedback: string;
+  guestName?: string;
 }
 
 export interface FeedbackDraft {
   id: string;
+  /** Who saved the draft in this browser; guest drafts use 'guest_explorer'. */
+  userId?: string;
   culturalAestheticRating?: number;
   navigationUsabilityRating?: number;
   interactiveLearningRating?: number;
@@ -78,6 +81,8 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
   onSubmitFeedback,
 }) => {
   const [isBackdropLocked] = useModalBackdropLock();
+  const isGuest = !currentUser || Boolean(currentUser.isGuest);
+  const [guestName, setGuestName] = useState('');
   const [draftId, setDraftId] = useState<string | null>(() => initialDraft?.id || null);
 
   // Rubric-aligned 5-star ratings (Scale 1–5, default empty, required)
@@ -265,6 +270,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
           text: o.text.trim(),
         })),
         additionalFeedback: additional.trim(),
+        ...(isGuest ? { guestName: guestName.trim() } : {}),
       };
 
       try {
@@ -662,10 +668,28 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
                 )}
               </div>
 
-              {/* 5. Privacy note */}
+              {/* 5. Name (guests only, optional) */}
+              {isGuest && (
+                <div>
+                  <label htmlFor="fb-guest-name" className={labelClass}>
+                    Your Name <span className="normal-case tracking-normal opacity-70">(Optional)</span>
+                  </label>
+                  <input
+                    id="fb-guest-name"
+                    type="text"
+                    value={guestName}
+                    onChange={(e) => setGuestName(e.target.value)}
+                    maxLength={80}
+                    className={fieldClass}
+                  />
+                </div>
+              )}
+
+              {/* 6. Privacy note */}
               <p className="text-[11px] leading-relaxed opacity-55 pt-1 font-sans">
-                Your feedback will be linked to your Explorer ID and name solely for curatorial review and platform
-                improvements. It will not be shared externally.
+                {isGuest
+                  ? 'Leave your name blank to send this anonymously. Your feedback is used only for curatorial review and platform improvements. It will not be shared externally.'
+                  : 'Your feedback will be linked to your Explorer ID and name solely for curatorial review and platform improvements. It will not be shared externally.'}
               </p>
 
               {errors.submit && (

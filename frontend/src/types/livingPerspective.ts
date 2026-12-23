@@ -5,7 +5,7 @@ export type LivingPerspectiveCategory =
   | 'Hands-on Memories'
   | 'Other Reflections';
 
-export type LivingPerspectiveStatus = 'published' | 'draft';
+export type LivingPerspectiveStatus = 'published' | 'draft' | 'pending' | 'archived';
 
 export interface LivingPerspective {
   id: string;
@@ -16,6 +16,10 @@ export interface LivingPerspective {
   tradition: string;
   story: string;
   status: LivingPerspectiveStatus;
+  /** The public record carries no account ID (guest or anonymous post). */
+  privateOwner?: boolean;
+  /** Set on load: this private-owner post belongs to the active person. */
+  isMine?: boolean;
   featured?: boolean;
   createdAt: string;
   updatedAt: string;

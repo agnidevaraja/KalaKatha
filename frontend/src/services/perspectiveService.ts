@@ -18,6 +18,20 @@ import {
   LivingPerspectiveStatus,
 } from '../types/livingPerspective';
 import { MOCK_PERSPECTIVES } from '../data/mockPerspectives';
+import { confirmWrite } from '../lib/confirmedWrite';
+import { isGuestUser } from '../lib/telemetry';
+import {
+  ANONYMOUS_NAME,
+  GUEST_NAME,
+  createPrivatePost,
+  deletePostAsAdmin,
+  deletePrivatePost,
+  fetchMyPrivatePosts,
+  isMyPrivatePost,
+  isPrivateOwnerPost,
+  rememberPrivateOwnerPost,
+  updatePrivatePost,
+} from './privatePostService';
 
 const LOCAL_PERSPECTIVE_DRAFTS_KEY = 'kalakatha_perspective_drafts';
 const LOCAL_GUEST_PERSPECTIVES_KEY = 'kalakatha_guest_perspectives';
@@ -52,7 +66,16 @@ export function normalizeTimestampToIso(val: unknown): string {
   return Number.isNaN(parsed.getTime()) ? new Date().toISOString() : parsed.toISOString();
 }
 
-function docToPerspective(docId: string, data: Record<string, unknown>): LivingPerspective {
+const NON_PUBLIC_STATUSES: LivingPerspectiveStatus[] = ['draft', 'pending', 'archived'];
+
+export function toPerspectiveStatus(status: unknown): LivingPerspectiveStatus {
+  return NON_PUBLIC_STATUSES.find((candidate) => candidate === status) ?? 'published';
+}
+
+const deletedPerspectiveIds = new Set<string>();
+
+function docToPerspective(docId: string, data: Record<string, unknown>, isMine = false): LivingPerspective {
+  if (data.privateOwner) rememberPrivateOwnerPost('perspective', docId);
   const createdAtIso = normalizeTimestampToIso(data.createdAt);
   const updatedAtIso = data.updatedAt ? normalizeTimestampToIso(data.updatedAt) : createdAtIso;
   const validCategories: LivingPerspectiveCategory[] = [
@@ -63,7 +86,7 @@ function docToPerspective(docId: string, data: Record<string, unknown>): LivingP
     'Other Reflections',
   ];
   const category = validCategories.find((candidate) => candidate === data.category) ?? 'Other Reflections';
-  const status: LivingPerspectiveStatus = data.status === 'draft' ? 'draft' : 'published';
+  const status = toPerspectiveStatus(data.status);
 
   return {
     id: docId,
@@ -74,6 +97,8 @@ function docToPerspective(docId: string, data: Record<string, unknown>): LivingP
     tradition: typeof data.tradition === 'string' ? data.tradition : 'Warli',
     story: typeof data.story === 'string' ? data.story : '',
     status,
+    privateOwner: Boolean(data.privateOwner),
+    isMine,
     featured: !!data.featured,
     createdAt: createdAtIso,
     updatedAt: updatedAtIso,
@@ -134,13 +159,19 @@ export async function fetchLivingPerspectives(currentUserId?: string): Promise<L
     console.warn('[PerspectiveService] Error fetching living_perspectives from Firestore, using baseline stories:', err);
   }
 
-  // 3. Merge local guest published stories
+  // Own guest and anonymous stories, including ones waiting for approval
+  const myPrivatePosts = await fetchMyPrivatePosts('perspective', currentUserId);
+  myPrivatePosts.forEach((post) => {
+    perspectiveMap.set(post.id, docToPerspective(post.id, post.data, true));
+  });
+
+  // 3. Merge stories saved only in this browser, for the person who wrote them
   try {
     const rawGuest = localStorage.getItem(LOCAL_GUEST_PERSPECTIVES_KEY);
     if (rawGuest) {
       const guestList: LivingPerspective[] = JSON.parse(rawGuest);
       guestList.forEach((gp) => {
-        if (!perspectiveMap.has(gp.id)) {
+        if (gp.userId === currentUserId && !perspectiveMap.has(gp.id)) {
           perspectiveMap.set(gp.id, gp);
         }
       });
@@ -244,14 +275,79 @@ export async function saveLivingPerspective(
     story: string;
     status: LivingPerspectiveStatus;
     createdAt?: string;
-  }
+  },
+  options: { anonymous?: boolean } = {}
 ): Promise<LivingPerspective> {
   const nowIso = new Date().toISOString();
   const effectiveUserId = auth.currentUser?.uid || input.userId || 'guest_explorer';
-  const isGuest =
-    !auth.currentUser ||
-    effectiveUserId === 'guest_explorer' ||
-    (typeof localStorage !== 'undefined' && localStorage.getItem('kalakatha_is_guest') === 'true');
+  const isGuest = isGuestUser();
+  const isLocalOnlyPost = Boolean(input.id?.startsWith('guest-'));
+  const isMyPrivate = Boolean(input.id && isMyPrivatePost('perspective', input.id));
+
+  if (input.status !== 'draft' && !isLocalOnlyPost && (isGuest || options.anonymous || isMyPrivate)) {
+    const story = {
+      contributorName: options.anonymous
+        ? ANONYMOUS_NAME
+        : input.contributorName.trim() || (isGuest ? GUEST_NAME : 'Explorer'),
+      location: input.location.trim() || (isGuest ? 'Global' : 'India'),
+      category: input.category,
+      tradition: input.tradition.trim() || 'Warli',
+      story: input.story.trim(),
+      status: input.status,
+    };
+
+    let docId: string;
+    if (isMyPrivate) {
+      docId = input.id!;
+      await updatePrivatePost('perspective', docId, story);
+    } else {
+      const isCloudDoc = Boolean(!isGuest && input.id && !/^(local|draft)-/.test(input.id));
+      docId = await createPrivatePost('perspective', story, isCloudDoc ? input.id : undefined);
+
+      if (input.id) {
+        try {
+          const drafts: LivingPerspective[] = JSON.parse(
+            localStorage.getItem(LOCAL_PERSPECTIVE_DRAFTS_KEY) || '[]'
+          );
+          safeSetLocalStorage(
+            LOCAL_PERSPECTIVE_DRAFTS_KEY,
+            JSON.stringify(drafts.filter((d) => d.id !== input.id))
+          );
+        } catch {
+          // ignore
+        }
+        if (isCloudDoc) {
+          await deleteDoc(
+            doc(db, 'users', auth.currentUser!.uid, 'perspective_drafts', input.id)
+          ).catch((err) => console.warn('[PerspectiveService] Could not remove the draft copy:', err));
+        }
+      }
+
+      if (!isGuest) {
+        // No account ID or name: this event must not link the story to its author
+        await addDoc(collection(db, 'telemetry'), {
+          event: 'perspective_published',
+          userName: ANONYMOUS_NAME,
+          category: story.category,
+          traditionKey: story.tradition,
+          status: story.status,
+          details: `A story was posted anonymously in Hall of Living Perspectives [${story.category} • ${story.tradition}].`,
+          timestamp: serverTimestamp(),
+          isoTimestamp: nowIso,
+        }).catch((err) => console.warn('[PerspectiveService] Could not log perspective telemetry:', err));
+      }
+    }
+
+    return {
+      ...story,
+      id: docId,
+      userId: 'anonymous_explorer',
+      privateOwner: true,
+      isMine: true,
+      createdAt: (isMyPrivate && input.createdAt) || nowIso,
+      updatedAt: nowIso,
+    };
+  }
 
   if (isGuest) {
     const docId =
@@ -274,11 +370,12 @@ export async function saveLivingPerspective(
 
     const storageKey =
       input.status === 'draft' ? LOCAL_PERSPECTIVE_DRAFTS_KEY : LOCAL_GUEST_PERSPECTIVES_KEY;
+    let stored = false;
     try {
       const raw = localStorage.getItem(storageKey);
       const list: LivingPerspective[] = raw ? JSON.parse(raw) : [];
       const updated = [record, ...list.filter((item) => item.id !== docId)];
-      safeSetLocalStorage(storageKey, JSON.stringify(updated));
+      stored = safeSetLocalStorage(storageKey, JSON.stringify(updated));
 
       if (input.status === 'published') {
         const rawDrafts = localStorage.getItem(LOCAL_PERSPECTIVE_DRAFTS_KEY);
@@ -293,6 +390,7 @@ export async function saveLivingPerspective(
     } catch {
       // ignore
     }
+    if (!stored) throw new Error('This device could not store the story.');
     return record;
   }
 
@@ -314,52 +412,44 @@ export async function saveLivingPerspective(
     docId.startsWith('draft-') ||
     docId.startsWith('guest-');
 
-  let savedToFirestore = false;
-
-  try {
+  const saveToFirestore = async (): Promise<string> => {
     if (!isLocalOrTempId && docId) {
-      const docRef = doc(db, 'living_perspectives', docId);
       try {
         await setDoc(
-          docRef,
+          doc(db, 'living_perspectives', docId),
           {
             ...firestorePayload,
             id: docId,
           },
           { merge: true }
         );
-        savedToFirestore = true;
+        return docId;
       } catch {
         // Document may not exist yet or update rules differed; create as a fresh Firestore document
-        const addedRef = await addDoc(collection(db, 'living_perspectives'), {
-          ...firestorePayload,
-          createdAt: serverTimestamp(),
-        });
-        docId = addedRef.id;
-        savedToFirestore = true;
       }
-    } else {
-      const addedRef = await addDoc(collection(db, 'living_perspectives'), {
-        ...firestorePayload,
-        createdAt: serverTimestamp(),
-      });
-      docId = addedRef.id;
-      savedToFirestore = true;
     }
+    const addedRef = await addDoc(collection(db, 'living_perspectives'), {
+      ...firestorePayload,
+      createdAt: serverTimestamp(),
+    });
+    return addedRef.id;
+  };
+
+  try {
+    docId = await confirmWrite(saveToFirestore);
   } catch (firestoreErr) {
+    // Only drafts may fall back to this device: a published story must really be public
+    if (input.status !== 'draft') throw firestoreErr;
     console.warn(
       '[PerspectiveService] Firestore write encountered an issue, falling back to local persistence:',
       firestoreErr
     );
     if (!docId) {
-      docId =
-        input.status === 'draft'
-          ? `draft-perspective-${Date.now()}`
-          : `local-perspective-${Date.now()}`;
+      docId = `draft-perspective-${Date.now()}`;
     }
   }
 
-  const finalDocId = docId || `local-perspective-${Date.now()}`;
+  const finalDocId = docId;
 
   const savedRecord: LivingPerspective = {
     id: finalDocId,
@@ -374,12 +464,14 @@ export async function saveLivingPerspective(
     updatedAt: nowIso,
   };
 
-  if (!savedToFirestore && input.status === 'published') {
+  // An older story that never reached the server is now posted, so drop its device-only copy
+  if (input.id?.startsWith('local-') && finalDocId !== input.id) {
     try {
-      const raw = localStorage.getItem(LOCAL_GUEST_PERSPECTIVES_KEY);
-      const list: LivingPerspective[] = raw ? JSON.parse(raw) : [];
-      const updated = [savedRecord, ...list.filter((item) => item.id !== finalDocId && item.id !== input.id)];
-      safeSetLocalStorage(LOCAL_GUEST_PERSPECTIVES_KEY, JSON.stringify(updated));
+      const list: LivingPerspective[] = JSON.parse(localStorage.getItem(LOCAL_GUEST_PERSPECTIVES_KEY) || '[]');
+      safeSetLocalStorage(
+        LOCAL_GUEST_PERSPECTIVES_KEY,
+        JSON.stringify(list.filter((item) => item.id !== input.id))
+      );
     } catch {
       // ignore
     }
@@ -495,28 +587,37 @@ export async function deleteLivingPerspective(id: string, userId?: string): Prom
     // ignore
   }
 
+  if (deletedPerspectiveIds.has(id)) return;
+
+  if (isMyPrivatePost('perspective', id)) {
+    await deletePrivatePost('perspective', id);
+    deletedPerspectiveIds.add(id);
+    return;
+  }
+
   if (
     id.startsWith('guest-') ||
     id.startsWith('local-') ||
     id.startsWith('draft-perspective-') ||
     !auth.currentUser ||
-    (typeof localStorage !== 'undefined' && localStorage.getItem('kalakatha_is_guest') === 'true')
+    isGuestUser()
   ) {
     return;
   }
 
-  try {
-    await deleteDoc(doc(db, 'living_perspectives', id));
-  } catch (delErr) {
-    console.warn('[PerspectiveService] Could not delete from living_perspectives:', delErr);
+  // Someone else's private-owner story: only an admin can do this
+  if (isPrivateOwnerPost('perspective', id)) {
+    await deletePostAsAdmin('perspective', id);
+    deletedPerspectiveIds.add(id);
+    return;
   }
-  const targetDraftUid = userId || auth.currentUser.uid;
-  if (targetDraftUid) {
-    try {
-      await deleteDoc(doc(db, 'users', targetDraftUid, 'perspective_drafts', id));
-    } catch {
-      // ignore
-    }
-  }
-}
 
+  const targetDraftUid = userId || auth.currentUser.uid;
+  // Together, so a lost connection is reported after one wait rather than two
+  const [deletion] = await Promise.allSettled([
+    confirmWrite(() => deleteDoc(doc(db, 'living_perspectives', id))),
+    confirmWrite(() => deleteDoc(doc(db, 'users', targetDraftUid, 'perspective_drafts', id))),
+  ]);
+  if (deletion.status === 'rejected') throw deletion.reason;
+  deletedPerspectiveIds.add(id);
+}
