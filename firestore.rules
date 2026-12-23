@@ -103,6 +103,10 @@ service cloud.firestore {
     //    - adminId: string (1..128) [optional, admin-only]
     //    - updatedBy: string (1..128) [optional, self or admin]
     //
+    //    Tributes and perspectives may instead carry privateOwner: true and no account ID.
+    //    post_owners/{kind}_{postId} then holds ownerId, kind, postId, isGuest, createdAt.
+    //    app_settings/global.requireGuestApproval: bool [optional] queues guest posts.
+    //
     // 5. feedback/{feedbackId}
     //    - explorerId: string (1..128) [required]
     //    - name: string (1..100) [required]
@@ -202,8 +206,19 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    function isVerifiedOwnerEmail() {
+    // Guests hold a Firebase Anonymous Auth identity. They may only send feedback
+    // and manage their own Hall posts; everything else needs isFullUser().
+    function isGuestSession() {
       return isSignedIn() &&
+             request.auth.token.firebase.sign_in_provider == 'anonymous';
+    }
+
+    function isFullUser() {
+      return isSignedIn() && !isGuestSession();
+    }
+
+    function isVerifiedOwnerEmail() {
+      return isFullUser() &&
              ('email_verified' in request.auth.token) &&
              request.auth.token.email_verified == true &&
              ('email' in request.auth.token) &&
@@ -214,7 +229,7 @@ service cloud.firestore {
     }
 
     function isAdminRole() {
-      return isSignedIn() && (
+      return isFullUser() && (
         isVerifiedOwnerEmail() ||
         (exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
          ('role' in get(/databases/$(database)/documents/users/$(request.auth.uid)).data) &&
@@ -237,6 +252,151 @@ service cloud.firestore {
     }
 
     // ===============================================================
+    // Private ownership (guest posts and "Post anonymously")
+    // ===============================================================
+    // These posts carry privateOwner: true and no account ID. The owner is kept in
+    // post_owners/{kind}_{postId}, readable only by that owner and admins.
+
+    function postOwnerPath(kind, postId) {
+      return /databases/$(database)/documents/post_owners/$(kind + '_' + postId);
+    }
+
+    function ownsPrivately(kind, postId) {
+      return isSignedIn() &&
+             exists(postOwnerPath(kind, postId)) &&
+             get(postOwnerPath(kind, postId)).data.ownerId == request.auth.uid;
+    }
+
+    // The owner record must be written in the same batch as the post.
+    function claimsPrivately(kind, postId) {
+      return existsAfter(postOwnerPath(kind, postId)) &&
+             getAfter(postOwnerPath(kind, postId)).data.ownerId == request.auth.uid;
+    }
+
+    function isPrivateOwnerPost(data) {
+      return data.get('privateOwner', false) == true;
+    }
+
+    function exposesNoOwner(data) {
+      return !('authorId' in data) && !('explorerId' in data) && !('userId' in data);
+    }
+
+    function isPrivateCreateValid(kind, postId, data) {
+      return exposesNoOwner(data) &&
+             data.get('featured', false) == false &&
+             !('adminId' in data) &&
+             !('updatedBy' in data) &&
+             claimsPrivately(kind, postId);
+    }
+
+    // Posts that carry their owner's account ID: full accounts only
+    function isNamedTributeCreateValid(data) {
+      return isFullUser() &&
+             ('authorId' in data) &&
+             data.authorId == request.auth.uid &&
+             (!('explorerId' in data) || data.explorerId == request.auth.uid) &&
+             (!('userId' in data) || data.userId == request.auth.uid) &&
+             (((!('featured' in data) || data.featured == false) &&
+               isAllowedInitialTributeStatus(data.status) &&
+               hasNoUnauthorizedCreateAuditFields(data)) ||
+              isAdminRole());
+    }
+
+    function isNamedTributeUpdateValid() {
+      return isFullUser() &&
+             isTributeOwner(resource.data) &&
+             isTributeUpdateValid() &&
+             hasNoUnauthorizedAdminAuditFields(request.resource.data, resource.data) &&
+             (!('featured' in request.resource.data) ||
+              ('featured' in resource.data && request.resource.data.featured == resource.data.featured) ||
+              (!('featured' in resource.data) && request.resource.data.featured == false)) &&
+             (request.resource.data.status == resource.data.status ||
+              isAllowedInitialTributeStatus(request.resource.data.status));
+    }
+
+    function isNamedPerspectiveCreateValid(data) {
+      return isFullUser() &&
+             data.userId == request.auth.uid &&
+             (!('authorId' in data) || data.authorId == request.auth.uid) &&
+             ((data.status in ['published', 'draft', 'pending'] &&
+               (!('featured' in data) || data.featured == false) &&
+               hasNoUnauthorizedCreateAuditFields(data)) ||
+              isAdminRole());
+    }
+
+    function isNamedPerspectiveUpdateValid() {
+      return isFullUser() &&
+             resource.data.userId == request.auth.uid &&
+             isLivingPerspectiveUpdateValid() &&
+             request.resource.data.status in ['published', 'draft', 'pending'] &&
+             hasNoUnauthorizedAdminAuditFields(request.resource.data, resource.data) &&
+             (!('featured' in request.resource.data) ||
+              ('featured' in resource.data && request.resource.data.featured == resource.data.featured) ||
+              (!('featured' in resource.data) && request.resource.data.featured == false));
+    }
+
+    function isPrivateUpdateValid(data, prevData) {
+      return isPrivateOwnerPost(prevData) &&
+             isPrivateOwnerPost(data) &&
+             exposesNoOwner(data) &&
+             data.get('createdAt', null) == prevData.get('createdAt', null) &&
+             data.get('featured', false) == prevData.get('featured', false) &&
+             data.get('adminId', null) == prevData.get('adminId', null) &&
+             data.get('updatedBy', null) == prevData.get('updatedBy', null);
+    }
+
+    // Missing setting means guest posts publish instantly.
+    function guestApprovalRequired() {
+      return exists(/databases/$(database)/documents/app_settings/global) &&
+             get(/databases/$(database)/documents/app_settings/global).data.get('requireGuestApproval', false) == true;
+    }
+
+    function canGuestPublish(kind) {
+      return !guestApprovalRequired() &&
+             (kind != 'tribute' || isAllowedInitialTributeStatus('published'));
+    }
+
+    function isGuestCreateStatus(kind, status) {
+      return status == 'pending' || (status == 'published' && canGuestPublish(kind));
+    }
+
+    // Guests can never approve themselves or revive a rejected post, and while
+    // approval is on every edit goes back to the queue.
+    function isGuestUpdateStatus(kind, status, prevStatus) {
+      return prevStatus != 'archived' &&
+             (status == 'pending' ||
+              (status == prevStatus &&
+               prevStatus in ['published', 'approved'] &&
+               canGuestPublish(kind)));
+    }
+
+    function isValidPostOwner(data, ownerKey) {
+      return data.keys().hasOnly(['ownerId', 'kind', 'postId', 'isGuest', 'createdAt']) &&
+             data.keys().hasAll(['ownerId', 'kind', 'postId', 'isGuest', 'createdAt']) &&
+             data.ownerId == request.auth.uid &&
+             data.isGuest == isGuestSession() &&
+             data.kind in ['tribute', 'perspective'] &&
+             data.postId is string &&
+             data.postId.size() >= 1 && data.postId.size() <= 100 &&
+             ownerKey == data.kind + '_' + data.postId &&
+             data.createdAt == request.time;
+    }
+
+    function isNewPost(kind, postId) {
+      return kind == 'tribute'
+        ? (!exists(/databases/$(database)/documents/community_tributes/$(postId)) &&
+           existsAfter(/databases/$(database)/documents/community_tributes/$(postId)))
+        : (!exists(/databases/$(database)/documents/living_perspectives/$(postId)) &&
+           existsAfter(/databases/$(database)/documents/living_perspectives/$(postId)));
+    }
+
+    function isPostGone(kind, postId) {
+      return kind == 'tribute'
+        ? !existsAfter(/databases/$(database)/documents/community_tributes/$(postId))
+        : !existsAfter(/databases/$(database)/documents/living_perspectives/$(postId));
+    }
+
+    // ===============================================================
     // Domain Validator: app_settings
     // ===============================================================
 
@@ -256,6 +416,7 @@ service cloud.firestore {
         'submissionsEnabled',
         'autoApprove',
         'requireTributeApproval',
+        'requireGuestApproval',
         'spotlightTradition',
         'announcementBanner',
         'appCacheVersion',
@@ -274,6 +435,7 @@ service cloud.firestore {
       validOptionalBool(data, 'submissionsEnabled') &&
       validOptionalBool(data, 'autoApprove') &&
       validOptionalBool(data, 'requireTributeApproval') &&
+      validOptionalBool(data, 'requireGuestApproval') &&
       validOptionalBool(data, 'pauseTributeSubmissions') &&
       validOptionalBool(data, 'directArchivePublication') &&
       validOptionalBool(data, 'announcementEnabled') &&
@@ -298,9 +460,10 @@ service cloud.firestore {
         'id', 'title', 'artistName', 'artistRole', 'authorId', 'explorerId', 'userId',
         'traditionId', 'motifs', 'swatches', 'status', 'featured',
         'description', 'statement', 'mediumUsed', 'imageUrl',
-        'createdAt', 'updatedAt',
+        'createdAt', 'updatedAt', 'privateOwner',
         'adminId', 'updatedBy'
       ]) &&
+      validOptionalBool(data, 'privateOwner') &&
       validRequiredString(data, 'title', 1, 150) &&
       validRequiredString(data, 'artistName', 1, 100) &&
       validRequiredString(data, 'traditionId', 1, 50) &&
@@ -374,9 +537,10 @@ service cloud.firestore {
       return data.keys().hasOnly([
         'id', 'userId', 'authorId', 'contributorName', 'location',
         'category', 'tradition', 'story', 'status', 'featured',
-        'createdAt', 'updatedAt', 'adminId', 'updatedBy'
+        'createdAt', 'updatedAt', 'privateOwner', 'adminId', 'updatedBy'
       ]) &&
-      validRequiredString(data, 'userId', 1, 128) &&
+      validOptionalBool(data, 'privateOwner') &&
+      (isPrivateOwnerPost(data) ? exposesNoOwner(data) : validRequiredString(data, 'userId', 1, 128)) &&
       ('status' in data && data.status is string &&
        data.status in ['published', 'draft', 'pending', 'approved', 'archived']) &&
       ('category' in data && data.category is string &&
@@ -665,66 +829,88 @@ service cloud.firestore {
     }
 
     // 2. Living Lineage community tributes & artwork submissions
+    // Each write validates the post once: Firestore stops at 1000 expressions per request
     match /community_tributes/{tributeId} {
       allow read: if resource.data.status in ['published', 'approved'] ||
                      isTributeOwner(resource.data) ||
                      isAdminRole();
+      allow get: if isPrivateOwnerPost(resource.data) && ownsPrivately('tribute', tributeId);
       allow create: if isSignedIn() &&
-                       isValidTribute(request.resource.data) &&
-                       ('authorId' in request.resource.data) &&
-                       request.resource.data.authorId == request.auth.uid &&
-                       (!('explorerId' in request.resource.data) || request.resource.data.explorerId == request.auth.uid) &&
-                       (!('userId' in request.resource.data) || request.resource.data.userId == request.auth.uid) &&
-                       (((!('featured' in request.resource.data) || request.resource.data.featured == false) &&
-                         isAllowedInitialTributeStatus(request.resource.data.status) &&
-                         hasNoUnauthorizedCreateAuditFields(request.resource.data)) ||
-                        isAdminRole());
+                       (isPrivateOwnerPost(request.resource.data)
+                         ? (isPrivateCreateValid('tribute', tributeId, request.resource.data) &&
+                            (isGuestSession()
+                              ? isGuestCreateStatus('tribute', request.resource.data.status)
+                              : isAllowedInitialTributeStatus(request.resource.data.status)))
+                         : isNamedTributeCreateValid(request.resource.data)) &&
+                       isValidTribute(request.resource.data);
       allow update: if isSignedIn() &&
-                       isValidTribute(request.resource.data) &&
-                       ((isTributeOwner(resource.data) &&
-                         isTributeUpdateValid() &&
-                         hasNoUnauthorizedAdminAuditFields(request.resource.data, resource.data) &&
-                         (!('featured' in request.resource.data) ||
-                          ('featured' in resource.data && request.resource.data.featured == resource.data.featured) ||
-                          (!('featured' in resource.data) && request.resource.data.featured == false)) &&
-                         (request.resource.data.status == resource.data.status ||
-                          isAllowedInitialTributeStatus(request.resource.data.status))) ||
+                       isPrivateOwnerPost(request.resource.data) == isPrivateOwnerPost(resource.data) &&
+                       ((isPrivateOwnerPost(resource.data)
+                          ? (ownsPrivately('tribute', tributeId) &&
+                             isPrivateUpdateValid(request.resource.data, resource.data) &&
+                             (isGuestSession()
+                               ? isGuestUpdateStatus('tribute', request.resource.data.status, resource.data.status)
+                               : (request.resource.data.status == resource.data.status ||
+                                  isAllowedInitialTributeStatus(request.resource.data.status))))
+                          : isNamedTributeUpdateValid()) ||
+                        isAdminRole()) &&
+                       isValidTribute(request.resource.data);
+      allow delete: if isSignedIn() &&
+                       (isTributeOwner(resource.data) ||
+                        (isPrivateOwnerPost(resource.data) && ownsPrivately('tribute', tributeId)) ||
                         isAdminRole());
-      allow delete: if isSignedIn() && (isTributeOwner(resource.data) || isAdminRole());
     }
 
     // 3. Living Perspectives — Voices & Reflections From Around the World
     match /living_perspectives/{perspectiveId} {
       allow read: if resource.data.status in ['published', 'approved'] ||
                      (isSignedIn() &&
-                      (resource.data.userId == request.auth.uid ||
+                      (resource.data.get('userId', null) == request.auth.uid ||
                        ('authorId' in resource.data && resource.data.authorId == request.auth.uid))) ||
                      isAdminRole();
+      allow get: if isPrivateOwnerPost(resource.data) && ownsPrivately('perspective', perspectiveId);
       allow create: if isSignedIn() &&
-                       isValidLivingPerspective(request.resource.data) &&
-                       request.resource.data.userId == request.auth.uid &&
-                       (!('authorId' in request.resource.data) || request.resource.data.authorId == request.auth.uid) &&
-                       ((request.resource.data.status in ['published', 'draft', 'pending'] &&
-                         (!('featured' in request.resource.data) || request.resource.data.featured == false) &&
-                         hasNoUnauthorizedCreateAuditFields(request.resource.data)) ||
-                        isAdminRole());
+                       (isPrivateOwnerPost(request.resource.data)
+                         ? (isPrivateCreateValid('perspective', perspectiveId, request.resource.data) &&
+                            (isGuestSession()
+                              ? isGuestCreateStatus('perspective', request.resource.data.status)
+                              : request.resource.data.status in ['published', 'pending']))
+                         : isNamedPerspectiveCreateValid(request.resource.data)) &&
+                       isValidLivingPerspective(request.resource.data);
       allow update: if isSignedIn() &&
-                       isValidLivingPerspective(request.resource.data) &&
-                       ((resource.data.userId == request.auth.uid &&
-                         isLivingPerspectiveUpdateValid() &&
-                         request.resource.data.status in ['published', 'draft', 'pending'] &&
-                         hasNoUnauthorizedAdminAuditFields(request.resource.data, resource.data) &&
-                         (!('featured' in request.resource.data) ||
-                          ('featured' in resource.data && request.resource.data.featured == resource.data.featured) ||
-                          (!('featured' in resource.data) && request.resource.data.featured == false))) ||
+                       isPrivateOwnerPost(request.resource.data) == isPrivateOwnerPost(resource.data) &&
+                       ((isPrivateOwnerPost(resource.data)
+                          ? (ownsPrivately('perspective', perspectiveId) &&
+                             isPrivateUpdateValid(request.resource.data, resource.data) &&
+                             (isGuestSession()
+                               ? isGuestUpdateStatus('perspective', request.resource.data.status, resource.data.status)
+                               : request.resource.data.status in ['published', 'draft', 'pending']))
+                          : isNamedPerspectiveUpdateValid()) ||
+                        isAdminRole()) &&
+                       isValidLivingPerspective(request.resource.data);
+      allow delete: if isSignedIn() &&
+                       ((isFullUser() && resource.data.get('userId', null) == request.auth.uid) ||
+                        (isPrivateOwnerPost(resource.data) && ownsPrivately('perspective', perspectiveId)) ||
                         isAdminRole());
-      allow delete: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdminRole());
+    }
+
+    // 3B. Private owner records for guest and anonymous Hall posts
+    match /post_owners/{ownerKey} {
+      allow read: if isAdminRole() ||
+                     (isSignedIn() && resource.data.ownerId == request.auth.uid);
+      allow create: if isSignedIn() &&
+                       isValidPostOwner(request.resource.data, ownerKey) &&
+                       isNewPost(request.resource.data.kind, request.resource.data.postId);
+      allow update: if false;
+      allow delete: if isAdminRole() ||
+                       (isSignedIn() && resource.data.ownerId == request.auth.uid &&
+                        isPostGone(resource.data.kind, resource.data.postId));
     }
 
     // 4. User explorer profiles and student draft subcollections
     match /users/{uid} {
-      allow read: if isSignedIn() && (request.auth.uid == uid || isAdminRole());
-      allow create: if isSignedIn() &&
+      allow read: if isFullUser() && (request.auth.uid == uid || isAdminRole());
+      allow create: if isFullUser() &&
                        request.auth.uid == uid &&
                        isValidUser(request.resource.data) &&
                        request.resource.data.uid == uid &&
@@ -733,7 +919,7 @@ service cloud.firestore {
                        (!('role' in request.resource.data) ||
                         request.resource.data.role == 'explorer' ||
                         (request.resource.data.role == 'admin' && isVerifiedOwnerEmail()));
-      allow update: if isSignedIn() &&
+      allow update: if isFullUser() &&
                        isValidUser(request.resource.data) &&
                        isUserUpdateValid() &&
                        ((request.auth.uid == uid &&
@@ -746,24 +932,24 @@ service cloud.firestore {
 
       // User feedback drafts
       match /feedback_drafts/{draftId} {
-        allow read, delete: if isSignedIn() && (request.auth.uid == uid || isAdminRole());
-        allow create, update: if isSignedIn() &&
+        allow read, delete: if isFullUser() && (request.auth.uid == uid || isAdminRole());
+        allow create, update: if isFullUser() &&
                                  (request.auth.uid == uid || isAdminRole()) &&
                                  isValidFeedbackDraft(request.resource.data);
       }
 
       // User lineage tribute drafts
       match /lineage_drafts/{draftId} {
-        allow read, delete: if isSignedIn() && (request.auth.uid == uid || isAdminRole());
-        allow create, update: if isSignedIn() &&
+        allow read, delete: if isFullUser() && (request.auth.uid == uid || isAdminRole());
+        allow create, update: if isFullUser() &&
                                  (request.auth.uid == uid || isAdminRole()) &&
                                  isValidLineageDraft(request.resource.data);
       }
 
       // User living perspective drafts
       match /perspective_drafts/{draftId} {
-        allow read, delete: if isSignedIn() && (request.auth.uid == uid || isAdminRole());
-        allow create, update: if isSignedIn() &&
+        allow read, delete: if isFullUser() && (request.auth.uid == uid || isAdminRole());
+        allow create, update: if isFullUser() &&
                                  (request.auth.uid == uid || isAdminRole()) &&
                                  isValidPerspectiveDraft(request.resource.data);
       }
@@ -783,10 +969,10 @@ service cloud.firestore {
     // 6. Audit & activity event telemetry stream
     match /telemetry/{logId} {
       allow read: if isAdminRole() ||
-                     (isSignedIn() &&
+                     (isFullUser() &&
                       (('actorId' in resource.data && resource.data.actorId == request.auth.uid) ||
                        ('userId' in resource.data && resource.data.userId == request.auth.uid)));
-      allow create: if isSignedIn() &&
+      allow create: if isFullUser() &&
                        isValidTelemetry(request.resource.data) &&
                        (((!('actorId' in request.resource.data) || request.resource.data.actorId == request.auth.uid) &&
                          (!('userId' in request.resource.data) || request.resource.data.userId == request.auth.uid)) ||
@@ -798,12 +984,12 @@ service cloud.firestore {
     // 7. AI Curatorial Assistant chatbot sessions and message history
     match /chatbot_sessions/{sessionId} {
       allow read: if isAdminRole() ||
-                     (isSignedIn() && 'userId' in resource.data && resource.data.userId == request.auth.uid);
-      allow create: if isSignedIn() &&
+                     (isFullUser() && 'userId' in resource.data && resource.data.userId == request.auth.uid);
+      allow create: if isFullUser() &&
                        isValidChatbotSession(request.resource.data) &&
                        'userId' in request.resource.data &&
                        request.resource.data.userId == request.auth.uid;
-      allow update: if isSignedIn() &&
+      allow update: if isFullUser() &&
                        isValidChatbotSession(request.resource.data) &&
                        'userId' in resource.data &&
                        resource.data.userId == request.auth.uid &&
@@ -813,8 +999,8 @@ service cloud.firestore {
 
       match /messages/{messageId} {
         allow read: if isAdminRole() ||
-                       (isSignedIn() && 'userId' in resource.data && resource.data.userId == request.auth.uid);
-        allow create: if isSignedIn() &&
+                       (isFullUser() && 'userId' in resource.data && resource.data.userId == request.auth.uid);
+        allow create: if isFullUser() &&
                          isValidChatMessage(request.resource.data) &&
                          'userId' in request.resource.data &&
                          request.resource.data.userId == request.auth.uid;
