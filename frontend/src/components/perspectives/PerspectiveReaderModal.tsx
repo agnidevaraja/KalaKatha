@@ -1,9 +1,10 @@
 import React, { useEffect, useRef } from 'react';
-import { CloseX, TerritorialPin, Calendar, Trash, ArtisanBrush, TalapatraScroll } from '../ArchivalIcons';
+import { CloseX } from '../ArchivalIcons';
 import { LivingPerspective } from '../../types/livingPerspective';
 import { formatTributeDate } from '../lineage/TributeDossierModal';
 import { useModalBackdropLock } from '../../utils/adminSettings';
-import { ExampleEntryNotice, isExampleEntry } from '../ExampleEntryNotice';
+import { perspectiveCategoryLabel, perspectiveTraditionLabel } from '../../data/mockPerspectives';
+import { iconButton, quietButton, tag } from '../../lib/ui';
 
 interface PerspectiveReaderModalProps {
   perspective: LivingPerspective;
@@ -43,15 +44,11 @@ export const PerspectiveReaderModal: React.FC<PerspectiveReaderModalProps> = ({
     };
   }, [isBackdropLocked]);
 
-  const labelText = isDark ? 'text-[#E05A47]' : 'text-[#B33925]';
-  const accentText = isDark ? 'text-[#EBB146]' : 'text-[#B33925]';
   const dateLabel = formatTributeDate(perspective.createdAt);
 
   return (
     <div
-      className={`fixed inset-0 z-50 overflow-y-auto bg-black/85 backdrop-blur-md p-4 sm:p-6 sm:py-10 flex justify-center items-start animate-fade-in ${
-        isBackdropLocked ? 'cursor-not-allowed' : 'cursor-pointer'
-      }`}
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-ink/80"
       onClick={() => {
         if (!isBackdropLocked) onClose();
       }}
@@ -60,114 +57,48 @@ export const PerspectiveReaderModal: React.FC<PerspectiveReaderModalProps> = ({
       aria-labelledby="perspective-reader-title"
     >
       <div
-        className={`relative my-4 sm:my-6 w-[92vw] max-w-3xl max-h-[88vh] overflow-y-auto rounded-2xl border shadow-2xl cursor-default ${
-          isDark
-            ? 'bg-[#141210] border-[#2C2621] text-[#EDE5D8]'
-            : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513]'
+        className={`w-full max-w-3xl max-h-[92vh] overflow-y-auto ${
+          isDark ? 'bg-night-card text-moon' : 'bg-paper text-ink'
         }`}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Top Metadata Banner */}
         <div
-          className={`px-6 sm:px-8 py-5 border-b flex items-start justify-between gap-4 ${
-            isDark ? 'bg-[#181614] border-[#2C2621]' : 'bg-[#F4EFE5] border-[#E0D7C7]'
+          className={`sticky top-0 px-6 sm:px-10 pt-6 pb-5 flex items-start justify-between gap-4 ${
+            isDark ? 'bg-night-raised' : 'bg-sun'
           }`}
         >
-          <div className="space-y-2">
-            {isExampleEntry(perspective.id) && (
-              <ExampleEntryNotice isDark={isDark} variant="banner" kind="story" />
-            )}
-            <div className="flex flex-wrap items-center gap-2">
-              {/* Category Lens Pill */}
-              <span
-                className={`px-2.5 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider border ${
-                  isDark
-                    ? 'bg-[#EBB146]/15 text-[#EBB146] border-[#EBB146]/30'
-                    : 'bg-[#B33925]/10 text-[#B33925] border-[#B33925]/25'
-                }`}
-              >
-                {perspective.category.toUpperCase()}
-              </span>
-
-              {/* Tradition Badge */}
-              <span
-                className={`px-2.5 py-0.5 rounded text-[10px] font-mono font-semibold uppercase tracking-wider border ${
-                  isDark
-                    ? 'bg-[#221F1C] text-[#EDE5D8] border-[#3A332C]'
-                    : 'bg-[#FAF6EE] text-[#181513] border-[#D8CFC0]'
-                }`}
-              >
-                {perspective.tradition}
-              </span>
-
-              {perspective.status === 'draft' && (
-                <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider bg-stone-500/15 text-stone-600 dark:text-stone-300 border border-stone-500/35">
-                  DRAFT
-                </span>
-              )}
-            </div>
-
-            <h3
-              id="perspective-reader-title"
-              className="font-serif text-2xl sm:text-3xl font-normal leading-tight"
-            >
+          <div className="min-w-0">
+            <h2 id="perspective-reader-title" className="text-3xl md:text-4xl break-words">
               {perspective.contributorName}
-            </h3>
-
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs opacity-75 font-sans">
-              <span className={`font-semibold ${labelText}`}>
-                Contributor: {perspective.contributorName}
-              </span>
-              <span>&bull;</span>
-              <span className="inline-flex items-center gap-1">
-                <TerritorialPin size={12} className="opacity-70" />
-                <span>{perspective.location}</span>
-              </span>
-              {dateLabel && (
-                <>
-                  <span>&bull;</span>
-                  <span className="inline-flex items-center gap-1">
-                    <Calendar size={12} className="opacity-70" />
-                    <span>{dateLabel}</span>
-                  </span>
-                </>
-              )}
-            </div>
+            </h2>
+            <p className="mt-1 text-[17px] break-words">
+              {perspective.location}
+              {dateLabel && `, ${dateLabel}`}
+            </p>
           </div>
-
           <button
             ref={closeBtnRef}
             onClick={onClose}
             type="button"
-            className={`w-9 h-9 shrink-0 rounded-full flex items-center justify-center border shadow-sm transition-transform hover:scale-105 cursor-pointer ${
-              isDark
-                ? 'bg-[#181614] text-[#EDE5D8] border-[#2C2621] hover:bg-[#2C2621]'
-                : 'bg-white text-[#181513] border-[#E0D7C7] hover:bg-[#EAE2D4]'
-            }`}
-            aria-label="Close story reader"
+            className={`${iconButton(isDark)} shrink-0 -mr-2 ${isDark ? '' : 'hover:bg-marigold!'}`}
+            aria-label="Close the story"
           >
-            <CloseX size={18} />
+            <CloseX size={24} monochrome />
           </button>
         </div>
 
-        {/* Full Story Body */}
-        <div className="p-6 sm:p-8 space-y-6">
-          <div className="space-y-3">
-            <div className="flex items-center gap-2 opacity-65">
-              <TalapatraScroll size={14} className={accentText} />
-              <span className="text-[11px] font-mono uppercase tracking-widest font-semibold">
-                Full Cultural Reflection &amp; Story
-              </span>
-            </div>
+        <div className="px-6 sm:px-10 py-8">
+          <p className="text-xl leading-relaxed whitespace-pre-line break-words max-w-[38em]">
+            {perspective.story}
+          </p>
+          <p className="mt-8 flex flex-wrap gap-2">
+            <span className={tag(isDark)}>{perspectiveTraditionLabel(perspective.tradition)}</span>
+            <span className={tag(isDark)}>{perspectiveCategoryLabel(perspective.category)}</span>
+            {perspective.status === 'draft' && <span className={tag(isDark)}>Draft</span>}
+          </p>
 
-            <div className="text-sm sm:text-base text-current/90 leading-relaxed whitespace-pre-line font-sans">
-              {perspective.story}
-            </div>
-          </div>
-
-          {/* Footer Action Bar */}
-          <div className="pt-5 border-t border-current/10 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
+          {((isOwner && onEdit) || (canDelete && onDelete)) && (
+            <div className="mt-8 flex flex-wrap gap-3">
               {isOwner && onEdit && (
                 <button
                   type="button"
@@ -175,17 +106,11 @@ export const PerspectiveReaderModal: React.FC<PerspectiveReaderModalProps> = ({
                     onClose();
                     onEdit();
                   }}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border text-xs uppercase tracking-wider font-semibold transition-colors cursor-pointer ${
-                    isDark
-                      ? 'border-[#EBB146]/40 text-[#EBB146] hover:bg-[#EBB146]/10'
-                      : 'border-[#B33925]/40 text-[#B33925] hover:bg-[#B33925]/10'
-                  }`}
+                  className={quietButton(isDark)}
                 >
-                  <ArtisanBrush size={14} />
-                  <span>Edit Story</span>
+                  Edit
                 </button>
               )}
-
               {canDelete && onDelete && (
                 <button
                   type="button"
@@ -193,29 +118,15 @@ export const PerspectiveReaderModal: React.FC<PerspectiveReaderModalProps> = ({
                     onClose();
                     onDelete();
                   }}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-rose-500/40 text-rose-500 hover:bg-rose-500/10 text-xs uppercase tracking-wider font-semibold transition-colors cursor-pointer"
+                  className={quietButton(isDark)}
                 >
-                  <Trash size={14} />
-                  <span>Delete Story</span>
+                  Delete
                 </button>
               )}
             </div>
-
-            <button
-              onClick={onClose}
-              type="button"
-              className={`px-5 py-2.5 rounded-lg text-xs uppercase tracking-wider font-semibold cursor-pointer ${
-                isDark
-                  ? 'bg-[#EBB146] text-[#0D0C0B] hover:bg-[#EBB146]/90'
-                  : 'bg-[#B33925] text-[#FAF6EE] hover:bg-[#B33925]/90'
-              }`}
-            >
-              Close Story
-            </button>
-          </div>
+          )}
         </div>
       </div>
     </div>
   );
 };
-

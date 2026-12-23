@@ -1,24 +1,17 @@
 import React, { useEffect, useId, useState } from 'react';
-import {
-  Check,
-  ArrowLeft,
-  DeepamAI,
-  SpotlightRosette,
-  RefreshSync,
-  TerritorialPin,
-  AlertTriangle,
-} from '../components/ArchivalIcons';
-import { CustomSelect } from '../components/CustomSelect';
 import { AnonymousChoice } from '../components/AnonymousChoice';
+import { FieldError, FieldLabel, Notice, SelectField } from '../components/FormParts';
+import { PageHeader } from '../components/PageHeader';
+import { field, primaryButton, quietButton } from '../lib/ui';
 import {
   LivingPerspective,
   LivingPerspectiveCategory,
-  LivingPerspectiveStatus,
 } from '../types/livingPerspective';
 import {
   PERSPECTIVE_CATEGORIES,
   PERSPECTIVE_FORM_TRADITIONS,
   SPARK_PROMPTS,
+  perspectiveTraditionLabel,
 } from '../data/mockPerspectives';
 import { saveLivingPerspective } from '../services/perspectiveService';
 import { ANONYMOUS_NAME } from '../services/privatePostService';
@@ -115,11 +108,11 @@ export const SubmitPerspectiveView: React.FC<SubmitPerspectiveViewProps> = ({
       const refined = await refineTextWithAI(story, 'reflection');
       if (refined) {
         setStory(refined);
-        setToastMessage('Story refined with KalāKathā AI while preserving your personal voice.');
+        setToastMessage('The AI changed the wording. Read it again to check that it still sounds like you.');
       }
     } catch (err) {
       console.warn('[SubmitPerspectiveView] AI refinement error:', err);
-      setToastMessage('Could not refine text right now. Your original draft is intact.');
+      setToastMessage('The AI is not available right now. Your text has not changed.');
     } finally {
       setIsRefiningStory(false);
     }
@@ -151,10 +144,10 @@ export const SubmitPerspectiveView: React.FC<SubmitPerspectiveViewProps> = ({
 
       setActiveDraftId(saved.id);
       onSaveDraft?.(saved);
-      setToastMessage('Draft saved! You can resume editing anytime under My Submissions.');
+      setToastMessage('Draft saved. You can find it in the Hall under Mine.');
     } catch (err) {
       console.error('[SubmitPerspectiveView] Failed to save draft:', err);
-      setErrors({ form: 'Could not save draft. Please try again.' });
+      setErrors({ form: 'The draft could not be saved. Check your connection and try again.' });
     } finally {
       setIsSavingDraft(false);
     }
@@ -166,21 +159,21 @@ export const SubmitPerspectiveView: React.FC<SubmitPerspectiveViewProps> = ({
 
     const nextErrors: Record<string, string> = {};
     if (!isAnonymous && !contributorName.trim()) {
-      nextErrors.contributorName = 'Please enter your contributor name.';
+      nextErrors.contributorName = 'Enter your name, or post anonymously.';
     }
     if (!location.trim()) {
-      nextErrors.location = 'Please enter your location or region.';
+      nextErrors.location = 'Tell us where you are from.';
     }
     if (!category.trim()) {
-      nextErrors.category = 'Please choose a story category / lens.';
+      nextErrors.category = 'Choose what kind of story it is.';
     }
     if (!traditionSelect.trim()) {
-      nextErrors.tradition = 'Please select a tradition or subject.';
+      nextErrors.tradition = 'Choose which art it is about.';
     } else if (traditionSelect === 'Other Tradition' && !customTradition.trim()) {
-      nextErrors.customTradition = 'Please specify the tradition or craft name.';
+      nextErrors.customTradition = 'Write the name of the art or craft.';
     }
     if (!story.trim()) {
-      nextErrors.story = 'Please share your story and cultural reflection.';
+      nextErrors.story = 'Write your story first.';
     }
 
     setErrors(nextErrors);
@@ -218,42 +211,33 @@ export const SubmitPerspectiveView: React.FC<SubmitPerspectiveViewProps> = ({
       }
     } catch (err) {
       console.error('[SubmitPerspectiveView] Failed to publish story:', err);
-      setErrors({ form: 'Could not publish your story right now. Please try again.' });
+      setErrors({ form: 'Your story could not be shared. Check your connection and try again.' });
       setIsSubmitting(false);
     }
   };
 
-  const cardSurface = isDark
-    ? 'bg-[#181614] border-[#2C2621] text-[#EDE5D8]'
-    : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513]';
-
-  const subBox = isDark
-    ? 'bg-[#141210] border-[#2C2621]'
-    : 'bg-[#F4EFE5] border-[#E0D7C7]';
-
-  const fieldClass = `w-full px-4 py-2.5 rounded-xl border text-sm transition-colors focus:outline-none ${
-    isDark
-      ? 'bg-[#12100E] border-[#2C2621] text-[#EDE5D8] placeholder:text-[#EDE5D8]/35 focus:border-[#EBB146]'
-      : 'bg-[#FDFBF7] border-[#D8CFC0] text-[#181513] placeholder:text-[#181513]/40 focus:border-[#B33925]'
-  }`;
-
-  const labelClass =
-    'block text-[11px] font-mono uppercase tracking-widest font-semibold opacity-75 mb-1.5';
-  const labelText = isDark ? 'text-[#E05A47]' : 'text-[#B33925]';
-  const accentText = isDark ? 'text-[#EBB146]' : 'text-[#B33925]';
-  const errorText = isDark ? 'text-[#E06A55]' : 'text-[#B33925]';
+  const isBusy = isSubmitting || isSavingDraft;
+  const invalidBorder = isDark ? 'border-coral!' : 'border-madder!';
+  const linkButton =
+    'min-h-11 font-semibold underline underline-offset-4 decoration-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed';
+  const clearError = (key: string) => {
+    if (!errors[key]) return;
+    setErrors((prev) => {
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
+  };
 
   return (
-    <div className="w-full max-w-full overflow-x-hidden pt-6 pb-16">
-      {/* Toast Notification */}
+    <div className="w-full">
       {toastMessage && (
         <div
           role="status"
           aria-live="polite"
-          className="fixed top-20 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-xl border animate-in slide-in-from-top duration-300 bg-emerald-600 text-white border-emerald-500"
+          className="fixed top-20 right-4 left-4 sm:left-auto sm:max-w-sm z-50 px-5 py-4 text-[17px] font-semibold bg-leaf text-paper"
         >
-          <Check size={17} className="shrink-0" />
-          <span className="text-xs font-medium">{toastMessage}</span>
+          {toastMessage}
         </div>
       )}
 
@@ -262,446 +246,228 @@ export const SubmitPerspectiveView: React.FC<SubmitPerspectiveViewProps> = ({
           role="dialog"
           aria-modal="true"
           aria-labelledby={`${formId}-pending-title`}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/80"
         >
           <div
-            className={`w-full max-w-md max-h-[88vh] overflow-y-auto rounded-2xl border p-6 sm:p-8 text-center space-y-4 shadow-2xl ${cardSurface}`}
+            className={`w-full max-w-lg max-h-[88vh] overflow-y-auto p-6 sm:p-9 text-[17px] ${
+              isDark ? 'bg-night-card text-moon' : 'bg-paper text-ink'
+            }`}
           >
-            <h2 id={`${formId}-pending-title`} className="font-serif text-2xl font-normal">
-              Waiting for approval
+            <h2 id={`${formId}-pending-title`} className="text-3xl">
+              Sent. Now it waits for approval
             </h2>
-            <p className="text-sm opacity-80 leading-relaxed">
-              Your story has been sent to a curator. It will appear in the Hall of Living Perspectives once approved.
-              You can find it under My Submissions on this device.
+            <p className="mt-3">
+              Someone reads every new story first. Yours will show up in the Hall of Living
+              Perspectives as soon as it is approved. Until then you can find it there under Mine.
             </p>
             <button
               type="button"
               autoFocus
               onClick={() => onPublish(pendingStory)}
-              className={`px-6 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${
-                isDark
-                  ? 'bg-[#EBB146] text-[#0D0C0B] hover:bg-[#D9A136]'
-                  : 'bg-[#B33925] text-[#FAF6EE] hover:bg-[#8F2C1B]'
-              }`}
+              className={`mt-6 ${primaryButton(isDark)}`}
             >
-              Continue to Hall of Living Perspectives
+              Go to the Hall
             </button>
           </div>
         </div>
       )}
 
-      <div className="max-w-275 mx-auto px-4 sm:px-6 md:px-8 lg:px-12 space-y-8">
-        {/* Back navigation */}
-        <button
-          onClick={onCancel}
-          type="button"
-          disabled={isSubmitting || isSavingDraft}
-          className={`inline-flex items-center gap-2 text-xs uppercase tracking-widest font-semibold transition-colors group disabled:opacity-50 cursor-pointer ${
-            isDark ? 'text-[#EBB146] hover:text-[#FAF6EE]' : 'text-[#B33925] hover:text-[#181513]'
-          }`}
-        >
-          <ArrowLeft size={16} className="transition-transform group-hover:-translate-x-1" />
-          <span>Back to Hall of Living Perspectives</span>
-        </button>
+      <PageHeader
+        isDark={isDark}
+        wall="ink"
+        title={initialDraft?.id ? 'Edit your story' : 'Tell a story'}
+        intro="Three lines or three pages, both are fine. Write it the way you would tell it to a friend."
+        onBack={onCancel}
+        backLabel="Hall of Living Perspectives"
+      />
 
-        {/* Header */}
-        <header className="space-y-2">
-          <span className={`text-xs uppercase tracking-widest font-bold block ${labelText}`}>
-            Community Cultural Exchange &amp; Perspectives
-          </span>
-          <h1
-            className={`font-serif text-3xl sm:text-4xl lg:text-5xl font-normal tracking-tight scroll-mt-24 ${
-              isDark ? 'text-[#FAF6EE]' : 'text-[#181513]'
+      <form
+        onSubmit={handleSubmit}
+        noValidate
+        className="max-w-4xl mx-auto px-4 sm:px-6 py-10 md:py-14 space-y-12"
+      >
+        <section>
+          <FieldLabel htmlFor={`${formId}-story`}>
+            <span className="text-3xl md:text-4xl font-extrabold tracking-tight">Your story</span>
+          </FieldLabel>
+          <textarea
+            id={`${formId}-story`}
+            rows={11}
+            value={story}
+            aria-invalid={!!errors.story || undefined}
+            onChange={(e) => {
+              setStory(e.target.value);
+              clearError('story');
+            }}
+            className={`${field(isDark)} text-xl! leading-normal resize-y min-h-56 mt-2 ${
+              errors.story ? invalidBorder : ''
             }`}
-          >
-            {initialDraft?.id ? 'Edit Your Story' : 'Share Your Story'}
-          </h1>
-          <p className="font-serif italic text-base sm:text-lg text-current/85 max-w-3xl leading-relaxed">
-            Contribute your personal encounter, living practice, or global reflection to the Hall of Living Perspectives.
-          </p>
-
-          {/* Homepage Exhibition Spotlight Banner */}
-          <div
-            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs leading-relaxed mt-1 ${
-              isDark
-                ? 'bg-[#181614] border-[#EBB146]/30 text-[#EDE5D8]'
-                : 'bg-[#F5EFE4]/80 border-[#B33925]/25 text-[#181513]'
-            }`}
-          >
-            <SpotlightRosette size={14} className={`shrink-0 ${labelText}`} />
+          />
+          <div className="flex flex-wrap items-center justify-between gap-x-6">
+            <button
+              type="button"
+              onClick={handleRefineStory}
+              disabled={!story.trim() || isRefiningStory || isBusy}
+              className={linkButton}
+            >
+              {isRefiningStory ? 'The AI is reading it' : 'Help me with the wording (AI)'}
+            </button>
             <span>
-              <strong className={`font-semibold uppercase tracking-wider text-[11px] ${labelText}`}>
-                Homepage Exhibition Spotlight:
-              </strong>{' '}
-              Thoughtful reflections and active community contributors are prioritized and featured directly on the KalāKathā Homepage showcase.
+              {wordCount} {wordCount === 1 ? 'word' : 'words'}
             </span>
           </div>
-        </header>
+          <FieldError isDark={isDark} message={errors.story} />
 
-        {/* Form Container */}
-        <form onSubmit={handleSubmit} noValidate className="space-y-8">
-          {/* General Form Error Banner */}
-          {errors.form && (
-            <div
-              className={`p-4 rounded-xl border flex items-center gap-2.5 text-xs font-medium ${
-                isDark
-                  ? 'bg-rose-950/40 border-rose-500/40 text-rose-200'
-                  : 'bg-rose-50 border-rose-300 text-rose-800'
-              }`}
-            >
-              <AlertTriangle size={16} className="shrink-0" />
-              <span>{errors.form}</span>
-            </div>
-          )}
-
-          {/* SECTION 1: Spark Prompts & Guidance */}
-          <section className={`rounded-2xl border p-5 sm:p-6 space-y-3.5 shadow-sm ${subBox}`}>
-            <div className="flex items-center gap-2">
-              <SpotlightRosette size={16} className={accentText} />
-              <h2 className={`text-xs font-mono uppercase tracking-widest font-bold ${accentText}`}>
-                Spark Prompts &bull; Thought-Starters
-              </h2>
-            </div>
-            <p className="text-xs opacity-75">
-              Reflect on a personal memory, cross-cultural parallel, or hands-on practice. Feel free to use any of these questions as an opening spark:
-            </p>
-            <ul className="space-y-2 text-xs sm:text-sm leading-relaxed opacity-90 list-disc pl-5 font-sans">
-              {SPARK_PROMPTS.map((prompt, idx) => (
-                <li key={idx} className="italic">
-                  &ldquo;{prompt}&rdquo;
-                </li>
+          <div className={`mt-6 p-5 sm:p-6 ${isDark ? 'bg-night-card' : 'bg-sun'}`}>
+            <h2 className="text-2xl">Not sure where to start?</h2>
+            <ul className="mt-3 list-disc pl-5 space-y-1.5 text-[17px]">
+              {SPARK_PROMPTS.map((prompt) => (
+                <li key={prompt}>{prompt}</li>
               ))}
             </ul>
-          </section>
+          </div>
+        </section>
 
-          {/* SECTION 2: Contributor & Cultural Details */}
-          <section className={`rounded-2xl border p-6 space-y-6 shadow-sm ${cardSurface}`}>
-            <div className="border-b border-current/10 pb-3 flex items-center gap-2.5">
-              <span className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold font-mono text-white ${
-                isDark ? 'bg-[#EBB146] text-[#181513]' : 'bg-[#B33925]'
-              }`}>
-                A
-              </span>
-              <h2 className="font-serif text-xl sm:text-2xl font-normal">
-                Contributor &amp; Cultural Details
-              </h2>
+        <section className="space-y-7">
+          <h2 className="text-3xl md:text-4xl">About the story</h2>
+          <div className="grid sm:grid-cols-2 gap-x-6 gap-y-7">
+            <div>
+              <FieldLabel htmlFor={`${formId}-tradition`}>Which art is it about?</FieldLabel>
+              <SelectField
+                id={`${formId}-tradition`}
+                value={traditionSelect}
+                onChange={(val) => {
+                  setTraditionSelect(val);
+                  clearError('tradition');
+                }}
+                options={PERSPECTIVE_FORM_TRADITIONS.map((t) => ({
+                  value: t,
+                  label: perspectiveTraditionLabel(t),
+                }))}
+                placeholder="Choose one"
+                isDark={isDark}
+                invalid={!!errors.tradition}
+              />
+              <FieldError isDark={isDark} message={errors.tradition} />
             </div>
-
-            <AnonymousChoice
-              id={`${formId}-anonymous`}
-              checked={isAnonymous}
-              onChange={setIsAnonymous}
-              isDark={isDark}
-            />
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-              {/* Contributor Name */}
-              {!isAnonymous && (
-              <div>
-                <label htmlFor={`${formId}-contributor`} className={labelClass}>
-                  Contributor Name <span className={errorText}>*</span>
-                </label>
-                <input
-                  id={`${formId}-contributor`}
-                  type="text"
-                  value={contributorName}
-                  onChange={(e) => {
-                    setContributorName(e.target.value);
-                    if (errors.contributorName) {
-                      setErrors((prev) => {
-                        const n = { ...prev };
-                        delete n.contributorName;
-                        return n;
-                      });
-                    }
-                  }}
-                  maxLength={80}
-                  placeholder="Your full name (e.g., Aarav Sharma)"
-                  className={`${fieldClass} ${errors.contributorName ? 'border-rose-500' : ''}`}
-                />
-                {errors.contributorName && (
-                  <p className={`text-xs font-medium mt-1.5 ${errorText}`}>
-                    {errors.contributorName}
-                  </p>
-                )}
-              </div>
-              )}
-
-              {/* Location / Region */}
-              <div>
-                <label htmlFor={`${formId}-location`} className={labelClass}>
-                  Location / Region <span className={errorText}>*</span>
-                </label>
-                <div className="relative">
-                  <TerritorialPin
-                    size={15}
-                    className="absolute left-3.5 top-1/2 -translate-y-1/2 opacity-50 pointer-events-none"
-                  />
-                  <input
-                    id={`${formId}-location`}
-                    type="text"
-                    value={location}
-                    onChange={(e) => {
-                      setLocation(e.target.value);
-                      if (errors.location) {
-                        setErrors((prev) => {
-                          const n = { ...prev };
-                          delete n.location;
-                          return n;
-                        });
-                      }
-                    }}
-                    maxLength={100}
-                    placeholder="City, State, Country (e.g., Pune, Maharashtra)"
-                    className={`${fieldClass} pl-10 ${errors.location ? 'border-rose-500' : ''}`}
-                  />
-                </div>
-                {errors.location && (
-                  <p className={`text-xs font-medium mt-1.5 ${errorText}`}>
-                    {errors.location}
-                  </p>
-                )}
-              </div>
-
-              {/* Category Lens */}
-              <div>
-                <span id={`${formId}-category-label`} className={labelClass}>
-                  Story Category / Lens <span className={errorText}>*</span>
-                </span>
-                <CustomSelect
-                  id={`${formId}-category`}
-                  value={category}
-                  onChange={(val) => {
-                    setCategory(val);
-                    if (errors.category) {
-                      setErrors((prev) => {
-                        const n = { ...prev };
-                        delete n.category;
-                        return n;
-                      });
-                    }
-                  }}
-                  options={PERSPECTIVE_CATEGORIES.map((c) => c.key)}
-                  placeholder="Select a category lens..."
-                  isDark={isDark}
-                  invalid={!!errors.category}
-                  ariaLabelledBy={`${formId}-category-label`}
-                />
-                {errors.category && (
-                  <p className={`text-xs font-medium mt-1.5 ${errorText}`}>
-                    {errors.category}
-                  </p>
-                )}
-              </div>
-
-              {/* Tradition / Subject */}
-              <div>
-                <span id={`${formId}-tradition-label`} className={labelClass}>
-                  Tradition / Subject <span className={errorText}>*</span>
-                </span>
-                <CustomSelect
-                  id={`${formId}-tradition`}
-                  value={traditionSelect}
-                  onChange={(val) => {
-                    setTraditionSelect(val);
-                    if (errors.tradition) {
-                      setErrors((prev) => {
-                        const n = { ...prev };
-                        delete n.tradition;
-                        return n;
-                      });
-                    }
-                  }}
-                  options={[...PERSPECTIVE_FORM_TRADITIONS]}
-                  placeholder="Select a tradition..."
-                  isDark={isDark}
-                  invalid={!!errors.tradition}
-                  ariaLabelledBy={`${formId}-tradition-label`}
-                />
-                {errors.tradition && (
-                  <p className={`text-xs font-medium mt-1.5 ${errorText}`}>
-                    {errors.tradition}
-                  </p>
-                )}
-              </div>
+            <div>
+              <FieldLabel htmlFor={`${formId}-category`}>What kind of story is it?</FieldLabel>
+              <SelectField
+                id={`${formId}-category`}
+                value={category}
+                onChange={(val) => {
+                  setCategory(val);
+                  clearError('category');
+                }}
+                options={PERSPECTIVE_CATEGORIES.map((c) => ({ value: c.key, label: c.pillLabel }))}
+                placeholder="Choose one"
+                isDark={isDark}
+                invalid={!!errors.category}
+              />
+              <FieldError isDark={isDark} message={errors.category} />
             </div>
-
-            {/* Conditional Fallback Input when "Other Tradition" is selected */}
             {traditionSelect === 'Other Tradition' && (
-              <div className="animate-fade-in pt-1">
-                <label htmlFor={`${formId}-custom-tradition`} className={labelClass}>
-                  Specify Tradition or Cultural Practice <span className={errorText}>*</span>
-                </label>
+              <div className="sm:col-span-2">
+                <FieldLabel htmlFor={`${formId}-custom-tradition`}>
+                  What is that art or craft called?
+                </FieldLabel>
                 <input
                   id={`${formId}-custom-tradition`}
                   type="text"
                   value={customTradition}
                   onChange={(e) => {
                     setCustomTradition(e.target.value);
-                    if (errors.customTradition) {
-                      setErrors((prev) => {
-                        const n = { ...prev };
-                        delete n.customTradition;
-                        return n;
-                      });
-                    }
+                    clearError('customTradition');
                   }}
                   maxLength={100}
-                  placeholder="e.g., Pithora, Cheriyal Scrolls, Celtic Knots, Indigenous Bark Painting"
-                  className={`${fieldClass} ${errors.customTradition ? 'border-rose-500' : ''}`}
+                  placeholder="For example, Pithora or rangoli"
+                  className={`${field(isDark)} ${errors.customTradition ? invalidBorder : ''}`}
                 />
-                {errors.customTradition && (
-                  <p className={`text-xs font-medium mt-1.5 ${errorText}`}>
-                    {errors.customTradition}
-                  </p>
-                )}
+                <FieldError isDark={isDark} message={errors.customTradition} />
               </div>
             )}
-          </section>
-
-          {/* SECTION 3: Your Story & Cultural Reflection */}
-          <section className={`rounded-2xl border p-6 space-y-4 shadow-sm ${cardSurface}`}>
-            <div className="border-b border-current/10 pb-3 flex items-center justify-between gap-4">
-              <div className="flex items-center gap-2.5">
-                <span className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold font-mono text-white ${
-                  isDark ? 'bg-[#EBB146] text-[#181513]' : 'bg-[#B33925]'
-                }`}>
-                  B
-                </span>
-                <h2 className="font-serif text-xl sm:text-2xl font-normal">
-                  Your Story &amp; Cultural Reflection
-                </h2>
-              </div>
-              <span className="text-xs font-mono opacity-70">
-                {wordCount} {wordCount === 1 ? 'word' : 'words'}
-              </span>
-            </div>
-
             <div>
-              <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                <label htmlFor={`${formId}-story`} className="block text-[11px] font-mono uppercase tracking-widest font-semibold opacity-75">
-                  Written Reflection <span className={errorText}>*</span>
-                </label>
-                <button
-                  type="button"
-                  onClick={handleRefineStory}
-                  disabled={!story.trim() || isRefiningStory || isSubmitting || isSavingDraft}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border text-[11px] font-semibold uppercase tracking-wider transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
-                    isDark
-                      ? 'bg-[#EBB146]/10 border-[#EBB146]/35 text-[#EBB146] hover:bg-[#EBB146]/20'
-                      : 'bg-[#B33925]/10 border-[#B33925]/30 text-[#B33925] hover:bg-[#B33925]/20'
-                  }`}
-                >
-                  {isRefiningStory ? (
-                    <>
-                      <RefreshSync size={12} className="animate-spin" />
-                      <span>Refining...</span>
-                    </>
-                  ) : (
-                    <>
-                      <DeepamAI size={12} />
-                      <span>Refine with KalāKathā AI</span>
-                    </>
-                  )}
-                </button>
-              </div>
-              <textarea
-                id={`${formId}-story`}
-                rows={10}
-                value={story}
+              <FieldLabel htmlFor={`${formId}-location`}>Where are you from?</FieldLabel>
+              <input
+                id={`${formId}-location`}
+                type="text"
+                value={location}
                 onChange={(e) => {
-                  setStory(e.target.value);
-                  if (errors.story) {
-                    setErrors((prev) => {
-                      const n = { ...prev };
-                      delete n.story;
-                      return n;
-                    });
-                  }
+                  setLocation(e.target.value);
+                  clearError('location');
                 }}
-                placeholder="Share your personal reflection, family memory, or cross-cultural encounter here in your own words..."
-                className={`w-full px-4 py-3 rounded-xl border text-sm leading-relaxed transition-colors resize-y min-h-[220px] focus:outline-none font-sans ${
-                  isDark
-                    ? 'bg-[#12100E] border-[#2C2621] text-[#EDE5D8] placeholder:text-[#EDE5D8]/35 focus:border-[#EBB146]'
-                    : 'bg-[#FDFBF7] border-[#D8CFC0] text-[#181513] placeholder:text-[#181513]/40 focus:border-[#B33925]'
-                } ${errors.story ? 'border-rose-500' : ''}`}
+                maxLength={100}
+                placeholder="For example, Pune"
+                className={`${field(isDark)} ${errors.location ? invalidBorder : ''}`}
               />
-              <div className="flex items-center justify-between mt-1.5 text-xs opacity-65">
-                <span>No character limit &bull; Take as much room as needed to tell your story.</span>
-                <span className="font-mono">{wordCount} words</span>
-              </div>
-              {errors.story && (
-                <p className={`text-xs font-medium mt-1.5 ${errorText}`}>
-                  {errors.story}
-                </p>
-              )}
+              <FieldError isDark={isDark} message={errors.location} />
             </div>
-          </section>
+          </div>
+        </section>
 
-          {/* BOTTOM ACTIONS BAR */}
-          <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-current/10">
-            <button
-              type="button"
-              onClick={onCancel}
-              disabled={isSubmitting || isSavingDraft}
-              className={`px-5 py-2.5 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-50 ${
-                isDark
-                  ? 'border-[#2C2621] bg-[#1E1B18] text-[#EDE5D8] hover:bg-[#282420]'
-                  : 'border-[#E0D7C7] bg-[#F2ECE1] text-[#181513] hover:bg-[#E6DEC8]'
-              }`}
-            >
-              Cancel
+        <section className="space-y-6">
+          <h2 className="text-3xl md:text-4xl">Your name</h2>
+          <AnonymousChoice
+            id={`${formId}-anonymous`}
+            checked={isAnonymous}
+            onChange={setIsAnonymous}
+            isDark={isDark}
+          />
+          {!isAnonymous && (
+            <div className="max-w-md">
+              <FieldLabel htmlFor={`${formId}-contributor`}>Name to show</FieldLabel>
+              <input
+                id={`${formId}-contributor`}
+                type="text"
+                value={contributorName}
+                onChange={(e) => {
+                  setContributorName(e.target.value);
+                  clearError('contributorName');
+                }}
+                maxLength={80}
+                className={`${field(isDark)} ${errors.contributorName ? invalidBorder : ''}`}
+              />
+              <FieldError isDark={isDark} message={errors.contributorName} />
+            </div>
+          )}
+        </section>
+
+        <section className="space-y-5">
+          {errors.form && (
+            <Notice isDark={isDark} tone="problem">
+              {errors.form}
+            </Notice>
+          )}
+          {!errors.form && Object.keys(errors).length > 0 && (
+            <Notice isDark={isDark} tone="problem">
+              Something is still missing. Look for the red messages above.
+            </Notice>
+          )}
+          <div className="flex flex-wrap items-center gap-3">
+            <button type="submit" disabled={isBusy} className={primaryButton(isDark)}>
+              {isSubmitting ? 'Sharing' : isEditingPosted ? 'Save the changes' : 'Share the story'}
             </button>
-
-            <div className="flex flex-wrap items-center gap-3">
-              {!isEditingPosted && (
+            {!isEditingPosted && (
               <button
                 type="button"
                 onClick={handleSaveDraft}
-                disabled={isSubmitting || isSavingDraft}
-                className={`inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-50 ${
-                  isDark
-                    ? 'border-[#EBB146]/50 text-[#EBB146] hover:bg-[#EBB146]/10'
-                    : 'border-[#B33925]/50 text-[#B33925] hover:bg-[#B33925]/10'
-                }`}
+                disabled={isBusy}
+                className={quietButton(isDark)}
               >
-                {isSavingDraft ? (
-                  <>
-                    <RefreshSync size={13} className="animate-spin" />
-                    <span>Saving Draft...</span>
-                  </>
-                ) : (
-                  <span>Save as Draft</span>
-                )}
+                {isSavingDraft ? 'Saving' : 'Save as a draft'}
               </button>
-              )}
-
-              <button
-                type="submit"
-                disabled={isSubmitting || isSavingDraft}
-                className={`inline-flex items-center gap-2 px-6 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all shadow-md cursor-pointer disabled:opacity-50 ${
-                  isDark
-                    ? 'bg-[#EBB146] hover:bg-[#D9A136] text-[#0D0C0B]'
-                    : 'bg-[#B33925] hover:bg-[#8F2C1B] text-[#FAF6EE]'
-                }`}
-              >
-                {isSubmitting ? (
-                  <>
-                    <RefreshSync size={14} className="animate-spin" />
-                    <span>Publishing...</span>
-                  </>
-                ) : (
-                  <>
-                    <Check size={14} />
-                    <span>{initialDraft?.id ? 'Update Story' : 'Submit Story'}</span>
-                  </>
-                )}
-              </button>
-            </div>
+            )}
+            <button
+              type="button"
+              onClick={onCancel}
+              disabled={isBusy}
+              className={`${linkButton} px-3`}
+            >
+              Cancel
+            </button>
           </div>
-        </form>
-      </div>
+        </section>
+      </form>
     </div>
   );
 };
-

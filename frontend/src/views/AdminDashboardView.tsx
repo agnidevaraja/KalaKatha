@@ -299,10 +299,10 @@ const ContextualExportDropdown: React.FC<ExportDropdownProps> = ({
         onClick={() => setOpen((prev) => !prev)}
         aria-haspopup="menu"
         aria-expanded={open}
-        className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
+        className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border text-xs font-semibold transition-colors cursor-pointer ${
           isDark
-            ? 'bg-[#141210] border-[#2C2621] text-[#EDE5D8] hover:border-[#EBB146]/60'
-            : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513] hover:border-[#B33925]/50'
+            ? 'bg-night-well border-night-line text-moon hover:border-marigold/60'
+            : 'bg-paper border-line text-ink hover:border-ink/50'
         }`}
       >
         {mode === 'data' ? <Download size={13} /> : <ParchmentFolio size={13} />}
@@ -318,11 +318,11 @@ const ContextualExportDropdown: React.FC<ExportDropdownProps> = ({
           role="menu"
           className={`absolute right-0 mt-2 w-64 rounded-xl border shadow-2xl py-1.5 z-50 ${
             isDark
-              ? 'bg-[#181614] border-[#2C2621] text-[#EDE5D8]'
-              : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513]'
+              ? 'bg-night-card border-night-line text-moon'
+              : 'bg-paper border-line text-ink'
           }`}
         >
-          <div className="px-3 py-1.5 border-b border-current/10 text-[10px] font-mono uppercase tracking-widest opacity-55">
+          <div className="px-3 py-1.5 border-b border-current/10 text-xs font-mono opacity-55">
             {mode === 'data' ? 'Structured / Tabular Format' : 'Long-Form / Written Document'}
           </div>
           {options.map((opt) => (
@@ -335,7 +335,7 @@ const ContextualExportDropdown: React.FC<ExportDropdownProps> = ({
                 onSelect(opt.id);
               }}
               className={`w-full px-3.5 py-2.5 text-left text-xs font-medium flex items-center gap-2.5 transition-colors cursor-pointer ${
-                isDark ? 'hover:bg-[#221F1C] hover:text-[#EBB146]' : 'hover:bg-[#F2ECE1] hover:text-[#B33925]'
+                isDark ? 'hover:bg-night-raised hover:text-marigold' : 'hover:bg-mist hover:text-madder'
               }`}
             >
               <span className="opacity-75">{opt.icon}</span>
@@ -1789,16 +1789,16 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   }, [selectedStudent, feedbackList]);
 
   const cardSurface = isDark
-    ? 'bg-[#181614] border-[#2C2621]'
-    : 'bg-[#FAF6EE] border-[#E0D7C7]';
-  const accentText = isDark ? 'text-[#EBB146]' : 'text-[#B33925]';
+    ? 'bg-night-card border-night-line'
+    : 'bg-paper border-line';
+  const accentText = isDark ? 'text-marigold' : 'text-ink';
 
   return (
     <div
       className={`min-h-screen w-full max-w-full overflow-x-hidden transition-colors duration-300 font-sans pb-24 ${
         isDark
-          ? 'bg-[#0D0C0B] text-[#EDE5D8] sanctum-grain'
-          : 'bg-[#FAF6EE] text-[#181513] parchment-grain'
+          ? 'bg-night text-moon '
+          : 'bg-paper text-ink '
       }`}
     >
       {/* Toast Notification Banner */}
@@ -1819,8 +1819,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       <header
         className={`sticky top-0 z-40 w-full border-b backdrop-blur-xl transition-colors duration-300 ${
           isDark
-            ? 'bg-[#0D0C0B]/95 border-[#2C2621] shadow-[0_4px_24px_rgba(0,0,0,0.7)]'
-            : 'bg-[#FAF6EE]/95 border-[#E2DACD] shadow-[0_1px_8px_rgba(24,21,19,0.04)]'
+            ? 'bg-night/95 border-night-line '
+            : 'bg-paper/95 border-line '
         }`}
       >
         <div className="max-w-340 mx-auto px-4 sm:px-6 lg:px-12">
@@ -1829,14 +1829,14 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
               <div
                 className={`w-11 h-11 rounded-xl flex items-center justify-center border shadow-sm ${
                   isDark
-                    ? 'bg-[#181614] border-[#EBB146]/50 text-[#EBB146]'
-                    : 'bg-[#FAF6EE] border-[#B33925]/40 text-[#B33925]'
+                    ? 'bg-night-card border-marigold/50 text-marigold'
+                    : 'bg-paper border-ink/40 text-ink'
                 }`}
               >
                 <AstrolabeCompass size={22} />
               </div>
               <div>
-                <span className={`text-[10px] font-mono uppercase tracking-widest font-bold block ${accentText}`}>
+                <span className={`text-xs font-mono font-bold block ${accentText}`}>
                   Curatorial Governance &amp; Analytics
                 </span>
                 <h1 className="font-serif text-2xl sm:text-3xl font-normal tracking-tight">
@@ -1851,8 +1851,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                 title="Refresh Firestore Data"
                 className={`w-10 h-10 rounded-lg border flex items-center justify-center transition-colors cursor-pointer ${
                   isDark
-                    ? 'border-[#2C2621] hover:bg-[#1E1B18] text-[#EDE5D8]'
-                    : 'border-[#E0D7C7] hover:bg-[#F2ECE1] text-[#181513]'
+                    ? 'border-night-line hover:bg-night-raised text-moon'
+                    : 'border-line hover:bg-mist text-ink'
                 }`}
               >
                 <RefreshSync size={16} className={isLoading ? 'animate-spin' : ''} />
@@ -1861,10 +1861,10 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
               <button
                 type="button"
                 onClick={onExit}
-                className={`flex items-center gap-1.5 px-4 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${
+                className={`flex items-center gap-1.5 px-4 py-2.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                   isDark
-                    ? 'bg-[#EBB146] text-[#0D0C0B] hover:bg-[#F2BE5E]'
-                    : 'bg-[#B33925] text-[#FAF6EE] hover:bg-[#C9422D]'
+                    ? 'bg-marigold text-night hover:bg-sun'
+                    : 'bg-ink text-paper hover:bg-ink-soft'
                 }`}
               >
                 <LogOut size={14} monochrome={!isDark} />
@@ -1884,12 +1884,12 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
               role="tab"
               aria-selected={primaryTab === 'telemetry'}
               onClick={() => setPrimaryTab('telemetry')}
-              className={`px-4 sm:px-5 py-3 text-xs sm:text-sm uppercase tracking-widest font-bold border-b-2 transition-all cursor-pointer flex items-center gap-2.5 ${
+              className={`px-4 sm:px-5 py-3 text-xs sm:text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-2.5 ${
                 primaryTab === 'telemetry'
                   ? isDark
-                    ? 'border-[#EBB146] text-[#FAF6EE] bg-[#181614]/60 rounded-t-xl'
-                    : 'border-[#B33925] text-[#181513] bg-[#F2ECE1]/60 rounded-t-xl'
-                  : 'border-transparent opacity-60 hover:opacity-100'
+                    ? 'border-marigold text-paper bg-night-card/60 rounded-t-xl'
+                    : 'border-ink text-ink bg-mist/60 rounded-t-xl'
+                  : 'border-transparent opacity-75 hover:opacity-100'
               }`}
             >
               <Database size={16} className={primaryTab === 'telemetry' ? accentText : ''} />
@@ -1901,12 +1901,12 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
               role="tab"
               aria-selected={primaryTab === 'controls'}
               onClick={() => setPrimaryTab('controls')}
-              className={`px-4 sm:px-5 py-3 text-xs sm:text-sm uppercase tracking-widest font-bold border-b-2 transition-all cursor-pointer flex items-center gap-2.5 ${
+              className={`px-4 sm:px-5 py-3 text-xs sm:text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-2.5 ${
                 primaryTab === 'controls'
                   ? isDark
-                    ? 'border-[#EBB146] text-[#FAF6EE] bg-[#181614]/60 rounded-t-xl'
-                    : 'border-[#B33925] text-[#181513] bg-[#F2ECE1]/60 rounded-t-xl'
-                  : 'border-transparent opacity-60 hover:opacity-100'
+                    ? 'border-marigold text-paper bg-night-card/60 rounded-t-xl'
+                    : 'border-ink text-ink bg-mist/60 rounded-t-xl'
+                  : 'border-transparent opacity-75 hover:opacity-100'
               }`}
             >
               <Settings size={16} className={primaryTab === 'controls' ? accentText : ''} />
@@ -1924,8 +1924,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
           <div
             className={`p-4 rounded-xl border text-sm font-medium ${
               isDark
-                ? 'bg-[#3A1814] border-[#E06A55] text-[#FAF6EE]'
-                : 'bg-[#FDF2F0] border-[#B33925] text-[#B33925]'
+                ? 'bg-night-raised border-coral text-paper'
+                : 'bg-mist border-ink text-ink'
             }`}
           >
             {error}
@@ -1941,7 +1941,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
             <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5 sm:gap-4">
               <div className={`rounded-2xl border p-4 shadow-sm ${cardSurface}`}>
                 <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-[10px] uppercase tracking-widest font-semibold opacity-65">
+                  <span className="text-xs font-semibold opacity-65">
                     Explorers
                   </span>
                   <Users size={16} className={accentText} />
@@ -1949,12 +1949,12 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                 <div className="font-serif text-2xl sm:text-3xl tabular-nums mb-0.5">
                   {metrics.totalEnrolled}
                 </div>
-                <p className="text-[11px] opacity-60">Roster profiles</p>
+                <p className="text-xs opacity-75">Roster profiles</p>
               </div>
 
               <div className={`rounded-2xl border p-4 shadow-sm ${cardSurface}`}>
                 <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-[10px] uppercase tracking-widest font-semibold opacity-65">
+                  <span className="text-xs font-semibold opacity-65">
                     Quiz Mastery
                   </span>
                   <CopperSeal size={16} className={accentText} />
@@ -1962,12 +1962,12 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                 <div className="font-serif text-2xl sm:text-3xl tabular-nums mb-0.5">
                   {metrics.quizMastery}%
                 </div>
-                <p className="text-[11px] opacity-60">Cohort avg</p>
+                <p className="text-xs opacity-75">Cohort avg</p>
               </div>
 
               <div className={`rounded-2xl border p-4 shadow-sm ${cardSurface}`}>
                 <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-[10px] uppercase tracking-widest font-semibold opacity-65">
+                  <span className="text-xs font-semibold opacity-65">
                     Seals Earned
                   </span>
                   <MudraVerified size={16} className={accentText} />
@@ -1975,12 +1975,12 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                 <div className="font-serif text-2xl sm:text-3xl tabular-nums mb-0.5">
                   {metrics.totalSealsEarned}
                 </div>
-                <p className="text-[11px] opacity-60">Unlocked Lineage Seals</p>
+                <p className="text-xs opacity-75">Unlocked Lineage Seals</p>
               </div>
 
               <div className={`rounded-2xl border p-4 shadow-sm ${cardSurface}`}>
                 <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-[10px] uppercase tracking-widest font-semibold opacity-65">
+                  <span className="text-xs font-semibold opacity-65">
                     Rasāyana Lab
                   </span>
                   <KharalMortar size={16} className={accentText} />
@@ -1988,12 +1988,12 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                 <div className="font-serif text-2xl sm:text-3xl tabular-nums mb-0.5">
                   {metrics.totalRasayanaExperiments}
                 </div>
-                <p className="text-[11px] opacity-60">Syntheses tested</p>
+                <p className="text-xs opacity-75">Syntheses tested</p>
               </div>
 
               <div className={`rounded-2xl border p-4 shadow-sm ${cardSurface}`}>
                 <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-[10px] uppercase tracking-widest font-semibold opacity-65">
+                  <span className="text-xs font-semibold opacity-65">
                     Parallel Canvases
                   </span>
                   <Layers size={16} className={accentText} />
@@ -2001,7 +2001,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                 <div className="font-serif text-2xl sm:text-3xl tabular-nums mb-0.5">
                   {metrics.totalParallelComparisons}
                 </div>
-                <p className="text-[11px] opacity-60">Lenses compared</p>
+                <p className="text-xs opacity-75">Lenses compared</p>
               </div>
 
               <div className={`rounded-2xl border p-4 shadow-sm ${
@@ -2012,7 +2012,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                   : cardSurface
               }`}>
                 <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-[10px] uppercase tracking-widest font-semibold opacity-65">
+                  <span className="text-xs font-semibold opacity-65">
                     Moderation Queue
                   </span>
                   <KalamNib size={16} monochrome={metrics.pendingTributesCount > 0} className={metrics.pendingTributesCount > 0 ? 'text-amber-500 animate-pulse' : accentText} />
@@ -2020,7 +2020,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                 <div className="font-serif text-2xl sm:text-3xl tabular-nums mb-0.5">
                   {metrics.pendingTributesCount}
                 </div>
-                <p className="text-[11px] opacity-60">
+                <p className="text-xs opacity-75">
                   {metrics.pendingTributesCount > 0 ? 'Awaiting Approval' : 'Queue Empty'}
                 </p>
               </div>
@@ -2048,14 +2048,14 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                       key={pill.id}
                       type="button"
                       onClick={() => setTelemetrySection(pill.id)}
-                      className={`px-4 py-1.5 rounded-full border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
+                      className={`px-4 py-1.5 rounded-full border text-xs font-semibold transition-colors cursor-pointer ${
                         active
                           ? isDark
-                            ? 'bg-[#EBB146] border-[#EBB146] text-[#0D0C0B]'
-                            : 'bg-[#B33925] border-[#B33925] text-[#FAF6EE]'
+                            ? 'bg-marigold border-marigold text-night'
+                            : 'bg-ink border-ink text-paper'
                           : isDark
-                          ? 'bg-[#181614] border-[#2C2621] text-[#EDE5D8] hover:border-[#EBB146]/50'
-                          : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513] hover:border-[#B33925]/40'
+                          ? 'bg-night-card border-night-line text-moon hover:border-marigold/50'
+                          : 'bg-paper border-line text-ink hover:border-ink/40'
                       }`}
                     >
                       {pill.label}
@@ -2072,7 +2072,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
               <section className={`rounded-2xl border p-6 shadow-sm space-y-5 ${cardSurface}`}>
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-current/10 pb-4">
                   <div>
-                    <span className={`text-[10px] font-mono uppercase tracking-widest font-bold block ${accentText}`}>
+                    <span className={`text-xs font-mono font-bold block ${accentText}`}>
                       Moderation Queue &amp; Exhibition Archive
                     </span>
                     <h2 className="font-serif text-2xl font-normal mt-0.5">
@@ -2118,18 +2118,18 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                         key={f.id}
                         type="button"
                         onClick={() => setTributesFilter(f.id)}
-                        className={`px-3 py-1.5 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1.5 ${
+                        className={`px-3 py-1.5 rounded-lg border text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
                           active
                             ? isDark
-                              ? 'bg-[#EBB146] border-[#EBB146] text-[#0D0C0B]'
-                              : 'bg-[#B33925] border-[#B33925] text-white'
+                              ? 'bg-marigold border-marigold text-night'
+                              : 'bg-ink border-ink text-white'
                             : ('highlight' in f && f.highlight)
                             ? isDark
                               ? 'bg-amber-950/40 border-amber-600/50 text-amber-300 hover:border-amber-500'
                               : 'bg-amber-100 border-amber-400 text-amber-900 hover:border-amber-500'
                             : isDark
-                            ? 'bg-[#181614] border-[#2C2621] text-[#EDE5D8] hover:border-[#EBB146]/50'
-                            : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513] hover:border-[#B33925]/40'
+                            ? 'bg-night-card border-night-line text-moon hover:border-marigold/50'
+                            : 'bg-paper border-line text-ink hover:border-ink/40'
                         }`}
                       >
                         <span>{f.label}</span>
@@ -2142,10 +2142,10 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                   <table className="w-full text-left border-collapse text-xs sm:text-sm">
                     <thead>
                       <tr
-                        className={`border-b text-[11px] uppercase tracking-wider font-bold ${
+                        className={`border-b text-xs font-bold ${
                           isDark
-                            ? 'bg-[#141210] border-[#2C2621] text-[#EDE5D8]/70'
-                            : 'bg-[#F4EFE5] border-[#E0D7C7] text-[#181513]/70'
+                            ? 'bg-night-well border-night-line text-moon/70'
+                            : 'bg-mist border-line text-ink/70'
                         }`}
                       >
                         <th className="py-3.5 px-3">Date</th>
@@ -2161,7 +2161,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                     <tbody className="divide-y divide-current/10">
                       {displayedTributes.length === 0 ? (
                         <tr>
-                          <td colSpan={8} className="py-10 text-center opacity-60">
+                          <td colSpan={8} className="py-10 text-center opacity-75">
                             {isLoading
                               ? 'Loading live community tributes from Firestore...'
                               : 'No tributes match the selected filter.'}
@@ -2177,7 +2177,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                             <tr
                               key={tribute.id}
                               className={`transition-colors ${
-                                isDark ? 'hover:bg-[#1E1B18]' : 'hover:bg-[#F5EFE4]/60'
+                                isDark ? 'hover:bg-night-raised' : 'hover:bg-mist/60'
                               }`}
                             >
                               <td className="py-3.5 px-3 whitespace-nowrap text-xs opacity-75">
@@ -2185,10 +2185,10 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                               </td>
                               <td className="py-3.5 px-3 whitespace-nowrap">
                                 <span
-                                  className={`px-2 py-0.5 rounded text-[10px] font-mono font-semibold uppercase tracking-wider ${
+                                  className={`px-2 py-0.5 rounded text-xs font-mono font-semibold ${
                                     isDark
-                                      ? 'bg-[#EBB146]/15 text-[#EBB146] border border-[#EBB146]/30'
-                                      : 'bg-[#B33925]/10 text-[#B33925] border border-[#B33925]/25'
+                                      ? 'bg-marigold/15 text-marigold border border-marigold/30'
+                                      : 'bg-ink/10 text-ink border border-ink/25'
                                   }`}
                                 >
                                   {TRIBUTE_TRADITION_LABELS[tribute.traditionId] || tribute.traditionId}
@@ -2196,7 +2196,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                               </td>
                               <td className="py-3.5 px-3 whitespace-nowrap">
                                 <span
-                                  className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider border ${
+                                  className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-mono font-bold border ${
                                     isPending
                                       ? isDark
                                         ? 'bg-amber-950/40 text-amber-300 border-amber-600/40'
@@ -2220,7 +2220,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                                   type="button"
                                   onClick={() => handleToggleFeaturedTribute(tribute)}
                                   title={tribute.featured ? 'Unpin from Featured Spotlight' : 'Pin to Featured Spotlight'}
-                                  className={`inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-semibold transition-all cursor-pointer ${
+                                  className={`inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-semibold transition-all cursor-pointer ${
                                     tribute.featured
                                       ? 'text-amber-400 bg-amber-400/15 border border-amber-400/40'
                                       : 'opacity-40 hover:opacity-100 border border-transparent'
@@ -2233,9 +2233,9 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                               <td className="py-3.5 px-3 font-medium">
                                 <div>{tribute.artistName}</div>
                                 {postedBy ? (
-                                  <span className="text-[10px] font-mono opacity-60 block">{postedBy}</span>
+                                  <span className="text-xs font-mono opacity-75 block">{postedBy}</span>
                                 ) : tribute.authorId && (
-                                  <span className="text-[10px] font-mono opacity-50 block">{tribute.authorId}</span>
+                                  <span className="text-xs font-mono opacity-50 block">{tribute.authorId}</span>
                                 )}
                               </td>
                               <td className="py-3.5 px-3 font-serif text-base max-w-[200px] truncate" title={tribute.title}>
@@ -2250,7 +2250,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                                     type="button"
                                     onClick={() => handleApproveTribute(tribute)}
                                     title="Approve for Living Lineage exhibition"
-                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold uppercase tracking-wider transition-all cursor-pointer shadow-sm"
+                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-all cursor-pointer shadow-sm"
                                   >
                                     <Check size={12} />
                                     <span>Approve</span>
@@ -2260,7 +2260,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                                     type="button"
                                     onClick={() => handleUnpublishTribute(tribute)}
                                     title="Send back to moderation queue"
-                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-amber-600/40 text-amber-600 hover:bg-amber-600/10 text-xs font-semibold uppercase tracking-wider transition-all cursor-pointer"
+                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-amber-600/40 text-amber-600 hover:bg-amber-600/10 text-xs font-semibold transition-all cursor-pointer"
                                   >
                                     <EyeOff size={12} />
                                     <span>Unpublish</span>
@@ -2272,7 +2272,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                                     type="button"
                                     onClick={() => handleModeratePost('tribute', tribute.id, `"${tribute.title}"`, 'reject')}
                                     title="Reject this tribute and keep it hidden"
-                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-rose-500/40 text-rose-500 hover:bg-rose-500/10 text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer"
+                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-rose-500/40 text-rose-500 hover:bg-rose-500/10 text-xs font-semibold transition-colors cursor-pointer"
                                   >
                                     <CloseX size={12} />
                                     <span>Reject</span>
@@ -2282,10 +2282,10 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => setSelectedTribute(tribute)}
-                                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
+                                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-colors cursor-pointer ${
                                     isDark
-                                      ? 'border-[#EBB146]/50 text-[#EBB146] hover:bg-[#EBB146]/10'
-                                      : 'border-[#B33925]/50 text-[#B33925] hover:bg-[#B33925]/10'
+                                      ? 'border-marigold/50 text-marigold hover:bg-marigold/10'
+                                      : 'border-ink/50 text-ink hover:bg-ink/10'
                                   }`}
                                 >
                                   <Eye size={12} />
@@ -2318,7 +2318,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
               <section className={`rounded-2xl border p-6 shadow-sm space-y-5 ${cardSurface}`}>
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-current/10 pb-4">
                   <div>
-                    <span className={`text-[10px] font-mono uppercase tracking-widest font-bold block ${accentText}`}>
+                    <span className={`text-xs font-mono font-bold block ${accentText}`}>
                       Community Cultural Exchange &amp; Reflections
                     </span>
                     <h2 className="font-serif text-2xl font-normal mt-0.5">
@@ -2369,14 +2369,14 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                         key={f.id}
                         type="button"
                         onClick={() => setPerspectivesFilter(f.id)}
-                        className={`px-3 py-1.5 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1.5 ${
+                        className={`px-3 py-1.5 rounded-lg border text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
                           active
                             ? isDark
-                              ? 'bg-[#EBB146] border-[#EBB146] text-[#0D0C0B]'
-                              : 'bg-[#B33925] border-[#B33925] text-white'
+                              ? 'bg-marigold border-marigold text-night'
+                              : 'bg-ink border-ink text-white'
                             : isDark
-                            ? 'bg-[#181614] border-[#2C2621] text-[#EDE5D8] hover:border-[#EBB146]/50'
-                            : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513] hover:border-[#B33925]/40'
+                            ? 'bg-night-card border-night-line text-moon hover:border-marigold/50'
+                            : 'bg-paper border-line text-ink hover:border-ink/40'
                         }`}
                       >
                         <span>{f.label}</span>
@@ -2389,10 +2389,10 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                   <table className="w-full text-left border-collapse text-xs sm:text-sm">
                     <thead>
                       <tr
-                        className={`border-b text-[11px] uppercase tracking-wider font-bold ${
+                        className={`border-b text-xs font-bold ${
                           isDark
-                            ? 'bg-[#141210] border-[#2C2621] text-[#EDE5D8]/70'
-                            : 'bg-[#F4EFE5] border-[#E0D7C7] text-[#181513]/70'
+                            ? 'bg-night-well border-night-line text-moon/70'
+                            : 'bg-mist border-line text-ink/70'
                         }`}
                       >
                         <th className="py-3.5 px-3">Date</th>
@@ -2407,7 +2407,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                     <tbody className="divide-y divide-current/10">
                       {displayedPerspectives.length === 0 ? (
                         <tr>
-                          <td colSpan={7} className="py-10 text-center opacity-60">
+                          <td colSpan={7} className="py-10 text-center opacity-75">
                             {isLoading
                               ? 'Loading live community perspectives from Firestore...'
                               : 'No perspectives match the selected filter.'}
@@ -2422,7 +2422,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                             <tr
                               key={p.id}
                               className={`transition-colors ${
-                                isDark ? 'hover:bg-[#1E1B18]' : 'hover:bg-[#F5EFE4]/60'
+                                isDark ? 'hover:bg-night-raised' : 'hover:bg-mist/60'
                               }`}
                             >
                               <td className="py-3.5 px-3 whitespace-nowrap text-xs opacity-75">
@@ -2430,10 +2430,10 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                               </td>
                               <td className="py-3.5 px-3 whitespace-nowrap">
                                 <span
-                                  className={`px-2 py-0.5 rounded text-[10px] font-mono font-semibold uppercase tracking-wider ${
+                                  className={`px-2 py-0.5 rounded text-xs font-mono font-semibold ${
                                     isDark
-                                      ? 'bg-[#EBB146]/15 text-[#EBB146] border border-[#EBB146]/30'
-                                      : 'bg-[#B33925]/10 text-[#B33925] border border-[#B33925]/25'
+                                      ? 'bg-marigold/15 text-marigold border border-marigold/30'
+                                      : 'bg-ink/10 text-ink border border-ink/25'
                                   }`}
                                 >
                                   {p.category}
@@ -2444,7 +2444,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                               </td>
                               <td className="py-3.5 px-3 whitespace-nowrap">
                                 <span
-                                  className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider border ${
+                                  className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-mono font-bold border ${
                                     isDraft
                                       ? isDark
                                         ? 'bg-amber-950/40 text-amber-300 border-amber-600/40'
@@ -2460,11 +2460,11 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                               </td>
                               <td className="py-3.5 px-3 font-medium">
                                 <div>{p.contributorName}</div>
-                                <span className="text-[11px] opacity-65 block">{p.location}</span>
+                                <span className="text-xs opacity-65 block">{p.location}</span>
                                 {postedBy ? (
-                                  <span className="text-[10px] font-mono opacity-60 block">{postedBy}</span>
+                                  <span className="text-xs font-mono opacity-75 block">{postedBy}</span>
                                 ) : p.userId && (
-                                  <span className="text-[10px] font-mono opacity-45 block">{p.userId}</span>
+                                  <span className="text-xs font-mono opacity-45 block">{p.userId}</span>
                                 )}
                               </td>
                               <td
@@ -2482,7 +2482,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                                       : handleTogglePerspectiveStatus(p)
                                   }
                                   title={isPending ? 'Approve this story' : isDraft ? 'Publish story to public hall' : 'Unpublish to draft'}
-                                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-all cursor-pointer ${
+                                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-all cursor-pointer ${
                                     isDraft
                                       ? 'bg-emerald-600 hover:bg-emerald-700 border-emerald-600 text-white shadow-sm'
                                       : 'border-amber-600/40 text-amber-600 hover:bg-amber-600/10'
@@ -2499,7 +2499,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                                       handleModeratePost('perspective', p.id, `story by ${p.contributorName}`, 'reject')
                                     }
                                     title="Reject this story and keep it hidden"
-                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-rose-500/40 text-rose-500 hover:bg-rose-500/10 text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer"
+                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-rose-500/40 text-rose-500 hover:bg-rose-500/10 text-xs font-semibold transition-colors cursor-pointer"
                                   >
                                     <CloseX size={12} />
                                     <span>Reject</span>
@@ -2509,10 +2509,10 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => setSelectedPerspective(p)}
-                                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
+                                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-colors cursor-pointer ${
                                     isDark
-                                      ? 'border-[#EBB146]/50 text-[#EBB146] hover:bg-[#EBB146]/10'
-                                      : 'border-[#B33925]/50 text-[#B33925] hover:bg-[#B33925]/10'
+                                      ? 'border-marigold/50 text-marigold hover:bg-marigold/10'
+                                      : 'border-ink/50 text-ink hover:bg-ink/10'
                                   }`}
                                 >
                                   <Eye size={12} />
@@ -2545,7 +2545,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
               <section className={`rounded-2xl border p-6 shadow-sm space-y-5 ${cardSurface}`}>
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-current/10 pb-4">
                   <div>
-                    <span className={`text-[10px] font-mono uppercase tracking-widest font-bold block ${accentText}`}>
+                    <span className={`text-xs font-mono font-bold block ${accentText}`}>
                       Tabular Performance Dataset
                     </span>
                     <h2 className="font-serif text-2xl font-normal mt-0.5">
@@ -2579,8 +2579,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                       placeholder="Search by student name or Explorer ID..."
                       className={`w-full pl-10 pr-4 py-2.5 rounded-lg border text-sm transition-colors ${
                         isDark
-                          ? 'bg-[#141210] border-[#2C2621] text-[#EDE5D8] focus:border-[#EBB146]'
-                          : 'bg-[#FDFBF7] border-[#E0D7C7] text-[#181513] focus:border-[#B33925]'
+                          ? 'bg-night-well border-night-line text-moon focus:border-marigold'
+                          : 'bg-paper border-line text-ink focus:border-ink'
                       } focus:outline-none`}
                     />
                   </div>
@@ -2598,10 +2598,10 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-sm">
                     <thead
-                      className={`text-[11px] uppercase tracking-wider font-semibold border-b ${
+                      className={`text-xs font-semibold border-b ${
                         isDark
-                          ? 'bg-[#141210] border-[#2C2621] text-[#EDE5D8]/70'
-                          : 'bg-[#F5EFE4] border-[#E0D7C7] text-[#181513]/70'
+                          ? 'bg-night-well border-night-line text-moon/70'
+                          : 'bg-mist border-line text-ink/70'
                       }`}
                     >
                       <tr>
@@ -2621,7 +2621,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                     <tbody className="divide-y divide-current/10">
                       {filteredUsers.length === 0 ? (
                         <tr>
-                          <td colSpan={11} className="py-10 text-center opacity-60">
+                          <td colSpan={11} className="py-10 text-center opacity-75">
                             No explorers found matching your filter criteria.
                           </td>
                         </tr>
@@ -2637,7 +2637,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                             <tr
                               key={u.explorerId}
                               className={`transition-colors ${
-                                isDark ? 'hover:bg-[#221F1C]' : 'hover:bg-[#F2ECE1]'
+                                isDark ? 'hover:bg-night-raised' : 'hover:bg-mist'
                               }`}
                             >
                               <td className="py-3.5 px-3 font-mono text-xs font-semibold">
@@ -2645,8 +2645,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                                   title={u.explorerId}
                                   className={`px-2 py-1 rounded inline-block max-w-[140px] truncate ${
                                     isDark
-                                      ? 'bg-[#221F1C] text-[#EBB146]'
-                                      : 'bg-[#F2ECE1] text-[#B33925]'
+                                      ? 'bg-night-raised text-marigold'
+                                      : 'bg-mist text-ink'
                                   }`}
                                 >
                                   {u.explorerId}
@@ -2655,19 +2655,19 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                               <td className="py-3.5 px-3">
                                 <div className="font-medium text-sm">{u.name || '-'}</div>
                                 {u.email && (
-                                  <div className="text-[11px] opacity-70 truncate max-w-[200px]">{u.email}</div>
+                                  <div className="text-xs opacity-70 truncate max-w-[200px]">{u.email}</div>
                                 )}
-                                <div className="text-[11px] opacity-55">{u.grade || '-'}</div>
+                                <div className="text-xs opacity-55">{u.grade || '-'}</div>
                               </td>
                               <td className="py-3.5 px-3 whitespace-nowrap">
                                 <span
-                                  className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider border ${
+                                  className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-mono font-bold border ${
                                     isAdmin
                                       ? isDark
                                         ? 'bg-amber-950/40 text-amber-300 border-amber-500/50'
                                         : 'bg-amber-100 text-amber-900 border-amber-300'
                                       : isDark
-                                      ? 'bg-[#221F1C] text-stone-300 border-stone-700'
+                                      ? 'bg-night-raised text-stone-300 border-stone-700'
                                       : 'bg-stone-100 text-stone-700 border-stone-200'
                                   }`}
                                 >
@@ -2716,12 +2716,12 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                                   type="button"
                                   onClick={() => handleToggleAdminRole(u)}
                                   title={isAdmin ? 'Revoke Curator Lineage Deletion Rights' : 'Grant Curator Lineage Deletion Rights'}
-                                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-all cursor-pointer ${
+                                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-all cursor-pointer ${
                                     isAdmin
                                       ? 'border-amber-500/50 bg-amber-500/10 text-amber-500 hover:bg-amber-500/20'
                                       : isDark
-                                      ? 'border-[#2C2621] hover:border-[#EBB146]/50 text-[#EDE5D8]'
-                                      : 'border-[#E0D7C7] hover:border-[#B33925]/50 text-[#181513]'
+                                      ? 'border-night-line hover:border-marigold/50 text-moon'
+                                      : 'border-line hover:border-ink/50 text-ink'
                                   }`}
                                 >
                                   {isAdmin ? <MudraVerified size={12} /> : <MudraOutline size={12} />}
@@ -2731,10 +2731,10 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => setSelectedStudent(u)}
-                                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
+                                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-colors cursor-pointer ${
                                     isDark
-                                      ? 'border-[#EBB146]/50 text-[#EBB146] hover:bg-[#EBB146]/10'
-                                      : 'border-[#B33925]/50 text-[#B33925] hover:bg-[#B33925]/10'
+                                      ? 'border-marigold/50 text-marigold hover:bg-marigold/10'
+                                      : 'border-ink/50 text-ink hover:bg-ink/10'
                                   }`}
                                 >
                                   <Eye size={12} />
@@ -2767,7 +2767,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
               <section className={`rounded-2xl border p-6 shadow-sm space-y-5 ${cardSurface}`}>
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-current/10 pb-4">
                   <div>
-                    <span className={`text-[10px] font-mono uppercase tracking-widest font-bold block ${accentText}`}>
+                    <span className={`text-xs font-mono font-bold block ${accentText}`}>
                       Long-Form Qualitative Archive
                     </span>
                     <h2 className="font-serif text-2xl font-normal mt-0.5">
@@ -2788,7 +2788,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                 </div>
 
                 {feedbackList.length === 0 ? (
-                  <div className="py-10 text-center text-sm opacity-60">
+                  <div className="py-10 text-center text-sm opacity-75">
                     {isLoading
                       ? 'Loading live user reflections from Firestore...'
                       : 'No written user reflections or feedback submitted yet.'}
@@ -2799,7 +2799,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                     <div
                       key={f.id}
                       className={`rounded-xl border p-5 space-y-3.5 flex flex-col justify-between ${
-                        isDark ? 'bg-[#141210] border-[#2C2621]' : 'bg-[#FDFBF7] border-[#E0D7C7]'
+                        isDark ? 'bg-night-well border-night-line' : 'bg-paper border-line'
                       }`}
                     >
                       <div>
@@ -2816,8 +2816,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                           <div
                             className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold ${
                               isDark
-                                ? 'bg-[#EBB146]/15 text-[#EBB146] border border-[#EBB146]/30'
-                                : 'bg-[#B33925]/10 text-[#B33925] border border-[#B33925]/25'
+                                ? 'bg-marigold/15 text-marigold border border-marigold/30'
+                                : 'bg-ink/10 text-ink border border-ink/25'
                             }`}
                           >
                             <Star size={12} monochrome className="fill-current" />
@@ -2827,10 +2827,10 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
 
                         <div className="flex flex-wrap items-center gap-2 mb-3">
                           <span
-                            className={`text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded border ${
+                            className={`text-xs font-bold px-2 py-0.5 rounded border ${
                               isDark
-                                ? 'bg-[#221F1C] border-[#3A332C] text-[#EDE5D8]'
-                                : 'bg-[#F2ECE1] border-[#E0D7C7] text-[#181513]'
+                                ? 'bg-night-raised border-night-line text-moon'
+                                : 'bg-mist border-line text-ink'
                             }`}
                           >
                             {f.category}
@@ -2838,10 +2838,10 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                           {feedbackRatingParts(f).map((part) => (
                             <span
                               key={part.label}
-                              className={`text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded border ${
+                              className={`text-xs font-bold px-2 py-0.5 rounded border ${
                                 isDark
-                                  ? 'bg-[#221F1C] border-[#3A332C] text-[#EDE5D8]'
-                                  : 'bg-[#F2ECE1] border-[#E0D7C7] text-[#181513]'
+                                  ? 'bg-night-raised border-night-line text-moon'
+                                  : 'bg-mist border-line text-ink'
                               }`}
                             >
                               {part.label}: {part.value}
@@ -2849,10 +2849,10 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                           ))}
                           {f.traditionFocus && (
                             <span
-                              className={`text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded border ${
+                              className={`text-xs font-bold px-2 py-0.5 rounded border ${
                                 isDark
-                                  ? 'bg-[#221F1C] border-[#3A332C] text-[#EDE5D8]'
-                                  : 'bg-[#F2ECE1] border-[#E0D7C7] text-[#181513]'
+                                  ? 'bg-night-raised border-night-line text-moon'
+                                  : 'bg-mist border-line text-ink'
                               }`}
                             >
                               Focus: {f.traditionFocus}
@@ -2862,7 +2862,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
 
                         {f.primaryObservations && (
                           <div className="space-y-1 mb-2.5">
-                            <span className="text-[10px] uppercase tracking-wider font-semibold opacity-60 block">
+                            <span className="text-xs font-semibold opacity-75 block">
                               Primary Observations
                             </span>
                             <p className="text-sm leading-relaxed">"{f.primaryObservations}"</p>
@@ -2871,7 +2871,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
 
                         {f.additionalNotes && (
                           <div className="space-y-1 pt-2 border-t border-current/10">
-                            <span className="text-[10px] uppercase tracking-wider font-semibold opacity-60 block">
+                            <span className="text-xs font-semibold opacity-75 block">
                               Additional Reflections
                             </span>
                             <p className="text-xs leading-relaxed opacity-80">{f.additionalNotes}</p>
@@ -2879,7 +2879,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                         )}
                       </div>
 
-                      <div className="pt-2.5 border-t border-current/10 text-[11px] opacity-55 flex items-center gap-1.5">
+                      <div className="pt-2.5 border-t border-current/10 text-xs opacity-55 flex items-center gap-1.5">
                         <Calendar size={12} />
                         <span>Submitted on {formatTime(f.submittedAt)}</span>
                       </div>
@@ -2898,10 +2898,10 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-current/10 pb-4">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className={`text-[10px] font-mono uppercase tracking-widest font-bold ${accentText}`}>
+                      <span className={`text-xs font-mono font-bold ${accentText}`}>
                         Live onSnapshot Stream
                       </span>
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-mono font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                         Live
                       </span>
@@ -2918,7 +2918,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                     type="button"
                     onClick={handleClearAuditLog}
                     disabled={isClearingTelemetry || telemetryLogs.length === 0}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-rose-500/40 text-rose-500 hover:bg-rose-500/10 text-xs font-semibold uppercase tracking-wider transition-all cursor-pointer disabled:opacity-40"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-rose-500/40 text-rose-500 hover:bg-rose-500/10 text-xs font-semibold transition-all cursor-pointer disabled:opacity-40"
                   >
                     <Trash size={13} />
                     <span>Clear Audit Log</span>
@@ -2940,14 +2940,14 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                         key={p.id}
                         type="button"
                         onClick={() => setTelemetryFilter(p.id)}
-                        className={`px-3 py-1.5 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-all cursor-pointer ${
+                        className={`px-3 py-1.5 rounded-lg border text-xs font-semibold transition-all cursor-pointer ${
                           active
                             ? isDark
-                              ? 'bg-[#EBB146] border-[#EBB146] text-[#0D0C0B]'
-                              : 'bg-[#B33925] border-[#B33925] text-white'
+                              ? 'bg-marigold border-marigold text-night'
+                              : 'bg-ink border-ink text-white'
                             : isDark
-                            ? 'bg-[#181614] border-[#2C2621] text-[#EDE5D8] hover:border-[#EBB146]/50'
-                            : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513] hover:border-[#B33925]/40'
+                            ? 'bg-night-card border-night-line text-moon hover:border-marigold/50'
+                            : 'bg-paper border-line text-ink hover:border-ink/40'
                         }`}
                       >
                         {p.label}
@@ -2958,7 +2958,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
 
                 {/* Telemetry Log Feed */}
                 {displayedTelemetry.length === 0 ? (
-                  <div className="py-12 text-center text-sm opacity-60">
+                  <div className="py-12 text-center text-sm opacity-75">
                     No telemetry events recorded in this category yet.
                   </div>
                 ) : (
@@ -2990,12 +2990,12 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                         <div
                           key={item.id}
                           className={`p-3.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 transition-colors ${
-                            isDark ? 'bg-[#141210] border-[#2C2621]' : 'bg-[#FDFBF7] border-[#E0D7C7]'
+                            isDark ? 'bg-night-well border-night-line' : 'bg-paper border-line'
                           }`}
                         >
                           <div className="flex items-start sm:items-center gap-3">
                             <span
-                              className={`px-2.5 py-1 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider border shrink-0 ${badgeStyle}`}
+                              className={`px-2.5 py-1 rounded-md text-xs font-mono font-bold border shrink-0 ${badgeStyle}`}
                             >
                               {item.event}
                             </span>
@@ -3003,13 +3003,13 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                               <div className="text-xs sm:text-sm font-medium leading-snug">
                                 {item.details || item.event}
                               </div>
-                              <div className="text-[11px] opacity-60 font-mono mt-0.5">
+                              <div className="text-xs opacity-75 font-mono mt-0.5">
                                 {item.actorName || item.userName || 'Explorer'} {item.actorId ? `(${item.actorId})` : ''}
                               </div>
                             </div>
                           </div>
 
-                          <div className="text-[11px] font-mono opacity-50 whitespace-nowrap self-end sm:self-center shrink-0">
+                          <div className="text-xs font-mono opacity-50 whitespace-nowrap self-end sm:self-center shrink-0">
                             {formatTime(item.timestamp || item.isoTimestamp)}
                           </div>
                         </div>
@@ -3033,7 +3033,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
             <section className={`rounded-2xl border p-6 shadow-sm space-y-4 ${cardSurface}`}>
               <div className="border-b border-current/10 pb-3 flex items-center justify-between gap-4">
                 <div>
-                  <span className={`text-[10px] font-mono uppercase tracking-widest font-bold block ${accentText}`}>
+                  <span className={`text-xs font-mono font-bold block ${accentText}`}>
                     Section A · Viewport Policies
                   </span>
                   <h2 className="font-serif text-2xl font-normal mt-0.5">
@@ -3041,11 +3041,11 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                   </h2>
                 </div>
                 <span
-                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono uppercase tracking-wider font-bold border ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-bold border ${
                     preventModalBackdropClose
                       ? isDark
-                        ? 'bg-[#EBB146]/15 border-[#EBB146]/40 text-[#EBB146]'
-                        : 'bg-[#B33925]/10 border-[#B33925]/30 text-[#B33925]'
+                        ? 'bg-marigold/15 border-marigold/40 text-marigold'
+                        : 'bg-ink/10 border-ink/30 text-ink'
                       : 'border-current/20 opacity-70'
                   }`}
                 >
@@ -3071,19 +3071,19 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                   className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
                     preventModalBackdropClose
                       ? isDark
-                        ? 'bg-[#EBB146]'
-                        : 'bg-[#B33925]'
+                        ? 'bg-marigold'
+                        : 'bg-ink'
                       : isDark
-                      ? 'bg-[#2C2621]'
-                      : 'bg-[#D8CFC0]'
+                      ? 'bg-night-line'
+                      : 'bg-line-strong'
                   }`}
                 >
                   <span
                     className={`pointer-events-none inline-block h-6 w-6 transform rounded-full shadow-md ring-0 transition duration-200 ease-in-out ${
                       preventModalBackdropClose
                         ? isDark
-                          ? 'translate-x-5 bg-[#0D0C0B]'
-                          : 'translate-x-5 bg-[#FAF6EE]'
+                          ? 'translate-x-5 bg-night'
+                          : 'translate-x-5 bg-paper'
                         : 'translate-x-0 bg-white'
                     }`}
                   />
@@ -3096,7 +3096,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
             {/* ------------------------------------------------------------ */}
             <section className={`rounded-2xl border p-6 shadow-sm space-y-4 ${cardSurface}`}>
               <div className="border-b border-current/10 pb-3">
-                <span className={`text-[10px] font-mono uppercase tracking-widest font-bold block ${accentText}`}>
+                <span className={`text-xs font-mono font-bold block ${accentText}`}>
                   Section B · Curation Controls
                 </span>
                 <h2 className="font-serif text-2xl font-normal mt-0.5">
@@ -3109,7 +3109,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                 <div className="space-y-1 max-w-xl pr-4">
                   <div className="flex items-center gap-2">
                     <h3 className="font-semibold text-sm sm:text-base">Require Curator Approval for New Tributes</h3>
-                    <span className={`text-[10px] font-mono uppercase font-bold px-2 py-0.5 rounded border ${
+                    <span className={`text-xs font-mono font-bold px-2 py-0.5 rounded border ${
                       requireTributeApproval
                         ? isDark ? 'bg-amber-950/40 text-amber-300 border-amber-600/40' : 'bg-amber-100 text-amber-900 border-amber-300'
                         : isDark ? 'bg-emerald-950/40 text-emerald-300 border-emerald-600/40' : 'bg-emerald-100 text-emerald-900 border-emerald-300'
@@ -3140,19 +3140,19 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                   className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
                     requireTributeApproval
                       ? isDark
-                        ? 'bg-[#EBB146]'
-                        : 'bg-[#B33925]'
+                        ? 'bg-marigold'
+                        : 'bg-ink'
                       : isDark
-                      ? 'bg-[#2C2621]'
-                      : 'bg-[#D8CFC0]'
+                      ? 'bg-night-line'
+                      : 'bg-line-strong'
                   }`}
                 >
                   <span
                     className={`pointer-events-none inline-block h-6 w-6 transform rounded-full shadow-md ring-0 transition duration-200 ease-in-out ${
                       requireTributeApproval
                         ? isDark
-                          ? 'translate-x-5 bg-[#0D0C0B]'
-                          : 'translate-x-5 bg-[#FAF6EE]'
+                          ? 'translate-x-5 bg-night'
+                          : 'translate-x-5 bg-paper'
                         : 'translate-x-0 bg-white'
                     }`}
                   />
@@ -3164,7 +3164,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                 <div className="space-y-1 max-w-xl pr-4">
                   <div className="flex items-center gap-2">
                     <h3 className="font-semibold text-sm sm:text-base">Require Curator Approval for Guest Posts</h3>
-                    <span className={`text-[10px] font-mono uppercase font-bold px-2 py-0.5 rounded border ${
+                    <span className={`text-xs font-mono font-bold px-2 py-0.5 rounded border ${
                       requireGuestApproval
                         ? isDark ? 'bg-amber-950/40 text-amber-300 border-amber-600/40' : 'bg-amber-100 text-amber-900 border-amber-300'
                         : isDark ? 'bg-emerald-950/40 text-emerald-300 border-emerald-600/40' : 'bg-emerald-100 text-emerald-900 border-emerald-300'
@@ -3195,19 +3195,19 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                   className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
                     requireGuestApproval
                       ? isDark
-                        ? 'bg-[#EBB146]'
-                        : 'bg-[#B33925]'
+                        ? 'bg-marigold'
+                        : 'bg-ink'
                       : isDark
-                      ? 'bg-[#2C2621]'
-                      : 'bg-[#D8CFC0]'
+                      ? 'bg-night-line'
+                      : 'bg-line-strong'
                   }`}
                 >
                   <span
                     className={`pointer-events-none inline-block h-6 w-6 transform rounded-full shadow-md ring-0 transition duration-200 ease-in-out ${
                       requireGuestApproval
                         ? isDark
-                          ? 'translate-x-5 bg-[#0D0C0B]'
-                          : 'translate-x-5 bg-[#FAF6EE]'
+                          ? 'translate-x-5 bg-night'
+                          : 'translate-x-5 bg-paper'
                         : 'translate-x-0 bg-white'
                     }`}
                   />
@@ -3239,19 +3239,19 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                   className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
                     submissionsEnabled
                       ? isDark
-                        ? 'bg-[#EBB146]'
-                        : 'bg-[#B33925]'
+                        ? 'bg-marigold'
+                        : 'bg-ink'
                       : isDark
-                      ? 'bg-[#2C2621]'
-                      : 'bg-[#D8CFC0]'
+                      ? 'bg-night-line'
+                      : 'bg-line-strong'
                   }`}
                 >
                   <span
                     className={`pointer-events-none inline-block h-6 w-6 transform rounded-full shadow-md ring-0 transition duration-200 ease-in-out ${
                       submissionsEnabled
                         ? isDark
-                          ? 'translate-x-5 bg-[#0D0C0B]'
-                          : 'translate-x-5 bg-[#FAF6EE]'
+                          ? 'translate-x-5 bg-night'
+                          : 'translate-x-5 bg-paper'
                         : 'translate-x-0 bg-white'
                     }`}
                   />
@@ -3283,19 +3283,19 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                   className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
                     autoApprove
                       ? isDark
-                        ? 'bg-[#EBB146]'
-                        : 'bg-[#B33925]'
+                        ? 'bg-marigold'
+                        : 'bg-ink'
                       : isDark
-                      ? 'bg-[#2C2621]'
-                      : 'bg-[#D8CFC0]'
+                      ? 'bg-night-line'
+                      : 'bg-line-strong'
                   }`}
                 >
                   <span
                     className={`pointer-events-none inline-block h-6 w-6 transform rounded-full shadow-md ring-0 transition duration-200 ease-in-out ${
                       autoApprove
                         ? isDark
-                          ? 'translate-x-5 bg-[#0D0C0B]'
-                          : 'translate-x-5 bg-[#FAF6EE]'
+                          ? 'translate-x-5 bg-night'
+                          : 'translate-x-5 bg-paper'
                         : 'translate-x-0 bg-white'
                     }`}
                   />
@@ -3308,7 +3308,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
             {/* ------------------------------------------------------------ */}
             <section className={`rounded-2xl border p-6 shadow-sm space-y-5 ${cardSurface}`}>
               <div className="border-b border-current/10 pb-3">
-                <span className={`text-[10px] font-mono uppercase tracking-widest font-bold block ${accentText}`}>
+                <span className={`text-xs font-mono font-bold block ${accentText}`}>
                   Section C · Spotlights &amp; Alerts
                 </span>
                 <h2 className="font-serif text-2xl font-normal mt-0.5">
@@ -3346,19 +3346,19 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                     className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
                       announcementBanner.enabled
                         ? isDark
-                          ? 'bg-[#EBB146]'
-                          : 'bg-[#B33925]'
+                          ? 'bg-marigold'
+                          : 'bg-ink'
                         : isDark
-                        ? 'bg-[#2C2621]'
-                        : 'bg-[#D8CFC0]'
+                        ? 'bg-night-line'
+                        : 'bg-line-strong'
                     }`}
                   >
                     <span
                       className={`pointer-events-none inline-block h-6 w-6 transform rounded-full shadow-md ring-0 transition duration-200 ease-in-out ${
                         announcementBanner.enabled
                           ? isDark
-                            ? 'translate-x-5 bg-[#0D0C0B]'
-                            : 'translate-x-5 bg-[#FAF6EE]'
+                            ? 'translate-x-5 bg-night'
+                            : 'translate-x-5 bg-paper'
                           : 'translate-x-0 bg-white'
                       }`}
                     />
@@ -3370,7 +3370,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                   <div className="p-4 rounded-xl border border-current/15 bg-current/5 space-y-3 transition-all animate-fade-in">
                     <label
                       htmlFor="announcement-text-input"
-                      className="block text-xs font-semibold uppercase tracking-wider opacity-80"
+                      className="block text-xs font-semibold opacity-80"
                     >
                       Announcement Message
                     </label>
@@ -3394,8 +3394,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                       maxLength={160}
                       className={`w-full rounded-lg border px-3.5 py-2.5 text-sm outline-none transition-colors ${
                         isDark
-                          ? 'bg-[#141210] border-[#2C2621] text-[#EDE5D8] focus:border-[#EBB146]'
-                          : 'bg-[#FDFBF7] border-[#E0D7C7] text-[#181513] focus:border-[#B33925]'
+                          ? 'bg-night-well border-night-line text-moon focus:border-marigold'
+                          : 'bg-paper border-line text-ink focus:border-ink'
                       }`}
                     />
                     <div className="flex items-center justify-between text-xs opacity-65">
@@ -3409,14 +3409,14 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                     <div
                       className={`p-3 rounded-lg border text-xs flex items-center justify-between gap-3 ${
                         isDark
-                          ? 'bg-[#181614] border-[#EBB146]/40 text-[#FAF6EE]'
-                          : 'bg-[#F4EFE5] border-[#B33925]/30 text-[#181513]'
+                          ? 'bg-night-card border-marigold/40 text-paper'
+                          : 'bg-mist border-ink/30 text-ink'
                       }`}
                     >
                       <div className="flex items-center gap-2 truncate">
                         <span
-                          className={`px-2 py-0.5 rounded text-[10px] font-mono uppercase tracking-wider font-bold ${
-                            isDark ? 'bg-[#EBB146] text-[#0D0C0B]' : 'bg-[#B33925] text-white'
+                          className={`px-2 py-0.5 rounded text-xs font-mono font-bold ${
+                            isDark ? 'bg-marigold text-night' : 'bg-ink text-white'
                           }`}
                         >
                           Preview
@@ -3465,7 +3465,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
             {/* ------------------------------------------------------------ */}
             <section className={`rounded-2xl border p-6 shadow-sm space-y-5 border-rose-500/30 ${cardSurface}`}>
               <div className="border-b border-rose-500/20 pb-3">
-                <span className="text-[10px] font-mono uppercase tracking-widest font-bold block text-rose-500">
+                <span className="text-xs font-mono font-bold block text-rose-500">
                   Section D · Danger Zone
                 </span>
                 <h2 className="font-serif text-2xl font-normal mt-0.5 text-rose-500">
@@ -3482,8 +3482,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                     key={item.id}
                     className={`p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors ${
                       isDark
-                        ? 'bg-[#141210] border-rose-500/25 hover:border-rose-500/40'
-                        : 'bg-[#FDFBF7] border-rose-600/25 hover:border-rose-600/40'
+                        ? 'bg-night-well border-rose-500/25 hover:border-rose-500/40'
+                        : 'bg-paper border-rose-600/25 hover:border-rose-600/40'
                     }`}
                   >
                     <div className="space-y-1 max-w-xl">
@@ -3498,7 +3498,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setPendingAction(item)}
-                      className="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg border border-rose-500/50 bg-rose-500/10 hover:bg-rose-600 hover:text-white text-rose-500 text-xs font-semibold uppercase tracking-wider transition-all cursor-pointer"
+                      className="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg border border-rose-500/50 bg-rose-500/10 hover:bg-rose-600 hover:text-white text-rose-500 text-xs font-semibold transition-all cursor-pointer"
                     >
                       <span>{item.confirmButtonLabel}</span>
                     </button>
@@ -3558,7 +3558,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
           />
           <div
             className={`relative w-full max-w-md rounded-2xl border p-6 shadow-2xl space-y-4 animate-fade-in z-10 ${
-              isDark ? 'bg-[#181614] border-[#2C2621] text-[#EDE5D8]' : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513]'
+              isDark ? 'bg-night-card border-night-line text-moon' : 'bg-paper border-line text-ink'
             }`}
           >
             <div className="flex items-center gap-3 text-rose-500">
@@ -3568,21 +3568,21 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
             <p className="text-sm opacity-80 leading-relaxed">
               Are you sure you want to permanently delete the story by <strong className="font-semibold">{perspectiveToDelete.contributorName}</strong> ({perspectiveToDelete.location})?
             </p>
-            <p className="text-xs opacity-60">
+            <p className="text-xs opacity-75">
               This will remove the story from Firestore and the Hall of Living Perspectives across all connected devices.
             </p>
             <div className="flex items-center justify-end gap-3 pt-2">
               <button
                 type="button"
                 onClick={() => setPerspectiveToDelete(null)}
-                className="px-4 py-2 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer"
+                className="px-4 py-2 rounded-lg border text-xs font-semibold transition-colors cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={() => handleDeletePerspective(perspectiveToDelete)}
-                className="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer"
+                className="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition-colors cursor-pointer"
               >
                 Delete Story
               </button>
@@ -3600,7 +3600,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
           />
           <div
             className={`relative w-full max-w-md rounded-2xl border p-6 shadow-2xl space-y-4 animate-fade-in z-10 ${
-              isDark ? 'bg-[#181614] border-[#2C2621] text-[#EDE5D8]' : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513]'
+              isDark ? 'bg-night-card border-night-line text-moon' : 'bg-paper border-line text-ink'
             }`}
           >
             <div className="flex items-center gap-3 text-rose-500">
@@ -3610,21 +3610,21 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
             <p className="text-sm opacity-80 leading-relaxed">
               Are you sure you want to permanently delete explorer <strong className="font-semibold">{studentToDelete.name || studentToDelete.explorerId}</strong>?
             </p>
-            <p className="text-xs opacity-60">
+            <p className="text-xs opacity-75">
               Their Firestore document will be deleted immediately. If this explorer has an active browser session open, their live listener will detect account termination and log them out automatically.
             </p>
             <div className="flex items-center justify-end gap-3 pt-2">
               <button
                 type="button"
                 onClick={() => setStudentToDelete(null)}
-                className="px-4 py-2 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer"
+                className="px-4 py-2 rounded-lg border text-xs font-semibold transition-colors cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={() => handleDeleteExplorerAccount(studentToDelete)}
-                className="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer"
+                className="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition-colors cursor-pointer"
               >
                 Delete Account
               </button>
@@ -3642,7 +3642,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
           />
           <div
             className={`relative w-full max-w-md rounded-2xl border p-6 shadow-2xl space-y-4 animate-fade-in z-10 ${
-              isDark ? 'bg-[#181614] border-[#2C2621] text-[#EDE5D8]' : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513]'
+              isDark ? 'bg-night-card border-night-line text-moon' : 'bg-paper border-line text-ink'
             }`}
           >
             <div className="flex items-center gap-3 text-rose-500">
@@ -3652,21 +3652,21 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
             <p className="text-sm opacity-80 leading-relaxed">
               Are you sure you want to permanently delete the tribute <strong className="font-semibold">"{tributeToDelete.title}"</strong> by {tributeToDelete.artistName}?
             </p>
-            <p className="text-xs opacity-60">
+            <p className="text-xs opacity-75">
               This will remove the artwork from Firestore and the Hall of Living Lineage gallery across all connected devices.
             </p>
             <div className="flex items-center justify-end gap-3 pt-2">
               <button
                 type="button"
                 onClick={() => setTributeToDelete(null)}
-                className="px-4 py-2 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer"
+                className="px-4 py-2 rounded-lg border text-xs font-semibold transition-colors cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={() => handleDeleteTribute(tributeToDelete)}
-                className="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer"
+                className="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition-colors cursor-pointer"
               >
                 Delete Artwork
               </button>
@@ -3692,13 +3692,13 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
             aria-label="Student Telemetry Dossier"
             className={`relative w-full max-w-xl h-full border-l shadow-2xl flex flex-col animate-fade-in overflow-hidden z-10 ${
               isDark
-                ? 'bg-[#181614] border-[#2C2621] text-[#EDE5D8]'
-                : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513]'
+                ? 'bg-night-card border-night-line text-moon'
+                : 'bg-paper border-line text-ink'
             }`}
           >
             <div className="px-6 sm:px-8 h-24 border-b border-current/10 flex items-center justify-between shrink-0">
               <div>
-                <span className={`text-[10px] font-bold uppercase tracking-widest block ${accentText}`}>
+                <span className={`text-xs font-bold block ${accentText}`}>
                   Explorer Dossier
                 </span>
                 <h2 className="font-serif text-2xl font-normal mt-0.5">
@@ -3726,10 +3726,10 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
               <div className={`p-4 rounded-xl border flex items-center justify-between gap-3 ${
                 selectedStudent.role === 'admin'
                   ? isDark ? 'bg-amber-950/20 border-amber-600/30' : 'bg-amber-50 border-amber-300'
-                  : isDark ? 'bg-[#1E1B18] border-[#2C2621]' : 'bg-[#F5EFE4] border-[#E0D7C7]'
+                  : isDark ? 'bg-night-raised border-night-line' : 'bg-mist border-line'
               }`}>
                 <div>
-                  <div className="flex items-center gap-1.5 font-semibold text-xs uppercase tracking-wider">
+                  <div className="flex items-center gap-1.5 font-semibold text-xs ">
                     {selectedStudent.role === 'admin' ? (
                       <>
                         <MudraVerified size={14} className="text-amber-500" />
@@ -3737,12 +3737,12 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                       </>
                     ) : (
                       <>
-                        <MudraOutline size={14} className="opacity-60" />
+                        <MudraOutline size={14} className="opacity-75" />
                         <span>Standard Explorer Access</span>
                       </>
                     )}
                   </div>
-                  <p className="text-[11px] opacity-65 mt-0.5">
+                  <p className="text-xs opacity-65 mt-0.5">
                     {selectedStudent.role === 'admin'
                       ? 'Has full delete rights across public Hall of Living Lineage gallery.'
                       : 'Can only delete own submitted artwork.'}
@@ -3753,7 +3753,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                   <button
                     type="button"
                     onClick={() => handleToggleAdminRole(selectedStudent)}
-                    className="px-3 py-1.5 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors cursor-pointer"
                   >
                     {selectedStudent.role === 'admin' ? 'Revoke Admin' : 'Grant Admin'}
                   </button>
@@ -3769,58 +3769,58 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
               </div>
 
               <div>
-                <h3 className="text-xs uppercase tracking-widest font-bold opacity-60 mb-3">
+                <h3 className="text-xs font-bold opacity-75 mb-3">
                   Engagement Overview
                 </h3>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   <div
                     className={`p-3.5 rounded-xl border text-center ${
-                      isDark ? 'bg-[#1E1B18] border-[#2C2621]' : 'bg-[#F5EFE4] border-[#E0D7C7]'
+                      isDark ? 'bg-night-raised border-night-line' : 'bg-mist border-line'
                     }`}
                   >
                     <div className="font-serif text-2xl">
                       {(selectedStudent.motifsExplored || []).length} / 24
                     </div>
-                    <div className="text-[10px] uppercase font-semibold opacity-70 mt-1">
+                    <div className="text-xs font-semibold opacity-70 mt-1">
                       Motifs Explored
                     </div>
                   </div>
 
                   <div
                     className={`p-3.5 rounded-xl border text-center ${
-                      isDark ? 'bg-[#1E1B18] border-[#2C2621]' : 'bg-[#F5EFE4] border-[#E0D7C7]'
+                      isDark ? 'bg-night-raised border-night-line' : 'bg-mist border-line'
                     }`}
                   >
                     <div className="font-serif text-2xl">
                       {(selectedStudent.sealsEarned || []).length} / 5
                     </div>
-                    <div className="text-[10px] uppercase font-semibold opacity-70 mt-1">
+                    <div className="text-xs font-semibold opacity-70 mt-1">
                       Seals Earned
                     </div>
                   </div>
 
                   <div
                     className={`p-3.5 rounded-xl border text-center ${
-                      isDark ? 'bg-[#1E1B18] border-[#2C2621]' : 'bg-[#F5EFE4] border-[#E0D7C7]'
+                      isDark ? 'bg-night-raised border-night-line' : 'bg-mist border-line'
                     }`}
                   >
                     <div className="font-serif text-2xl">
                       {(selectedStudent.rasayanaExperiments || []).length}
                     </div>
-                    <div className="text-[10px] uppercase font-semibold opacity-70 mt-1">
+                    <div className="text-xs font-semibold opacity-70 mt-1">
                       Rasāyana Labs
                     </div>
                   </div>
 
                   <div
                     className={`p-3.5 rounded-xl border text-center ${
-                      isDark ? 'bg-[#1E1B18] border-[#2C2621]' : 'bg-[#F5EFE4] border-[#E0D7C7]'
+                      isDark ? 'bg-night-raised border-night-line' : 'bg-mist border-line'
                     }`}
                   >
                     <div className="font-serif text-2xl">
                       {getStudentStats(selectedStudent).avgScore}%
                     </div>
-                    <div className="text-[10px] uppercase font-semibold opacity-70 mt-1">
+                    <div className="text-xs font-semibold opacity-70 mt-1">
                       Quiz Avg
                     </div>
                   </div>
@@ -3829,17 +3829,17 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
 
               {/* Lineage Seals Details */}
               <div>
-                <h3 className="text-xs uppercase tracking-widest font-bold opacity-60 mb-3">
+                <h3 className="text-xs font-bold opacity-75 mb-3">
                   Unlocked Lineage Seals ({(selectedStudent.sealsEarned || []).length} / 5)
                 </h3>
                 {(!selectedStudent.sealsEarned || selectedStudent.sealsEarned.length === 0) ? (
-                  <p className="text-xs opacity-60 italic">No lineage seals unlocked yet.</p>
+                  <p className="text-xs opacity-75 italic">No lineage seals unlocked yet.</p>
                 ) : (
                   <div className="flex flex-wrap gap-2">
                     {selectedStudent.sealsEarned.map((sKey) => (
                       <span
                         key={sKey}
-                        className={`px-3 py-1.5 rounded-lg border text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 ${
+                        className={`px-3 py-1.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 ${
                           isDark
                             ? 'bg-amber-950/30 border-amber-500/40 text-amber-300'
                             : 'bg-amber-50 border-amber-300 text-amber-900'
@@ -3854,11 +3854,11 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
               </div>
 
               <div>
-                <h3 className="text-xs uppercase tracking-widest font-bold opacity-60 mb-3">
+                <h3 className="text-xs font-bold opacity-75 mb-3">
                   Inspected Indigenous Motifs ({selectedStudent.motifsExplored?.length || 0})
                 </h3>
                 {!selectedStudent.motifsExplored || selectedStudent.motifsExplored.length === 0 ? (
-                  <p className="text-xs opacity-60 italic">No motifs inspected yet.</p>
+                  <p className="text-xs opacity-75 italic">No motifs inspected yet.</p>
                 ) : (
                   <div className="space-y-2">
                     {selectedStudent.motifsExplored.map((mId) => {
@@ -3868,15 +3868,15 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                           key={mId}
                           className={`p-3 rounded-xl border flex items-center justify-between text-xs ${
                             isDark
-                              ? 'bg-[#1E1B18] border-[#2C2621]'
-                              : 'bg-[#FDFBF6] border-[#E0D7C7]'
+                              ? 'bg-night-raised border-night-line'
+                              : 'bg-paper border-line'
                           }`}
                         >
                           <div className="flex items-center gap-2.5">
                             <CheckCircle size={15} className={accentText} />
                             <span className="font-medium">{info ? info.title : mId}</span>
                           </div>
-                          <span className="text-[10px] uppercase font-mono opacity-60">
+                          <span className="text-xs font-mono opacity-75">
                             {info ? info.tradition : 'Heritage'}
                           </span>
                         </div>
@@ -3887,11 +3887,11 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
               </div>
 
               <div>
-                <h3 className="text-xs uppercase tracking-widest font-bold opacity-60 mb-3">
+                <h3 className="text-xs font-bold opacity-75 mb-3">
                   Tradition Quiz Mastery Breakdown
                 </h3>
                 {!selectedStudent.quizzes || Object.keys(selectedStudent.quizzes).length === 0 ? (
-                  <p className="text-xs opacity-60 italic">No quizzes submitted yet.</p>
+                  <p className="text-xs opacity-75 italic">No quizzes submitted yet.</p>
                 ) : (
                   <div className="space-y-2.5">
                     {Object.entries(selectedStudent.quizzes).map(([tradKey, qData]) => {
@@ -3902,8 +3902,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                           key={tradKey}
                           className={`p-3.5 rounded-xl border ${
                             isDark
-                              ? 'bg-[#1E1B18] border-[#2C2621]'
-                              : 'bg-[#FDFBF6] border-[#E0D7C7]'
+                              ? 'bg-night-raised border-night-line'
+                              : 'bg-paper border-line'
                           }`}
                         >
                           <div className="flex items-center justify-between mb-1.5">
@@ -3917,7 +3917,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                           <div className="h-1.5 w-full rounded-full bg-current/10 overflow-hidden">
                             <div
                               className={`h-full rounded-full ${
-                                isDark ? 'bg-[#EBB146]' : 'bg-[#B33925]'
+                                isDark ? 'bg-marigold' : 'bg-ink'
                               }`}
                               style={{ width: `${pct}%` }}
                             />
@@ -3930,11 +3930,11 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
               </div>
 
               <div>
-                <h3 className="text-xs uppercase tracking-widest font-bold opacity-60 mb-3">
+                <h3 className="text-xs font-bold opacity-75 mb-3">
                   Submitted Feedback &amp; Reflections ({selectedStudentFeedback.length})
                 </h3>
                 {selectedStudentFeedback.length === 0 ? (
-                  <p className="text-xs opacity-60 italic">
+                  <p className="text-xs opacity-75 italic">
                     No qualitative feedback submitted by this student.
                   </p>
                 ) : (
@@ -3944,16 +3944,16 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                         key={fb.id}
                         className={`p-4 rounded-xl border space-y-2 text-xs ${
                           isDark
-                            ? 'bg-[#1E1B18] border-[#2C2621]'
-                            : 'bg-[#FDFBF6] border-[#E0D7C7]'
+                            ? 'bg-night-raised border-night-line'
+                            : 'bg-paper border-line'
                         }`}
                       >
                         <div className="flex items-center justify-between">
-                          <span className="font-bold uppercase tracking-wider text-[10px]">
+                          <span className="font-bold text-xs">
                             {fb.category}
                           </span>
                           <span className="font-bold flex items-center gap-1">
-                            <Star size={12} monochrome className="fill-current text-[#EBB146]" />
+                            <Star size={12} monochrome className="fill-current text-marigold" />
                             {fb.rating} / 10
                           </span>
                         </div>
@@ -3962,7 +3962,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                             "{fb.primaryObservations}"
                           </p>
                         )}
-                        <span className="text-[10px] opacity-50 block pt-1">
+                        <span className="text-xs opacity-50 block pt-1">
                           {formatTime(fb.submittedAt)}
                         </span>
                       </div>

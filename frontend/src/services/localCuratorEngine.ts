@@ -449,7 +449,7 @@ function formatCuratorialEntryResponse(entry: LocalCuratorEntry): string {
   const base = entry.answer.trim();
   if (!entry.route) return base;
   if (base.includes(`](${entry.route})`)) return base;
-  const label = entry.actionLabel || 'Explore on KalāKathā';
+  const label = entry.actionLabel || 'Open the page';
   return `${base}\n\n[${label}](${entry.route})`;
 }
 

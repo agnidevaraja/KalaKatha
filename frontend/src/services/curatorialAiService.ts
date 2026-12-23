@@ -52,7 +52,7 @@ async function callServerAiProxy(payload: Record<string, unknown>): Promise<stri
     });
     if (!res.ok) {
       if (res.status === 429) {
-        throw new Error('Rate limit reached. Please wait a moment before trying again.');
+        throw new Error('Too many questions at once. Wait a minute and try again.');
       }
       return null;
     }
@@ -294,7 +294,7 @@ export async function refineTextWithAI(
   }
 
   if (!devLineageAI) {
-    throw new Error('KalāKathā AI refinement service is currently unavailable. Please try again shortly.');
+    throw new Error('The AI helper is not available right now. Try again in a few minutes.');
   }
 
   const systemInstruction = `You are KalāKathā AI, a curatorial assistant for an indigenous Indian art archive.
@@ -340,7 +340,7 @@ export async function verifyTributeSubmission(
 
   const inlineData = await extractBase64Data(imageFile);
   if (!inlineData) {
-    throw new Error('Unable to process the artwork image payload. Please ensure the image is a valid PNG, JPEG, or WebP file.');
+    throw new Error('The picture could not be read. Use a PNG, JPEG or WebP file.');
   }
 
   const safeTitle = sanitizeUntrustedTagText(title, 200);
@@ -360,7 +360,7 @@ export async function verifyTributeSubmission(
 
   if (!responseText) {
     if (!devLineageAI) {
-      throw new Error('KalāKathā AI verification service is currently unavailable. Please try again shortly.');
+      throw new Error('The AI check is not available right now. Try again in a few minutes.');
     }
 
     const systemInstruction = `You are KalāKathā AI, a strict curatorial validator for a cultural platform celebrating and showcasing five indigenous Indian folk art traditions: Warli, Kalamkari, Phad, Gond, and Madhubani.
@@ -596,17 +596,17 @@ export function ensureClickableLinks(text: string, query: string): string {
   }
 
   if (suggestions.length === 0) {
-    suggestions.push('[Living Traditions Map](/)', '[Hall of Living Perspectives](/prayoga/perspectives)');
+    suggestions.push('[Home page](/)', '[Hall of Living Perspectives](/prayoga/perspectives)');
   } else if (suggestions.length === 1) {
     if (!suggestions[0].includes('/prayoga/perspectives') && !suggestions[0].includes('/lineage')) {
       suggestions.push('[Hall of Living Perspectives](/prayoga/perspectives)');
     } else {
-      suggestions.push('[Living Traditions Map](/)');
+      suggestions.push('[Home page](/)');
     }
   }
 
   const unique = Array.from(new Set(suggestions)).slice(0, 2);
-  return `${text.trim()}\n\nExplore further: ${unique.join(' • ')}`;
+  return `${text.trim()}\n\nYou can also open: ${unique.join(' • ')}`;
 }
 
 /**
@@ -617,31 +617,31 @@ export function getCuratorialFallbackResponse(userMessage: string): string {
   const q = userMessage.toLowerCase().trim();
 
   if (q.includes('warli') || q.includes('varli') || q.includes('tarpa') || q.includes('savasini') || q.includes('chawk')) {
-    return `**Warli Tribal Art** originates from the Sahyadri hills of Maharashtra. Executed predominantly by married tribal women (*Savasinis*) during nuptials (*Lagna Chawk*), it uses ground white rice paste (*Tandulache peeth*) and chewed bamboo twigs on cow-dung and red ochre (*geru*) plastered walls. The iconic spiral dance reflects the hypnotic drone of the *Tarpa* gourd horn, symbolizing non-linear cyclical time and animist communion with nature.\n\nExplore our high-resolution archival folio and motif decoder: [Explore Warli Tradition](/tradition/warli).`;
+    return `**Warli** comes from Maharashtra. People paint it on red mud walls with white rice paste and a chewed bamboo stick, using circles, triangles and lines. Open the [Warli page](/tradition/warli) to see the motifs.`;
   }
 
   if (q.includes('kalamkari') || q.includes('kalam') || q.includes('srikalahasti') || q.includes('machilipatnam') || q.includes('swarnamukhi')) {
-    return `**Kalamkari** is a centuries-old narrative textile art from Andhra Pradesh practiced in two canonical styles:\n- **Srikalahasti Style**: Purely freehand drawing of sacred epics and temple toranas with a split bamboo reed pen (*Kalam*).\n- **Machilipatnam Style**: Intricate botanical palampores printed with hand-carved teak woodblocks.\nBoth traditions rely on 21 natural dyeing cycles bathed in flowing river currents like the Swarnamukhi, using fermented iron rust (*Kasimi*) and alum-mordanted chay root.\n\nDiscover the archival folio: [Explore Kalamkari Tradition](/tradition/kalamkari).`;
+    return `**Kalamkari** comes from Andhra Pradesh. In Srikalahasti it is drawn on cotton with a bamboo pen, and in Machilipatnam it is printed with wooden blocks. Read more on the [Kalamkari page](/tradition/kalamkari).`;
   }
 
   if (q.includes('phad') || q.includes('bhopa') || q.includes('bhilwara') || q.includes('shahpura') || q.includes('rawanhattha') || q.includes('pabuji')) {
-    return `**Phad Scroll Painting** is a 700-year-old sacred narrative scroll tradition from Bhilwara and Shahpura, Rajasthan. Painted on handspun *khadi* cloth by the Joshi family using stone mineral pigments (cinnabar, orpiment, indigo), these 15-to-30-foot scrolls function as portable consecrated shrines (*Chal-Mandir*). At night, itinerant *Bhopa* and *Bhopi* bard-priests unroll the scroll, reciting epic folk ballads to the melody of the *Rawanhattha* spiked fiddle and brass oil lamps.\n\nInspect the masterworks: [Explore Phad Tradition](/tradition/phad).`;
+    return `**Phad** comes from Rajasthan. It is a long painted cloth. Singers unroll it after dark and sing the story of the hero Pabuji until morning. Read more on the [Phad page](/tradition/phad).`;
   }
 
   if (q.includes('gond') || q.includes('pardhan') || q.includes('patangarh') || q.includes('mahua') || q.includes('bana')) {
-    return `**Gond Pardhan Art** originates from the forested Narmada basin of Madhya Pradesh. Evolving from domestic *Digna* mud wall paintings and sacred *Bana* bardic songs, Gond painting translates animist oral cosmology into vibrant patterns composed of rhythmic dots, dashes, and fine stippling. Trees (such as the sacred *Mahua*), deer, and peacocks intertwine, reflecting the shared soul (*Jeeva*) of all living beings.\n\nDecode the sacred motifs: [Explore Gond Tradition](/tradition/gond).`;
+    return `**Gond** comes from Madhya Pradesh. Animals and trees are filled from edge to edge with small dots and lines, and every artist has a pattern of their own. Read more on the [Gond page](/tradition/gond).`;
   }
 
   if (q.includes('madhubani') || q.includes('mithila') || q.includes('kohbar') || q.includes('kachni') || q.includes('bharni') || q.includes('aripana')) {
-    return `**Madhubani (Mithila) Painting** is an ancient matrilineal ritual art from northern Bihar. Practiced across five distinct styles (*Bharni, Kachni, Tantrik, Godna, and Gobar*), women paint sacred *Kohbar* nuptial chambers and floor *Aripana* mandalas using bamboo twigs, cotton swabs, lampblack (*kajal*), turmeric, and bilva leaf extracts to invoke fertility, marital harmony, and cosmic protection.\n\nView the visual gallery: [Explore Madhubani Tradition](/tradition/madhubani).`;
+    return `**Madhubani** comes from Bihar. Women first painted it on the walls of their homes, for weddings and festivals. It has double outlines and no empty space. Read more on the [Madhubani page](/tradition/madhubani).`;
   }
 
   if (q.includes('rasayana') || q.includes('chemistry') || q.includes('binder') || q.includes('pigment') || q.includes('alchemy') || q.includes('lab') || q.includes('studio')) {
-    return `The **Rasāyana Studio** is our interactive material chemistry laboratory. Here, you can test and formulate traditional paints by pairing authentic mineral and botanical chromophores (*Geru, Hartal, Neel Indigo, Kasim Kaaram*) with natural biopolymer binders (*Babool tree resin, Neem bark gum, Buffalo milk casein*) to evaluate substrate adhesion and simulate paint failure modes.\n\nStep into the laboratory: [Enter Rasāyana Studio](/prayoga/rasayana).`;
+    return `In the [Rasāyana Studio](/prayoga/rasayana) you can mix a natural colour with a natural binder and see how the paint behaves on mud, cloth or paper.`;
   }
 
   if (q.includes('parallel') || q.includes('canvas') || q.includes('compare') || q.includes('matrix') || q.includes('comparison')) {
-    return `**Parallel Canvases** is our comparative matrix designed for side-by-side scholarship. It allows you to analyze any two of our five living traditions across five rigorous curatorial lenses: Substrates, Inscription Implements, Natural Chemistry & Binders, Ritual & Sacred Purpose, and Linework Geometry.\n\nStart a comparative study: [Compare Parallel Canvases](/parallel-canvases).`;
+    return `In [Parallel Canvases](/parallel-canvases) you can put any two of the five arts next to each other and compare them.`;
   }
 
   if (
@@ -652,26 +652,26 @@ export function getCuratorialFallbackResponse(userMessage: string): string {
     q.includes('reflection') ||
     q.includes('exchange')
   ) {
-    return `The **Hall of Living Perspectives** is our community storytelling and cultural exchange portal under **Prayoga**. Unlike artwork uploads, this space celebrates written reflections across five thematic lenses: *Perspective Shifts*, *Living Traditions*, *Global Parallels*, *Hands-on Memories*, and *Other Reflections*. Thoughtful community stories are also spotlighted on the homepage.\n\nRead community stories: [Hall of Living Perspectives](/prayoga/perspectives) or contribute your reflection: [Share Your Story](/prayoga/perspectives/submit).`;
+    return `In the [Hall of Living Perspectives](/prayoga/perspectives) visitors tell stories from their own lives. You can [tell yours](/prayoga/perspectives/submit) too, also as a guest.`;
   }
 
   if (q.includes('lineage') || q.includes('tribute') || q.includes('submit') || q.includes('contribute') || q.includes('community') || q.includes('exhibit')) {
-    return `We offer two vibrant community spaces under **Prayoga**:\n- **Hall of Living Lineage**: Exhibit visual artwork tributes with interactive motif pins and pigment swatches ([Hall of Living Lineage](/lineage) • [Submit a Tribute](/lineage/submit)).\n- **Hall of Living Perspectives**: Share written reflections, family encounters, and cross-cultural parallels ([Hall of Living Perspectives](/prayoga/perspectives) • [Share Your Story](/prayoga/perspectives/submit)).`;
+    return `There are two places to share. Artworks go into the [Hall of Living Lineage](/lineage), and stories go into the [Hall of Living Perspectives](/prayoga/perspectives). You can post in both without an account.`;
   }
 
   if (q.includes('quiz') || q.includes('certificate') || q.includes('badge') || q.includes('score') || q.includes('test') || q.includes('seal')) {
-    return `Each territorial tradition features a dedicated **5-question Knowledge & Mastery Quiz**. Achieving an 80%+ benchmark earns an authentic **Certificate of Knowledge & Custodianship** (with high-res PNG download and clipboard copy) and unlocks prestigious Lineage Seals in your Profile Drawer.\n\nTest your knowledge: [Living Traditions Map](/).`;
+    return `There is a quiz with 5 questions at the bottom of every art page. Afterwards you can make a certificate. If you have also opened all 5 points on the artwork, you get a seal. You could start with [Warli](/tradition/warli).`;
   }
 
   if (q.includes('archive') || q.includes('cooperative') || q.includes('gi') || q.includes('registry') || q.includes('guild')) {
-    return `The **Verified Archives** registry documents certified artisan cooperatives, state craft preservation guilds, and Geographical Indication (GI) registries across India (such as *Paramparik Karigar*, *DWARAKA*, *Chitrashala*, *NIMA*, and *TRIFED*).\n\nBrowse the registry: [Open Verified Archives](/archives).`;
+    return `On the [Verified Archives](/archives) page you find six real schools, groups and shops that work with these arts, with links to their websites.`;
   }
 
   if (q.includes('what is') || q.includes('about') || q.includes('kalakatha') || q.includes('kala katha') || q.includes('help') || q.includes('overview') || q.includes('hello') || q.includes('hi')) {
-    return `**KalāKathā** is a living cultural archive and digital laboratory celebrating five indigenous Indian folk art traditions: **Warli** (Maharashtra), **Kalamkari** (Andhra Pradesh), **Phad** (Rajasthan), **Gond** (Madhya Pradesh), and **Madhubani** (Bihar).\n\nExplore our territorial monographs via the [Living Traditions Map](/), formulate organic pigments in the [Rasāyana Studio](/prayoga/rasayana), conduct technical comparisons in [Parallel Canvases](/parallel-canvases), view community artworks in the [Hall of Living Lineage](/lineage), or read cultural stories in the [Hall of Living Perspectives](/prayoga/perspectives).`;
+    return `**KalāKathā** is a website about five Indian arts: Warli, Kalamkari, Phad, Gond and Madhubani. Start with the map on the [home page](/), or try mixing paint in the [Rasāyana Studio](/prayoga/rasayana).`;
   }
 
-  return `Welcome to **KalāKathā AI**, your heritage curatorial guide. You can explore our five living traditions through the [Living Traditions Map](/), test natural paint formulations in the [Rasāyana Studio](/prayoga/rasayana), compare sacred semiotics in [Parallel Canvases](/parallel-canvases), view visual tributes in the [Hall of Living Lineage](/lineage), or share written reflections in the [Hall of Living Perspectives](/prayoga/perspectives).\n\nFeel free to ask about any specific art tradition, pigment chemistry, or portal feature!`;
+  return `I don’t have a good answer to that right now. You can look at the five arts on the [home page](/), mix paint in the [Rasāyana Studio](/prayoga/rasayana), or read stories in the [Hall of Living Perspectives](/prayoga/perspectives).`;
 }
 
 function logChatTelemetryAsync(sessionId: string, userQuery: string, botResponse: string, userId: string): void {
@@ -711,7 +711,7 @@ export async function askKalakathaChatbot(
   currentPath?: string
 ): Promise<string> {
   const q = sanitizeUntrustedTagText(userMessage.trim(), 800);
-  if (!q) return 'Please share a question about our five traditions or portal navigation.';
+  if (!q) return 'Type a question about the five arts or about this site.';
 
   // Layer 1-4 Multi-Layer Neural & Local Retrieval Engine (0 API tokens, <40ms)
   const localMatch = await queryLocalCuratorEngine(q, currentPath);

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { ChevronDown, ChevronUp, CloseX, SpotlightRosette } from './ArchivalIcons';
+import { ChevronDown, ChevronUp, CloseX } from './ArchivalIcons';
 import { useSettings } from '../context/SettingsContext';
 
 interface AnnouncementRibbonProps {
@@ -81,11 +81,9 @@ export const AnnouncementRibbon: React.FC<AnnouncementRibbonProps> = ({ isDark }
 
   return (
     <aside
-      aria-label="Top site announcement"
-      className={`relative z-[60] w-full max-w-full overflow-x-hidden px-3.5 sm:px-5 py-2.5 transition-all duration-200 border-b text-xs sm:text-sm font-medium shadow-sm flex items-start sm:items-center justify-between gap-2.5 ${
-        isDark
-          ? 'bg-[#1E1B18] border-[#3A332C] text-[#EDE5D8]'
-          : 'bg-[#F2ECE1] border-[#E0D7C7] text-[#181513]'
+      aria-label="Message from the site"
+      className={`relative z-[60] w-full px-4 sm:px-6 lg:px-12 py-1 text-[17px] font-semibold flex items-center justify-between gap-3 ${
+        isDark ? 'bg-night-line text-moon' : 'bg-ink text-paper'
       }`}
     >
       <div
@@ -103,20 +101,16 @@ export const AnnouncementRibbon: React.FC<AnnouncementRibbonProps> = ({ isDark }
             setIsExpanded((prev) => !prev);
           }
         }}
-        className={`flex-1 min-w-0 flex items-start sm:items-center justify-center gap-2 ${
+        className={`flex-1 min-w-0 flex items-center gap-2 ${
           canToggleExpand ? 'cursor-pointer select-none' : ''
         }`}
       >
-        <SpotlightRosette
-          size={14}
-          className={`shrink-0 mt-0.5 sm:mt-0 ${isDark ? 'text-[#EBB146]' : 'text-[#B33925]'}`}
-        />
         <span
           ref={messageSpanRef}
           className={
             isExpanded
-              ? 'whitespace-normal break-words text-left sm:text-center leading-relaxed'
-              : 'truncate text-center'
+              ? 'whitespace-normal break-words py-2 leading-snug'
+              : 'truncate'
           }
         >
           {message}
@@ -130,15 +124,11 @@ export const AnnouncementRibbon: React.FC<AnnouncementRibbonProps> = ({ isDark }
               setIsExpanded((prev) => !prev);
             }}
             aria-expanded={isExpanded}
-            aria-label={isExpanded ? 'Collapse full announcement' : 'Expand full announcement'}
-            title={isExpanded ? 'Collapse announcement' : 'Read full announcement'}
-            className={`shrink-0 inline-flex items-center justify-center p-0.5 rounded-md transition-colors cursor-pointer ${
-              isDark
-                ? 'text-[#EBB146] hover:bg-[#EBB146]/15'
-                : 'text-[#B33925] hover:bg-[#B33925]/10'
-            }`}
+            aria-label={isExpanded ? 'Show less' : 'Show the whole message'}
+            title={isExpanded ? 'Show less' : 'Show the whole message'}
+            className="shrink-0 w-11 h-11 inline-flex items-center justify-center cursor-pointer"
           >
-            {isExpanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+            {isExpanded ? <ChevronUp size={18} monochrome /> : <ChevronDown size={18} monochrome />}
           </button>
         )}
       </div>
@@ -146,10 +136,10 @@ export const AnnouncementRibbon: React.FC<AnnouncementRibbonProps> = ({ isDark }
       <button
         type="button"
         onClick={handleDismiss}
-        aria-label="Dismiss announcement"
-        className="shrink-0 p-1 rounded-md text-current/60 hover:text-current hover:bg-current/10 transition-colors cursor-pointer"
+        aria-label="Close this message"
+        className="shrink-0 -mr-3 w-11 h-11 inline-flex items-center justify-center cursor-pointer"
       >
-        <CloseX size={15} />
+        <CloseX size={18} monochrome />
       </button>
     </aside>
   );

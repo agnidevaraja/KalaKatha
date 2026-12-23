@@ -13,7 +13,7 @@
   height: 1123px;
   margin: 0;
   background: #fdfbf7;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.26);
+  box-shadow: none;
   overflow: hidden;
 }
 
