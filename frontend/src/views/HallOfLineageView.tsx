@@ -1,20 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  ArrowLeft,
-  Plus,
-  Sprout,
-  ImageOff,
-  TerritorialPin,
-  ArtisanBrush,
-  Trash,
-  CheckCircle,
-  User,
-  Search,
-  CloseX,
-  SpotlightRosette,
-  MudraVerified,
-  RefreshSync,
-} from '../components/ArchivalIcons';
+import { ArtisanBrush, CloseX, ImageOff, Plus, Search, Trash } from '../components/ArchivalIcons';
+import { PageHeader } from '../components/PageHeader';
+import { choice, field, iconButton, primaryButton, quietButton, tag } from '../lib/ui';
 import { CommunityTribute } from '../types/communityTribute';
 import { searchGalleryWithAI } from '../services/curatorialAiService';
 import {
@@ -22,7 +9,6 @@ import {
   TRIBUTE_TRADITION_ORDER,
   TributeTraditionId,
 } from '../data/mockTributes';
-import { ExampleEntryNotice, isExampleEntry } from '../components/ExampleEntryNotice';
 import {
   TributeDossierModal,
   formatTributeDate,
@@ -78,12 +64,11 @@ const SEARCH_STOP_WORDS = new Set([
   'at',
 ]);
 
-/** Thumbnail with its own loading skeleton and error fallback. */
-const TributeThumb: React.FC<{ src: string; alt: string; isDark: boolean; motifCount: number }> = ({
+/** Picture of an artwork, with a plain message when it cannot be loaded. */
+const TributeThumb: React.FC<{ src: string; alt: string; isDark: boolean }> = ({
   src,
   alt,
   isDark,
-  motifCount,
 }) => {
   const safeSrc = sanitizeImageSrc(src);
   const [hasError, setHasError] = useState(!safeSrc);
@@ -93,32 +78,21 @@ const TributeThumb: React.FC<{ src: string; alt: string; isDark: boolean; motifC
   }, [safeSrc]);
 
   return (
-    <div
-      className="relative w-full aspect-4/3 rounded-xl overflow-hidden bg-stone-100 dark:bg-stone-900"
-    >
+    <div className={`w-full aspect-square ${isDark ? 'bg-night-card' : 'bg-mist'}`}>
       {hasError ? (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 text-xs opacity-60">
-          <ImageOff size={22} />
-          <span>Image unavailable</span>
+        <div className="h-full flex flex-col items-center justify-center gap-2 p-4 text-center">
+          <ImageOff size={26} monochrome />
+          <span>This picture didn’t load</span>
         </div>
       ) : (
         <img
           src={safeSrc}
           alt={alt}
+          loading="lazy"
           referrerPolicy="no-referrer"
           onError={() => setHasError(true)}
-          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03] block"
+          className="block w-full h-full object-cover"
         />
-      )}
-      {motifCount > 0 && !hasError && (
-        <span
-          className={`absolute bottom-2 right-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider shadow ${
-            isDark ? 'bg-[#0D0C0B]/85 text-[#EBB146]' : 'bg-[#FAF6EE]/95 text-[#B33925]'
-          }`}
-        >
-          <TerritorialPin size={11} />
-          {motifCount} {motifCount === 1 ? 'Motif' : 'Motifs'}
-        </span>
       )}
     </div>
   );
@@ -271,14 +245,14 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
     setSemanticMatchedIds(null);
   };
 
-  const filterOptions: { key: FilterKey; label: string; count: number; icon?: React.ReactNode }[] = [
-    { key: 'all', label: 'All Traditions', count: approvedTributes.length },
-    { key: 'my', label: 'My Submissions', count: myTributesCount, icon: <User size={12} className="inline mr-1" /> },
+  const filterOptions: { key: FilterKey; label: string; count: number }[] = [
+    { key: 'all', label: 'All', count: approvedTributes.length },
     ...TRIBUTE_TRADITION_ORDER.map((key) => ({
       key: key as FilterKey,
       label: TRIBUTE_TRADITION_LABELS[key],
       count: approvedTributes.filter((t) => t.traditionId === key).length,
     })),
+    { key: 'my', label: 'Mine', count: myTributesCount },
   ];
 
   const publishedAndStagedTributes = useMemo(
@@ -319,552 +293,237 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
       if (onDeleteTribute) {
         onDeleteTribute(deletingTribute.id);
       }
-      showToast(`"${deletingTribute.title}" was successfully deleted.`);
+      showToast(`"${deletingTribute.title}" was deleted.`);
       setDeletingTribute(null);
     } catch (err) {
       console.error('Failed to delete tribute:', err);
-      showToast('Could not delete artwork. Please try again.');
+      showToast('The artwork could not be deleted. Check your connection and try again.');
     } finally {
       setIsDeleting(false);
     }
   };
 
-  const accentText = isDark ? 'text-[#EBB146]' : 'text-[#B33925]';
-  const labelText = isDark ? 'text-[#E05A47]' : 'text-[#B33925]';
-  const primaryBtn = isDark
-    ? 'bg-[#EBB146] text-[#0D0C0B] hover:bg-[#EBB146]/90 shadow-[#EBB146]/20'
-    : 'bg-[#B33925] text-[#FAF6EE] hover:bg-[#B33925]/90 shadow-[#B33925]/20';
-  const secondaryBtn = isDark
-    ? 'border-[#EBB146]/50 text-[#EBB146] hover:bg-[#EBB146]/10'
-    : 'border-[#B33925]/50 text-[#B33925] hover:bg-[#B33925]/10';
+  const openTribute = (t: CommunityTribute) => {
+    if (t.status === 'draft' && onEditDraft) onEditDraft(t);
+    else setSelected(t);
+  };
 
   const renderTributeCard = (t: CommunityTribute) => {
     const owned = isOwner(t);
     const isDraft = t.status === 'draft';
+    const labels = [
+      isDraft && 'Draft',
+      t.status === 'pending' && 'Waiting for approval',
+      t.status === 'archived' && 'Not approved',
+      t.id.startsWith('guest-') && 'Only on this device',
+    ].filter((label): label is string => Boolean(label));
 
     return (
-      <div
-        key={t.id}
-        onClick={() => {
-          if (isDraft && onEditDraft) {
-            onEditDraft(t);
-          } else {
-            setSelected(t);
-          }
-        }}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            if (isDraft && onEditDraft) {
-              onEditDraft(t);
-            } else {
-              setSelected(t);
-            }
-          }
-        }}
-        role="button"
-        tabIndex={0}
-        aria-label={isDraft ? `Edit draft ${t.title}` : `Open dossier for ${t.title}`}
-        className={`rounded-2xl border overflow-hidden p-4 cursor-pointer group transition-all duration-300 hover:-translate-y-1 shadow-sm flex flex-col gap-4 relative ${
-          isDark
-            ? 'bg-[#181614] border-[#2C2621] hover:border-[#EBB146]/50 hover:bg-[#1E1B18]'
-            : 'bg-[#FAF6EE] border-[#E0D7C7] hover:border-[#B33925]/40 hover:bg-[#FDFBF7]'
-        }`}
-      >
-        {isExampleEntry(t.id) && <ExampleEntryNotice isDark={isDark} kind="artwork" />}
-        <TributeThumb
-          src={t.imageUrl}
-          alt={t.title}
-          isDark={isDark}
-          motifCount={t.motifs.length}
-        />
+      <li key={t.id} className="min-w-0">
+        <button
+          type="button"
+          onClick={() => openTribute(t)}
+          aria-label={isDraft ? `Continue your draft, ${t.title}` : `Open ${t.title}`}
+          className="group block w-full text-left cursor-pointer"
+        >
+          <TributeThumb src={t.imageUrl} alt="" isDark={isDark} />
+          <span className="block mt-3 text-xl font-bold leading-snug break-words underline-offset-4 decoration-2 group-hover:underline">
+            {t.title}
+          </span>
+          <span className="block mt-0.5 break-words">
+            {owned ? 'You' : t.artistName}, {TRIBUTE_TRADITION_LABELS[t.traditionId]},{' '}
+            {formatTributeDate(t.createdAt)}
+          </span>
+        </button>
 
-        <div className="space-y-2.5 grow flex flex-col">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <span
-                className={`px-2 py-0.5 rounded text-[10px] font-mono font-semibold uppercase tracking-wider ${
-                  isDark
-                    ? 'bg-[#EBB146]/15 text-[#EBB146] border border-[#EBB146]/30'
-                    : 'bg-[#B33925]/10 text-[#B33925] border border-[#B33925]/25'
-                }`}
+        {labels.length > 0 && (
+          <p className="mt-2 flex flex-wrap gap-2">
+            {labels.map((label) => (
+              <span key={label} className={tag(isDark)}>
+                {label}
+              </span>
+            ))}
+          </p>
+        )}
+
+        {(owned || isAdmin) && (
+          <div className="mt-1 -ml-3 flex">
+            {owned && t.status !== 'archived' && (
+              <button
+                type="button"
+                onClick={() => (isDraft ? onEditDraft?.(t) : setEditingTribute(t))}
+                aria-label={`Edit ${t.title}`}
+                title="Edit"
+                className={iconButton(isDark)}
               >
-                {TRIBUTE_TRADITION_LABELS[t.traditionId]}
-              </span>
-              {isDraft && (
-                <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider bg-stone-500/15 text-stone-600 dark:text-stone-300 border border-stone-500/35">
-                  DRAFT
-                </span>
-              )}
-              {t.status === 'pending' && (
-                <span className="px-2 py-0.5 rounded text-[10px] font-mono font-semibold uppercase tracking-wider bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
-                  Under Review
-                </span>
-              )}
-              {t.status === 'archived' && (
-                <span className="px-2 py-0.5 rounded text-[10px] font-mono font-semibold uppercase tracking-wider bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30">
-                  Not Approved
-                </span>
-              )}
-              {t.id.startsWith('guest-') && (
-                <span className="px-2 py-0.5 rounded text-[10px] font-mono font-semibold uppercase tracking-wider bg-stone-500/15 text-stone-600 dark:text-stone-300 border border-stone-500/30">
-                  Only on This Device
-                </span>
-              )}
-            </div>
-            <span className="text-[11px] text-current/60">{formatTributeDate(t.createdAt)}</span>
-          </div>
-
-          <h3 className="font-serif text-xl font-normal leading-snug wrap-break-word">{t.title}</h3>
-
-          {t.description && (
-            <div className="space-y-0.5 pt-0.5">
-              <span className="text-[10px] uppercase tracking-wider font-semibold opacity-65 block">
-                Description
-              </span>
-              <p className="text-xs text-current/80 leading-relaxed line-clamp-2">
-                {t.description}
-              </p>
-            </div>
-          )}
-
-          {t.statement && (
-            <div className="space-y-0.5 pt-0.5">
-              <span className="text-[10px] uppercase tracking-wider font-semibold opacity-65 block">
-                Curatorial Reflection
-              </span>
-              <p className="text-xs text-current/70 italic leading-relaxed line-clamp-2">
-                {t.statement}
-              </p>
-            </div>
-          )}
-
-          {/* Artist & Ownership / Draft Actions */}
-          {isDraft ? (
-            <div
-              className="flex flex-wrap items-center justify-between gap-2 pt-3 mt-auto border-t border-current/10"
-              onClick={(e) => e.stopPropagation()}
-              onKeyDown={(e) => e.stopPropagation()}
+                <ArtisanBrush size={18} monochrome />
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setDeletingTribute(t)}
+              aria-label={`Delete ${t.title}`}
+              title={isAdmin && !owned ? 'Delete as curator' : 'Delete'}
+              className={iconButton(isDark)}
             >
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onEditDraft?.(t);
-                }}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wider transition-all shadow-xs cursor-pointer ${primaryBtn}`}
-              >
-                <ArtisanBrush size={12} monochrome={!isDark} />
-                <span>Edit &amp; Complete</span>
-              </button>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setDeletingTribute(t);
-                }}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-rose-500/35 text-rose-500 hover:bg-rose-500/10 text-[11px] font-semibold uppercase tracking-wider transition-colors cursor-pointer"
-              >
-                <Trash size={12} />
-                <span>Delete Draft</span>
-              </button>
-            </div>
-          ) : (
-            <div className="flex items-center justify-between pt-2 mt-auto border-t border-current/10">
-              <p className={`text-xs uppercase tracking-wider font-semibold ${accentText}`}>
-                {t.artistName}
-                {owned && (
-                  <span className="ml-1.5 opacity-60 text-[10px] font-normal normal-case">(You)</span>
-                )}
-              </p>
-
-              {/* Ownership or Curator Action Buttons */}
-              {(owned || isAdmin) && (
-                <div
-                  className="flex items-center gap-1"
-                  onClick={(e) => e.stopPropagation()}
-                  onKeyDown={(e) => e.stopPropagation()}
-                >
-                  {owned && t.status !== 'archived' && (
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setEditingTribute(t);
-                      }}
-                      aria-label={`Edit ${t.title}`}
-                      title="Edit Artwork"
-                      className="p-1.5 rounded-lg text-current/60 hover:text-amber-500 hover:bg-amber-500/10 transition-colors cursor-pointer"
-                    >
-                      <ArtisanBrush size={15} />
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setDeletingTribute(t);
-                    }}
-                    aria-label={`Delete ${t.title}`}
-                    title={isAdmin && !owned ? "Delete Artwork (Curator Privileges Active)" : "Delete Artwork"}
-                    className="p-1.5 rounded-lg text-current/60 hover:text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
-                  >
-                    <Trash size={15} />
-                  </button>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
+              <Trash size={18} monochrome />
+            </button>
+          </div>
+        )}
+      </li>
     );
   };
 
+  const cardGrid = 'list-none p-0 m-0 grid grid-cols-2 lg:grid-cols-4 gap-x-4 sm:gap-x-6 gap-y-10';
+  const activeArt = filter === 'all' || filter === 'my' ? null : TRIBUTE_TRADITION_LABELS[filter];
+
   return (
-    <div className="w-full max-w-full overflow-x-hidden pt-6 sm:pt-8 pb-12 md:pb-16 relative">
-      {/* Toast Notification */}
+    <div className="w-full">
       {toastMessage && (
         <div
           role="status"
           aria-live="polite"
-          className="fixed top-20 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-xl border animate-in slide-in-from-top duration-300 bg-emerald-600 text-white border-emerald-500"
+          className="fixed top-20 right-4 left-4 sm:left-auto sm:max-w-sm z-50 px-5 py-4 text-[17px] font-semibold bg-leaf text-paper"
         >
-          <CheckCircle size={17} className="shrink-0" />
-          <span className="text-xs font-medium">{toastMessage}</span>
+          {toastMessage}
         </div>
       )}
 
-      <div className="max-w-340 mx-auto px-4 sm:px-6 md:px-8 lg:px-12 space-y-10">
-        {/* Top action bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <PageHeader
+        isDark={isDark}
+        wall="madder"
+        title="Hall of Living Lineage"
+        intro="Artworks made by people who visit this site. If one of the five arts made you want to paint, hang yours here."
+        onBack={onNavigateHome}
+      >
+        <div className="mt-8 flex flex-wrap items-center gap-4">
           <button
-            onClick={onNavigateHome}
             type="button"
-            className={`inline-flex items-center gap-2 text-xs uppercase tracking-widest font-semibold transition-colors group cursor-pointer ${
-              isDark ? 'text-[#EBB146] hover:text-[#FAF6EE]' : 'text-[#B33925] hover:text-[#181513]'
-            }`}
-          >
-            <ArrowLeft size={16} className="transition-transform group-hover:-translate-x-1" />
-            <span>Back to Home</span>
-          </button>
-          <button
             onClick={onAddTribute}
-            type="button"
-            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${secondaryBtn}`}
+            className={`${primaryButton(isDark)} ${isDark ? '' : 'bg-sun! text-ink! hover:bg-marigold!'}`}
           >
-            <Plus size={14} />
-            <span>Add Your Tribute</span>
+            <Plus size={18} monochrome />
+            <span>Share an artwork</span>
           </button>
+          {isAdmin && <span className={tag(isDark)}>You are signed in as a curator</span>}
         </div>
+      </PageHeader>
 
-        {/* Header */}
-        <header className="space-y-3">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className={`text-xs uppercase tracking-widest font-bold ${labelText}`}>
-              Community Artwork Gallery
-            </span>
-            {isAdmin && (
-              <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30">
-                <MudraVerified size={13} />
-                Curator Privileges Active
-              </span>
-            )}
+      <div className="max-w-360 mx-auto px-4 sm:px-6 lg:px-12 py-10 md:py-14">
+        <div className="flex flex-col-reverse lg:flex-row lg:items-center justify-between gap-5">
+          <div role="group" aria-label="Show artworks from" className="flex flex-wrap gap-2">
+            {filterOptions.map((opt) => (
+              <button
+                key={opt.key}
+                type="button"
+                aria-pressed={filter === opt.key}
+                onClick={() => setFilter(opt.key)}
+                className={choice(isDark, filter === opt.key)}
+              >
+                <span>{opt.label}</span>
+                {opt.count > 0 && <span className="font-normal">{opt.count}</span>}
+              </button>
+            ))}
           </div>
-          <h1
-            className={`font-serif text-4xl sm:text-5xl lg:text-6xl font-normal tracking-tight scroll-mt-24 ${
-              isDark ? 'text-[#FAF6EE]' : 'text-[#181513]'
-            }`}
-          >
-            Hall of Living Lineage
-          </h1>
-          <p
-            className={`text-base sm:text-lg max-w-3xl font-serif italic leading-relaxed ${
-              isDark ? 'text-[#EDE5D8]/90' : 'text-[#181513]/90'
-            }`}
-          >
-            Community tributes, student creations, and living interpretations across our five sacred
-            traditions.
-          </p>
 
-          {/* Homepage Exhibition Spotlight Note */}
-          <div
-            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs leading-relaxed ${
-              isDark
-                ? 'bg-[#181614] border-[#EBB146]/30 text-[#EDE5D8]'
-                : 'bg-[#F5EFE4]/80 border-[#B33925]/25 text-[#181513]'
-            }`}
-          >
-            <SpotlightRosette size={14} className={`shrink-0 ${labelText}`} />
-            <span>
-              <strong className={`font-semibold uppercase tracking-wider text-[11px] ${labelText}`}>
-                Homepage Exhibition Spotlight:
-              </strong>{' '}
-              Detailed artworks with decoded motifs and pigment swatches are prioritized and featured directly on the KalāKathā Homepage showcase.
-            </span>
-          </div>
-        </header>
-
-        {/* Smart Search Bar & Filter Pills Container */}
-        <div className="space-y-4">
-          {/* Community Gallery Smart Search Bar */}
-          <form onSubmit={handleSearchSubmit} className="flex items-center gap-2.5 w-full">
-            <div className="relative grow">
-              <Search
-                size={16}
-                className="absolute left-3.5 top-1/2 -translate-y-1/2 opacity-50 pointer-events-none"
-              />
+          <form onSubmit={handleSearchSubmit} className="flex gap-2 w-full lg:max-w-md">
+            <div className="relative grow min-w-0">
               <input
                 type="text"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
-                placeholder="Curatorial search (e.g., 'indigo natural dye', 'circular tarpa dance')..."
-                aria-label="Curatorial search"
-                className={`w-full rounded-lg border pl-10 pr-10 py-2.5 text-sm outline-none transition-colors focus:ring-2 ${
-                  isDark
-                    ? 'bg-[#181614] border-[#2C2621] text-[#EDE5D8] placeholder:text-[#EDE5D8]/40 focus:border-[#EBB146] focus:ring-[#EBB146]/20'
-                    : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513] placeholder:text-[#181513]/40 focus:border-[#B33925] focus:ring-[#B33925]/15'
-                }`}
+                placeholder="Search, for example peacock"
+                aria-label="Search the artworks"
+                className={`${field(isDark)} pr-12`}
               />
               {(searchInput || activeSearchQuery) && (
                 <button
                   type="button"
                   onClick={handleClearSearch}
-                  aria-label="Clear search"
-                  title="Clear search"
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center text-current/60 hover:text-current hover:bg-current/10 transition-colors cursor-pointer"
+                  aria-label="Clear the search"
+                  className="absolute right-0.5 top-0.5 w-11 h-11 flex items-center justify-center cursor-pointer"
                 >
-                  <CloseX size={14} />
+                  <CloseX size={18} monochrome />
                 </button>
               )}
             </div>
             <button
               type="submit"
               disabled={isSearchingWithAI}
-              className={`shrink-0 inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all shadow-sm cursor-pointer ${primaryBtn} ${
-                isSearchingWithAI ? 'opacity-80 cursor-wait' : ''
-              }`}
+              aria-label="Search"
+              className={`${primaryButton(isDark)} shrink-0`}
             >
-              {isSearchingWithAI && <RefreshSync size={13} className="animate-spin" />}
-              <span>{isSearchingWithAI ? 'Curating...' : 'Search'}</span>
+              {isSearchingWithAI ? 'Searching' : <Search size={20} monochrome />}
             </button>
           </form>
-
-          {/* Filter Bar with "MY SUBMISSIONS" Pill */}
-          <div
-            role="tablist"
-            aria-label="Filter tributes by tradition"
-            className="flex flex-wrap gap-2 border-b pb-4 border-current/10"
-          >
-            {filterOptions.map((opt) => {
-              const isActive = filter === opt.key;
-              return (
-                <button
-                  key={opt.key}
-                  role="tab"
-                  aria-selected={isActive}
-                  type="button"
-                  onClick={() => setFilter(opt.key)}
-                  className={`px-4 py-1.5 rounded-full border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer inline-flex items-center ${
-                    isActive
-                      ? isDark
-                        ? 'bg-[#EBB146] border-[#EBB146] text-[#0D0C0B]'
-                        : 'bg-[#B33925] border-[#B33925] text-[#FAF6EE]'
-                      : isDark
-                      ? 'bg-[#181614] border-[#2C2621] text-[#EDE5D8] hover:border-[#EBB146]/50'
-                      : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513] hover:border-[#B33925]/40'
-                  }`}
-                >
-                  {opt.icon}
-                  <span>{opt.label}</span>
-                  <span
-                    className={`ml-1.5 px-1.5 py-0.2 rounded-full text-[10px] ${
-                      isActive
-                        ? isDark
-                          ? 'bg-black/20 text-[#0D0C0B]'
-                          : 'bg-white/25 text-[#FAF6EE]'
-                        : isDark
-                        ? 'bg-white/10 text-[#EDE5D8]/70'
-                        : 'bg-black/5 text-[#181513]/70'
-                    }`}
-                  >
-                    {opt.count}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
         </div>
 
-        {/* Card Grid, Loading Skeleton, or Empty State */}
-        {isLoading ? (
-          <div
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
-            aria-label="Loading community tributes"
-          >
-            {[0, 1, 2, 3, 4, 5].map((idx) => (
-              <div
-                key={idx}
-                className={`rounded-2xl border p-4 space-y-4 animate-pulse ${
-                  isDark ? 'bg-[#181614] border-[#2C2621]' : 'bg-[#FAF6EE] border-[#E0D7C7]'
-                }`}
-              >
-                <div
-                  className={`w-full aspect-4/3 rounded-xl ${
-                    isDark ? 'bg-[#141210]' : 'bg-[#F2ECE1]'
-                  }`}
-                />
-                <div className="space-y-2.5">
-                  <div className="h-4 w-24 rounded bg-current/10" />
-                  <div className="h-6 w-3/4 rounded bg-current/10" />
-                  <div className="h-12 w-full rounded bg-current/5" />
-                  <div className="h-3 w-1/3 rounded bg-current/10" />
-                </div>
+        <div className="mt-10">
+          {isLoading ? (
+            <div role="status">
+              <span className="sr-only">Loading the artworks</span>
+              <div className={cardGrid} aria-hidden="true">
+                {[0, 1, 2, 3].map((idx) => (
+                  <div key={idx} className="animate-pulse">
+                    <div className={`aspect-square ${isDark ? 'bg-night-card' : 'bg-mist'}`} />
+                    <div className={`mt-3 h-6 w-3/4 ${isDark ? 'bg-night-card' : 'bg-mist'}`} />
+                    <div className={`mt-2 h-5 w-1/2 ${isDark ? 'bg-night-card' : 'bg-mist'}`} />
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-        ) : filter === 'my' ? (
-          <div className="space-y-12">
-            {/* Section 1: Published & Staged Tributes */}
-            <section className="space-y-5">
-              <div className="flex items-center justify-between border-b pb-3 border-current/10">
-                <div>
-                  <span className={`text-[10px] font-mono uppercase tracking-widest font-bold block ${labelText}`}>
-                    Public &amp; Under Review
-                  </span>
-                  <h2 className="font-serif text-2xl sm:text-3xl font-normal mt-0.5 scroll-mt-24">
-                    Published &amp; Staged Tributes
-                  </h2>
-                </div>
-                <span className="px-2.5 py-1 rounded-full text-xs font-mono border border-current/15 opacity-75">
-                  {publishedAndStagedTributes.length}
-                </span>
-              </div>
-
-              {publishedAndStagedTributes.length === 0 ? (
-                <div
-                  className={`rounded-2xl border border-dashed p-8 flex flex-col items-center text-center gap-3 ${
-                    isDark ? 'bg-[#181614] border-[#2C2621]' : 'bg-[#FAF6EE] border-[#E0D7C7]'
-                  }`}
-                >
-                  <p className="font-serif text-base sm:text-lg max-w-md opacity-80">
-                    No published or staged tributes yet. Submit a completed tribute to exhibit in the Hall of Living Lineage.
-                  </p>
-                  <button
-                    onClick={onAddTribute}
-                    type="button"
-                    className={`mt-1 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${secondaryBtn}`}
-                  >
-                    <Plus size={14} />
-                    <span>Add Your Tribute</span>
-                  </button>
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {publishedAndStagedTributes.map((t) => renderTributeCard(t))}
-                </div>
-              )}
-            </section>
-
-            {/* Section 2: Archived Drafts */}
-            <section className="space-y-5">
-              <div className="flex items-center justify-between border-b pb-3 border-current/10">
-                <div>
-                  <span className={`text-[10px] font-mono uppercase tracking-widest font-bold block ${labelText}`}>
-                    Work in Progress
-                  </span>
-                  <h2 className="font-serif text-2xl sm:text-3xl font-normal mt-0.5 scroll-mt-24">
-                    Archived Drafts
-                  </h2>
-                </div>
-                <span className="px-2.5 py-1 rounded-full text-xs font-mono border border-current/15 opacity-75">
-                  {archivedDraftTributes.length}
-                </span>
-              </div>
-
-              {archivedDraftTributes.length === 0 ? (
-                <div
-                  className={`rounded-2xl border border-dashed p-8 flex flex-col items-center text-center gap-2 ${
-                    isDark ? 'bg-[#181614] border-[#2C2621]' : 'bg-[#FAF6EE] border-[#E0D7C7]'
-                  }`}
-                >
-                  <p className="text-xs sm:text-sm opacity-70 max-w-md">
-                    You have no saved artwork drafts. While creating a tribute in the Creator Studio, click &ldquo;Save as Draft&rdquo; to stage your work here.
-                  </p>
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {archivedDraftTributes.map((t) => renderTributeCard(t))}
-                </div>
-              )}
-            </section>
-          </div>
-        ) : visibleTributes.length === 0 ? (
-          <div
-            className={`rounded-2xl border border-dashed p-10 sm:p-14 flex flex-col items-center text-center gap-4 ${
-              isDark ? 'bg-[#181614] border-[#2C2621]' : 'bg-[#FAF6EE] border-[#E0D7C7]'
-            }`}
-          >
-            <div
-              className={`w-16 h-16 rounded-full flex items-center justify-center border ${
-                isDark
-                  ? 'bg-[#EBB146]/10 border-[#EBB146]/30 text-[#EBB146]'
-                  : 'bg-[#B33925]/10 border-[#B33925]/25 text-[#B33925]'
-              }`}
-            >
-              <Sprout size={28} />
             </div>
-            <p className="font-serif text-lg sm:text-xl max-w-md leading-relaxed">
-              {activeSearchQuery
-                ? `No tributes matched "${activeSearchQuery}". Try another curatorial search term or clear the search filter.`
-                : 'No tributes recorded for this tradition yet. Be the first to continue the lineage.'}
-            </p>
-            {activeSearchQuery ? (
-              <button
-                onClick={handleClearSearch}
-                type="button"
-                className={`mt-1 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${secondaryBtn}`}
-              >
-                <CloseX size={14} />
-                <span>Clear Search</span>
-              </button>
-            ) : (
-              <button
-                onClick={onAddTribute}
-                type="button"
-                className={`mt-1 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${secondaryBtn}`}
-              >
-                <Plus size={14} />
-                <span>Add Your Tribute</span>
-              </button>
-            )}
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {visibleTributes.map((t) => renderTributeCard(t))}
-          </div>
-        )}
-
-        {/* Bottom CTA */}
-        <div
-          className={`rounded-2xl border p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm ${
-            isDark ? 'bg-[#181614] border-[#2C2621]' : 'bg-[#F4EFE5] border-[#E2DACD]'
-          }`}
-        >
-          <div>
-            <h2 className="font-serif text-2xl font-normal">Continue the Lineage</h2>
-            <p className="text-sm text-current/75 mt-1 max-w-xl">
-              Share your own interpretation of Warli, Kalamkari, Phad, Gond or Madhubani, and mark the
-              motifs and pigments you used.
-            </p>
-          </div>
-          <button
-            onClick={onAddTribute}
-            type="button"
-            className={`shrink-0 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg text-xs font-bold uppercase tracking-wider transition-all shadow-md cursor-pointer ${primaryBtn}`}
-          >
-            <Plus size={16} />
-            <span>Add Your Tribute</span>
-          </button>
+          ) : visibleTributes.length === 0 ? (
+            <div className={`grid md:grid-cols-2 ${isDark ? 'bg-night-card' : 'bg-mist'}`}>
+              <div className="p-6 sm:p-10 lg:p-14 flex flex-col items-start justify-center gap-5">
+                <h2 className="text-3xl md:text-4xl">
+                  {activeSearchQuery
+                    ? `Nothing found for “${activeSearchQuery}”`
+                    : filter === 'my'
+                      ? 'You haven’t shared anything yet'
+                      : activeArt
+                        ? `No ${activeArt} artworks yet`
+                        : 'The walls are still empty'}
+                </h2>
+                <p className="text-lg max-w-[32em]">
+                  {activeSearchQuery
+                    ? 'Try a shorter word, or the name of one of the five arts.'
+                    : 'A drawing in a notebook is enough. Take a photo, tell us what you drew and it goes up here.'}
+                </p>
+                {activeSearchQuery ? (
+                  <button type="button" onClick={handleClearSearch} className={quietButton(isDark)}>
+                    Clear the search
+                  </button>
+                ) : (
+                  <button type="button" onClick={onAddTribute} className={primaryButton(isDark)}>
+                    {filter === 'my' ? 'Share an artwork' : 'Be the first'}
+                  </button>
+                )}
+              </div>
+              <img
+                src="/art/madhubani-peacock.jpg"
+                alt="Madhubani painting of a peacock and a fish"
+                loading="lazy"
+                className="w-full h-72 md:h-full md:max-h-[520px] object-cover"
+              />
+            </div>
+          ) : filter === 'my' ? (
+            <div className="space-y-14">
+              {publishedAndStagedTributes.length > 0 && (
+                <section>
+                  <h2 className="text-3xl mb-6">Shared by you</h2>
+                  <ul className={cardGrid}>{publishedAndStagedTributes.map(renderTributeCard)}</ul>
+                </section>
+              )}
+              {archivedDraftTributes.length > 0 && (
+                <section>
+                  <h2 className="text-3xl mb-6">Your drafts</h2>
+                  <ul className={cardGrid}>{archivedDraftTributes.map(renderTributeCard)}</ul>
+                </section>
+              )}
+            </div>
+          ) : (
+            <ul className={cardGrid}>{visibleTributes.map(renderTributeCard)}</ul>
+          )}
         </div>
       </div>
 
@@ -890,8 +549,8 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
             if (onUpdateTribute) onUpdateTribute(updated);
             showToast(
               updated.status === 'pending'
-                ? `"${updated.title}" was sent to a curator for approval.`
-                : `"${updated.title}" updated successfully.`
+                ? `"${updated.title}" was sent for approval.`
+                : `"${updated.title}" was updated.`
             );
           }}
         />

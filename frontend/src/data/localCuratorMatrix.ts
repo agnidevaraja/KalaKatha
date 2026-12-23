@@ -1,4 +1,5 @@
 import { TRADITIONS, VERIFIED_COLLECTIONS } from './traditionsData';
+import { COMPARISON_ENTRIES, getPairNote } from './comparisonData';
 import { TRADITION_SEALS } from './certificateData';
 import { MOCK_TRIBUTES } from './mockTributes';
 import { MOCK_PERSPECTIVES, PERSPECTIVE_CATEGORIES, SPARK_PROMPTS } from './mockPerspectives';
@@ -7,8 +8,6 @@ import {
   PAGE3_MAP_DATA,
   TRADITION_SPREADS,
   PARALLEL_CANVASES_DATA,
-  PAGE16_PERSPECTIVES,
-  PAGE17_LINEAGE,
   BACK_COVER_DATA,
 } from '../magazine-complete/magazineCompleteContent';
 import { BOOKLET_PAGE2 } from '../magazine-compact/magazineCompactContent';
@@ -50,7 +49,7 @@ const TRADITION_DISPLAY: Record<
     state: 'Maharashtra',
     zone: 'West Zone',
     epicenter: 'Dahanu / Palghar / North Sahyadri Hills',
-    actionLabel: 'Explore Warli Tradition',
+    actionLabel: 'Warli',
     phonetics: ['varli', 'worley', 'wallet', 'wally', 'warlee', 'varlee', 'worli'],
   },
   kalamkari: {
@@ -58,7 +57,7 @@ const TRADITION_DISPLAY: Record<
     state: 'Andhra Pradesh',
     zone: 'South Zone',
     epicenter: 'Srikalahasti & Machilipatnam / Pedana',
-    actionLabel: 'Explore Kalamkari Tradition',
+    actionLabel: 'Kalamkari',
     phonetics: ['kalam kari', 'calamari', 'column carry', 'kalamkaari', 'kalmkari'],
   },
   phad: {
@@ -66,7 +65,7 @@ const TRADITION_DISPLAY: Record<
     state: 'Rajasthan',
     zone: 'North Zone',
     epicenter: 'Shahpura & Bhilwara (Mewar)',
-    actionLabel: 'Explore Phad Tradition',
+    actionLabel: 'Phad',
     phonetics: ['fad', 'fadd', 'padh', 'path scroll', 'phad scroll'],
   },
   gond: {
@@ -74,7 +73,7 @@ const TRADITION_DISPLAY: Record<
     state: 'Madhya Pradesh',
     zone: 'Central Zone',
     epicenter: 'Patangarh, Dindori & Mandla',
-    actionLabel: 'Explore Gond Tradition',
+    actionLabel: 'Gond',
     phonetics: ['gone', 'gonde', 'goond', 'gound', 'pardhan gond'],
   },
   madhubani: {
@@ -82,10 +81,18 @@ const TRADITION_DISPLAY: Record<
     state: 'Bihar',
     zone: 'East Zone',
     epicenter: 'Madhubani, Darbhanga & Jitwarpur (Mithilanchal)',
-    actionLabel: 'Explore Madhubani Tradition',
+    actionLabel: 'Madhubani',
     phonetics: ['madhu bani', 'mithila', 'mithla', 'madubani', 'madhuvani', 'madhubhani'],
   },
 };
+
+/** None of the five arts comes from most states, so say that and name the nearest one. */
+function describeState(state: string, key: TraditionKey): string {
+  const { short, state: home } = TRADITION_DISPLAY[key];
+  return state === home
+    ? `**${short}** comes from **${state}**. ${TRADITIONS[key].summary}`
+    : `KalāKathā has no page about an art from **${state}** yet. The nearest of the five is **${short}**, from ${home}.`;
+}
 
 function makeNavVerbs(target: string): string[] {
   return [
@@ -179,110 +186,92 @@ const RASAYANA_RAW_LIST: RasayanaRawRecord[] = [
   {
     id: 'raw-geru',
     shortName: 'Geru',
-    title: 'Geru (Red Ochre Earth)',
-    classification: 'Natural Earth Pigment',
+    title: 'Geru',
+    classification: 'Red earth',
     hexCode: '#9E3B24',
     traditionKeys: ['warli', 'gond', 'phad'],
-    description:
-      'Mined from hillside clay deposits and ground into a warm terracotta powder that gives deep, sunfast ferric oxide red tones.',
-    prepDetail:
-      'Wet-mulled on stone into a wash for Warli cow-dung walls, layered as laterite earth in Gond, or stone-ground with acacia gum in Phad scrolls.',
+    description: 'Red clay dug from hillsides and ground into powder. It gives the red of Warli walls.',
+    prepDetail: 'Mix the powder with water into a wash for a wall, or grind it with gum to paint with.',
   },
   {
     id: 'raw-hartal',
     shortName: 'Hartal',
-    title: 'Hartal (Golden Orpiment Stone)',
-    classification: 'Natural Mineral Crystal',
+    title: 'Hartal',
+    classification: 'Yellow stone',
     hexCode: '#E5B82C',
     traditionKeys: ['phad'],
-    description:
-      'A volcanic arsenic trisulfide (As2S3) stone crushed in granite mortars to produce a luminous, pest-resistant golden yellow that never fades.',
-    prepDetail:
-      'Gravitationally levigated in water and stone-mulled on granite kharal slabs with Kheriya/Babool gum for Phad royal robes and initial Panna sketching.',
+    description: 'A soft yellow stone, crushed to powder. It contains arsenic, so it is poisonous and must be handled with care.',
+    prepDetail: 'It is crushed on a stone, washed in water and mixed with babool gum.',
   },
   {
     id: 'raw-kasim',
     shortName: 'Kasim Kaaram',
-    title: 'Kasim Kaaram (Fermented Iron Ink)',
-    classification: 'Fermented Iron Solution',
+    title: 'Kasim',
+    classification: 'Iron ink',
     hexCode: '#1F1C1A',
     traditionKeys: ['kalamkari'],
-    description:
-      'Rusted iron scrap fermented anaerobically with palm jaggery and cane sugar water for 21 days to form ferrous acetate liquor that turns indelible jet-black on myrobalan-treated cloth.',
-    prepDetail:
-      'Drawn freehand with a wool-wrapped bamboo kalam; iron ions react with myrobalan ellagitannins in air to lock in as insoluble ferric tannate.',
+    description: 'Rusty iron left in water with jaggery for about three weeks. It turns black when it touches cloth soaked in myrobalan.',
+    prepDetail: 'It is drawn with a bamboo pen and turns black as it dries in the air.',
   },
   {
     id: 'raw-peeth',
     shortName: 'Tandulache Peeth',
-    title: 'Tandulache Peeth (Rice Paste)',
-    classification: 'Ground Rice Starch',
+    title: 'Tandulache peeth',
+    classification: 'Rice paste',
     hexCode: '#F5F2EB',
     traditionKeys: ['warli'],
-    description:
-      'Local unpolished winter rice soaked overnight and stone-ground on a pata-varvanta mill into a silky white starch slurry.',
-    prepDetail:
-      'Stabilized with water-soluble Babool gum (Dink) so the drying rice amylose film resists crystallization and wall flaking on porous mud plaster.',
+    description: 'Rice soaked in water and ground on a stone. This is the white of every Warli figure.',
+    prepDetail: 'Soak the rice overnight, grind it with a little water, and stir in babool gum so it does not flake off.',
   },
   {
     id: 'raw-hinglu',
     shortName: 'Hinglu',
-    title: 'Hinglu (Natural Cinnabar Ore)',
-    classification: 'Natural Mineral Ore',
+    title: 'Hinglu',
+    classification: 'Cinnabar',
     hexCode: '#C4281C',
     traditionKeys: ['phad'],
-    description:
-      'Dense scarlet mercury sulfide (alpha-HgS) ore crushed in stone mortars and washed in water to yield a brilliant, 100% lightfast vermilion red.',
-    prepDetail:
-      'Encapsulated in high-molecular-weight acacia gum so dense mineral crystals stay suspended and resist UV fading across Thar desert recitals.',
+    description: 'A heavy red stone, crushed and washed. It contains mercury, so it is poisonous and must be handled with care.',
+    prepDetail: 'The powder is washed many times and mixed with babool gum.',
   },
   {
     id: 'raw-neel',
     shortName: 'Neel',
-    title: 'Neel (Wild Indigo Leaves)',
-    classification: 'Botanical Leaf Dye',
+    title: 'Neel',
+    classification: 'Indigo leaves',
     hexCode: '#26425A',
     traditionKeys: ['kalamkari', 'madhubani'],
-    description:
-      'Fermented leaves of Indigofera (wild indigo) yield a deep, cooling blue that sets permanently into natural cellulose and paper fibers.',
-    prepDetail:
-      'Used as a natural vat dye in Kalamkari and paired with neem bark gum or Aparajita flower blues in Madhubani (Mithila) paintings.',
+    description: 'The leaves of the indigo plant are left in water to ferment, and a deep blue comes out.',
+    prepDetail: 'Cloth is dipped into it for Kalamkari. For Madhubani it is mixed with gum.',
   },
   {
     id: 'raw-haldi',
     shortName: 'Pili Haldi',
-    title: 'Pili Haldi (Turmeric Rhizome)',
-    classification: 'Botanical Root Dye',
+    title: 'Haldi',
+    classification: 'Turmeric root',
     hexCode: '#DDA022',
     traditionKeys: ['madhubani'],
-    description:
-      'Fresh Curcuma longa turmeric roots peeled, boiled, and ground into an aromatic curcumin paste yielding luminous auspicious yellow.',
-    prepDetail:
-      'Applied with neem gum or milk in Madhubani art; chemically shifts from golden yellow to deep crimson when blended with alkaline slaked lime (chuna).',
+    description: 'The same turmeric you cook with. It gives a bright yellow, and turns red if you add lime powder.',
+    prepDetail: 'Grind the root to a paste and mix it with gum or milk.',
   },
   {
     id: 'raw-manjistha',
     shortName: 'Manjistha',
-    title: 'Manjistha (Indian Madder Root)',
-    classification: 'Botanical Root Dye',
+    title: 'Manjistha',
+    classification: 'Madder root',
     hexCode: '#8C2424',
     traditionKeys: ['kalamkari', 'madhubani'],
-    description:
-      'Woody climbing roots of Rubia cordifolia (alongside Surugudu / Chay root) boiled in copper vessels to release alizarin crimson dye.',
-    prepDetail:
-      'Binds selectively onto cloth areas pre-painted with potash alum mordant to form permanent alizarin-aluminum coordination lakes.',
+    description: 'The roots of a climbing plant, boiled until the water is red. Cloth treated with alum holds on to the colour.',
+    prepDetail: 'First the cloth is painted with alum, then it is boiled with the roots. Only the parts with alum turn red.',
   },
   {
     id: 'raw-chui',
     shortName: 'Chui Mitti',
-    title: 'Chui Mitti (White Forest Clay)',
-    classification: 'Riverbed White Clay',
+    title: 'Chui mitti',
+    classification: 'White clay',
     hexCode: '#EBE7DE',
     traditionKeys: ['gond'],
-    description:
-      'Soft white kaolinite aluminosilicate clay gathered from dry Satpura forest riverbeds, washed and strained through muslin.',
-    prepDetail:
-      'Applied on Gond village Digna mud walls and hearths and bound with boiled tamarind seed paste or Dhaora gum for clean opaque grounds.',
+    description: 'Soft white clay collected from the ground, washed and strained through cloth.',
+    prepDetail: 'Mix the clean clay with tamarind seed paste or tree gum and spread it on the wall.',
   },
 ];
 
@@ -300,68 +289,56 @@ const RASAYANA_BINDER_LIST: RasayanaBinderRecord[] = [
   {
     id: 'binder-babool',
     shortName: 'Babool Gum / Dink',
-    title: 'Babool Gum / Dink (Acacia nilotica)',
-    mechanism: 'Soluble Tree Gum',
-    chemistryDetail:
-      'Branched arabinogalactan-protein biopolymer complex (~925 kDa) whose galactose-arabinose side chains sterically halt starch retrogradation and encapsulate heavy minerals.',
+    title: 'Babool gum',
+    mechanism: 'from the acacia tree',
+    chemistryDetail: 'The gum forms a thin, bendy film around every grain of colour.',
     traditionKeys: ['warli', 'madhubani', 'phad'],
-    description:
-      'Gentle exudate resin from the babool (Acacia nilotica) tree that holds pigment particles together and keeps dried paint flexible so it does not flake off.',
+    description: 'Sap from the babool tree, melted in water. It holds the colour together so it does not flake off.',
   },
   {
     id: 'binder-tamarind',
     shortName: 'Tamarind Seed Paste',
-    title: 'Tamarind Seed Paste (Tamarindus indica)',
-    mechanism: 'Seed Kernel Paste',
-    chemistryDetail:
-      'High-molecular-weight branched xyloglucan polysaccharide (1,735 kDa, 87% swelling index) that bridges clay platelets with thermal stability up to 350 degrees C.',
+    title: 'Tamarind seed paste',
+    mechanism: 'from cooked seeds',
+    chemistryDetail: 'Boiling the seeds sets free a thick, stretchy starch that sticks to clay.',
     traditionKeys: ['gond'],
-    description:
-      'Roasted and boiled tamarind seeds ground into a strong mucilage paste that binds heavy Chui clay and earth ochres firmly to plaster and paper.',
+    description: 'Tamarind seeds, roasted, boiled and ground. Strong enough to hold heavy clay on a wall.',
   },
   {
     id: 'binder-milk',
     shortName: 'Raw Buffalo Milk',
-    title: 'Raw Buffalo Milk & Casein',
-    mechanism: 'Natural Milk Emulsion',
-    chemistryDetail:
-      'High-fat buffalo milk lipids plug inter-yarn cotton capillaries to stop lateral dye bleeding while milk casein proteins anchor color to cellulose fibers.',
+    title: 'Buffalo milk',
+    mechanism: 'goes on before the dye',
+    chemistryDetail: 'The fat closes the gaps between the threads, and the protein in the milk helps the colour stick.',
     traditionKeys: ['kalamkari'],
-    description:
-      'Natural butterfats coat kora cotton cloth to stop watery Kasimi iron ink from feathering, while casein anchors pigments cleanly.',
+    description: 'The fat in the milk coats the cotton, so a wet line stays thin and does not spread.',
   },
   {
     id: 'binder-neem',
     shortName: 'Neem Bark Gum',
-    title: 'Neem Bark Gum (Azadirachta indica)',
-    mechanism: 'Protective Tree Resin',
-    chemistryDetail:
-      'Water-soluble galactan hetero-polysaccharide whose glycoprotein domains adsorb onto hydrophobic lampblack soot nanoparticles, creating an electrosteric anti-flocculating barrier.',
+    title: 'Neem gum',
+    mechanism: 'from the neem tree',
+    chemistryDetail: 'The gum wraps around the grains of soot, so they cannot stick to each other.',
     traditionKeys: ['madhubani'],
-    description:
-      'Natural gum tapped from neem bark that keeps fine soot ink particles evenly dispersed so fine Kachni lines flow smoothly without clumping.',
+    description: 'Gum from the bark of the neem tree. It keeps ink smooth, which helps with very thin lines.',
   },
   {
     id: 'binder-kalp',
     shortName: 'Kalp Starch',
-    title: 'Kalp Starch (Flour Paste)',
-    mechanism: 'Cooked Flour Paste',
-    chemistryDetail:
-      'Slow-boiled wheat and rice starch gelatinized to rupture crystalline granules, then friction-calendered (Ghutai) with a cowrie shell (Mohra) to create a crack-proof glaze.',
+    title: 'Kalap',
+    mechanism: 'cooked flour paste',
+    chemistryDetail: 'Heat bursts the grains of starch, so the paste goes deep into the cloth. Rubbing it with a stone makes it smooth.',
     traditionKeys: ['phad'],
-    description:
-      'Slow-cooked wheat flour paste worked into heavy khaddar cotton cloth to form a smooth, flexible ground that cushions mineral paint when Phad scrolls are rolled.',
+    description: 'Flour cooked into a paste and rubbed into cotton. It fills the gaps in the cloth so it can be painted and rolled.',
   },
   {
     id: 'binder-alum',
     shortName: 'Potash Alum / Phitkari',
-    title: 'Potash Alum / Phitkari',
-    mechanism: 'Natural Mineral Fixative',
-    chemistryDetail:
-      'Potash alum dodecahydrate (Al3+ ions) acts as a metallic coordination bridge chelating polyphenol madder alizarin dyes onto tannin-primed cotton cellulose.',
+    title: 'Alum (phitkari)',
+    mechanism: 'a salt that fixes dye',
+    chemistryDetail: 'Alum works like a bridge between the dye and the cotton.',
     traditionKeys: ['kalamkari'],
-    description:
-      'Natural mineral mordant salt painted onto myrobalan-treated cloth to lock botanical madder and chay root reds permanently against washing.',
+    description: 'A mineral salt painted on the cloth before dyeing. The dye holds on to it and does not wash out.',
   },
 ];
 
@@ -375,129 +352,115 @@ const EXTRA_PIGMENTS: Array<{
 }> = [
   {
     id: 'kajal',
-    name: 'Kajal (Mustard-Oil Lampblack Soot)',
+    name: 'Kajal',
     traditionKeys: ['madhubani', 'phad'],
-    colorTone: 'Deep velvety black (#1C1A18)',
-    source: 'Soot collected from earthen mustard-oil lamp flames on inverted metal or clay plates.',
-    details:
-      'In Madhubani, hydrophobic soot nanoparticles are dispersed with neem bark gum for double-ruled outlines; in Phad, kajal executes the final Syahi outlines.',
+    colorTone: 'black',
+    source: 'Soot from a mustard-oil lamp, collected on a plate.',
+    details: 'Madhubani painters mix it with gum for their outlines. In a phad it is the last colour.',
   },
   {
     id: 'bilva',
-    name: 'Bilva Patra (Wood-Apple Leaf Green)',
+    name: 'Bilva leaf green',
     traditionKeys: ['madhubani'],
-    colorTone: 'Botanical forest green (#4D7B3E)',
-    source: 'Crushed chlorophyll-rich leaves of the sacred wood-apple (Bilva / Bael) tree.',
-    details:
-      'Mixed with gum water or bean leaf extracts in Mithila painting to fill sacred lotus leaves, bamboo stalks, and floral creepers.',
+    colorTone: 'green',
+    source: 'Crushed leaves of the bilva tree.',
+    details: 'It is used for leaves and bamboo in Madhubani.',
   },
   {
     id: 'palash',
-    name: 'Palash / Tesu (Flame of the Forest Blossom)',
+    name: 'Palash flowers',
     traditionKeys: ['warli', 'madhubani'],
-    colorTone: 'Warm saffron orange (#C96A2B)',
-    source: 'Steeped bright orange petals of the seasonal Palash tree (Butea monosperma).',
-    details:
-      'Provides rare orange festival accents on Warli murals and auspicious saffron-orange fills in Madhubani compositions.',
+    colorTone: 'orange',
+    source: 'Orange flowers of the palash tree, soaked in water.',
+    details: 'They give the orange in Madhubani.',
   },
   {
     id: 'sindoor',
-    name: 'Sindoor (Sacred Vermilion)',
+    name: 'Sindoor',
     traditionKeys: ['madhubani'],
-    colorTone: 'Bright ceremonial scarlet (#C23E2B)',
-    source: 'Traditional vermilion pigment blended with milk or vegetable gum.',
-    details:
-      'Used in Madhubani Kohbar wedding sanctums and Surya Devta solar emblems as an emblem of marital auspiciousness.',
+    colorTone: 'bright red',
+    source: 'The red powder that married women wear, mixed with milk or gum.',
+    details: 'In Madhubani it belongs to wedding paintings.',
   },
   {
     id: 'kusum',
-    name: 'Kusum (Safflower Carthamin Petal Red)',
+    name: 'Kusum',
     traditionKeys: ['madhubani'],
-    colorTone: 'Luminous crimson-coral red',
-    source: 'Carthamin flavonoids extracted from dried Kusum (safflower) petals.',
-    details:
-      'Stands alongside sindoor as a botanical red chromophore in traditional Mithila natural-dye palettes.',
+    colorTone: 'red to pink',
+    source: 'Dried safflower petals.',
+    details: 'They give a red in Madhubani.',
   },
   {
     id: 'jangal',
-    name: 'Jangal (Verdigris Copper Green)',
+    name: 'Jangal',
     traditionKeys: ['phad'],
-    colorTone: 'Mineral emerald green',
-    source: 'Basic copper acetate (Cu(CH3COO)2) mineral pigment.',
-    details:
-      'Levigated with acacia gum in Mewar Phad scrolls to paint foliage, banners, and auspicious courtly drapery.',
+    colorTone: 'green',
+    source: 'A green that forms on copper.',
+    details: 'It is mixed with gum for leaves and cloth in a phad.',
   },
   {
     id: 'ramraj',
-    name: 'Ramraj (Yellow Goethite Ochre & Terre Verte)',
+    name: 'Ramraj',
     traditionKeys: ['gond', 'phad'],
-    colorTone: 'Earthy yellow-ochre (#E29B23) and green (#5D7344)',
-    source: 'Natural iron-hydroxide goethite earth (Pili Mitti) and green terre verte earth minerals.',
-    details:
-      'Used as golden yellow Pili Mitti ochre in Gond art and as green earth or ochre tones in Phad scroll painting.',
+    colorTone: 'yellow and green earth',
+    source: 'Yellow and green earth, dug up and washed.',
+    details: 'Yellow earth is used in Gond, and yellow and green earth in Phad.',
   },
   {
     id: 'kesariya',
-    name: 'Kesariya (Saffron Orange Stone Pigment)',
+    name: 'Kesariya',
     traditionKeys: ['phad'],
-    colorTone: 'Saffron-orange (#D26324)',
-    source: 'Mineral saffron-orange stone pigment ground in granite kharal mortars with acacia gum.',
-    details:
-      'Symbolizes courage and valor on Phad hero scrolls during nocturnal Bhopa recitals.',
+    colorTone: 'orange',
+    source: 'An orange stone, ground with gum.',
+    details: 'In a phad orange stands for courage.',
   },
   {
     id: 'pomegranate-rind',
-    name: 'Pomegranate Rind & Myrobalan Yellow',
+    name: 'Pomegranate rind yellow',
     traditionKeys: ['kalamkari'],
-    colorTone: 'Golden-ochre yellow (#C89B54)',
-    source: 'Boiled dried pomegranate peels combined with alum and myrobalan astringent.',
-    details:
-      'Brushed onto Kalamkari cotton after crimson dyeing; over-dyed areas with indigo shift cleanly into emerald leaf greens.',
+    colorTone: 'golden yellow',
+    source: 'Pomegranate peel, boiled with alum and myrobalan.',
+    details: 'It is brushed onto Kalamkari cloth after the red. Where it lies over blue, it turns green.',
   },
   {
     id: 'surugudu',
-    name: 'Surugudu / Chay Root (Oldenlandia umbellata)',
+    name: 'Chay root',
     traditionKeys: ['kalamkari'],
-    colorTone: 'Ceremonial madder crimson (#A93529)',
-    source: 'Coastal Chay root (Oldenlandia umbellata) and Indian madder root (Rubia cordifolia).',
-    details:
-      'Rich in alizarin and purpurin dyes that lock chemically into alum-mordanted Kalamkari cotton during boiling.',
+    colorTone: 'deep red',
+    source: 'The root of a small plant that grows near the coast.',
+    details: 'Boiled with cloth that was treated with alum, it gives the red of Kalamkari.',
   },
   {
     id: 'aparajita',
-    name: 'Aparajita (Clitoria ternatea Petal Blue)',
+    name: 'Aparajita flowers',
     traditionKeys: ['madhubani'],
-    colorTone: 'Cool sky-to-royal blue',
-    source: 'Fresh blue petals of the Aparajita (butterfly pea) flower crushed into botanical ink.',
-    details:
-      'Complements fermented indigo in Mithila paintings to render divine figures like Krishna and celestial peacock plumes.',
+    colorTone: 'blue',
+    source: 'Fresh blue petals of the butterfly pea, crushed.',
+    details: 'Madhubani painters use it for Krishna and for peacocks.',
   },
   {
     id: 'laterite',
-    name: 'Laterite Red Earth',
+    name: 'Red soil',
     traditionKeys: ['gond'],
-    colorTone: 'Deep forest red earth (#D64A29)',
-    source: 'Iron-rich laterite soil gathered from Narmada basin and Satpura forest slopes.',
-    details:
-      'Ground and mixed with tamarind seed paste or natural tree gum for warm red backgrounds and motifs in Gond art.',
+    colorTone: 'red',
+    source: 'Red soil from the hills and forests of central India.',
+    details: 'Gond families mix it with gum for their walls.',
   },
   {
     id: 'wood-charcoal',
-    name: 'Wood Charcoal Black',
+    name: 'Charcoal',
     traditionKeys: ['gond'],
-    colorTone: 'Deep matte charcoal (#262320)',
-    source: 'Finely pulverized charred forest wood ground with natural plant gums.',
-    details:
-      'Produces dark bold contours and contrasting micro-dot Bindiya patterns in traditional Gond compositions.',
+    colorTone: 'black',
+    source: 'Burnt wood, ground to powder and mixed with gum.',
+    details: 'It was the black of Gond wall paintings.',
   },
   {
     id: 'myrobalan',
-    name: 'Myrobalan Nut (Karakkaya / Kadukkai / Harda)',
+    name: 'Myrobalan',
     traditionKeys: ['kalamkari'],
-    colorTone: 'Pale astringent buff prime bath',
-    source: 'Crushed dried Terminalia chebula fruit containing 30 to 55% ellagitannins.',
-    details:
-      'Steeped with raw buffalo milk on kora cotton; its polyphenols react with fermented Kasimi iron to turn lines indelible black.',
+    colorTone: 'pale yellow',
+    source: 'A dried sour nut, crushed and soaked in water.',
+    details: 'Kalamkari cloth is soaked in it with milk. It is what makes the iron ink turn black.',
   },
 ];
 
@@ -510,47 +473,44 @@ const RASAYANA_SUBSTRATES: Array<{
 }> = [
   {
     id: 'sub-mud',
-    label: 'Wattle & Daub Mud Plaster',
-    porosity: 'High Absorption',
-    traditions: 'Warli (Karvi reed walls), Gond (Digna walls), traditional Mithila Bhittichitra',
-    description:
-      'An earthen wall of alluvial clay, straw, and cow dung (shend/gobar) that drinks paint in rapidly, needing a gentle tree gum like Babool or Tamarind paste so dry color does not chalk or flake.',
+    label: 'Mud wall',
+    porosity: 'soaks up a lot',
+    traditions: 'Warli, Gond and old Madhubani wall paintings',
+    description: 'A wall of mud, straw and cow dung. It drinks up paint quickly, so the paint needs a good binder.',
   },
   {
     id: 'sub-cloth',
-    label: 'Handwoven Cotton Gada / Khaddar (Cloth)',
-    porosity: 'Medium Absorption',
-    traditions: 'Srikalahasti Kalamkari (gada with buffalo milk) and Mewar Phad (khaddar with Kalp wheat starch)',
-    description:
-      'Pure unbleached handwoven cotton that pulls in liquids along yarn capillaries, requiring buffalo milk lipid sizing or boiled Kalp wheat starch + cowrie-shell burnishing so sharp outlines stay intact.',
+    label: 'Cotton cloth',
+    porosity: 'soaks up some',
+    traditions: 'Kalamkari and Phad',
+    description: 'Plain handwoven cotton. Ink runs along the threads unless the cloth is treated with milk or flour paste first.',
   },
   {
     id: 'sub-paper',
-    label: 'Gobar-Primed Vasli (Handmade Paper)',
-    porosity: 'Low Absorption',
-    traditions: 'Madhubani (Mithila) vasli sheets and contemporary Gond sheets',
-    description:
-      'Layered handmade cotton-rag paper brushed with a strained aqueous wash of cow dung (Gobar lepan) and multani mitti clay, sealing macropores for crisp bamboo-nib and matchstick linework.',
+    label: 'Handmade paper',
+    porosity: 'soaks up a little',
+    traditions: 'Madhubani and Gond today',
+    description: 'Thick handmade paper, often washed with cow dung. It is smooth enough for very thin lines.',
   },
 ];
 
 const RASAYANA_COMBINATION_NAMES: Record<string, { name: string; hex: string }> = {
-  'raw-geru_binder-babool': { name: 'Geru Red Ochre Tempera', hex: '#A33D26' },
-  'raw-geru_binder-tamarind': { name: 'Gond Red Ochre Paste', hex: '#94351F' },
-  'raw-hartal_binder-kalp': { name: 'Phad Orpiment Gold Tempera', hex: '#E5B82C' },
-  'raw-hartal_binder-babool': { name: 'Phad Orpiment Gum Paint', hex: '#E5B82C' },
-  'raw-kasim_binder-milk': { name: 'Kalamkari Ferric-Tannate Black', hex: '#1C1917' },
-  'raw-peeth_binder-babool': { name: 'Warli Sacred Rice Paste', hex: '#FAF6EE' },
-  'raw-hinglu_binder-kalp': { name: 'Phad Cinnabar Vermilion Glaze', hex: '#C4281C' },
-  'raw-hinglu_binder-babool': { name: 'Phad Cinnabar Gum Paint', hex: '#C4281C' },
-  'raw-neel_binder-milk': { name: 'Kalamkari Wild Indigo Wash', hex: '#233B54' },
-  'raw-neel_binder-alum': { name: 'Srikalahasti Indigo Lake', hex: '#233B54' },
-  'raw-neel_binder-neem': { name: 'Mithila Indigo Ink', hex: '#233B54' },
-  'raw-haldi_binder-neem': { name: 'Mithila Curcumin Yellow Ink', hex: '#D99B1D' },
-  'raw-haldi_binder-babool': { name: 'Mithila Turmeric Tempera', hex: '#D99B1D' },
-  'raw-manjistha_binder-alum': { name: 'Srikalahasti Madder Red Lake', hex: '#872020' },
-  'raw-manjistha_binder-milk': { name: 'Kalamkari Madder Wash', hex: '#872020' },
-  'raw-chui_binder-tamarind': { name: 'Pardhan Kaolinite White Mural Tempera', hex: '#F0EBE1' },
+  'raw-geru_binder-babool': { name: 'Warli red', hex: '#A33D26' },
+  'raw-geru_binder-tamarind': { name: 'Gond red', hex: '#94351F' },
+  'raw-hartal_binder-kalp': { name: 'Phad yellow', hex: '#E5B82C' },
+  'raw-hartal_binder-babool': { name: 'Phad yellow', hex: '#E5B82C' },
+  'raw-kasim_binder-milk': { name: 'Kalamkari black', hex: '#1C1917' },
+  'raw-peeth_binder-babool': { name: 'Warli white', hex: '#FAF6EE' },
+  'raw-hinglu_binder-kalp': { name: 'Phad red', hex: '#C4281C' },
+  'raw-hinglu_binder-babool': { name: 'Phad red', hex: '#C4281C' },
+  'raw-neel_binder-milk': { name: 'Kalamkari blue', hex: '#233B54' },
+  'raw-neel_binder-alum': { name: 'Kalamkari blue', hex: '#233B54' },
+  'raw-neel_binder-neem': { name: 'Madhubani blue', hex: '#233B54' },
+  'raw-haldi_binder-neem': { name: 'Madhubani yellow', hex: '#D99B1D' },
+  'raw-haldi_binder-babool': { name: 'Madhubani yellow', hex: '#D99B1D' },
+  'raw-manjistha_binder-alum': { name: 'Kalamkari red', hex: '#872020' },
+  'raw-manjistha_binder-milk': { name: 'Kalamkari red', hex: '#872020' },
+  'raw-chui_binder-tamarind': { name: 'Gond white', hex: '#F0EBE1' },
 };
 
 function getRasayanaPairStatus(rawId: string, binderId: string): {
@@ -559,9 +519,8 @@ function getRasayanaPairStatus(rawId: string, binderId: string): {
 } {
   if ((rawId === 'raw-peeth' || rawId === 'raw-geru') && binderId === 'binder-babool') {
     return {
-      kind: 'Traditional Match — Warli Wall Painting',
-      detail:
-        'On mud plaster, this classic Warli pairing stabilizes stone-ground rice paste or red ochre so Sahyadri murals stay bright without flaking.',
+      kind: 'This is how Warli painters do it',
+      detail: 'White rice paste and red earth go on a mud wall with babool gum.',
     };
   }
   if (
@@ -569,9 +528,8 @@ function getRasayanaPairStatus(rawId: string, binderId: string): {
     (binderId === 'binder-milk' || binderId === 'binder-alum')
   ) {
     return {
-      kind: 'Traditional Match — Srikalahasti Kalamkari',
-      detail:
-        'On handwoven kora cotton, buffalo milk blocks ink bleeding while potash alum chelates plant dyes into wash-fast coordination lakes.',
+      kind: 'This is how Kalamkari artists do it',
+      detail: 'Milk stops the ink from spreading, and alum holds the plant dyes in the cloth.',
     };
   }
   if (
@@ -579,9 +537,8 @@ function getRasayanaPairStatus(rawId: string, binderId: string): {
     (binderId === 'binder-neem' || binderId === 'binder-babool')
   ) {
     return {
-      kind: 'Traditional Match — Mithila Madhubani Painting',
-      detail:
-        'On gobar-primed vasli paper or mud walls, neem bark gum and babool resin suspend fine botanical dyes for crisp double-ruled contours.',
+      kind: 'This is how Madhubani painters do it',
+      detail: 'Plant colours are mixed with gum, so the thin double outlines stay clean.',
     };
   }
   if (
@@ -589,9 +546,8 @@ function getRasayanaPairStatus(rawId: string, binderId: string): {
     binderId === 'binder-tamarind'
   ) {
     return {
-      kind: 'Traditional Match — Pardhan Gond Art',
-      detail:
-        'Boiled tamarind seed xyloglucan anchors heavy Chui clay and earth ochres tightly onto village walls or paper for rhythmic stippling.',
+      kind: 'This is how Gond wall painters do it',
+      detail: 'Tamarind seed paste holds the clay and earth on the wall.',
     };
   }
   if (
@@ -599,169 +555,43 @@ function getRasayanaPairStatus(rawId: string, binderId: string): {
     (binderId === 'binder-kalp' || binderId === 'binder-babool')
   ) {
     return {
-      kind: 'Traditional Match — Mewar Phad Scroll Painting',
-      detail:
-        'Wheat Kalp starch and cowrie-shell burnishing cushion heavy stone minerals suspended in babool gum when 30-foot scrolls are rolled.',
+      kind: 'This is how Phad painters do it',
+      detail: 'The stone colours sit on starched cloth, so they do not crack when it is rolled.',
     };
   }
   return {
-    kind: 'Cross-Tradition Studio Mix',
-    detail:
-      'Blending raw color sources and natural binders across regions creates experimental Rasāyana formulations for studio testing across mud, cloth, and paper.',
+    kind: 'Your own mix',
+    detail: 'None of the five arts uses this mix, but you can try it in the studio.',
   };
 }
 
-// Parallel Canvases comparative table (mirrors ParallelCanvasesView LENS_COMPARISON_DATA)
-const PARALLEL_DIMENSION_DATA: Record<
+/** The same texts that visitors read on the Parallel Canvases page. */
+const PARALLEL_DIMENSION_DATA = Object.fromEntries(
+  TRADITION_ORDER.map((key) => {
+    const say = (topicId: string) => {
+      const entry = COMPARISON_ENTRIES[key][topicId];
+      return `${entry.headline}. ${entry.text}`;
+    };
+    return [
+      key,
+      {
+        name: TRADITION_DISPLAY[key].short,
+        substrate: say('lens-1'),
+        tools: say('lens-2'),
+        chemistry: say('lens-3'),
+        ritual: say('lens-4'),
+        geometry: say('lens-5'),
+      },
+    ];
+  })
+) as Record<
   TraditionKey,
-  {
-    name: string;
-    zone: string;
-    substrate: string;
-    tools: string;
-    chemistry: string;
-    ritual: string;
-    geometry: string;
-  }
-> = {
-  warli: {
-    name: 'Warli Tribal Mural Tradition',
-    zone: 'West India • North Sahyadri, Maharashtra',
-    substrate:
-      'Woven Karvi reed walls plastered with alluvial clay, antifungal fresh cow dung (shend), and red ferric ochre (geru) wash.',
-    tools:
-      'Masticated green bamboo twigs (kamthi) or dry grass stalks chewed between the molars into fibrous capillary brushes.',
-    chemistry:
-      'Single-pigment white Indica rice paste (Tandulache peeth) stabilized by Babool gum (Dink, ~925 kDa arabinogalactan) to prevent amylose flaking.',
-    ritual:
-      'Matriarchal wedding murals (Lagna Chawk) painted by married Savasini women under Dhavaleri priestesses alongside communal Tarpa dances.',
-    geometry:
-      'Strictly circles, triangles, and straight lines; apex-to-apex dual triangles (Purusha/Prakriti) and counter-clockwise Archimedean spirals with zero facial features.',
-  },
-  kalamkari: {
-    name: 'Srikalahasti & Machilipatnam Kalamkari',
-    zone: 'South India • Coromandel Coast, Andhra Pradesh',
-    substrate:
-      'Unbleached handspun kora/gada cotton scoured in Swarnamukhi river water and steeped in myrobalan nut tannins and raw buffalo milk.',
-    tools:
-      'Split bamboo reed pen (Kalam) wound with a squeezeable sheep-wool ink reservoir; carved teak woodblocks in Machilipatnam.',
-    chemistry:
-      '21-day anaerobic iron-jaggery ferment (Kasimi black -> ferric tannate) and alum-mordanted chay/madder alizarin red lakes.',
-    ritual:
-      'Consecrated Vijayanagara temple chariot hangings (Ther Seelai) and canopies used during nocturnal Harikatha epic recitations.',
-    geometry:
-      'Horizontal narrative registers (pattis) with Telugu script borders and a tri-tiered symmetrical Kalpavriksha Tree of Life.',
-  },
-  phad: {
-    name: 'Mewar Phad Scroll Painting',
-    zone: 'North India • Shahpura & Bhilwara, Rajasthan',
-    substrate:
-      'Coarse handspun khadi cotton (khaddar) stiffened with boiled wheat-rice Kalp starch and friction-burnished (Ghutai) with a cowrie shell (Mohra).',
-    tools:
-      'Shed Indian palm squirrel-tail hair brushes (Gilhari ki baal) bound inside hollow pigeon or eagle feather quills.',
-    chemistry:
-      '100% lightfast crushed stone ores (Hinglu cinnabar alpha-HgS, Hartal orpiment As2S3, Jangal verdigris) suspended in Kheriya/Babool acacia gum.',
-    ritual:
-      '15–30 ft portable temples (Chalit Mandir) consecrated via Aankh Kholna eye-painting, chanted dusk-to-dawn by Bhopa-Bhopi singers with the Rawanhattha fiddle.',
-    geometry:
-      'Hierarchical conceptual scale (heroes largest), strict side profile with almond eyes, non-chronological geography, and inward-facing righteous eyelines.',
-  },
-  gond: {
-    name: 'Pardhan Gond Visual Cosmology',
-    zone: 'Central India • Narmada Basin, Madhya Pradesh',
-    substrate:
-      'Earthen village mud walls and hearths plastered with cow dung and riverbed white Chui Mitti kaolin clay; modern archival gesso canvas and paper.',
-    tools:
-      'Chewed neem twigs (Koochi) and fingertips traditionally; ultra-fine rigger brushes (Sizes 000–1) and fine pens in contemporary Jangarh Kalam.',
-    chemistry:
-      'Kaolinite white clay (Chui Mitti), yellow Ramraj goethite, laterite red, and charcoal bound with 1,735 kDa tamarind seed xyloglucan and Dhaora/Mahua gum.',
-    ritual:
-      'Hereditary Pardhan bards playing the three-stringed Bana fiddle to invoke Bara Dev in the sacred Saja tree; evolved from domestic Digna reliefs.',
-    geometry:
-      'Horizonless floating silhouettes, trans-species metamorphosis (Barasingha antlers blooming into trees), and personal signature infills (Bindiya dots, Chawal dashes).',
-  },
-  madhubani: {
-    name: 'Mithila Madhubani Painting',
-    zone: 'East India • Mithila Region, Bihar',
-    substrate:
-      'Pond-clay and cow-dung mud walls (Bhittichitra), rice-paste floors (Aripana), and cow-dung primed vasli cotton rag paper (Gobar lepan).',
-    tools:
-      'Cotton-wrapped bamboo slivers, matchsticks for fine Kachni crosshatching, porcupine quills (kanta), steel nibs, and fingertips.',
-    chemistry:
-      'Turmeric curcumin, safflower carthamin, Bilva leaf green, indigo, and mustard-oil lampblack (Kajal) stabilized with electrosteric neem bark galactan.',
-    ritual:
-      'Matrilineal rites of passage including bridal Kohbar Ghar sanctuaries and Chhath vows accompanied by Maithili Sohar, Kajri, and Sita Geet songs.',
-    geometry:
-      'Horror Vacui filling every void, parallel double-ruled outlines with cross-ticks, large profile eyes, and lotus-bamboo fertility geometry.',
-  },
-};
+  Record<'name' | 'substrate' | 'tools' | 'chemistry' | 'ritual' | 'geometry', string>
+>;
 
-const PAIRWISE_CONFLUENCE_LIST: Array<{
-  a: TraditionKey;
-  b: TraditionKey;
-  summary: string;
-}> = [
-  {
-    a: 'warli',
-    b: 'kalamkari',
-    summary:
-      'Warli achieves kinetic communal equilibrium through stark, single-pigment white geometric primitives on porous mud walls, whereas Srikalahasti Kalamkari visualizes monumental Hindu epics through a 21-cycle organic mordant chemistry of fermented iron and alizarin red lakes on flowing cotton.',
-  },
-  {
-    a: 'warli',
-    b: 'phad',
-    summary:
-      'Warli murals serve as an ephemeral domestic wedding liturgy executed by tribal women on mud walls, whereas Mewar Phad functions as a 30-foot consecrated portable temple scroll engineered with heavy mineral ores and cowrie burnishing to endure nomadic desert balladry.',
-  },
-  {
-    a: 'warli',
-    b: 'gond',
-    summary:
-      'Both honor tribal forest cosmologies, yet Warli adheres to strict monochromatic triangles and circles on village huts, while Gond bursts into fluid trans-species metamorphosis and vibrating signature infill textures born from the acoustic cadence of the Bana fiddle.',
-  },
-  {
-    a: 'warli',
-    b: 'madhubani',
-    summary:
-      'Warli captures Sahyadri agrarian animism through stark geometric minimalism and zero facial features, whereas Madhubani expresses Maithili domestic sacraments through total Horror Vacui, vibrant botanical dyes, and intricate double-line contours.',
-  },
-  {
-    a: 'kalamkari',
-    b: 'phad',
-    summary:
-      'Both are monumental cotton textile narrative traditions, yet Kalamkari uses cold iron fermentation, alum mordants, and bamboo pens for temple hangings, while Phad uses ground heavy mineral stones and squirrel-hair brushes for martial hero epics.',
-  },
-  {
-    a: 'kalamkari',
-    b: 'gond',
-    summary:
-      'Kalamkari arranges Puranic epics into structured horizontal narrative registers (pattis), whereas Gond art rejects linear frames and perspective entirely, visualizing animist myths through floating silhouettes and hypnotic dot-and-dash infills.',
-  },
-  {
-    a: 'kalamkari',
-    b: 'madhubani',
-    summary:
-      'Kalamkari is executed on unbleached cotton through river baths and alum mordant boiling for temple chariot hangings, while Madhubani translates domestic courtyard rituals onto gobar-primed vasli paper using cotton-wrapped twigs and botanical juices.',
-  },
-  {
-    a: 'phad',
-    b: 'gond',
-    summary:
-      'Gond rejects narrative sequencing in favor of timeless metaphysical continuity between animals, trees, and spirits, whereas Phad rigorously maps geographic zones and hero lineages through strict profile eyelines and hierarchical character scale.',
-  },
-  {
-    a: 'phad',
-    b: 'madhubani',
-    summary:
-      'Madhubani operates as an intimate bridal chamber blessing painted on paper and mud walls by Mithila women, while Phad operates as a massive performative scroll unrolled dusk-to-dawn in desert sands with the Rawanhattha fiddle and diya lamp.',
-  },
-  {
-    a: 'gond',
-    b: 'madhubani',
-    summary:
-      'Madhubani embodies matrilineal courtyard rituals packed with symmetric fertility iconography and double-line hatching, while Gond art grew from hereditary Pardhan bardic priests translating oral songs into metamorphic forest visions.',
-  },
-];
+const PAIRWISE_CONFLUENCE_LIST = TRADITION_ORDER.flatMap((a, index) =>
+  TRADITION_ORDER.slice(index + 1).map((b) => ({ a, b, summary: getPairNote(a, b) ?? '' }))
+);
 
 // ---------------------------------------------------------------------------
 // MATRIX BUILDER
@@ -791,9 +621,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       id: 'nav-home',
       name: 'Living Traditions Map',
       route: '/',
-      actionLabel: 'Living Traditions Map',
+      actionLabel: 'Home page',
       answer:
-        'You can explore all five indigenous Indian art lineages across the subcontinental zones on the **Living Traditions Map** homepage, complete with direct tradition dossiers and community spotlights.',
+        'The home page has the map of India with all five arts on it. Choose one to open its page.',
       bareAliases: [
         'home',
         'homepage',
@@ -813,7 +643,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       route: '/lineage',
       actionLabel: 'Hall of Living Lineage',
       answer:
-        'The **Hall of Living Lineage** under Prayoga exhibits community artwork tributes with interactive motif decoder pins, pigment swatches, and curatorial reflections.',
+        'The **Hall of Living Lineage** shows artworks that visitors have made and shared. You can open one to see its colours, its motifs and what the artist wrote about it.',
       bareAliases: [
         'lineage',
         'living lineage',
@@ -830,9 +660,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       id: 'nav-lineage-submit',
       name: 'Creator Studio (Submit Tribute)',
       route: '/lineage/submit',
-      actionLabel: 'Submit Artwork Tribute',
+      actionLabel: 'Share an artwork',
       answer:
-        'Step into the **Creator Studio** to upload your folk-inspired artwork tribute, tag pigment swatches, pin interactive motifs, refine your text, and submit to the Hall of Living Lineage.',
+        'You can share your own artwork here. Add a photo, point out the motifs, pick the colours and write a few lines about it. It then goes into the **Hall of Living Lineage**.',
       bareAliases: [
         'creator studio',
         'submit tribute',
@@ -852,7 +682,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       route: '/prayoga/perspectives',
       actionLabel: 'Hall of Living Perspectives',
       answer:
-        'The **Hall of Living Perspectives** under Prayoga is our community cultural exchange and storytelling gallery where explorers read and reflect across five narrative lenses.',
+        'The **Hall of Living Perspectives** is where visitors tell short stories about patterns, crafts and traditions in their own lives.',
       bareAliases: [
         'perspectives',
         'living perspectives',
@@ -875,9 +705,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       id: 'nav-perspectives-submit',
       name: 'Share Your Story',
       route: '/prayoga/perspectives/submit',
-      actionLabel: 'Share Your Story',
+      actionLabel: 'Tell a story',
       answer:
-        'Open **Share Your Story** to publish a personal reflection on everyday patterns, family crafts, or global cultural parallels in the Hall of Living Perspectives.',
+        'You can write your own story here. It can be about a pattern at home, a craft in your family or something you noticed in another country.',
       bareAliases: [
         'share story',
         'share a story',
@@ -894,9 +724,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       id: 'nav-rasayana',
       name: 'Rasāyana Studio',
       route: '/prayoga/rasayana',
-      actionLabel: 'Enter Rasāyana Studio',
+      actionLabel: 'Rasāyana Studio',
       answer:
-        'The **Rasāyana Studio** is our interactive material chemistry laboratory where you combine authentic mineral/botanical pigments with natural binders and test them on mud plaster, cotton, or vasli paper.',
+        'In the **Rasāyana Studio** you mix a natural colour with a natural binder, choose how much to use, and see how the paint behaves on mud, cloth or paper.',
       bareAliases: [
         'rasayana',
         'rasayana studio',
@@ -915,9 +745,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       id: 'nav-parallel',
       name: 'Parallel Canvases',
       route: '/parallel-canvases',
-      actionLabel: 'Compare Parallel Canvases',
+      actionLabel: 'Parallel Canvases',
       answer:
-        '**Parallel Canvases** places any two of our five living traditions side by side across five curatorial lenses: substrates, tools, pigment chemistry, sacred ritual, and geometry.',
+        '**Parallel Canvases** puts any two of the five arts next to each other. You can compare what they are painted on, the tools, the colours, what they are for and how they are drawn.',
       bareAliases: [
         'parallel canvases',
         'parallel',
@@ -932,9 +762,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       id: 'nav-archives',
       name: 'Verified Archives',
       route: '/archives',
-      actionLabel: 'Open Verified Archives',
+      actionLabel: 'Verified Archives',
       answer:
-        'The **Verified Archives** registry connects you directly with authenticated artisan cooperatives, craft academies, and Geographical Indication (GI) protection guilds across India.',
+        '**Verified Archives** lists six real schools, groups and shops that work with these arts, with links to their websites.',
       bareAliases: [
         'archives',
         'verified archives',
@@ -950,9 +780,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       id: 'nav-magazines',
       name: 'KalāKathā Magazines',
       route: '/magazines',
-      actionLabel: 'Open KalāKathā Magazines',
+      actionLabel: 'Read the magazine',
       answer:
-        'Open the **KalāKathā Magazines Reader** to browse, toggle Single/Spread view, print, or download PDFs of our Complete (20-page) and Compact (8-page) archival editions.',
+        'The **KalāKathā magazine** comes in two versions: the Complete Edition with 20 pages and the Compact Version with 8 pages. You can read it here, print it or download the PDF.',
       bareAliases: [
         'magazines',
         'magazine',
@@ -969,9 +799,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       id: 'nav-mag-complete-parchment',
       name: 'Complete Magazine · Parchment & Terracotta',
       route: '/magazine-complete-parchment-terracotta',
-      actionLabel: 'Read Complete Parchment Edition',
+      actionLabel: 'Read the magazine',
       answer:
-        'The **Complete Edition (20 Pages) in Parchment & Terracotta** presents all five traditions, motif decoders, Rasāyana notes, studio canvases, Parallel Canvases matrix, archives, and quiz.',
+        'This is the light version of the **Complete Edition**. It has 20 pages: all five arts, drawing pages, comparisons and a quiz.',
       bareAliases: [
         'complete parchment magazine',
         'complete edition parchment',
@@ -987,9 +817,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       id: 'nav-mag-complete-kohl',
       name: 'Complete Magazine · Kohl & Mustard',
       route: '/magazine-complete-kohl-mustard',
-      actionLabel: 'Read Complete Kohl Edition',
+      actionLabel: 'Read the magazine',
       answer:
-        'The **Complete Edition (20 Pages) in Kohl & Mustard** presents all 20 A4 archival spreads in a deep kohl palette with mustard gold accents and warm parchment studio insets.',
+        'This is the dark version of the **Complete Edition**, with the same 20 pages.',
       bareAliases: ['complete kohl magazine', 'complete edition kohl', '20 page kohl magazine'],
       targets: ['complete kohl mustard magazine', 'complete edition kohl mustard', '20 page kohl edition'],
     },
@@ -997,9 +827,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       id: 'nav-mag-compact-parchment',
       name: 'Compact Magazine · Parchment & Terracotta',
       route: '/magazine-compact-parchment-terracotta',
-      actionLabel: 'Read Compact Parchment Booklet',
+      actionLabel: 'Read the magazine',
       answer:
-        'The **Compact Edition (8 Pages) in Parchment & Terracotta** is an 8-page saddle-stitch booklet with the map, three studio spreads, Kalamkari & Phad spotlights, matrix, and community studio.',
+        'This is the light version of the **Compact Version**. It has 8 pages and is easy to print as a small booklet.',
       bareAliases: ['compact parchment magazine', 'compact booklet parchment', '8 page parchment magazine'],
       targets: [
         'compact parchment terracotta booklet',
@@ -1011,9 +841,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       id: 'nav-mag-compact-kohl',
       name: 'Compact Magazine · Kohl & Mustard',
       route: '/magazine-compact-kohl-mustard',
-      actionLabel: 'Read Compact Kohl Booklet',
+      actionLabel: 'Read the magazine',
       answer:
-        'The **Compact Edition (8 Pages) in Kohl & Mustard** renders our 8-page saddle-stitch archival booklet in deep kohl black and mustard gold.',
+        'This is the dark version of the **Compact Version**, with the same 8 pages.',
       bareAliases: ['compact kohl magazine', 'compact booklet kohl', '8 page kohl magazine'],
       targets: ['compact kohl mustard booklet', 'compact edition kohl mustard', '8 page kohl booklet'],
     },
@@ -1072,9 +902,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `where to read ${lowerShort} sacred purpose`,
         `${lowerShort} shrine ritual context`,
       ],
-      answer: `On the **${t.name}** folio page, the **Sacred Purpose** section documents **${t.sacredPurpose.title}**: ${t.sacredPurpose.description}`,
+      answer: `**${t.sacredPurpose.title}**: ${t.sacredPurpose.description} You can read more on the ${meta.short} page.`,
       route: t.route,
-      actionLabel: `Open ${meta.short} Sacred Purpose`,
+      actionLabel: meta.short,
     });
 
     push({
@@ -1086,9 +916,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `where to learn ${lowerShort} oral tradition`,
         `${lowerShort} instrument ${t.oralHeritage.instrument.toLowerCase()}`,
       ],
-      answer: `Open the **${t.name}** page to explore **${t.oralHeritage.title}** (${t.oralHeritage.instrument}): ${t.oralHeritage.description}`,
+      answer: `**${t.oralHeritage.title}**: ${t.oralHeritage.description} You can read more on the ${meta.short} page.`,
       route: t.route,
-      actionLabel: `Explore ${meta.short} Oral Heritage`,
+      actionLabel: meta.short,
     });
 
     push({
@@ -1100,9 +930,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `where to see ${lowerShort} pigments and substrate`,
         `${lowerShort} material craft`,
       ],
-      answer: `Inside the **${t.name}** archive, **${t.materialCraft.title}** details the canvas substrate, hand-crafted tools, and natural binder chemistry.`,
+      answer: `The ${meta.short} page has a part called **${t.materialCraft.title}**. It explains the surface, the tools and the colours.`,
       route: t.route,
-      actionLabel: `Inspect ${meta.short} Craft`,
+      actionLabel: meta.short,
     });
 
     push({
@@ -1115,9 +945,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `open ${lowerShort} motif pins`,
         `where are ${lowerShort} hotspots`,
       ],
-      answer: `The interactive **Motif Decoder** on the **${t.name}** page lets you click 5 consecrated hotspot pins across the archival artwork to unlock each motif's symbolism and earn your Lineage Seal.`,
+      answer: `On the ${meta.short} page there is a large artwork with **5 numbered points**. Press one to find out what that part of the picture means.`,
       route: t.route,
-      actionLabel: `Decode ${meta.short} Motifs`,
+      actionLabel: meta.short,
     });
 
     push({
@@ -1129,9 +959,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `${lowerShort} artworks showcase`,
         `inspect ${lowerShort} gallery artworks`,
       ],
-      answer: `The **${t.name}** folio features ${t.gallery.length} high-resolution archival artworks you can click to zoom, inspect period provenance, palette hex swatches, and motifs.`,
+      answer: `The ${meta.short} page has **${t.gallery.length} pictures**. Press one to see it large and read about it.`,
       route: t.route,
-      actionLabel: `View ${meta.short} Gallery`,
+      actionLabel: meta.short,
     });
 
     push({
@@ -1144,9 +974,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `${lowerShort} certificate quiz`,
         `test my ${lowerShort} knowledge`,
       ],
-      answer: `Scroll to the 5-question **Knowledge & Mastery Quiz** on the **${t.name}** page. Scoring 80%+ earns an authentic Certificate of Knowledge and unlocks your ${meta.short} Lineage Seal when all 5 motifs are explored.`,
+      answer: `The quiz is at the bottom of the ${meta.short} page. It has **5 questions**. Afterwards you can make a certificate, and if you have opened all 5 points on the artwork you also get the ${meta.short} seal.`,
       route: t.route,
-      actionLabel: `Take ${meta.short} Quiz`,
+      actionLabel: meta.short,
     });
   }
 
@@ -1178,7 +1008,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `find ${lowerState} on the map`,
         ...aliasTriggers,
       ],
-      answer: `On KalāKathā's Living Traditions Map, **${s.state}** belongs to the **${meta.zone}** (${meta.epicenter}), anchored by **${t.name}**.`,
+      answer: describeState(s.state, s.key),
       route: t.route,
       actionLabel: meta.actionLabel,
     });
@@ -1198,7 +1028,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `${meta.epicenter.toLowerCase()} art`,
         `which art is in ${meta.zone.toLowerCase()}`,
       ],
-      answer: `The **${meta.zone}** of India on KalāKathā centers on **${meta.epicenter}**, celebrating **${t.name}** — ${t.summary}`,
+      answer: `From this part of India, KalāKathā has **${meta.short}**, from ${meta.state}. ${t.summary}`,
       route: t.route,
       actionLabel: meta.actionLabel,
     });
@@ -1206,12 +1036,12 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
 
   // 1E. Rasāyana Studio contexts & controls navigation
   const rasayanaContexts: Array<{ id: string; label: string; extra: string }> = [
-    { id: 'sandbox', label: 'Pan-Indian Multi-Tradition Sandbox', extra: 'pan indian sandbox mix all pigments' },
-    { id: 'warli', label: 'North Sahyadri Warli Palette (Maharashtra)', extra: 'warli palette rasayana geru rice paste babool' },
-    { id: 'kalamkari', label: 'Coromandel Kalamkari Palette (Andhra Pradesh)', extra: 'kalamkari palette rasayana kasim madder indigo milk alum' },
-    { id: 'madhubani', label: 'Mithila Madhubani Palette (Bihar)', extra: 'madhubani palette rasayana haldi indigo madder neem' },
-    { id: 'gond', label: 'Pardhan Gond Forest Palette (Madhya Pradesh)', extra: 'gond palette rasayana chui mitti geru tamarind' },
-    { id: 'phad', label: 'Mewar Phad Sacred Scroll Palette (Rajasthan)', extra: 'phad palette rasayana hinglu hartal kalp starch' },
+    { id: 'sandbox', label: 'Everything', extra: 'pan indian sandbox mix all pigments' },
+    { id: 'warli', label: 'What Warli painters use', extra: 'warli palette rasayana geru rice paste babool' },
+    { id: 'kalamkari', label: 'What Kalamkari artists use', extra: 'kalamkari palette rasayana kasim madder indigo milk alum' },
+    { id: 'madhubani', label: 'What Madhubani painters use', extra: 'madhubani palette rasayana haldi indigo madder neem' },
+    { id: 'gond', label: 'What Gond painters use', extra: 'gond palette rasayana chui mitti geru tamarind' },
+    { id: 'phad', label: 'What Phad painters use', extra: 'phad palette rasayana hinglu hartal kalp starch' },
   ];
   for (const rc of rasayanaContexts) {
     push({
@@ -1222,19 +1052,19 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `test ${rc.id} pigments in rasayana studio`,
         rc.extra,
       ],
-      answer: `In the **Rasāyana Studio**, switch the **Studio Palette Context** dropdown to **${rc.label}** to formulate pigments and binders tailored to that lineage.`,
+      answer: `In the **Rasāyana Studio** you can choose **${rc.label}**, and then only those colours and binders are shown.`,
       route: '/prayoga/rasayana',
-      actionLabel: 'Enter Rasāyana Studio',
+      actionLabel: 'Rasāyana Studio',
     });
   }
 
   // 1F. Parallel Canvases 5 Lenses & 10 Pair Jumps
   const lensesNav: Array<{ id: string; title: string; keywords: string }> = [
-    { id: 'lens-1', title: 'The Ground & Substrate', keywords: 'ground substrate lens walls paper cloth' },
-    { id: 'lens-2', title: 'Inscription Instruments', keywords: 'inscription instruments lens brush kalam twig quill' },
-    { id: 'lens-3', title: 'Natural Chemistry & Binders', keywords: 'natural chemistry binders lens mordant gum' },
-    { id: 'lens-4', title: 'Ritual & Sacred Purpose', keywords: 'ritual sacred purpose lens shrine bard liturgy' },
-    { id: 'lens-5', title: 'Linework Geometry & Semiotics', keywords: 'linework geometry semiotics lens motifs composition' },
+    { id: 'lens-1', title: 'What it is painted on', keywords: 'ground substrate lens walls paper cloth' },
+    { id: 'lens-2', title: 'What it is painted with', keywords: 'inscription instruments lens brush kalam twig quill' },
+    { id: 'lens-3', title: 'Where the colours come from', keywords: 'natural chemistry binders lens mordant gum' },
+    { id: 'lens-4', title: 'What it is for', keywords: 'ritual sacred purpose lens shrine bard liturgy' },
+    { id: 'lens-5', title: 'How it is drawn', keywords: 'linework geometry semiotics lens motifs composition' },
   ];
   for (const ln of lensesNav) {
     push({
@@ -1245,9 +1075,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `${ln.keywords}`,
         `parallel canvases ${ln.title.toLowerCase()}`,
       ],
-      answer: `Open **Parallel Canvases** and select Thematic Lens **"${ln.title}"** to inspect side-by-side specifications across any pair of our five living traditions.`,
+      answer: `In **Parallel Canvases** choose two arts and press **${ln.title}**.`,
       route: '/parallel-canvases',
-      actionLabel: 'Compare Parallel Canvases',
+      actionLabel: 'Parallel Canvases',
     });
   }
 
@@ -1263,9 +1093,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `compare ${bName.toLowerCase()} and ${aName.toLowerCase()} side by side`,
         `parallel canvases ${aName.toLowerCase()} ${bName.toLowerCase()}`,
       ],
-      answer: `In **Parallel Canvases**, choose **${aName}** as Tradition A and **${bName}** as Tradition B (you can swap them anytime): ${pair.summary}`,
+      answer: `${pair.summary} In **Parallel Canvases** you can see ${aName} and ${bName} next to each other.`,
       route: '/parallel-canvases',
-      actionLabel: `Compare ${aName} & ${bName}`,
+      actionLabel: 'Parallel Canvases',
     });
   }
 
@@ -1280,9 +1110,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `visit ${col.name.toLowerCase()}`,
         `${col.name.toLowerCase()} official link`,
       ],
-      answer: `**${col.name}** (${col.location || 'India'} · ${col.giReg || 'Verified Guild'}) is listed in **Verified Archives** at ${col.portalUrl}. Focus: ${col.focus || col.subtext}.`,
+      answer: `**${col.name}** (${col.location || 'India'}) is on the **Verified Archives** page. Their website is ${col.portalUrl}.`,
       route: '/archives',
-      actionLabel: 'Open Verified Archives',
+      actionLabel: 'Verified Archives',
     });
   }
 
@@ -1307,9 +1137,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'where are my lineage seals',
       ],
       answer:
-        'Click your **Profile** button at the top-right corner of the navigation bar to open the **Account Drawer**, where you can view your Explorer Progress (Motifs Explored out of 24 and Traditions Mastered out of 5), earned Lineage Seals, saved feedback drafts, and sign-out controls.',
+        'Press the **person icon** at the top right to open your profile. It shows how many motifs you have opened, which quizzes you have finished, your seals and your drafts.',
       route: '/',
-      actionLabel: 'Living Traditions Map',
+      actionLabel: 'Home page',
     },
     {
       id: 'nav-theme-toggle',
@@ -1324,7 +1154,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'change theme',
       ],
       answer:
-        'Use the **Sun / Moon theme button** in the top-right header (also available inside the Magazines Reader toolbar) to switch anytime between **Parchment Light Mode** and **Sanctum Dark Mode**.',
+        'Press the **sun or moon icon** in the menu to choose light colours, dark colours, or the same as your device.',
     },
     {
       id: 'nav-about-modal',
@@ -1337,7 +1167,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'who created kalakatha',
       ],
       answer:
-        'Click **About** in the main navigation bar to open **About KalāKathā: Curator\'s Note**, sharing how studying observational science at Anaadi Foundation\'s Gurukulam and co-hosting the *Stories We Tell* podcast inspired KalāKathā.',
+        'Press **About** in the menu. It tells you why this site was made, from learning at Anaadi Foundation\'s Gurukulam to co-hosting the podcast *Stories We Tell*.',
     },
     {
       id: 'nav-feedback-modal',
@@ -1351,7 +1181,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'feedback draft',
       ],
       answer:
-        'Open your **Profile** drawer from the top-right icon and select **"Share Feedback"** to rate features, leave comments, or resume a saved feedback draft.',
+        'Press **Give feedback** at the bottom of any page. You can also open it from your profile, where a saved draft waits for you.',
     },
     {
       id: 'nav-android-apk',
@@ -1365,9 +1195,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'phone app',
       ],
       answer:
-        'You can download the official **KalāKathā Android APK** directly from the Landing Cover screen via **"Download Android App"** or by scanning the Android App QR code on the back cover of the KalāKathā Magazines.',
+        'You can download the **Android app** from the opening screen. The magazine also has a QR code for it on the back cover.',
       route: '/magazines',
-      actionLabel: 'Open KalāKathā Magazines',
+      actionLabel: 'Read the magazine',
     },
     {
       id: 'nav-prayoga-hub',
@@ -1379,7 +1209,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'interactive studios',
       ],
       answer:
-        'The **Prayoga** menu in the navbar gathers four interactive creative experiences: **Hall of Living Lineage** (`/lineage`), **Hall of Living Perspectives** (`/prayoga/perspectives`), **Rasāyana Studio** (`/prayoga/rasayana`), and **KalāKathā Magazines** (`/magazines`).',
+        'These parts of the site let you do something yourself: the **Rasāyana Studio**, **Parallel Canvases**, the **Hall of Living Lineage** and the **Hall of Living Perspectives**. You find them in the menu.',
       route: '/lineage',
       actionLabel: 'Hall of Living Lineage',
     },
@@ -1394,9 +1224,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'open editions drawer',
       ],
       answer:
-        'Inside **KalāKathā Magazines** (`/magazines`), use **Editions** to switch between Complete (20p) and Compact (8p) themes, toggle **Single** or **Spread** page mode, click **Download PDF** for the pre-built A4 PDF, or click **Print** to print or save via your device.',
+        'In the magazine, use the arrows to turn pages and **All pages** to jump to one. On a big screen you can show two pages at once. **Print** and **PDF** are in the same row.',
       route: '/magazines',
-      actionLabel: 'Open KalāKathā Magazines',
+      actionLabel: 'Read the magazine',
     },
   ];
   for (const item of uiNavItems) {
@@ -1429,7 +1259,21 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `history of ${lowerShort}`,
         `origin of ${lowerShort} painting`,
       ],
-      answer: `**${t.name}** (${t.zone} · ${t.state}): ${t.summary} Its GI registration is **${t.giStatus}**, supported alongside guilds such as **${t.cooperativeName}**.`,
+      answer: `**${meta.short}** comes from ${meta.state}. ${t.summary}`,
+      route: t.route,
+      actionLabel: meta.actionLabel,
+    });
+
+    push({
+      id: `lore-${key}-how-made`,
+      category: 'lore',
+      canonicalTriggers: [
+        `how is ${lowerShort} made`,
+        `how is ${lowerShort} painted`,
+        `how do you make ${lowerShort}`,
+        `how to paint ${lowerShort}`,
+      ],
+      answer: `${COMPARISON_ENTRIES[key]['lens-1'].text} ${COMPARISON_ENTRIES[key]['lens-2'].text}`,
       route: t.route,
       actionLabel: meta.actionLabel,
     });
@@ -1443,7 +1287,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `which state is ${lowerShort} from`,
         `region and epicenter of ${lowerShort}`,
       ],
-      answer: `**${t.name}** comes from **${t.state}** (${t.zone}), centered around **${meta.epicenter}**.`,
+      answer: `**${meta.short}** comes from **${meta.state}**, mostly from ${meta.epicenter}.`,
       route: t.route,
       actionLabel: meta.actionLabel,
     });
@@ -1457,9 +1301,12 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `is ${lowerShort} gi registered`,
         `${lowerShort} cooperative guild`,
       ],
-      answer: `**${t.name}** holds Geographical Indication protection (**${t.giStatus}**) and is safeguarded alongside **${t.cooperativeName}**.`,
+      answer:
+        key === 'phad'
+          ? 'A GI tag protects the name of a product from one place. For **Phad** the sources do not agree. Some list a GI number 132 from 2010, and the magazine lists an application from 2024 that was still being checked.'
+          : `A GI tag protects the name of a product from one place. For **${meta.short}**: ${t.giStatus}.`,
       route: '/archives',
-      actionLabel: 'Open Verified Archives',
+      actionLabel: 'Verified Archives',
     });
 
     push({
@@ -1485,7 +1332,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `music associated with ${lowerShort}`,
         `what instrument is played in ${lowerShort}`,
       ],
-      answer: `**${t.oralHeritage.title}** uses **${t.oralHeritage.instrument}**: ${t.oralHeritage.description} ${t.oralHeritage.recitationTradition}`,
+      answer: `**${t.oralHeritage.title}**: ${t.oralHeritage.description} ${t.oralHeritage.recitationTradition}`,
       route: t.route,
       actionLabel: meta.actionLabel,
     });
@@ -1502,7 +1349,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
           `what is ${lowerTitle}`,
           `artwork ${lowerTitle}`,
         ],
-        answer: `**${item.title}** (*${meta.short} Archival Gallery* · ${item.periodOrStyle}): ${item.description}`,
+        answer: `**${item.title}** (${meta.short}): ${item.description}`,
         route: t.route,
         actionLabel: meta.actionLabel,
       });
@@ -1516,7 +1363,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
           `how was ${lowerTitle} painted`,
           `style of ${lowerTitle}`,
         ],
-        answer: `**${item.title}** (${item.periodOrStyle}) is crafted using **${item.medium}**.`,
+        answer: `**${item.title}**: ${item.periodOrStyle}. ${item.medium}.`,
         route: t.route,
         actionLabel: meta.actionLabel,
       });
@@ -1530,7 +1377,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
           `what colors are in ${lowerTitle}`,
           `palette of ${lowerTitle}`,
         ],
-        answer: `**${item.title}** features key motifs including **${(item.motifs || []).join(', ')}** in the palette ${item.palette.join(', ')}.`,
+        answer: `In **${item.title}** you can see ${(item.motifs || []).join(', ')}.`,
         route: t.route,
         actionLabel: meta.actionLabel,
       });
@@ -1546,7 +1393,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `${sp.key} cultural background history`,
         `${sp.title.toLowerCase()} magazine overview`,
       ],
-      answer: `${sp.narrativeParagraphs[0]} (Featured in Pages ${sp.leftPageNumber}–${sp.rightPageNumber} of the Complete Magazine.)`,
+      answer: `${sp.narrativeParagraphs[0]} (From pages ${sp.leftPageNumber} and ${sp.rightPageNumber} of the magazine.)`,
       route: `/tradition/${sp.key}`,
       actionLabel: TRADITION_DISPLAY[sp.key].actionLabel,
     });
@@ -1557,7 +1404,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `${sp.key} historical revival and masters`,
         `${sp.key} lineages and pioneers`,
       ],
-      answer: `${sp.narrativeParagraphs[1]} GI Status: ${sp.giTag}.`,
+      answer: `${sp.narrativeParagraphs[1]}`,
       route: `/tradition/${sp.key}`,
       actionLabel: TRADITION_DISPLAY[sp.key].actionLabel,
     });
@@ -1575,169 +1422,169 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       id: 'lore-entity-jivya-soma-mashe',
       triggers: ['jivya soma mashe', 'who was jivya soma mashe', 'who brought warli to canvas'],
       answer:
-        '**Padma Shri Jivya Soma Mashe (1934–2018)** transferred ancestral Warli wall murals onto paper and canvas in the 1970s, introducing Warli tribal art from Maharashtra\'s Sahyadri hills to the world.',
+        '**Jivya Soma Mashe (1934–2018)** was the painter who took Warli from the walls to paper and canvas in the 1970s. Because of him people around the world know Warli today. He received the Padma Shri.',
       route: '/tradition/warli',
-      actionLabel: 'Explore Warli Tradition',
+      actionLabel: 'Warli',
     },
     {
       id: 'lore-entity-savasinis-dhavaleri',
       triggers: ['who are savasinis', 'savasini', 'dhavaleri', 'who paints warli wedding murals'],
       answer:
-        'In Warli ritual culture, **Savasinis** (married women with living spouses) guided by elderly **Dhavaleri** priestesses (who chant oral tribal creation myths) hold exclusive customary authority to paint the sacred **Lagna Chawk** wedding mural.',
+        'The wedding square, the **Lagna Chawk**, is painted by **Savasinis**, married women whose husbands are alive. A **Dhavaleri**, a priestess who sings the old songs, guides them.',
       route: '/tradition/warli',
-      actionLabel: 'Explore Warli Tradition',
+      actionLabel: 'Warli',
     },
     {
       id: 'lore-entity-palghat-hirva-waghya',
       triggers: ['who is palghat in warli', 'goddess palghat', 'hirva', 'waghya', 'naran dev', 'dhartari mata'],
       answer:
-        'Warli animist cosmology reveres **Palghat** (headless goddess of vegetal fertility enshrined inside the Lagna Chawk), **Hirva** (vegetation spirit dwelling in sacred trees), **Naran Dev** (field guardian), **Waghya** (sacred tiger protector), and **Dhartari Mata** (Mother Earth).',
+        'Some Warli gods and spirits: **Palghat** is the mother goddess painted inside the wedding square. **Hirva** lives in the trees, **Naran Dev** looks after the fields, **Waghya** is the tiger, and **Dhartari Mata** is the earth.',
       route: '/tradition/warli',
-      actionLabel: 'Explore Warli Tradition',
+      actionLabel: 'Warli',
     },
     {
       id: 'lore-entity-tarpa-instrument',
       triggers: ['what is the tarpa', 'tarpa instrument', 'dried bottle gourd trumpet warli', 'tarpa gourd horn'],
       answer:
-        'The **Tarpa** is a sacred wind trumpet crafted by Warli elders from a dried bottle gourd and bamboo reeds. Its continuous hypnotic drone guides villagers holding hands in the counter-clockwise Tarpa harvest dance.',
+        'The **tarpa** is a wind instrument made from a dried gourd and bamboo. One person plays it at harvest time while everyone else joins hands and dances around them in a spiral.',
       route: '/tradition/warli',
-      actionLabel: 'Explore Warli Tradition',
+      actionLabel: 'Warli',
     },
     {
       id: 'lore-entity-lagna-chawk',
       triggers: ['what is lagna chawk', 'lagnachauk', 'lagnache chitra', 'warli wedding square'],
       answer:
-        '**Lagna Chawk** (*Lagnache Chitra*) is the consecrated nuptial square painted directly onto mud-ochre inner walls of a Warli bridal hut by Savasinis. Enclosing Mother Goddess Palghat within protective *harni* saw-tooth borders, it is required for a wedding to be ritually complete.',
+        'The **Lagna Chawk** is a square painted on the wall of the house for a Warli wedding. The mother goddess Palghat sits inside it, and rows of small triangles protect the edge.',
       route: '/tradition/warli',
-      actionLabel: 'Explore Warli Tradition',
+      actionLabel: 'Warli',
     },
     {
       id: 'lore-entity-vijayanagara-ther-seelai',
       triggers: ['ther seelai', 'vijayanagara kalamkari', 'balija chitrakar guilds', 'temple chariot hangings'],
       answer:
-        'Srikalahasti Kalamkari flourished under **Vijayanagara patronage (14th–17th century)** when hereditary **Balija and Chitrakar guilds** painted monumental cotton temple chariot hangings (**Ther Seelai**) up to 20 feet long illustrating the Ramayana, Mahabharata, and Shiva Purana.',
+        'Kalamkari grew under the **Vijayanagara kings**, from the 14th to the 17th century. Artists painted long cloths for temples and temple chariots, with stories from the Ramayana, the Mahabharata and the Puranas.',
       route: '/tradition/kalamkari',
-      actionLabel: 'Explore Kalamkari Tradition',
+      actionLabel: 'Kalamkari',
     },
     {
       id: 'lore-entity-harikatha',
       triggers: ['what is harikatha', 'mridangam tambura talam kalamkari', 'kalamkari storytelling performance'],
       answer:
-        'During **Harikatha** recitations in temple mandapams, bards sang Ramayana and Puranic verses to **Mridangam, Tambura, and Talam** percussion while pointing sequentially to episodes painted across the Kalamkari narrative scroll.',
+        'In a **Harikatha**, a singer tells a story from the epics in the temple hall, with the mridangam, tambura and talam. The painted cloth hangs behind, and the listeners follow the pictures.',
       route: '/tradition/kalamkari',
-      actionLabel: 'Explore Kalamkari Tradition',
+      actionLabel: 'Kalamkari',
     },
     {
       id: 'lore-entity-archer-1934-1966',
       triggers: ['william g archer', '1934 bihar earthquake madhubani', '1966 drought madhubani paper', 'how was madhubani rediscovered'],
       answer:
-        'Madhubani wall murals (*Bhittichitra*) became known beyond Mithilanchal when British civil servant **William G. Archer** photographed exposed bridal room murals after the **1934 Bihar earthquake**. After the **1966 Bihar drought**, Mithila women transferred their art onto cow-dung primed *vasli* paper.',
+        'In **1934** an earthquake broke open houses in Bihar, and a British officer, **William Archer**, saw the paintings on the inside walls and photographed them. After a drought in the **1960s**, women were encouraged to paint on paper and sell their work.',
       route: '/tradition/madhubani',
-      actionLabel: 'Explore Madhubani Tradition',
+      actionLabel: 'Madhubani',
     },
     {
       id: 'lore-entity-mithila-masters',
       triggers: ['sita devi', 'ganga devi', 'baua devi', 'jagdamba devi', 'chano devi', 'madhubani master artists'],
       answer:
-        'Renowned Madhubani custodians documented on KalāKathā include Padma Shri masters **Sita Devi**, **Jagdamba Devi**, **Ganga Devi**, and **Baua Devi**, alongside **Chano Devi**, who pioneered translating Dalit **Godna** tattoo art onto paper.',
+        'Some well-known Madhubani painters are **Sita Devi**, **Jagdamba Devi**, **Ganga Devi** and **Baua Devi**. **Chano Devi** brought the Godna style, which comes from tattoos, to paper.',
       route: '/tradition/madhubani',
-      actionLabel: 'Explore Madhubani Tradition',
+      actionLabel: 'Madhubani',
     },
     {
       id: 'lore-entity-maithili-songs',
       triggers: ['sita geet', 'maithili sohar kajri', 'dholak harmonium ektara', 'madhubani songs'],
       answer:
-        'While tracing double-ruled outlines, Mithila women collectively sing **Maithili nuptial songs**, **Sohar**, **Kajri**, and **Sita Geet** (recounting Sita and Rama\'s wedding) to the rhythm of **Dholak, Harmonium, and Ektara**, passing down dye recipes and auspicious blessings orally.',
+        'Women in Mithila often sing in Maithili while they paint. Many songs are about the wedding of Sita and Rama. That is also how children learn which motifs belong to which occasion.',
       route: '/tradition/madhubani',
-      actionLabel: 'Explore Madhubani Tradition',
+      actionLabel: 'Madhubani',
     },
     {
       id: 'lore-entity-kohbar-aripana',
       triggers: ['what is kohbar ghar', 'kohbar wedding mural', 'what is aripana', 'aripana floor mandala', 'madhushravani chhath'],
       answer:
-        '**Kohbar Ghar** is the sacred bridal nuptial chamber in Mithila art centered on the lotus-bamboo axis, paired fish, and guardians; **Aripana** are threshold courtyard diagrams drawn directly with fingertips using ground rice paste (**Pithar**) during Madhushravani and Chhath solar pujas.',
+        'The **Kohbar** is the room where a newly married couple first sit together. Lotus, bamboo and fish are painted on its walls. **Aripana** are patterns drawn on the floor with rice paste, using the fingertips.',
       route: '/tradition/madhubani',
-      actionLabel: 'Explore Madhubani Tradition',
+      actionLabel: 'Madhubani',
     },
     {
       id: 'lore-entity-jangarh-singh-shyam',
       triggers: ['who was jangarh singh shyam', 'jangarh singh shyam', 'j swaminathan bharat bhavan 1981', 'patangarh bhopal'],
       answer:
-        '**Jangarh Singh Shyam (1962–2001)** from Patangarh was discovered in **1981** by J. Swaminathan and invited to **Bharat Bhavan, Bhopal**. By translating Gond **Digna** mud reliefs and oral **Bana** epics onto paper and canvas with vibrating infill textures, he founded the celebrated **Jangarh Kalam** school.',
+        '**Jangarh Singh Shyam (1962–2001)** came from the village of Patangarh. The artist J. Swaminathan invited him to **Bharat Bhavan in Bhopal**, where he began to paint on paper and canvas. The style he started is called **Jangarh Kalam**.',
       route: '/tradition/gond',
-      actionLabel: 'Explore Gond Tradition',
+      actionLabel: 'Gond',
     },
     {
       id: 'lore-entity-gond-contemporary-masters',
       triggers: ['durgabai vyam', 'bhajju shyam', 'ram singh urveti', 'venkat raman singh shyam', 'night life of trees book'],
       answer:
-        'Following Jangarh Singh Shyam, contemporary Pardhan Gond masters celebrated on KalāKathā include **Padma Shri Durgabai Vyam**, **Bhajju Shyam** (co-creators of *The Night Life of Trees*), **Ram Singh Urveti**, and **Venkat Raman Singh Shyam**.',
+        'Some well-known Gond painters after Jangarh are **Durgabai Vyam** and **Bhajju Shyam**, who both worked on the book *The Night Life of Trees*, and also **Ram Singh Urveti** and **Venkat Raman Singh Shyam**.',
       route: '/tradition/gond',
-      actionLabel: 'Explore Gond Tradition',
+      actionLabel: 'Gond',
     },
     {
       id: 'lore-entity-bana-instrument',
       triggers: ['what is the bana', 'bana fiddle', 'pardhan bards', 'gondvani', 'pandwani', 'lord lingo gond'],
       answer:
-        'The **Bana** is a three-stringed bowed horsehair fiddle played by hereditary **Pardhan Gond bards** when visiting patron households (*jajmans*) to sing **Gondvani** and **Pandwani** epics honoring **Lord Lingo** and **Bara Dev**. Gond painters describe their stippled dot-and-dash infills as playing the music of the Bana onto paper.',
+        'The **bana** is a fiddle with three strings, played with a bow. The Pardhans went from house to house with it and sang the histories of Gond families.',
       route: '/tradition/gond',
-      actionLabel: 'Explore Gond Tradition',
+      actionLabel: 'Gond',
     },
     {
       id: 'lore-entity-bara-dev-saja',
       triggers: ['who is bara dev', 'saja tree gond', 'devkot shrine', 'jeeva gond animism'],
       answer:
-        '**Bara Dev** is the supreme creator and forest guardian of the Gond cosmos, revered as dwelling in the sacred **Saja tree** (at *Devkot* clan shrines) and often depicted in tiger form. Gond animism holds that trees, animals, humans, and water share one unified soul (**Jeeva**).',
+        '**Bara Dev** is the great god of the Gond people. He is said to live in the **Saja tree**. Many Gond paintings show him, his tree and the animals around it.',
       route: '/tradition/gond',
-      actionLabel: 'Explore Gond Tradition',
+      actionLabel: 'Gond',
     },
     {
       id: 'lore-entity-digna',
       triggers: ['what is digna', 'digna mud reliefs', 'bhittichitra gond precursor'],
       answer:
-        '**Digna** are the ancestral geometric patterns painted by Gond women using red clay and white *Chui Mitti* on village earthen walls and hearths to welcome ancestral spirits and ward off negativity—the domestic precursor to modern Gond canvas painting.',
+        '**Digna** are patterns that Gond families paint on the mud walls and floors of their homes with red and white clay. They welcome good luck. Gond painting on paper grew out of them.',
       route: '/tradition/gond',
-      actionLabel: 'Explore Gond Tradition',
+      actionLabel: 'Gond',
     },
     {
       id: 'lore-entity-joshi-family',
       triggers: ['joshi family phad', 'shree lal joshi', 'kalyan joshi', 'chitrashala shahpura bhilwara'],
       answer:
-        'For centuries the **Joshi (Chhipa) family** of Bhilwara and Shahpura safeguarded Phad scroll painting. In 1960, **Padma Shri Shree Lal Joshi (1928–2009)** founded **Chitrashala** (Joshi Kala Kunj) in Bhilwara to teach Phad beyond family lines; today master **Kalyan Joshi** leads its preservation.',
+        'The **Joshi family** of Bhilwara and Shahpura has painted phads for generations. In 1960 **Shree Lal Joshi** opened a school, **Chitrashala**, so that people from outside the family could learn too. **Kalyan Joshi** runs it now.',
       route: '/tradition/phad',
-      actionLabel: 'Explore Phad Tradition',
+      actionLabel: 'Phad',
     },
     {
       id: 'lore-entity-aankh-kholna',
       triggers: ['what is aankh kholna', 'opening of the eyes phad', 'prana pratishtha phad', 'chalit mandir chal mandir'],
       answer:
-        '**Aankh Kholna** (*Opening of the Eyes*) is the final consecration act in Phad making where the master painter fills in the pupils of the deity\'s eyes last. Until then it is only cloth and mineral pigment; afterward it becomes a living portable temple (**Chalit Mandir** / **Chal-Mandir**).',
+        '**Aankh kholna** means opening the eyes. The painter paints the eyes of the god last of all. Until then it is only a cloth, and after that it is treated as a temple.',
       route: '/tradition/phad',
-      actionLabel: 'Explore Phad Tradition',
+      actionLabel: 'Phad',
     },
     {
       id: 'lore-entity-thandi-karna',
       triggers: ['what happens to old phad scroll', 'thandi karna', 'thanda karna', 'pushkar lake phad'],
       answer:
-        'Because a consecrated Phad scroll is a living temple, it is never sold or thrown away when worn out; instead it undergoes **Thandi Karna** (*ritual cooling*), being ceremonially immersed in the sacred waters of **Pushkar Lake** or the Ganges with Vedic prayers.',
+        'A worn-out phad is not sold or thrown away, because it is a temple. It is taken to the lake at **Pushkar** or to a river and put into the water with prayers. This is called **thandi karna**, cooling it down.',
       route: '/tradition/phad',
-      actionLabel: 'Explore Phad Tradition',
+      actionLabel: 'Phad',
     },
     {
       id: 'lore-entity-bhopa-rawanhattha',
       triggers: ['who are bhopa and bhopi', 'phad vachan', 'what is rawanhattha', 'rawanhattha fiddle', 'rebari pastoralists'],
       answer:
-        '**Phad Vachan** is the nocturnal dusk-to-dawn performance led by **Bhopa** (priest-singer) and **Bhopi** (priestess) minstrels for **Rebari** and **Gurjar** pastoralists. The Bhopa plays the **Rawanhattha** (a coconut-shell and bamboo spiked fiddle with jingle bells) while the Bhopi illuminates each hero episode with a brass *diya* lamp.',
+        'The **Bhopa** is a priest who is also a singer. He plays the **rawanhattha**, a fiddle with a coconut shell and small bells. His wife, the **Bhopi**, sings with him and holds an oil lamp up to the part of the cloth they are singing about.',
       route: '/tradition/phad',
-      actionLabel: 'Explore Phad Tradition',
+      actionLabel: 'Phad',
     },
     {
       id: 'lore-entity-pabuji-devnarayan',
       triggers: ['who is pabuji rathore', 'who is devnarayan', 'kesar kalmi', 'deval charani', 'jindrav khinchi', 'five bagrawat brothers'],
       answer:
-        '**Pabuji Rathore** is a 14th-century Rajasthani hero-deity riding his mythic black mare **Kesar Kalmi** (gifted by **Deval Charani**) to recover stolen pastoral cattle from **Jindrav Khinchi**. A 30-foot scroll instead depicts **Devnarayan**, Vishnu\'s incarnation revered by Gurjars alongside his **Five Bagrawat Brothers**.',
+        '**Pabuji** is a hero from Rajasthan who rode a black mare called **Kesar Kalmi** and fought to bring back stolen cattle. **Devnarayan** is worshipped as a form of Vishnu, and his phad is even longer.',
       route: '/tradition/phad',
-      actionLabel: 'Explore Phad Tradition',
+      actionLabel: 'Phad',
     },
   ];
   for (const dl of dedicatedLore) {
@@ -1806,9 +1653,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
           `symbolism of ${hName}`,
           `${lowerShort} motif ${hName}`,
         ],
-        answer: `**${hs.title}** (*${meta.short} Motif Decoder*): ${hs.symbolism}`,
+        answer: `**${hs.title}** (${meta.short}): ${hs.symbolism}`,
         route: t.route,
-        actionLabel: `Decode ${meta.short} Motifs`,
+        actionLabel: meta.short,
       });
 
       push({
@@ -1820,9 +1667,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
           `why is ${hName} significant in ${lowerShort}`,
           `what does ${hName} represent`,
         ],
-        answer: `Cosmological meaning of **${hs.title}** in **${meta.short}**: ${hs.cosmology}`,
+        answer: `**${hs.title}** (${meta.short}): ${hs.cosmology}`,
         route: t.route,
-        actionLabel: `Decode ${meta.short} Motifs`,
+        actionLabel: meta.short,
       });
 
       push({
@@ -1833,9 +1680,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
           `motif decoder pin for ${hName}`,
           `which tradition has ${hName}`,
         ],
-        answer: `**${hs.name}** is an interactive Motif Decoder pin on the **${t.name}** page (positioned at ${hs.pinX}%, ${hs.pinY}% on the archival decoder folio). Clicking it counts toward unlocking the **${meta.short} Lineage Seal**.`,
+        answer: `**${hs.name}** is one of the 5 points on the artwork on the ${meta.short} page. Open all 5 and finish the quiz to get the ${meta.short} seal.`,
         route: t.route,
-        actionLabel: `Open ${meta.short} Decoder`,
+        actionLabel: meta.short,
       });
     }
   }
@@ -1850,131 +1697,131 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
   }> = [
     {
       id: 'purusha-prakriti',
-      name: 'Dual-Triangle Human Form (Purusha & Prakriti)',
+      name: 'The two triangles of a Warli person',
       tradition: 'warli',
-      form: 'Two inverted equilateral triangles touching at a single central waist vertex with a circular head and straight-line limbs without facial features.',
+      form: 'Two triangles that touch at the waist, a circle for the head and lines for the arms and legs.',
       meaning:
-        'The upper downward-pointing triangle represents sky/fire (**Purusha**), while the lower upright triangle represents earth/water (**Prakriti**); their single point embodies cosmic equilibrium.',
+        'People often read the two triangles as two halves in balance, such as sky and earth or man and woman.',
     },
     {
       id: 'tarpa-spiral',
-      name: 'Tarpa Archimedean Dance Spiral',
+      name: 'The tarpa dance',
       tradition: 'warli',
-      form: 'Concentric interlocking human chains moving counter-clockwise around the central Tarpa musician.',
+      form: 'Dancers holding hands in a spiral around the person who plays the tarpa.',
       meaning:
-        'Symbolizes non-linear cyclical time—birth, harvest, death, and regeneration—with dancers always facing inward so humanity never turns its back on nature.',
+        'It stands for the circle of life and the seasons. The dancers never turn their backs to the player.',
     },
     {
       id: 'harni-border',
-      name: 'Harni Saw-Tooth Wedding Borders',
+      name: 'The border of small triangles',
       tradition: 'warli',
-      form: 'Rhythmic triangular saw-tooth geometric borders enclosing the Lagna Chawk nuptial square.',
+      form: 'Rows of small triangles around the wedding square.',
       meaning:
-        'Acts as a protective consecrated perimeter shielding Mother Goddess Palghat and the bridal sanctuary.',
+        'It protects the goddess Palghat and the couple.',
     },
     {
       id: 'kalpavriksha',
-      name: 'Kalpavriksha (Wish-Fulfilling Tree of Life)',
+      name: 'The tree of life in Kalamkari',
       tradition: 'kalamkari',
-      form: 'Bilaterally symmetrical scale-patterned undulating trunk rising from a rocky mound and lotus pond into ornate boughs.',
+      form: 'A tall tree that grows from a small hill, the same on both sides, full of flowers and birds.',
       meaning:
-        'Serves as the cosmic axis mundi connecting subterranean waters (Patala), terrestrial flora/fauna (Bhuloka), and celestial canopies (Svarga).',
+        'It is the tree that grants wishes. It joins the water below, the earth and the sky.',
     },
     {
       id: 'hamsa-viveka',
-      name: 'Hamsa (Divine Swan) & Viveka',
+      name: 'The hamsa, a swan',
       tradition: 'kalamkari',
-      form: 'Paired sacred swans arranged in interlocking S-shaped ogee borders and flowering canopies.',
+      form: 'Two swans among flowers.',
       meaning:
-        'In Kalamkari iconography, Hamsa embodies **Viveka**—the spiritual discernment to separate truth (milk) from illusion (water).',
+        'In old stories the hamsa can drink the milk and leave the water. It stands for knowing what is true.',
     },
     {
       id: 'yali-prabhavali',
-      name: 'Prabhavali Arch & Yali Guardians',
+      name: 'The arch and the yali',
       tradition: 'kalamkari',
-      form: 'Stepped temple archways (Prabhavali / Torana) flanked by mythical leonine-elephant Yali creatures.',
+      form: 'An arch like a temple gate, with yalis beside it. A yali is part lion and part elephant.',
       meaning:
-        'Signifies consecrated royal and divine sovereignty framing temple deities and Ratha chariot processions.',
+        'It shows that the person inside is a god or a king.',
     },
     {
       id: 'manga-paisley',
-      name: 'Manga / Ambi Paisley Motif',
+      name: 'The mango shape, or paisley',
       tradition: 'kalamkari',
-      form: 'Curved teardrop mango-shaped motif intertwined with pomegranate flowers, carnations, and lotus chains.',
+      form: 'A curved drop with flowers inside.',
       meaning:
-        'Iconic Coromandel Palampore design in Machilipatnam Kalamkari showcasing cultural synthesis between Persian florals and South Indian textile art.',
+        'It is common on Machilipatnam cloth and mixes Indian and Persian patterns.',
     },
     {
       id: 'kamal-bans-kohbar',
-      name: 'Kamal & Bans (Lotus-Bamboo Nuptial Axis)',
+      name: 'Lotus and bamboo',
       tradition: 'madhubani',
-      form: 'Circular multi-petaled lotus ring (Purain / Kamal) pierced vertically by segmented bamboo stalks (Bans).',
+      form: 'A ring of lotus leaves with a bamboo stem through the middle.',
       meaning:
-        'The twin generative pillars of Mithila marriage murals: the lotus signifies feminine fertility and cosmic womb (Garbha), while bamboo signifies masculine vitality and unbroken lineage (Vamsha).',
+        'They are painted for a wedding. The lotus stands for the bride and children, and the bamboo for the groom and his family.',
     },
     {
       id: 'matsya-twin-fish',
-      name: 'Matsya (Twin Fish of Fertility)',
+      name: 'The two fish',
       tradition: 'madhubani',
-      form: 'Paired swimming fish drawn with double-ruled black ink outlines, large profile eyes, and Kachni crosshatching.',
+      form: 'Two fish with double outlines and big eyes.',
       meaning:
-        'Invokes marital prosperity, abundance, and the continuous flow of Prana (vital life force) inside the Mithila home.',
+        'They are a wish for luck and many children.',
     },
     {
       id: 'latpatia-parrots',
-      name: 'Latpatia (Entwined Parrots)',
+      name: 'The two parrots',
       tradition: 'madhubani',
-      form: 'Courting parrots with intertwined necks witnessed by anthropomorphic Sun (Surya) and Moon.',
+      form: 'Two parrots with their necks wound around each other.',
       meaning:
-        'Celebrates affectionate marital union and joyous domestic harmony in Kohbar bridal chambers.',
+        'They stand for a couple in love.',
     },
     {
       id: 'surya-chhath',
-      name: 'Surya Devta of Chhath Puja',
+      name: 'The sun',
       tradition: 'madhubani',
-      form: 'Radiant circular solar disk framed by flame petals, moustache, vermilion mark, and flanked peacocks.',
+      form: 'A round sun with a face and rays around it.',
       meaning:
-        'Honors the Sun God worshipped during Bihar\'s sacred Chhath festival as life-sustaining cosmic light.',
+        'It honours Surya, the sun god, who is worshipped at the festival of Chhath in Bihar.',
     },
     {
       id: 'barasingha-metamorphosis',
-      name: 'Barasingha Deer-to-Tree Metamorphosis',
+      name: 'The deer whose antlers become a tree',
       tradition: 'gond',
-      form: 'Hard-ground swamp deer whose branching antlers dissolve seamlessly into leafy Mahua forest canopies.',
+      form: 'A deer with antlers that turn into branches and leaves.',
       meaning:
-        'Visualizes Gond animist continuity: flora, fauna, spirits, and waters share a single unified soul (Jeeva) with no rigid species borders.',
+        'In Gond stories animals, trees and people belong together, so one can grow into the other.',
     },
     {
       id: 'mahua-tree-gond',
-      name: 'The Sacred Mahua Tree of Life',
+      name: 'The mahua tree',
       tradition: 'gond',
-      form: 'Sinuous forest tree filled with rhythmic stippling sheltering songbirds, hornbills, owls, fireflies, and woodland spirits.',
+      form: 'A forest tree filled with dots, with birds and animals in it.',
       meaning:
-        'Revered in Gondwana as giver of food, oil, medicine, and shelter—an ecological axis uniting Patal, Dharti, and Akash.',
+        'The mahua gives food, oil and medicine, so it is a sacred tree.',
     },
     {
       id: 'chirindi-bird',
-      name: 'Chirindi (Ancestral Messenger Songbird)',
+      name: 'The messenger bird',
       tradition: 'gond',
-      form: 'Vibrant hatched songbirds, hornbills, or parrots perched quietly on flowering boughs.',
+      form: 'A small bird on a branch, filled with fine lines.',
       meaning:
-        'Acts as totemic messenger carrying mortal prayers to ancestral spirits (*Purvaja*) and heralding dawn.',
+        'It carries messages between people and their ancestors.',
     },
     {
       id: 'moral-eyelines-phad',
-      name: 'Moral Directional Eyelines & Scalloped Jharokha',
+      name: 'Who looks at whom',
       tradition: 'phad',
-      form: 'Five-lobed scalloped Rajput palace pavilions dividing regions where strict-profile heroes look inward and enemies look outward.',
+      form: 'Heroes and enemies drawn from the side, in palaces with curved arches.',
       meaning:
-        'Ethical visual code in Mewar Phad scrolls: righteous heroes face one another in council and harmony, while villains face away toward the scroll edge.',
+        'People who are on the same side look at each other. Enemies look away.',
     },
     {
       id: 'devnarayan-serpent-canopy',
-      name: 'Devnarayan Cosmic Lotus & Serpent Canopy',
+      name: 'Devnarayan and the snake',
       tradition: 'phad',
-      form: 'Devnarayan seated on a blooming lotus beneath a five-headed serpent hood surrounded by Kamadhenu cows and five brothers.',
+      form: 'Devnarayan sits under a snake with five heads, with cows and his brothers around him.',
       meaning:
-        'Depicts Lord Vishnu\'s incarnation as protector of the Gurjar pastoral community across massive 30-foot Phad scrolls.',
+        'He is worshipped as a form of Vishnu who protects cattle herders.',
     },
   ];
   for (const im of iconicMotifs) {
@@ -2001,13 +1848,13 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `visual features of ${im.id.replace(/-/g, ' ')}`,
         `how to recognize ${lowName}`,
       ],
-      answer: `Visual anatomy of **${im.name}** in ${meta.short}: ${im.form}`,
+      answer: `**${im.name}** (${meta.short}): ${im.form}`,
       route: `/tradition/${im.tradition}`,
       actionLabel: meta.actionLabel,
     });
   }
 
-  // 3-Step Motif Drills from Complete Magazine (5 drills + 15 individual step entries)
+  // Draw it in 3 stepss from Complete Magazine (5 drills + 15 individual step entries)
   for (const sp of TRADITION_SPREADS) {
     const meta = TRADITION_DISPLAY[sp.key];
     push({
@@ -2019,7 +1866,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `${sp.key} drawing steps`,
         `practice drawing ${sp.key}`,
       ],
-      answer: `**${sp.motifDrill.heading}**:\n1. ${sp.motifDrill.steps[0]}\n2. ${sp.motifDrill.steps[1]}\n3. ${sp.motifDrill.steps[2]}`,
+      answer: `**${sp.motifDrill.heading.replace(/^.*?:\s*/, '')}**:\n1. ${sp.motifDrill.steps[0]}\n2. ${sp.motifDrill.steps[1]}\n3. ${sp.motifDrill.steps[2]}`,
       route: `/tradition/${sp.key}`,
       actionLabel: meta.actionLabel,
     });
@@ -2031,7 +1878,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
           `${sp.key} motif drill step ${idx + 1}`,
           `step ${idx + 1} of ${sp.motifDrill.heading.toLowerCase()}`,
         ],
-        answer: `**${sp.motifDrill.heading} — Step ${idx + 1}**: ${stepText}`,
+        answer: `**${sp.motifDrill.heading.replace(/^.*?:\s*/, '')}, step ${idx + 1}**: ${stepText}`,
         route: `/tradition/${sp.key}`,
         actionLabel: meta.actionLabel,
       });
@@ -2058,9 +1905,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'bharni kachni tantrik godna kohbar',
       ],
       answer:
-        'Madhubani spans **five classic sub-schools**: **Bharni** (vibrant solid color fills), **Kachni** (monochrome fine parallel cross-hatching with nibs/matchsticks), **Tantrik** (esoteric sacred diagrams), **Godna** (Dalit tattoo-inspired concentric patterns pioneered on paper by Chano Devi), and **Kohbar** / **Gobar** nuptial murals.',
+        'Madhubani has five main styles: **Bharni** fills shapes with solid colour, **Kachni** uses fine lines, **Tantrik** shows gods and sacred diagrams, **Godna** comes from tattoos, and **Kohbar** belongs to weddings.',
       route: '/tradition/madhubani',
-      actionLabel: 'Explore Madhubani Tradition',
+      actionLabel: 'Madhubani',
     },
     {
       id: 'style-kachni-vs-bharni',
@@ -2073,9 +1920,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'bharni style',
       ],
       answer:
-        'In Madhubani art, **Kachni** (*"line"*) uses intricate monochrome or duo-tone parallel cross-hatching drawn with bamboo splinters or matchsticks, whereas **Bharni** (*"filling"*) floods outlined figures with bold, solid washes of natural pigments.',
+        '**Kachni** is about lines: the shapes are filled with fine lines, often in one or two colours. **Bharni** is about filling: the shapes are filled with strong, solid colour.',
       route: '/tradition/madhubani',
-      actionLabel: 'Explore Madhubani Tradition',
+      actionLabel: 'Madhubani',
     },
     {
       id: 'style-horror-vacui',
@@ -2086,9 +1933,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'double ruled contour mithila',
       ],
       answer:
-        'Mithila artists follow **Horror Vacui** (the sacred dread of empty space): leaving blank space invites misfortune, so every background void is sealed with blossoms, fish scales, birds, or **parallel double-ruled outlines** ticked with fine cross-marks.',
+        'Madhubani painters leave no empty space. Every gap is filled with flowers, leaves, birds or small lines.',
       route: '/tradition/madhubani',
-      actionLabel: 'Explore Madhubani Tradition',
+      actionLabel: 'Madhubani',
     },
     {
       id: 'style-kalamkari-two',
@@ -2100,9 +1947,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'pedana palampore',
       ],
       answer:
-        '**Srikalahasti Kalamkari** is 100% freehand pen-drawing using split bamboo *kalam* reeds for Hindu temple hangings (*Ther Seelai*), whereas **Machilipatnam / Pedana Kalamkari** uses hand-carved teak woodblocks paired with brush dyes to print Coromandel *Palampore* textiles.',
+        '**Srikalahasti** Kalamkari is drawn completely by hand with a bamboo pen, mostly with stories from the epics. In **Machilipatnam** the patterns are printed with carved wooden blocks.',
       route: '/tradition/kalamkari',
-      actionLabel: 'Explore Kalamkari Tradition',
+      actionLabel: 'Kalamkari',
     },
     {
       id: 'style-kalamkari-pattis',
@@ -2113,9 +1960,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'telugu cartouches kalamkari',
       ],
       answer:
-        'Srikalahasti scrolls organize stories into **horizontal narrative registers (*pattis*)** framed by continuous **Bel** vine borders and inscribed with Telugu caption bands across a 3-tier cosmology (underworld *Patala*, earth *Bhuloka*, sky *Svarga*).',
+        'A Kalamkari story cloth is divided into strips and boxes, like a comic. There is often a line of Telugu writing under the picture and a border of leaves and flowers around the whole cloth.',
       route: '/tradition/kalamkari',
-      actionLabel: 'Explore Kalamkari Tradition',
+      actionLabel: 'Kalamkari',
     },
     {
       id: 'style-warli-primitives',
@@ -2126,9 +1973,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'warli visual grammar',
       ],
       answer:
-        'Warli visual grammar relies strictly on three proto-geometric primitives observed in nature: the **circle** (sun and moon), **triangle** (mountains and trees), and **square** (sacred human-ordered enclosure like Lagna Chawk). Figures are built cleanly without facial curves or shading.',
+        'Warli uses three shapes. The **circle** comes from the sun and the moon, the **triangle** from hills and trees, and the **square** is made by people, for example around a sacred place.',
       route: '/tradition/warli',
-      actionLabel: 'Explore Warli Tradition',
+      actionLabel: 'Warli',
     },
     {
       id: 'style-gond-infill',
@@ -2139,9 +1986,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'gond stippling dots and dashes',
       ],
       answer:
-        '**Jangarh Kalam** (founded by Jangarh Singh Shyam in 1981) defines contemporary Gond style: horizonless floating forms filled with each artist\'s personal rhythm of **Bindiya** (micro-dots), **Chawal** (rice-grain dashes), **Chanda** (crescent arcs), scales, or water ripples inspired by the Bana fiddle.',
+        'Gond painters fill every shape with small marks: dots, dashes like grains of rice, little curves or fish scales. Each artist has a pattern of their own, almost like a signature.',
       route: '/tradition/gond',
-      actionLabel: 'Explore Gond Tradition',
+      actionLabel: 'Gond',
     },
     {
       id: 'style-phad-panna-hierarchy',
@@ -2153,9 +2000,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'phad narrative geography',
       ],
       answer:
-        'Mewar Phad follows strict painting grammar: colors progress in the **Panna** sequence ending in black **Syahi** outlines; figures appear in **strict profile** with almond eyes; physical **size reflects spiritual stature** rather than distance; and scenes map geographical locations rather than linear time.',
+        'In a phad the painter fills in one colour over the whole cloth before starting the next, from yellow to the black outline at the end. Faces are drawn from the side, and important people are bigger.',
       route: '/tradition/phad',
-      actionLabel: 'Explore Phad Tradition',
+      actionLabel: 'Phad',
     },
   ];
   for (const st of styleEntries) {
@@ -2213,7 +2060,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         id: `style-dim-${key}-${d.dKey}`,
         category: 'style',
         canonicalTriggers: d.qWords,
-        answer: `**${dim.name} — ${d.label}**: ${d.text}`,
+        answer: `**${dim.name}**: ${d.text}`,
         route: `/tradition/${key}`,
         actionLabel,
       });
@@ -2240,9 +2087,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `difference between ${al} and ${bl}`,
         `difference between ${bl} and ${al}`,
       ],
-      answer: `**Parallel Canvases Comparison (${aShort} vs. ${bShort})**: ${pair.summary}`,
+      answer: `**${aShort} and ${bShort}**: ${pair.summary}`,
       route: '/parallel-canvases',
-      actionLabel: 'Compare Parallel Canvases',
+      actionLabel: 'Parallel Canvases',
     });
 
     const pairDimensions: Array<{
@@ -2275,7 +2122,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       },
       {
         k: 'ritual',
-        title: 'Ritual & Sacred Purpose',
+        title: 'What it is for',
         aVal: aDim.ritual,
         bVal: bDim.ritual,
         words: ['ritual', 'sacred', 'purpose', 'ceremony', 'tradition'],
@@ -2299,9 +2146,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
           `${bl} vs ${al} ${w}`,
           `difference between ${al} and ${bl} ${w}`,
         ]),
-        answer: `**${aShort} vs. ${bShort} (${pd.title})**:\n- **${aShort}**: ${pd.aVal}\n- **${bShort}**: ${pd.bVal}`,
+        answer: `**${pd.title}**\n- **${aShort}**: ${pd.aVal}\n- **${bShort}**: ${pd.bVal}`,
         route: '/parallel-canvases',
-        actionLabel: 'Compare Parallel Canvases',
+        actionLabel: 'Parallel Canvases',
       });
     }
   }
@@ -2317,9 +2164,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `spot the connection ${r.title.toLowerCase()}`,
         r.question.slice(0, 75).toLowerCase(),
       ],
-      answer: `**Spot the Connection — ${r.title}**: ${r.answer}`,
+      answer: `**${r.title}**: ${r.answer}`,
       route: '/parallel-canvases',
-      actionLabel: 'Compare Parallel Canvases',
+      actionLabel: 'Parallel Canvases',
     });
   }
 
@@ -2336,7 +2183,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
           qItem.question.toLowerCase(),
           `${meta.short.toLowerCase()} quiz question ${qItem.id}`,
         ],
-        answer: `**${meta.short} Mastery Answer**: ${correctAns}\n\n${qItem.explanation}`,
+        answer: `${correctAns}\n\n${qItem.explanation}`,
         route: t.route,
         actionLabel: meta.actionLabel,
       });
@@ -2362,9 +2209,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `tell me about ${lowShort}`,
         `${lowShort} pigment`,
       ],
-      answer: `**${raw.title}** (*${raw.classification}*, ${raw.hexCode}): ${raw.description} Used in **${tradNames}**.`,
+      answer: `**${raw.title}** (${raw.classification.toLowerCase()}): ${raw.description} Used in ${tradNames}.`,
       route: '/prayoga/rasayana',
-      actionLabel: 'Enter Rasāyana Studio',
+      actionLabel: 'Rasāyana Studio',
     });
 
     push({
@@ -2376,9 +2223,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `preparation of ${lowShort}`,
         `chemistry of ${lowShort}`,
       ],
-      answer: `**Preparing ${raw.title}**: ${raw.prepDetail}`,
+      answer: `**${raw.title}**: ${raw.prepDetail}`,
       route: '/prayoga/rasayana',
-      actionLabel: 'Test in Rasāyana Studio',
+      actionLabel: 'Rasāyana Studio',
     });
 
     push({
@@ -2389,14 +2236,13 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `where is ${lowShort} used`,
         `color hex of ${lowShort}`,
       ],
-      answer: `**${raw.title}** (${raw.hexCode}) belongs to **${tradNames}** palettes in the Rasāyana Studio.`,
+      answer: `**${raw.title}** is used in ${tradNames}. You can try it in the Rasāyana Studio.`,
       route: '/prayoga/rasayana',
-      actionLabel: 'Enter Rasāyana Studio',
+      actionLabel: 'Rasāyana Studio',
     });
   }
 
   for (const ep of EXTRA_PIGMENTS) {
-    const tradNames = ep.traditionKeys.map((tk) => TRADITION_DISPLAY[tk].short).join(', ');
     push({
       id: `pigment-extra-${ep.id}-what`,
       category: 'pigments',
@@ -2406,9 +2252,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `what is ${ep.id.replace(/-/g, ' ')}`,
         `how is ${ep.id.replace(/-/g, ' ')} used in folk art`,
       ],
-      answer: `**${ep.name}** (${ep.colorTone}, used in **${tradNames}**): ${ep.source} ${ep.details}`,
+      answer: `**${ep.name}** (${ep.colorTone}): ${ep.source} ${ep.details}`,
       route: '/prayoga/rasayana',
-      actionLabel: 'Enter Rasāyana Studio',
+      actionLabel: 'Rasāyana Studio',
     });
     push({
       id: `pigment-extra-${ep.id}-source`,
@@ -2417,7 +2263,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `source of ${ep.id.replace(/-/g, ' ')}`,
         `natural pigment ${ep.id.replace(/-/g, ' ')}`,
       ],
-      answer: `Source & preparation of **${ep.name}**: ${ep.source} ${ep.details}`,
+      answer: `**${ep.name}** is ${ep.colorTone}. ${ep.source} ${ep.details}`,
       route: `/tradition/${ep.traditionKeys[0]}`,
       actionLabel: TRADITION_DISPLAY[ep.traditionKeys[0]].actionLabel,
     });
@@ -2436,9 +2282,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `what is ${lowShort}`,
         `role of ${lowShort} binder`,
       ],
-      answer: `**${b.title}** (*${b.mechanism}*, used in **${tradNames}**): ${b.description}`,
+      answer: `**${b.title}** (${b.mechanism}): ${b.description} Used in ${tradNames}.`,
       route: '/prayoga/rasayana',
-      actionLabel: 'Enter Rasāyana Studio',
+      actionLabel: 'Rasāyana Studio',
     });
 
     push({
@@ -2450,9 +2296,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `why is ${lowShort} used`,
         `molecular science of ${lowShort}`,
       ],
-      answer: `**Chemistry of ${b.title}**: ${b.chemistryDetail}`,
+      answer: `**${b.title}**: ${b.chemistryDetail}`,
       route: '/prayoga/rasayana',
-      actionLabel: 'Enter Rasāyana Studio',
+      actionLabel: 'Rasāyana Studio',
     });
   }
 
@@ -2467,9 +2313,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `porosity of ${sub.label.toLowerCase()}`,
         `how does paint behave on ${sub.label.toLowerCase()}`,
       ],
-      answer: `**${sub.label}** (*${sub.porosity}* · Traditions: ${sub.traditions}): ${sub.description}`,
+      answer: `**${sub.label}** (${sub.porosity}): ${sub.description} Used for: ${sub.traditions}.`,
       route: '/prayoga/rasayana',
-      actionLabel: 'Test on Surface in Studio',
+      actionLabel: 'Rasāyana Studio',
     });
   }
 
@@ -2488,9 +2334,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'why does natural paint rub off as powder',
       ],
       answer:
-        'When **Binder Amount** is set to **Low**, without enough natural gum or milk fat, dry mineral and earth pigments stay powdery and chalk or rub off on touch.',
+        'With **too little binder** the paint dries like dust and comes off when you touch it.',
       route: '/prayoga/rasayana',
-      actionLabel: 'Test in Rasāyana Studio',
+      actionLabel: 'Rasāyana Studio',
     },
     {
       id: 'pigment-binder-balanced',
@@ -2499,9 +2345,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'ideal natural binder ratio',
       ],
       answer:
-        'With a **Balanced Binder Amount**, the natural gum or casein emulsion anchors pigment particles firmly onto the substrate while staying flexible enough to resist cracking.',
+        'With **the right amount of binder** the paint sticks well and can still bend a little without breaking.',
       route: '/prayoga/rasayana',
-      actionLabel: 'Test in Rasāyana Studio',
+      actionLabel: 'Rasāyana Studio',
     },
     {
       id: 'pigment-binder-high',
@@ -2511,9 +2357,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'why does scroll paint crack when rolled',
       ],
       answer:
-        'When **Binder Amount** is set to **High**, excess tree gum pulls tightly as it dries, creating surface stress cracks when a cloth scroll is rolled up.',
+        'With **too much binder** the paint pulls tight as it dries and cracks, for example when a cloth is rolled up.',
       route: '/prayoga/rasayana',
-      actionLabel: 'Test in Rasāyana Studio',
+      actionLabel: 'Rasāyana Studio',
     },
     {
       id: 'pigment-swarnamukhi-washes',
@@ -2524,9 +2370,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         '21 dye cycles kalamkari',
       ],
       answer:
-        'Authentic Srikalahasti Kalamkari undergoes up to **21 natural cycles** washed in flowing **Swarnamukhi River** currents because river minerals, dissolved oxygen, and continuous flow carry away loose unbonded dye without staining non-mordanted white cotton.',
+        'In Srikalahasti the cloth is washed in the **Swarnamukhi river** again and again. The running water carries away the dye that has not stuck, so the white parts stay clean.',
       route: '/tradition/kalamkari',
-      actionLabel: 'Explore Kalamkari Tradition',
+      actionLabel: 'Kalamkari',
     },
     {
       id: 'pigment-ghutai-mohra',
@@ -2537,9 +2383,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'agate stone burnishing khadi',
       ],
       answer:
-        '**Ghutai** is the rigorous frictional calendering of boiled-starch (**Kalp**) sized khadi cloth using a heavy cowrie shell (**Mohra**) or agate stone, sealing pores into an ivory glaze so crushed Phad mineral crystals never crack during rolling.',
+        'For a phad, the starched cloth is rubbed with a smooth stone called a **mohra** until it shines. This is called **ghutai**. The paint then sits on top and does not crack when the cloth is rolled.',
       route: '/tradition/phad',
-      actionLabel: 'Explore Phad Tradition',
+      actionLabel: 'Phad',
     },
     {
       id: 'pigment-turmeric-chuna-shift',
@@ -2549,9 +2395,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'curcumin alkaline reaction madhubani',
       ],
       answer:
-        'In Madhubani (Mithila) pigment lore, bright yellow **Curcuma longa (Haldi)** curcumin shifts chemically to a deep warm **crimson-red** when mixed with alkaline slaked lime (**Chuna**).',
+        'Turmeric is yellow, but if you mix it with lime powder (**chuna**) it turns red. You can try this at home, and it is the same change that happens when soap touches a turmeric stain.',
       route: '/prayoga/rasayana',
-      actionLabel: 'Enter Rasāyana Studio',
+      actionLabel: 'Rasāyana Studio',
     },
     {
       id: 'pigment-ecologic-biodegradable',
@@ -2561,9 +2407,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'ecological practice rasayana',
       ],
       answer:
-        'Hereditary painters harvest tree gums, roots, flowers, and clays seasonally from surrounding forests. Free of synthetic petrochemicals, authentic paintings age gracefully and return safely to soil.',
+        'Many of the old colours come from earth, stone, leaves, roots and soot found nearby. They are natural, but not all are harmless: hartal contains arsenic and hinglu contains mercury.',
       route: '/prayoga/rasayana',
-      actionLabel: 'Enter Rasāyana Studio',
+      actionLabel: 'Rasāyana Studio',
     },
   ];
   for (const pp of pigmentProcesses) {
@@ -2594,9 +2440,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
           `${raw.shortName.toLowerCase()} plus ${binder.shortName.toLowerCase()}`,
           ...(named ? [named.name.toLowerCase()] : []),
         ],
-        answer: `**Rasāyana Formulation — ${displayName}**: *${outcome.kind}*. ${outcome.detail} (Binder action: ${binder.mechanism}.)`,
+        answer: `**${displayName}**: ${outcome.kind}. ${outcome.detail}`,
         route: '/prayoga/rasayana',
-        actionLabel: 'Test Formulation in Studio',
+        actionLabel: 'Rasāyana Studio',
       });
     }
   }
@@ -2612,9 +2458,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
           `hex code for ${sw.label.toLowerCase()}`,
           `${sp.key} swatch ${sw.label.toLowerCase()}`,
         ],
-        answer: `In KalāKathā's calibrated ${TRADITION_DISPLAY[sp.key].short} palette, **${sw.label}** is archived at hex **${sw.hex}**.`,
+        answer: `**${sw.label}** in the ${TRADITION_DISPLAY[sp.key].short} colours of the magazine is ${sw.hex}.`,
         route: '/prayoga/rasayana',
-        actionLabel: 'Enter Rasāyana Studio',
+        actionLabel: 'Rasāyana Studio',
       });
     }
   }
@@ -2633,9 +2479,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       'print edition kalakatha',
     ],
     answer:
-      '**KalāKathā Magazines** offers four A4 archival editions designed for screen reading (Single Page or Two-Page Spread), direct PDF download, and physical print:\n- **Complete Edition (20 Pages)** in **Parchment & Terracotta** or **Kohl & Mustard**: covers all 5 traditions, motif decoders, Rasāyana notes, studio canvases, Parallel Canvases matrix, riddles, community pages, archives, and quiz.\n- **Compact Edition (8 Pages)** in **Parchment & Terracotta** or **Kohl & Mustard**: a concise saddle-stitch field booklet.',
+        'The **KalāKathā magazine** has two versions. The **Complete Edition** has 20 pages with all five arts, drawing pages, comparisons and a quiz. The **Compact Version** has 8 pages and is quick to print. You can read both here or download the PDFs.',
     route: '/magazines',
-    actionLabel: 'Open KalāKathā Magazines',
+    actionLabel: 'Read the magazine',
   });
 
   // 20 Complete Magazine Table of Contents pages
@@ -2649,9 +2495,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `what is on page ${Number(toc.page)} of the magazine`,
         toc.title.toLowerCase(),
       ],
-      answer: `**Complete Magazine — Page ${toc.page}**: ${toc.title}. Available in both Parchment & Terracotta and Kohl & Mustard themes.`,
+      answer: `**${toc.title}** is on page ${toc.page} of the Complete Edition.`,
       route: '/magazines',
-      actionLabel: 'Open KalāKathā Magazines',
+      actionLabel: 'Read the magazine',
     });
   }
 
@@ -2665,9 +2511,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `compact magazine ${item.title.toLowerCase()}`,
         `8 page booklet ${item.title.toLowerCase()}`,
       ],
-      answer: `**Compact Booklet (8p) — ${item.pages} (${item.title})**: ${item.detail}`,
+      answer: `**${item.title}** (${item.pages} of the Compact Version): ${item.detail}`,
       route: '/magazine-compact-parchment-terracotta',
-      actionLabel: 'Read Compact Booklet',
+      actionLabel: 'Read the magazine',
     });
   });
 
@@ -2681,9 +2527,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `${sp.canvas.title.toLowerCase()}`,
         `what do i draw in the ${sp.key} magazine page`,
       ],
-      answer: `**${sp.studioSectionTitle} (Page ${sp.rightPageNumber}) — ${sp.canvas.title}**: ${sp.canvas.instruction}`,
+      answer: `**${sp.canvas.title}** (page ${sp.rightPageNumber} of the magazine): ${sp.canvas.instruction}`,
       route: '/magazines',
-      actionLabel: 'Open KalāKathā Magazines',
+      actionLabel: 'Read the magazine',
     });
   }
 
@@ -2702,9 +2548,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'page 16 reflection journal magazine',
         'share story from magazine',
       ],
-      answer: `${PAGE16_PERSPECTIVES.ctaHeading}: ${PAGE16_PERSPECTIVES.ctaCopy} Upload Path: **${PAGE16_PERSPECTIVES.ctaPath}**.`,
+      answer: `Page 16 of the magazine is about the **Hall of Living Perspectives**, where you can read stories and write your own.`,
       route: '/prayoga/perspectives/submit',
-      actionLabel: 'Share Your Story',
+      actionLabel: 'Tell a story',
     },
     {
       id: 'mag-p17-upload',
@@ -2713,9 +2559,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'page 17 lineage canvas magazine',
         'photograph sketch from magazine',
       ],
-      answer: `${PAGE17_LINEAGE.ctaHeading}: ${PAGE17_LINEAGE.ctaCopy} Upload Path: **${PAGE17_LINEAGE.ctaPath}**.`,
+      answer: `Page 17 of the magazine is about the **Hall of Living Lineage**, where you can share your own artwork.`,
       route: '/lineage/submit',
-      actionLabel: 'Submit Artwork Tribute',
+      actionLabel: 'Share an artwork',
     },
     {
       id: 'mag-sources-custodians',
@@ -2726,7 +2572,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       ],
       answer: `${BACK_COVER_DATA.researchSources} ${BACK_COVER_DATA.custodiansAck}`,
       route: '/magazines',
-      actionLabel: 'Open KalāKathā Magazines',
+      actionLabel: 'Read the magazine',
     },
   ];
   for (const em of extraMagEntries) {
@@ -2755,17 +2601,17 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       id: 'plat-greeting',
       triggers: ['hi', 'hello', 'namaste', 'hey', 'good morning', 'good afternoon', 'good evening', 'greetings'],
       answer:
-        'Namaste! Welcome to **KalāKathā**, your digital archive and material science guide for five living Indian folk art lineages: **Warli**, **Kalamkari**, **Phad**, **Gond**, and **Madhubani**. Ask me to open any page, explain pigments and motifs, or help you explore!',
+        'Namaste! Ask me anything about **Warli**, **Kalamkari**, **Phad**, **Gond** or **Madhubani**, or how to use this site.',
       route: '/',
-      actionLabel: 'Living Traditions Map',
+      actionLabel: 'Home page',
     },
     {
       id: 'plat-who-are-you',
       triggers: ['who are you', 'what can you do', 'help', 'how can you help me', 'assistant capabilities'],
       answer:
-        'I am **KalāKathā AI**, your curatorial guide and portal navigator. I can help you:\n- **Navigate** to any tradition page, Prayoga studio, Parallel Canvases, Magazines, or Verified Archives\n- **Decode motifs** and ritual symbols across all 5 lineages\n- **Explore Rasāyana chemistry** (pigments, binders, mordants, and substrates)\n- **Guide submissions** for artworks, stories, quizzes, certificates, and Lineage Seals.',
+        'I am the **KalāKathā AI**. I can explain the five arts, their motifs and their colours, and I can take you to any page of this site. I am a computer program, so I can be wrong. Check anything important somewhere else too.',
       route: '/',
-      actionLabel: 'Living Traditions Map',
+      actionLabel: 'Home page',
     },
     {
       id: 'plat-what-is-kalakatha',
@@ -2780,13 +2626,15 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'what traditions are on kalakatha',
       ],
       answer:
-        '**KalāKathā** ("Art as Story") is a living cultural archive and material science platform celebrating five indigenous Indian art lineages: **Warli** (Maharashtra), **Kalamkari** (Andhra Pradesh), **Phad** (Rajasthan), **Gond** (Madhya Pradesh), and **Madhubani** (Bihar). Explore territorial folios via the [Living Traditions Map](/), blend pigments in [Rasāyana Studio](/prayoga/rasayana), compare techniques in [Parallel Canvases](/parallel-canvases), read reflections in [Hall of Living Perspectives](/prayoga/perspectives), or exhibit artworks in [Hall of Living Lineage](/lineage).',
+        '**KalāKathā** is a website about five Indian arts: **Warli**, **Kalamkari**, **Phad**, **Gond** and **Madhubani**. You can read about them, mix paints in the [Rasāyana Studio](/prayoga/rasayana), compare two arts in [Parallel Canvases](/parallel-canvases), and share your own art and stories. It was made as an MYP Personal Project.',
       route: '/',
-      actionLabel: 'Living Traditions Map',
+      actionLabel: 'Home page',
     },
     {
       id: 'plat-curators-story',
       triggers: [
+        'who made this website',
+        'who made kalakatha',
         'curators story',
         'anaadi foundation gurukulam',
         'stories we tell podcast',
@@ -2794,9 +2642,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'ayurveda ganita inspiration',
       ],
       answer:
-        "In **About KalāKathā: Curator's Note**, the creator shares how studying systems like Ayurveda and Ganita at a traditional **Gurukulam (Anaadi Foundation)** and co-hosting the podcast ***Stories We Tell*** revealed the deep observational science and oral storytelling behind folk traditions—inspiring KalāKathā to look past decorative prints on bags or mugs to honor real pigments, motifs, and custodians.",
+        'The person who made this site studied for a year and a half at a traditional **Gurukulam (Anaadi Foundation)** and later co-hosted the podcast ***Stories We Tell***. Both showed them how much thought there is behind folk art. You can read it in their own words under **About**.',
       route: '/',
-      actionLabel: 'Living Traditions Map',
+      actionLabel: 'Home page',
     },
     {
       id: 'plat-auth-signin-guest',
@@ -2810,9 +2658,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'sign out',
       ],
       answer:
-        'You can enter KalāKathā using **Google Sign-In**, **Email & Password**, or **Guest Mode** (*Guest Explorer*, stored locally in your browser session). Signing in with Google or Email syncs your explored motifs, quizzes, Lineage Seals, Rasāyana tests, and community drafts seamlessly across devices. Magazines are always accessible directly without logging in.',
+        'You can log in with **Google**, with your **email**, or go in as a **guest**. A guest can do almost everything, but their progress stays in one browser. With an account it is there on every device. The magazine opens without logging in.',
       route: '/',
-      actionLabel: 'Living Traditions Map',
+      actionLabel: 'Home page',
     },
     {
       id: 'plat-certificates-tiers',
@@ -2826,9 +2674,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'download certificate png',
       ],
       answer:
-        'Each tradition has a **5-question Mastery Quiz**. Reaching **80%+ (4/5 or 5/5)** earns a downloadable **Certificate of Knowledge & Custodianship** with three Sanskrit tiers:\n- **5/5**: *Paramparācārya* (Lineage Master)\n- **4/5**: *Kalārakṣaka* (Custodian of Tradition)\n- **1–3/5**: *Anveṣaka* (Apprentice Seeker).',
+        'Each art has a quiz with **5 questions**. After the quiz you can make a certificate. Its title depends on your score:\n- **5 out of 5**: *Paramparācārya*\n- **4 out of 5**: *Kalārakṣaka*\n- **1 to 3 out of 5**: *Anveṣaka*',
       route: '/',
-      actionLabel: 'Living Traditions Map',
+      actionLabel: 'Home page',
     },
     {
       id: 'plat-seals-unlock',
@@ -2840,9 +2688,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'why is my seal locked',
       ],
       answer:
-        'Each of the **5 Lineage Seals** unlocks when you both **explore all 5 interactive Motif Decoder hotspots** of that tradition AND **complete its 5-question quiz**. Check your unlocked seals anytime inside the **Profile** drawer.',
+        'There is one seal for each art. You get it when you have opened **all 5 points** on the artwork and finished **the quiz**. Your seals are in your profile.',
       route: '/',
-      actionLabel: 'Living Traditions Map',
+      actionLabel: 'Home page',
     },
     {
       id: 'plat-lineage-how-to-submit',
@@ -2856,9 +2704,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'can i delete my tribute',
       ],
       answer:
-        'In **Creator Studio** (`/lineage/submit`), upload your artwork photo, pick its tradition, add title/medium/description, drop up to **10 interactive motif pins**, tag pigment swatches, and optionally use AI text refinement & visual tradition verification. You can save drafts or delete your own tributes anytime.',
+        'Go to the **Hall of Living Lineage** and choose to share an artwork. Add a photo, choose the art, and give it a title and a description. You can point out up to 10 motifs. You can save a draft, and you can delete your own artwork at any time.',
       route: '/lineage/submit',
-      actionLabel: 'Open Creator Studio',
+      actionLabel: 'Share an artwork',
     },
     {
       id: 'plat-perspectives-how-to',
@@ -2870,9 +2718,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'spark prompts perspectives',
       ],
       answer:
-        'Unlike the Hall of Living Lineage (visual artwork uploads), the **Hall of Living Perspectives** celebrates written cultural stories across five lenses: *Perspective Shifts*, *Living Traditions*, *Global Parallels*, *Hands-on Memories*, and *Other Reflections*. Visit **Share Your Story** (`/prayoga/perspectives/submit`) and use the Spark Prompts if you need inspiration.',
+        'The **Hall of Living Perspectives** is for stories, and the Hall of Living Lineage is for artworks. Choose what your story is about, write it, and publish it. If you don\'t know how to start, the form has a few questions that help.',
       route: '/prayoga/perspectives/submit',
-      actionLabel: 'Share Your Story',
+      actionLabel: 'Tell a story',
     },
     {
       id: 'plat-perspectives-spotlight',
@@ -2882,9 +2730,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'community showcase section',
       ],
       answer:
-        'Thoughtful reflections published in the **Hall of Living Perspectives** and approved tributes in the **Hall of Living Lineage** are highlighted in the **Community Showcase** on the homepage.',
+        'Artworks and stories from both Halls can appear on the home page.',
       route: '/',
-      actionLabel: 'Living Traditions Map',
+      actionLabel: 'Home page',
     },
   ];
   for (const pe of platformEntries) {
@@ -2909,7 +2757,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `how to unlock ${seal.key} seal`,
         `${seal.traditionName.toLowerCase()} seal`,
       ],
-      answer: `**${seal.sanskrit}** is the Sanskrit **${seal.traditionName} Lineage Seal**. Unlock it by exploring all 5 interactive Motif Decoder pins on the ${TRADITION_DISPLAY[seal.key].short} page and completing its 5-question mastery quiz.`,
+      answer: `**${seal.sanskrit}** is the seal for ${TRADITION_DISPLAY[seal.key].short}. You get it when you have opened all 5 points on the artwork and finished the quiz.`,
       route: `/tradition/${seal.key}`,
       actionLabel: TRADITION_DISPLAY[seal.key].actionLabel,
     });
@@ -2924,7 +2772,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `perspective lens ${cat.key.toLowerCase()}`,
         `${cat.key.toLowerCase()} category stories`,
       ],
-      answer: `**${cat.key}** is one of the five storytelling lenses in the **Hall of Living Perspectives**, welcoming community reflections around that theme.`,
+      answer: `**${cat.key}** is one of the kinds of stories in the **Hall of Living Perspectives**.`,
       route: '/prayoga/perspectives',
       actionLabel: 'Hall of Living Perspectives',
     });
@@ -2938,9 +2786,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `spark prompt ${idx + 1}`,
         `story writing prompt ${idx + 1}`,
       ],
-      answer: `**Perspectives Spark Prompt ${idx + 1}**: "${spText}" — Share your reflection in **Share Your Story**.`,
+      answer: `Here is a question to start with: "${spText}"`,
       route: '/prayoga/perspectives/submit',
-      actionLabel: 'Share Your Story',
+      actionLabel: 'Tell a story',
     });
   });
 
@@ -2955,9 +2803,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `what is ${lowName}`,
         `tell me about ${lowName}`,
       ],
-      answer: `**${col.name}** — *${col.subtext}* (${col.location || 'India'}): ${col.description}`,
+      answer: `**${col.name}** (${col.location || 'India'}): ${col.description}`,
       route: '/archives',
-      actionLabel: 'Open Verified Archives',
+      actionLabel: 'Verified Archives',
     });
     push({
       id: `plat-guild-focus-${col.id}`,
@@ -2966,9 +2814,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `${lowName} focus crafts`,
         `${lowName} location gi protection`,
       ],
-      answer: `**${col.name}** focuses on **${col.focus || col.subtext}** (${col.giReg || 'Craft Registry'}) based in **${col.location || 'India'}**. Portal: ${col.portalUrl}${col.contact ? ` · Contact: ${col.contact}` : ''}.`,
+      answer: `**${col.name}** (${col.location || 'India'}): ${col.focus || col.subtext}. Website: ${col.portalUrl}${col.contact ? `, email: ${col.contact}` : ''}`,
       route: '/archives',
-      actionLabel: 'Open Verified Archives',
+      actionLabel: 'Verified Archives',
     });
   }
 
@@ -2983,7 +2831,6 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
   for (const key of TRADITION_ORDER) {
     const t = TRADITIONS[key];
     const meta = TRADITION_DISPLAY[key];
-    const dim = PARALLEL_DIMENSION_DATA[key];
     const short = meta.short;
     const low = short.toLowerCase();
 
@@ -2991,65 +2838,65 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       {
         tag: 'cooperative',
         q: [`who preserves ${low}`, `official cooperative for ${low}`, `${low} artisan organization`],
-        a: `Key archival custodian for **${short}**: **${t.cooperativeName}**${t.cooperativeUrl ? ` (${t.cooperativeUrl})` : ''}.`,
+        a: `For **${short}** you can look at **${t.cooperativeName}**${t.cooperativeUrl ? ` (${t.cooperativeUrl})` : ''}.`,
         route: '/archives',
-        act: 'Open Verified Archives',
+        act: 'Verified Archives',
       },
       {
         tag: 'state-zone',
         q: [`what zone is ${low}`, `${low} state origin`, `india map zone for ${low}`],
-        a: `**${t.name}** anchors the **${meta.zone}** (${t.state}, epicenter **${meta.epicenter}**).`,
+        a: `**${short}** comes from ${meta.state}, mostly from ${meta.epicenter}.`,
         route: '/',
-        act: 'Living Traditions Map',
+        act: 'Home page',
       },
       {
         tag: 'canvas-base',
         q: [`what cloth or wall is used in ${low}`, `canvas preparation in ${low}`],
-        a: `In **${short}**: ${t.materialCraft.canvasSubstrate}`,
+        a: `**${short}**: ${t.materialCraft.canvasSubstrate}`,
         route: t.route,
         act: meta.actionLabel,
       },
       {
         tag: 'tools-detail',
         q: [`what brushes or pens do ${low} artists use`, `traditional drawing tools of ${low}`],
-        a: `**${short}** drawing instruments: ${t.materialCraft.tools}`,
+        a: `**${short}**: ${t.materialCraft.tools}`,
         route: t.route,
         act: meta.actionLabel,
       },
       {
         tag: 'pigment-list',
         q: [`what natural colors are used in ${low}`, `${low} pigment palette`],
-        a: `Authentic **${short}** pigments and binders: ${t.materialCraft.pigmentsAndBinders}`,
+        a: `**${short}**: ${t.materialCraft.pigmentsAndBinders}`,
         route: '/prayoga/rasayana',
-        act: 'Enter Rasāyana Studio',
+        act: 'Rasāyana Studio',
       },
       {
         tag: 'recitation',
         q: [`what stories or chants accompany ${low}`, `${low} singing tradition`],
-        a: `Oral recitation in **${short}**: ${t.oralHeritage.recitationTradition}`,
+        a: `**${short}**: ${t.oralHeritage.recitationTradition}`,
         route: t.route,
         act: meta.actionLabel,
       },
       {
         tag: 'motif-count',
         q: [`how many motifs are in ${low} decoder`, `list of ${low} hotspots`],
-        a: `The **${short}** Motif Decoder features **${t.hotspots.length} pins**: ${t.hotspots.map((h) => h.name).join(', ')}.`,
+        a: `The artwork on the ${short} page has **${t.hotspots.length} points**: ${t.hotspots.map((h) => h.name).join(', ')}.`,
         route: t.route,
         act: meta.actionLabel,
       },
       {
         tag: 'gallery-count',
         q: [`how many artworks in ${low} gallery`, `list of ${low} paintings`],
-        a: `The **${short}** Archival Gallery holds **${t.gallery.length} works**: ${t.gallery.map((g) => g.title).join('; ')}.`,
+        a: `The ${short} page has **${t.gallery.length} pictures**: ${t.gallery.map((g) => g.title).join('; ')}.`,
         route: t.route,
         act: meta.actionLabel,
       },
       {
         tag: 'parallel-summary',
         q: [`how does ${low} compare in parallel canvases`, `${low} summary in comparative matrix`],
-        a: `In **Parallel Canvases**, **${dim.name}** is analyzed across: Substrate (*${dim.substrate.slice(0, 75)}…*), Tools, Chemistry, Ritual, and Geometry.`,
+        a: `In **Parallel Canvases** you can compare ${short} with any of the other four arts.`,
         route: '/parallel-canvases',
-        act: 'Compare Parallel Canvases',
+        act: 'Parallel Canvases',
       },
     ];
 
@@ -3071,12 +2918,12 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       const subShort = sub.id.replace('sub-', '');
       const compatibleNote =
         sub.id === 'sub-mud' && raw.traditionKeys.some((k) => k === 'warli' || k === 'gond' || k === 'madhubani')
-          ? 'Traditionally compatible when paired with Babool gum or Tamarind seed paste so porous earth plaster does not pull the vehicle dry.'
+          ? 'Yes, this is traditional. Use babool gum or tamarind seed paste, because the wall soaks up the paint quickly.'
           : sub.id === 'sub-cloth' && raw.traditionKeys.some((k) => k === 'kalamkari' || k === 'phad')
-          ? 'Traditionally compatible on cotton when sized with buffalo milk (Kalamkari) or boiled wheat Kalp starch + cowrie burnishing (Phad).'
+          ? 'Yes, this is traditional. The cloth is treated first, with milk for Kalamkari or flour paste for Phad.'
           : sub.id === 'sub-paper' && raw.traditionKeys.some((k) => k === 'madhubani' || k === 'gond')
-          ? 'Well-suited to Gobar-primed vasli handmade paper using neem bark gum or tamarind seed paste for crisp nib work.'
-          : 'An experimental cross-tradition pairing in the Rasāyana Studio—adjust binder level carefully based on substrate porosity.';
+          ? 'Yes, this works well with neem gum or babool gum.'
+          : 'None of the five arts does this, but you can try it in the Rasāyana Studio.';
 
       push({
         id: `pigment-sub-${raw.id}-${subShort}`,
@@ -3085,9 +2932,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
           `${raw.shortName.toLowerCase()} on ${sub.label.toLowerCase()}`,
           `can i use ${raw.shortName.toLowerCase()} on ${subShort === 'mud' ? 'mud wall' : subShort === 'cloth' ? 'cotton cloth' : 'vasli paper'}`,
         ],
-        answer: `**${raw.title} on ${sub.label}** (*${sub.porosity}*): ${compatibleNote}`,
+        answer: `**${raw.title} on ${sub.label.toLowerCase()}**: ${compatibleNote}`,
         route: '/prayoga/rasayana',
-        actionLabel: 'Test Surface in Studio',
+        actionLabel: 'Rasāyana Studio',
       });
     }
   }
@@ -3105,201 +2952,201 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       term: 'Prana',
       aliases: ['vital life force prana'],
       tradition: 'madhubani',
-      def: 'Vital cosmic life force symbolized by the paired Matsya swimming fish in Madhubani (Mithila) paintings.',
+      def: 'The breath of life. In Madhubani people connect it with the two fish.',
       route: '/tradition/madhubani',
-      actionLabel: 'Explore Madhubani Tradition',
+      actionLabel: 'Madhubani',
     },
     {
       term: 'Garbha',
       aliases: ['cosmic womb lotus'],
       tradition: 'madhubani',
-      def: 'Sacred primordial womb symbolized by the central Kamal (Purain) lotus inside a Madhubani Kohbar mural.',
+      def: 'The womb. In a wedding painting the round lotus stands for it.',
       route: '/tradition/madhubani',
-      actionLabel: 'Explore Madhubani Tradition',
+      actionLabel: 'Madhubani',
     },
     {
       term: 'Vamsha',
       aliases: ['ancestral bamboo lineage'],
       tradition: 'madhubani',
-      def: 'Unbroken masculine ancestral lineage represented by the segmented vertical bamboo stalk (Bans) piercing the Kohbar lotus.',
+      def: 'The family line. In a wedding painting the bamboo stands for it, because it keeps growing.',
       route: '/tradition/madhubani',
-      actionLabel: 'Explore Madhubani Tradition',
+      actionLabel: 'Madhubani',
     },
     {
       term: 'Kagaj',
       aliases: ['mithila pattern sketchbooks'],
       tradition: 'madhubani',
-      def: 'Inherited family motif sketchbooks passed down from mother to daughter in Mithilanchal to preserve canonical proportions.',
+      def: 'Paper, and also the pattern sheets that mothers in Mithila pass on to their daughters.',
       route: '/tradition/madhubani',
-      actionLabel: 'Explore Madhubani Tradition',
+      actionLabel: 'Madhubani',
     },
     {
       term: 'Pithar',
       aliases: ['rice paste aripana'],
       tradition: 'madhubani',
-      def: 'Soaked ground rice-paste slurry applied with fingertips by Mithila women to draw threshold Aripana diagrams.',
+      def: 'Rice paste. Women in Mithila draw floor patterns with it, using their fingertips.',
       route: '/tradition/madhubani',
-      actionLabel: 'Explore Madhubani Tradition',
+      actionLabel: 'Madhubani',
     },
     {
       term: 'Kanta',
       aliases: ['porcupine quill pen'],
       tradition: 'madhubani',
-      def: 'Sharp porcupine quill used by Mithila artists alongside bamboo slivers and matchsticks for ultra-fine Kachni hatching.',
+      def: 'A porcupine quill, used in Mithila for very thin lines.',
       route: '/tradition/madhubani',
-      actionLabel: 'Explore Madhubani Tradition',
+      actionLabel: 'Madhubani',
     },
     {
       term: 'Gobar lepan',
       aliases: ['cow dung priming'],
       tradition: 'madhubani',
-      def: 'Strained fresh cow-dung and pond-clay wash applied to mud walls or handmade vasli paper for antiseptic purity and smooth ink holdout.',
+      def: 'A thin wash of cow dung on a wall or on paper. It makes a smooth, light brown ground, and the ink does not spread.',
       route: '/prayoga/rasayana',
-      actionLabel: 'Enter Rasāyana Studio',
+      actionLabel: 'Rasāyana Studio',
     },
     {
       term: 'Shend',
       aliases: ['cow dung plaster warli'],
       tradition: 'warli',
-      def: 'Fresh cow dung mixed with alluvial river clay to plaster Karvi reed Warli walls, offering natural antifungal protection before red ochre wash.',
+      def: 'Cow dung mixed with mud, used to cover the woven walls of a Warli house.',
       route: '/tradition/warli',
-      actionLabel: 'Explore Warli Tradition',
+      actionLabel: 'Warli',
     },
     {
       term: 'Karvi',
       aliases: ['strobilanthes callosa reeds'],
       tradition: 'warli',
-      def: 'Woven wild Karvi stems (*Strobilanthes callosa*) forming the wattle framework of traditional Warli tribal huts.',
+      def: 'A forest plant with long stems. Warli families weave them into the walls of their houses.',
       route: '/tradition/warli',
-      actionLabel: 'Explore Warli Tradition',
+      actionLabel: 'Warli',
     },
     {
       term: 'Kamthi',
       aliases: ['kathi chewed bamboo brush'],
       tradition: 'warli',
-      def: 'Fresh green bamboo twig chewed at the tip between a Warli artist\'s molars to tease vascular fibers into a capillary brush.',
+      def: 'A thin bamboo stick, chewed at one end until it is soft like a brush. Warli painters use it.',
       route: '/tradition/warli',
-      actionLabel: 'Explore Warli Tradition',
+      actionLabel: 'Warli',
     },
     {
       term: 'Pata-varvanta',
       aliases: ['stone rice mill warli'],
       tradition: 'warli',
-      def: 'Traditional flat stone grinding mill used to crush soaked winter rice into smooth white *Tandulache peeth* paint.',
+      def: 'A flat grinding stone with a roller. It is used to grind the rice for Warli paint.',
       route: '/tradition/warli',
-      actionLabel: 'Explore Warli Tradition',
+      actionLabel: 'Warli',
     },
     {
       term: 'Dink',
       aliases: ['babool tree gum'],
       tradition: 'warli',
-      def: 'Water-soluble Babool (*Acacia nilotica*) resin mixed into Warli rice paste to prevent drying starch from flaking off mud walls.',
+      def: 'Gum from the babool tree. Mixed into rice paste, it stops the white from flaking off the wall.',
       route: '/prayoga/rasayana',
-      actionLabel: 'Enter Rasāyana Studio',
+      actionLabel: 'Rasāyana Studio',
     },
     {
       term: 'Gada',
       aliases: ['kora cotton cloth kalamkari'],
       tradition: 'kalamkari',
-      def: 'Coarse, unbleached handwoven organic cotton cloth scoured in river water and primed with myrobalan and buffalo milk for Kalamkari.',
+      def: 'Rough handwoven cotton, used for Kalamkari.',
       route: '/tradition/kalamkari',
-      actionLabel: 'Explore Kalamkari Tradition',
+      actionLabel: 'Kalamkari',
     },
     {
       term: 'Bel border',
       aliases: ['torana seema vine border'],
       tradition: 'kalamkari',
-      def: 'Continuous running floral vine border (*Torana Seema*) enclosing Kalamkari temple cloths as a consecrated boundary.',
+      def: 'The border of leaves and flowers around a Kalamkari cloth.',
       route: '/tradition/kalamkari',
-      actionLabel: 'Explore Kalamkari Tradition',
+      actionLabel: 'Kalamkari',
     },
     {
       term: 'Ratha',
       aliases: ['ratham temple chariot'],
       tradition: 'kalamkari',
-      def: 'Ceremonial wooden temple procession chariot draped in painted Kalamkari *Ther Seelai* narrative textiles.',
+      def: 'A temple chariot. Long Kalamkari cloths were hung on it for processions.',
       route: '/tradition/kalamkari',
-      actionLabel: 'Explore Kalamkari Tradition',
+      actionLabel: 'Kalamkari',
     },
     {
       term: 'Kharal',
       aliases: ['stone mulling mortar phad'],
       tradition: 'phad',
-      def: 'Heavy granite stone mortar and pestle used by Joshi Phad painters to grind cinnabar, orpiment, and earth ores with acacia gum.',
+      def: 'A stone bowl for grinding colours. Phad painters crush their stones in it.',
       route: '/prayoga/rasayana',
-      actionLabel: 'Enter Rasāyana Studio',
+      actionLabel: 'Rasāyana Studio',
     },
     {
       term: 'Khaddar',
       aliases: ['reza khadi cloth phad'],
       tradition: 'phad',
-      def: 'Heavy hand-spun, handwoven cotton canvas stiffened with wheat starch and cowrie-burnished to withstand decades of Phad scroll rolling.',
+      def: 'Thick handwoven cotton, stiffened with flour paste for a phad.',
       route: '/tradition/phad',
-      actionLabel: 'Explore Phad Tradition',
+      actionLabel: 'Phad',
     },
     {
       term: 'Gilhari ki baal',
       aliases: ['squirrel tail brush phad'],
       tradition: 'phad',
-      def: 'Fine resilient brushes made from shed palm-squirrel tail hairs bound inside hollow pigeon or eagle feather quills.',
+      def: 'Squirrel hair, used for very fine brushes in Phad painting.',
       route: '/tradition/phad',
-      actionLabel: 'Explore Phad Tradition',
+      actionLabel: 'Phad',
     },
     {
       term: 'Syahi',
       aliases: ['final black outline phad'],
       tradition: 'phad',
-      def: 'Final crisp black lampblack outline applied at the end of the Phad *Panna* sequence right before *Aankh Kholna*.',
+      def: 'Black ink. In a phad the black outline comes after all the other colours.',
       route: '/tradition/phad',
-      actionLabel: 'Explore Phad Tradition',
+      actionLabel: 'Phad',
     },
     {
       term: 'Veer Gati',
       aliases: ['heroic martyrdom phad'],
       tradition: 'phad',
-      def: 'Honorific heroism and sacred sacrifice in Pabuji\'s battle witnessed by celestial deities in the upper Phad cloud band.',
+      def: 'The death of a hero in battle. It is one of the scenes in the story of Pabuji.',
       route: '/tradition/phad',
-      actionLabel: 'Explore Phad Tradition',
+      actionLabel: 'Phad',
     },
     {
       term: 'Jharokha',
       aliases: ['scalloped pavilion phad'],
       tradition: 'phad',
-      def: 'Overhanging scalloped Rajasthani palace balcony/pavilion dividing royal durbar zones across Phad narrative scrolls.',
+      def: 'A palace balcony with a curved arch. In a phad it often frames a king and his court.',
       route: '/tradition/phad',
-      actionLabel: 'Explore Phad Tradition',
+      actionLabel: 'Phad',
     },
     {
       term: 'Koochi',
       aliases: ['chewed neem twig gond'],
       tradition: 'gond',
-      def: 'Fibrous chewed neem twig traditionally used by Gond wall painters before modern synthetic rigger brushes.',
+      def: 'A twig chewed soft at one end, used as a brush on Gond walls.',
       route: '/tradition/gond',
-      actionLabel: 'Explore Gond Tradition',
+      actionLabel: 'Gond',
     },
     {
       term: 'Dhaora gum',
       aliases: ['anogeissus latifolia binder'],
       tradition: 'gond',
-      def: 'Forest tree gum (*Anogeissus latifolia*) used alongside boiled tamarind seed paste and Mahua gum as a traditional Gond pigment binder.',
+      def: 'Gum from a forest tree, used to hold colours on Gond walls.',
       route: '/prayoga/rasayana',
-      actionLabel: 'Enter Rasāyana Studio',
+      actionLabel: 'Rasāyana Studio',
     },
     {
       term: 'Mukhia / Jajman',
       aliases: ['pardhan patron clan'],
       tradition: 'gond',
-      def: 'Patron Gond clan households visited seasonally by Pardhan bards playing the Bana fiddle and singing clan genealogies.',
+      def: 'The Gond families that the Pardhans visited to sing their family histories.',
       route: '/tradition/gond',
-      actionLabel: 'Explore Gond Tradition',
+      actionLabel: 'Gond',
     },
     {
       term: 'Purvaja',
       aliases: ['ancestral spirits gond'],
       tradition: 'gond',
-      def: 'Ancestral spirits in Gond belief carried prayers by perched messenger songbirds (*Chirindi*).',
+      def: 'The ancestors. In Gond stories a small bird carries messages to them.',
       route: '/tradition/gond',
-      actionLabel: 'Explore Gond Tradition',
+      actionLabel: 'Gond',
     },
   ];
 
@@ -3324,42 +3171,42 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
 
   // 8D. Complete Cross-Reference Matrix: School Specs Breakdown (25 School x Lens x 3 Spec items = 75+ entries)
   const schoolSpecDetails: Array<{ key: TraditionKey; lens: string; topic: string; detail: string }> = [
-    { key: 'warli', lens: 'Substrate', topic: 'fungal protection on mud wall', detail: 'Fresh cow dung (shend) mixed into alluvial river clay provides natural antifungal resistance before red ochre washing.' },
-    { key: 'warli', lens: 'Tools', topic: 'why chew bamboo kamthi', detail: 'Gently chewing green bamboo exposes vascular xylem/phloem cellulose bundles into a flexible wick without snapping fibers.' },
-    { key: 'warli', lens: 'Chemistry', topic: '925 kda arabinogalactan', detail: 'Babool gum arabinogalactan (~925 kDa) halts amylose double-helix crystallization in drying rice paste so white paint stays intact.' },
-    { key: 'warli', lens: 'Ritual', topic: 'why dancers never turn backs', detail: 'Inside the Tarpa spiral, dancers clasp hands facing inward because turning their back on the Tarpa horn dishonors the vital breath of community life.' },
-    { key: 'warli', lens: 'Geometry', topic: 'lagnachauk enclosure meaning', detail: 'A sacred square lattice enclosing Goddess Palghat symbolizes human-ordered sacred space within wild Sahyadri nature.' },
+    { key: 'warli', lens: 'Surface', topic: 'fungal protection on mud wall', detail: 'Mud mixed with cow dung keeps the wall smooth and helps keep insects and mould away. The red earth goes on top.' },
+    { key: 'warli', lens: 'Tools', topic: 'why chew bamboo kamthi', detail: 'Chewing the bamboo splits it into soft threads that soak up paint like a brush.' },
+    { key: 'warli', lens: 'Colour', topic: '925 kda arabinogalactan', detail: 'Rice paste cracks when it dries. Babool gum keeps it on the wall.' },
+    { key: 'warli', lens: 'Purpose', topic: 'why dancers never turn backs', detail: 'The dancers hold hands and face the tarpa player. They never turn their backs to the music.' },
+    { key: 'warli', lens: 'Drawing', topic: 'lagnachauk enclosure meaning', detail: 'The square around the goddess Palghat marks a sacred place made by people.' },
 
-    { key: 'kalamkari', lens: 'Substrate', topic: 'how milk fat stops bleeding', detail: 'Unboiled buffalo milk butterfats coat cellulose yarns and plug inter-fiber capillaries so watery Kasimi black stays razor-sharp.' },
-    { key: 'kalamkari', lens: 'Tools', topic: 'sheep wool reservoir kalam', detail: 'Tightly bound wool an inch above the split bamboo tip acts as a manual squeeze reservoir regulating ink flow onto cloth.' },
-    { key: 'kalamkari', lens: 'Chemistry', topic: '45 percent myrobalan tannin', detail: 'Myrobalan nut pulp holds 30–55% ellagitannins that react with iron(II) acetate to precipitate insoluble ferric tannate black.' },
-    { key: 'kalamkari', lens: 'Ritual', topic: 'balija and chitrakar scribes', detail: 'Hereditary Balija and Chitrakar artisans worked under temple vows translating sacred Sanskrit epics into visual cloth dramas.' },
-    { key: 'kalamkari', lens: 'Geometry', topic: 'three realms tree of life', detail: 'Vertical Kalpavriksha symmetry maps subterranean waters (Patala), terrestrial wildlife (Bhuloka), and celestial canopy (Svarga).' },
+    { key: 'kalamkari', lens: 'Surface', topic: 'how milk fat stops bleeding', detail: 'The fat in buffalo milk fills the gaps between the threads, so the black line stays thin.' },
+    { key: 'kalamkari', lens: 'Tools', topic: 'sheep wool reservoir kalam', detail: 'A ball of wool is tied above the tip of the pen. When the artist squeezes it, the ink runs down.' },
+    { key: 'kalamkari', lens: 'Colour', topic: '45 percent myrobalan tannin', detail: 'The myrobalan nut is full of tannin. It turns black when it meets iron.' },
+    { key: 'kalamkari', lens: 'Purpose', topic: 'balija and chitrakar scribes', detail: 'Families of artists painted these cloths for temples, with stories from the epics.' },
+    { key: 'kalamkari', lens: 'Drawing', topic: 'three realms tree of life', detail: 'The tree of life joins three worlds: water below, earth in the middle and sky above.' },
 
-    { key: 'phad', lens: 'Substrate', topic: 'why boil wheat kalp starch', detail: 'Boiling wheat and rice starch ruptures crystalline granules so sizing penetrates khadi fibers deeply before cowrie-shell glazing.' },
-    { key: 'phad', lens: 'Tools', topic: 'no harm squirrel hair gathering', detail: 'Painters gather shed tail hairs of Indian palm squirrels without harming the animals and set them into hollow pigeon quills.' },
-    { key: 'phad', lens: 'Chemistry', topic: 'desert uv resistance minerals', detail: 'Crushed cinnabar (alpha-HgS) and orpiment (As2S3) are direct-bandgap mineral crystals providing 100% lightfastness under desert sun.' },
-    { key: 'phad', lens: 'Ritual', topic: 'self referential bhopa in scroll', detail: 'Phad scrolls depict the Bhopa playing the Rawanhattha and the Bhopi raising a diya lamp inside the painting itself.' },
-    { key: 'phad', lens: 'Geometry', topic: 'inward vs outward eyelines', detail: 'Inward-facing strict profiles indicate heroic council and harmony; outward-facing profiles near scroll edges denote discord or foes.' },
+    { key: 'phad', lens: 'Surface', topic: 'why boil wheat kalp starch', detail: 'Boiled flour paste goes into the cotton and makes it stiff. Then it is rubbed smooth with a stone.' },
+    { key: 'phad', lens: 'Tools', topic: 'no harm squirrel hair gathering', detail: 'The finest brushes are made of squirrel hair.' },
+    { key: 'phad', lens: 'Colour', topic: 'desert uv resistance minerals', detail: 'Crushed stones keep their colour for a very long time, even in the desert sun. Some of them, like cinnabar and orpiment, are poisonous.' },
+    { key: 'phad', lens: 'Purpose', topic: 'self referential bhopa in scroll', detail: 'Many phads show the Bhopa with his fiddle and the Bhopi with her lamp inside the painting itself.' },
+    { key: 'phad', lens: 'Drawing', topic: 'inward vs outward eyelines', detail: 'People on the same side look at each other. Enemies look away.' },
 
-    { key: 'gond', lens: 'Substrate', topic: 'matte infill tooth on gesso', detail: 'On contemporary archival canvas, multi-coat chalk gesso preserves the neutral matte tooth of village Chui Mitti mud walls.' },
-    { key: 'gond', lens: 'Tools', topic: 'rigger brush size 000', detail: 'Modern Jangarh Kalam artists use ultra-fine 000 to 1 rigger brushes and technical pens for 0.1 mm pulsing dot-and-dash infills.' },
-    { key: 'gond', lens: 'Chemistry', topic: '1735 kda tamarind stability', detail: 'Boiled tamarind seed xyloglucan (1,735 kDa, 87% swelling index) bridges kaolin clay platelets with 350 C thermal stability.' },
-    { key: 'gond', lens: 'Ritual', topic: 'bana summons ancestral spirits', detail: 'Pardhan Gonds hold that playing the three-stringed Bana fiddle summons Bara Dev and ancestral spirits into painted infill vibrations.' },
-    { key: 'gond', lens: 'Geometry', topic: 'no fixed horizon gond', detail: 'Gond rejects Western perspective and fixed horizons, floating animals, trees, and spirits in fluid animist equilibrium.' },
+    { key: 'gond', lens: 'Surface', topic: 'matte infill tooth on gesso', detail: 'On the wall the paint sits on clay. On canvas many artists put on a white ground first.' },
+    { key: 'gond', lens: 'Tools', topic: 'rigger brush size 000', detail: 'Today many artists use very thin brushes or drawing pens for the small dots and dashes.' },
+    { key: 'gond', lens: 'Colour', topic: '1735 kda tamarind stability', detail: 'Paste from boiled tamarind seeds holds heavy clay on the wall.' },
+    { key: 'gond', lens: 'Purpose', topic: 'bana summons ancestral spirits', detail: 'The Pardhans played the bana to call the god Bara Dev, and their songs live on in the paintings.' },
+    { key: 'gond', lens: 'Drawing', topic: 'no fixed horizon gond', detail: 'There is no ground line or horizon. Animals and trees seem to float.' },
 
-    { key: 'madhubani', lens: 'Substrate', topic: 'why use cow dung wash on paper', detail: 'Strained bovine dung wash seals paper macropores against nib feathering, imparts a soft olive-ochre tone, and preserves ritual wall purity.' },
-    { key: 'madhubani', lens: 'Tools', topic: 'matchstick and cotton bamboo nib', detail: 'Mithila women wrap raw cotton onto split bamboo for bold floods and sharpen matchsticks or porcupine quills for fine hatching.' },
-    { key: 'madhubani', lens: 'Chemistry', topic: 'electrosteric soot barrier', detail: 'Neem bark galactan glycoproteins adsorb onto lampblack soot particles to form an electrosteric barrier stopping clumping.' },
-    { key: 'madhubani', lens: 'Ritual', topic: 'cross caste mithila lineages', detail: 'Matrilineal Mithila painting transmits across Brahmin, Kayastha, and Dalit (Godna) women lineages.' },
-    { key: 'madhubani', lens: 'Geometry', topic: 'purain lotus and bamboo center', detail: 'Inside the bridal Kohbar ring, the circular Purain lotus leaf is pierced centrally by the vertical Bans bamboo stalk.' },
+    { key: 'madhubani', lens: 'Surface', topic: 'why use cow dung wash on paper', detail: 'A thin wash of cow dung makes the paper a soft brown and stops the ink from spreading.' },
+    { key: 'madhubani', lens: 'Tools', topic: 'matchstick and cotton bamboo nib', detail: 'Cotton on a bamboo stick fills in large areas. A matchstick draws the finest lines.' },
+    { key: 'madhubani', lens: 'Colour', topic: 'electrosteric soot barrier', detail: 'Neem gum keeps lamp soot from forming lumps in water.' },
+    { key: 'madhubani', lens: 'Purpose', topic: 'cross caste mithila lineages', detail: 'Women from different communities paint, and each has a style of its own.' },
+    { key: 'madhubani', lens: 'Drawing', topic: 'purain lotus and bamboo center', detail: 'In a wedding painting the bamboo grows straight through the middle of the round lotus.' },
   ];
 
   for (const ssd of schoolSpecDetails) {
     const meta = TRADITION_DISPLAY[ssd.key];
     push({
       id: `spec-deep-${ssd.key}-${ssd.lens.toLowerCase()}-${ssd.topic.replace(/[^a-z0-9]+/g, '-')}`,
-      category: ssd.lens === 'Chemistry' || ssd.lens === 'Substrate' ? 'pigments' : 'style',
+      category: ssd.lens === 'Colour' || ssd.lens === 'Surface' ? 'pigments' : 'style',
       canonicalTriggers: [
         `${ssd.key} ${ssd.topic}`,
         ssd.topic,
@@ -3382,7 +3229,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
           `which tradition is ${item.title.toLowerCase()}`,
           `where can i see ${item.title.toLowerCase()}`,
         ],
-        answer: `**${item.title}** belongs to **${t.name}** (*${item.periodOrStyle}*). View it in the archival gallery on the ${meta.short} page.`,
+        answer: `**${item.title}** is one of the pictures on the ${meta.short} page.`,
         route: t.route,
         actionLabel: meta.actionLabel,
       });
@@ -3390,18 +3237,11 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
   }
 
   // 8F. Rasāyana Studio Individual Raw Material x Tradition Pairing Details
-  const traditionContextLabels: Record<TraditionKey, string> = {
-    warli: 'North Sahyadri Warli Palette (Maharashtra)',
-    kalamkari: 'Coromandel Kalamkari Palette (Andhra Pradesh)',
-    madhubani: 'Mithila Madhubani Palette (Bihar)',
-    gond: 'Pardhan Gond Forest Palette (Madhya Pradesh)',
-    phad: 'Mewar Phad Sacred Scroll Palette (Rajasthan)',
-  };
-
   for (const key of TRADITION_ORDER) {
     const matchingRaws = RASAYANA_RAW_LIST.filter((r) => r.traditionKeys.includes(key));
     const matchingBinders = RASAYANA_BINDER_LIST.filter((b) => b.traditionKeys.includes(key));
-    const lowShort = TRADITION_DISPLAY[key].short.toLowerCase();
+    const meta = TRADITION_DISPLAY[key];
+    const lowShort = meta.short.toLowerCase();
 
     push({
       id: `pigment-roster-${key}-raw`,
@@ -3411,9 +3251,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `raw materials in ${lowShort} palette`,
         `${lowShort} color ingredients`,
       ],
-      answer: `In **Rasāyana Studio** (*${traditionContextLabels[key]}*), the available raw pigments are: **${matchingRaws.map((r) => `${r.title} (${r.hexCode})`).join(', ')}**.`,
+      answer: `For ${meta.short} the **Rasāyana Studio** has these colours: ${matchingRaws.map((r) => r.title).join(', ')}.`,
       route: '/prayoga/rasayana',
-      actionLabel: 'Enter Rasāyana Studio',
+      actionLabel: 'Rasāyana Studio',
     });
 
     push({
@@ -3424,9 +3264,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `natural fixatives used in ${lowShort}`,
         `what binder does ${lowShort} use`,
       ],
-      answer: `In **Rasāyana Studio** (*${traditionContextLabels[key]}*), the canonical binders and fixatives are: **${matchingBinders.map((b) => b.title).join(', ')}**.`,
+      answer: `For ${meta.short} the **Rasāyana Studio** has these binders: ${matchingBinders.map((b) => b.title).join(', ')}.`,
       route: '/prayoga/rasayana',
-      actionLabel: 'Enter Rasāyana Studio',
+      actionLabel: 'Rasāyana Studio',
     });
   }
 
@@ -3447,9 +3287,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'download 20 page parchment terracotta pdf',
       ],
       answer:
-        'Inside **KalāKathā Magazines**, select **Complete Edition (20 Pages) · Parchment & Terracotta** and click **Download PDF** to download `KalaKatha_Complete_Version_Parchment_Terracotta.pdf`.',
+        'Open the magazine, choose the **Complete Edition** and press **PDF**.',
       route: '/magazines',
-      actionLabel: 'Open KalāKathā Magazines',
+      actionLabel: 'Read the magazine',
     },
     {
       id: 'mag-complete-kohl-pdf',
@@ -3459,9 +3299,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'download 20 page kohl mustard pdf',
       ],
       answer:
-        'Inside **KalāKathā Magazines**, select **Complete Edition (20 Pages) · Kohl & Mustard** and click **Download PDF** to download `KalaKatha_Complete_Version_Kohl_Mustard.pdf`.',
+        'Open the magazine, choose the **Complete Edition** and press **PDF** to download all 20 pages.',
       route: '/magazines',
-      actionLabel: 'Open KalāKathā Magazines',
+      actionLabel: 'Read the magazine',
     },
     {
       id: 'mag-compact-parchment-pdf',
@@ -3471,9 +3311,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'download 8 page parchment terracotta pdf',
       ],
       answer:
-        'Inside **KalāKathā Magazines**, select **Compact Edition (8 Pages) · Parchment & Terracotta** and click **Download PDF** to download `KalaKatha_Compact_Version_Parchment_Terracotta.pdf`.',
+        'Open the magazine, choose the **Compact Version** and press **PDF**.',
       route: '/magazines',
-      actionLabel: 'Open KalāKathā Magazines',
+      actionLabel: 'Read the magazine',
     },
     {
       id: 'mag-compact-kohl-pdf',
@@ -3483,9 +3323,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'download 8 page kohl mustard pdf',
       ],
       answer:
-        'Inside **KalāKathā Magazines**, select **Compact Edition (8 Pages) · Kohl & Mustard** and click **Download PDF** to download `KalaKatha_Compact_Version_Kohl_Mustard.pdf`.',
+        'Open the magazine, choose the **Compact Version** and press **PDF** to download all 8 pages.',
       route: '/magazines',
-      actionLabel: 'Open KalāKathā Magazines',
+      actionLabel: 'Read the magazine',
     },
     {
       id: 'mag-page19-answer-key',
@@ -3498,7 +3338,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       answer:
         'Page 19 of the Complete Edition tests all five lineages: Q1 (Warli dual triangles: B), Q2 (Kalamkari buffalo milk barrier: C), Q3 (Kachni vs Bharni: A), Q4 (Gond Bana fiddle: D), and Q5 (Phad Aankh Kholna eye-opening: B).',
       route: '/magazines',
-      actionLabel: 'Open KalāKathā Magazines',
+      actionLabel: 'Read the magazine',
     },
     {
       id: 'plat-prayoga-meaning',
@@ -3509,9 +3349,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'why is it called prayoga',
       ],
       answer:
-        '**Prayoga** (meaning *practice, experimentation, and applied studio*) is KalāKathā\'s interactive wing encompassing **Hall of Living Lineage**, **Hall of Living Perspectives**, **Rasāyana Studio**, and **KalāKathā Magazines**.',
+        '**Prayoga** is a Sanskrit word for trying something out in practice. On this site it stands for the parts where you do something yourself, such as mixing paint or sharing a story.',
       route: '/prayoga/rasayana',
-      actionLabel: 'Enter Rasāyana Studio',
+      actionLabel: 'Rasāyana Studio',
     },
     {
       id: 'plat-rasayana-meaning',
@@ -3521,9 +3361,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'meaning of rasayana',
       ],
       answer:
-        '**Rasāyana** refers to traditional Indian material alchemy and transformation—here applied to natural earth, mineral, and botanical pigment chemistry, mordants, and organic binders.',
+        '**Rasāyana** is an old Indian word connected with chemistry and with changing one material into another. Here it is the name of the studio where you mix natural paints.',
       route: '/prayoga/rasayana',
-      actionLabel: 'Enter Rasāyana Studio',
+      actionLabel: 'Rasāyana Studio',
     },
     {
       id: 'plat-motif-progress-cap',
@@ -3534,9 +3374,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         '5 traditions mastered',
       ],
       answer:
-        'Your **Profile** tracks up to **24 Motifs Explored** across interactive Motif Decoders and **5 Traditions Mastered** (Warli, Kalamkari, Phad, Gond, and Madhubani quizzes).',
+        'There are **25 points** to open, five on each artwork, and **5 quizzes**. Your profile shows how far you are.',
       route: '/',
-      actionLabel: 'Living Traditions Map',
+      actionLabel: 'Home page',
     },
     {
       id: 'plat-featured-spotlight-map',
@@ -3546,9 +3386,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'spotlight rosette icon on map',
       ],
       answer:
-        'When a tradition is spotlighted across KalāKathā, a golden or terracotta **Featured Tradition** badge and rosette pin highlight its region on the **Living Traditions Map** and Direct Tradition Access cards.',
+        'The map on the home page shows where each of the five arts comes from. Choose one to open its page.',
       route: '/',
-      actionLabel: 'Living Traditions Map',
+      actionLabel: 'Home page',
     },
     {
       id: 'plat-privacy-local-guest',
@@ -3559,9 +3399,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       ],
       category: 'platform',
       answer:
-        '**Guest Mode** runs strictly locally in your browser session (`Guest Explorer`), whereas signing in with **Google** or **Email & Password** saves your explorer progress, seals, certificates, and drafts in Firebase.',
+        'As a **guest**, your progress is kept in this browser only. If you log in with Google or your email, your progress, seals and drafts are saved to your account.',
       route: '/',
-      actionLabel: 'Living Traditions Map',
+      actionLabel: 'Home page',
     },
   ];
   for (const faq of extraPlatformFAQs) {
@@ -3590,9 +3430,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
           `${short} motif pin ${idx + 1}`,
           `${short} hotspot ${idx + 1}`,
         ],
-        answer: `**${meta.short} Hotspot Pin ${idx + 1} — ${hs.title}**: ${hs.symbolism} (*Cosmology:* ${hs.cosmology})`,
+        answer: `**${hs.title}** (point ${idx + 1} on the ${meta.short} artwork): ${hs.symbolism} ${hs.cosmology}`,
         route: t.route,
-        actionLabel: `Decode ${meta.short} Motifs`,
+        actionLabel: meta.short,
       });
     });
 
@@ -3604,7 +3444,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
           `period of ${g.title.toLowerCase()}`,
           `${g.periodOrStyle.toLowerCase()} ${g.title.split(':')[0].toLowerCase()}`,
         ],
-        answer: `**${g.title}** belongs to **${g.periodOrStyle}** in **${meta.short}**. ${g.description}`,
+        answer: `**${g.title}** (${meta.short}, ${g.periodOrStyle}): ${g.description}`,
         route: t.route,
         actionLabel: meta.actionLabel,
       });
@@ -3628,9 +3468,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'ferrous acetate myrobalan reaction',
       ],
       answer:
-        'During Kalamkari drawing, soluble **ferrous acetate** from 21-day fermented iron-jaggery reacts with ellagitannins in myrobalan-treated cotton and oxidizes in air into insoluble jet-black **ferric tannate** permanently bound inside cellulose fibers.',
+        'Kalamkari black is made when **rusty iron water** touches cotton soaked in **myrobalan**. The iron and the tannin in the nut join together and turn black inside the thread, so it does not wash out.',
       route: '/prayoga/rasayana',
-      actionLabel: 'Enter Rasāyana Studio',
+      actionLabel: 'Rasāyana Studio',
     },
     {
       id: 'chem-alizarin-lake',
@@ -3640,9 +3480,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'why boil chay root with alum',
       ],
       answer:
-        'When cotton pre-painted with **potash alum (Phitkari)** is boiled with **Manjistha** or **Chay root**, Al3+ ions form a covalent coordination bridge (**alizarin-aluminum lake**) anchoring bright crimson directly onto the cloth.',
+        'Cloth painted with **alum** and then boiled with **madder** or **chay root** turns red. The alum works like a bridge: it holds the dye to the cotton.',
       route: '/prayoga/rasayana',
-      actionLabel: 'Enter Rasāyana Studio',
+      actionLabel: 'Rasāyana Studio',
     },
     {
       id: 'chem-amylose-plasticizer',
@@ -3652,9 +3492,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'how babool prevents rice paste flaking',
       ],
       answer:
-        'Pure rice starch amylose crystallizes (retrogrades) and flakes off mud walls as it dries; dissolving **Babool gum (Dink)** adds branched arabinogalactan chains (~925 kDa) that sterically plasticize the starch film and bond it to wall silicates.',
+        'Plain rice paste flakes off a wall when it dries. **Babool gum** keeps it soft enough to stay on.',
       route: '/prayoga/rasayana',
-      actionLabel: 'Enter Rasāyana Studio',
+      actionLabel: 'Rasāyana Studio',
     },
     {
       id: 'chem-xyloglucan-gond',
@@ -3664,9 +3504,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'how clay platelets bind in gond art',
       ],
       answer:
-        'Boiled **tamarind seed kernel paste** contains a 1,735 kDa branched **xyloglucan** polysaccharide (87% swelling index) that bridges heavy kaolin clay and ochre platelets into a flexible, moisture-resistant film.',
+        'Boiled **tamarind seeds** make a strong, stretchy paste. It holds heavy clay on a mud wall.',
       route: '/prayoga/rasayana',
-      actionLabel: 'Enter Rasāyana Studio',
+      actionLabel: 'Rasāyana Studio',
     },
     {
       id: 'chem-casein-kalamkari',
@@ -3675,9 +3515,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'why unboiled buffalo milk not cow milk',
       ],
       answer:
-        'Unboiled **buffalo milk** has high fat content and natural **casein** proteins: lipids plug open cotton yarn capillaries to block capillary ink wicking, while casein anchors pigments sharply along drawn lines.',
+        'The fat in **buffalo milk** fills the tiny gaps between the threads, so the ink cannot spread and the line stays thin.',
       route: '/prayoga/rasayana',
-      actionLabel: 'Enter Rasāyana Studio',
+      actionLabel: 'Rasāyana Studio',
     },
     {
       id: 'chem-orpiment-cinnabar-phad',
@@ -3687,9 +3527,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'heavy mineral pigments phad',
       ],
       answer:
-        'Authentic Phad pigments use natural **Hinglu** cinnabar (**α-HgS**, vermilion) and **Hartal** orpiment (**As₂S₃**, golden yellow)—gravitationally levigated in water, mulled in granite *kharal* mortars, and suspended in acacia gum.',
+        'The old red of a phad is **hinglu** (cinnabar) and the old yellow is **hartal** (orpiment). Both are stones, crushed and mixed with gum. Cinnabar contains mercury and orpiment contains arsenic, so both are poisonous.',
       route: '/prayoga/rasayana',
-      actionLabel: 'Enter Rasāyana Studio',
+      actionLabel: 'Rasāyana Studio',
     },
     {
       id: 'chem-soot-electrosteric',
@@ -3698,17 +3538,17 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'why kajal does not clump in madhubani',
       ],
       answer:
-        'Mustard-oil **Kajal** soot is hydrophobic and tends to clump in water; **neem bark gum** glycoproteins adsorb onto soot nanoparticles, giving an electrosteric shield so fine bamboo-nib and matchstick lines flow evenly.',
+        'Soot does not mix well with water and forms lumps. **Neem gum** keeps it smooth, so the painter can draw very thin lines.',
       route: '/prayoga/rasayana',
-      actionLabel: 'Enter Rasāyana Studio',
+      actionLabel: 'Rasāyana Studio',
     },
     {
       id: 'chem-goat-milk-madhubani',
       triggers: ['goat milk casein madhubani', 'milk binder in mithila art'],
       answer:
-        'Alongside neem bark gum, **goat milk casein** is used in Mithila village pigment preparation as a natural organic fixative for mineral and botanical paints.',
+        'Some painters in Mithila mix their colours with **goat milk** instead of gum. It helps the colour stick.',
       route: '/tradition/madhubani',
-      actionLabel: 'Explore Madhubani Tradition',
+      actionLabel: 'Madhubani',
     },
   ];
   for (const cq of chemistryQuestions) {
@@ -3740,7 +3580,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
             `${m.toLowerCase()} in ${meta.short.toLowerCase()}`,
             `artwork featuring ${m.toLowerCase()}`,
           ],
-          answer: `In **${meta.short}**, the motif **${m}** appears in the archival folio artwork **"${g.title}"** (*${g.periodOrStyle}*): ${g.description}`,
+          answer: `You can see **${m}** in the picture **${g.title}** on the ${meta.short} page. ${g.description}`,
           route: t.route,
           actionLabel: meta.actionLabel,
         });
@@ -3765,10 +3605,10 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
           `${lowRaw} in ${lowTrad} art`,
         ],
         answer: usedHere
-          ? `Yes — **${raw.title}** (${raw.hexCode}) is traditionally used in **${meta.short}**: ${raw.prepDetail}`
-          : `No — **${raw.title}** is not part of the canonical **${meta.short}** palette (it belongs primarily to ${raw.traditionKeys.map((k) => TRADITION_DISPLAY[k].short).join(', ')}), though you can test it as a cross-tradition experiment inside the **Pan-Indian Sandbox** in Rasāyana Studio.`,
+          ? `Yes. **${raw.title}** is used in ${meta.short}. ${raw.prepDetail}`
+          : `Not usually. **${raw.title}** belongs to ${raw.traditionKeys.map((k) => TRADITION_DISPLAY[k].short).join(', ')}, but you can try it in the Rasāyana Studio.`,
         route: '/prayoga/rasayana',
-        actionLabel: 'Enter Rasāyana Studio',
+        actionLabel: 'Rasāyana Studio',
       });
     }
   }
@@ -3788,10 +3628,10 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
           `${lowBinder} in ${lowTrad}`,
         ],
         answer: usedHere
-          ? `Yes — **${binder.title}** (*${binder.mechanism}*) is a canonical fixative in **${meta.short}**: ${binder.description}`
-          : `Not traditionally — **${binder.title}** is primarily native to **${binder.traditionKeys.map((k) => TRADITION_DISPLAY[k].short).join(', ')}**, though you can experiment with it across substrates in the **Rasāyana Studio**.`,
+          ? `Yes. **${binder.title}** is used in ${meta.short}. ${binder.description}`
+          : `Not usually. **${binder.title}** belongs to ${binder.traditionKeys.map((k) => TRADITION_DISPLAY[k].short).join(', ')}, but you can try it in the Rasāyana Studio.`,
         route: '/prayoga/rasayana',
-        actionLabel: 'Enter Rasāyana Studio',
+        actionLabel: 'Rasāyana Studio',
       });
     }
   }
@@ -3815,9 +3655,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'opening screen kalakatha',
       ],
       answer:
-        'You can return to the panoramic **KalāKathā Landing Cover** anytime via `/cover` or by clicking Sign Out inside your Profile drawer.',
+        'The opening screen is at `/cover`. You also get there when you sign out.',
       route: '/',
-      actionLabel: 'Living Traditions Map',
+      actionLabel: 'Home page',
     },
     {
       id: 'nav-voice-featured-tradition',
@@ -3829,9 +3669,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'show me the five zones',
       ],
       answer:
-        'KalāKathā showcases five indigenous Indian living traditions across India\'s zones:\n1. **Phad Scroll Painting** ([North · Rajasthan](/tradition/phad))\n2. **Warli Tribal Art** ([West · Maharashtra](/tradition/warli))\n3. **Gond Pardhan Art** ([Central · Madhya Pradesh](/tradition/gond))\n4. **Madhubani (Mithila) Painting** ([East · Bihar](/tradition/madhubani))\n5. **Srikalahasti & Machilipatnam Kalamkari** ([South · Andhra Pradesh](/tradition/kalamkari)).',
+        'KalāKathā has five arts:\n1. **Phad** from [Rajasthan](/tradition/phad)\n2. **Warli** from [Maharashtra](/tradition/warli)\n3. **Gond** from [Madhya Pradesh](/tradition/gond)\n4. **Madhubani** from [Bihar](/tradition/madhubani)\n5. **Kalamkari** from [Andhra Pradesh](/tradition/kalamkari)',
       route: '/',
-      actionLabel: 'Living Traditions Map',
+      actionLabel: 'Home page',
     },
     {
       id: 'nav-voice-edit-drafts',
@@ -3842,7 +3682,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'edit draft reflection or tribute',
       ],
       answer:
-        'Lineage artwork drafts appear under **My Submissions** at the top of the **Hall of Living Lineage** (`/lineage`), story drafts appear inside the **Hall of Living Perspectives** (`/prayoga/perspectives`), and Feedback drafts can be resumed from your **Profile** drawer.',
+        'Drafts of artworks are in the **Hall of Living Lineage**, drafts of stories are in the **Hall of Living Perspectives**, and feedback drafts are in your profile.',
       route: '/lineage',
       actionLabel: 'Hall of Living Lineage',
     },
@@ -3855,7 +3695,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'how long until my tribute publishes',
       ],
       answer:
-        'When curator moderation is active, submitted tributes display cleanly in your personal view while awaiting publication so you can inspect, edit, or delete them anytime from the Hall of Living Lineage.',
+        'Sometimes a new artwork is checked before everyone can see it. Until then only you see it in the Hall, and you can still edit or delete it.',
       route: '/lineage',
       actionLabel: 'Hall of Living Lineage',
     },
@@ -3867,7 +3707,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'do i need an account to submit tributes',
       ],
       answer:
-        'Both signed-in explorers (Google or Email/Password) and explorers exploring **Hall of Living Lineage** or **Hall of Living Perspectives** can draft and engage with submissions right inside Prayoga.',
+        'Everyone can share, with or without an account. Guests can post in both Halls too, and you can choose to stay anonymous.',
       route: '/lineage',
       actionLabel: 'Hall of Living Lineage',
     },
@@ -3899,99 +3739,99 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       category: 'lore',
       triggers: ['warli gi certificate 208', 'warli gi 2014', 'adivasi yuva seva sangh dahanu'],
       answer:
-        '**Warli Painting GI Status**: Geographical Indication Application No. **239**, Certificate No. **208** (registered **31 March 2014** with **Adivasi Yuva Seva Sangh, Dahanu**).',
+        '**Warli** has a GI tag, which protects the name. Application number **239**, certificate number **208**, registered on **31 March 2014** by the Adivasi Yuva Seva Sangh in Dahanu.',
       route: '/tradition/warli',
-      actionLabel: 'Explore Warli Tradition',
+      actionLabel: 'Warli',
     },
     {
       id: 'lore-gi-date-kalamkari',
       category: 'lore',
       triggers: ['srikalahasti gi certificate 29', 'kalamkari gi 2006', 'machilipatnam gi app 19'],
       answer:
-        '**Kalamkari GI Status**: **Srikalahasti Kalamkari** holds GI App. No. **28** (Cert. No. **29**, registered **12 Jan 2006**), alongside GI App. No. **19** for **Machilipatnam Kalamkari**.',
+        '**Srikalahasti Kalamkari** has a GI tag: application number **28**, certificate number **29**, registered on **12 January 2006**. Machilipatnam Kalamkari has its own, application number **19**.',
       route: '/tradition/kalamkari',
-      actionLabel: 'Explore Kalamkari Tradition',
+      actionLabel: 'Kalamkari',
     },
     {
       id: 'lore-gi-date-madhubani',
       category: 'lore',
       triggers: ['madhubani gi certificate 31', 'madhubani gi 2007', 'madhubani gi app 37'],
       answer:
-        '**Madhubani (Mithila) Painting GI Status**: GI App. No. **37**, Certificate No. **31** (registered **16 May 2007** via Dept. of Industries, Govt. of Bihar).',
+        '**Madhubani** has a GI tag: application number **37**, certificate number **31**, registered on **16 May 2007**.',
       route: '/tradition/madhubani',
-      actionLabel: 'Explore Madhubani Tradition',
+      actionLabel: 'Madhubani',
     },
     {
       id: 'lore-gi-date-gond',
       category: 'lore',
       triggers: ['gond gi certificate 439', 'gond gi 2023', 'tejaswani mekalsuta mahasangh dindori'],
       answer:
-        '**Gond Painting GI Status**: GI App. No. **701**, Certificate No. **439** (registered **22 February 2023** with **Tejaswani Mekalsuta Mahasangh, Dindori**).',
+        '**Gond** has a GI tag: application number **701**, certificate number **439**, registered on **22 February 2023** by the Tejaswani Mekalsuta Mahasangh in Dindori.',
       route: '/tradition/gond',
-      actionLabel: 'Explore Gond Tradition',
+      actionLabel: 'Gond',
     },
     {
       id: 'lore-gi-date-phad',
       category: 'lore',
       triggers: ['phad gi app 1265', 'phad gi status', 'chitran kala seva sansthan'],
       answer:
-        '**Phad Scroll Painting GI Status**: Listed as GI Reg. No. 132 (2010) on the folio and GI App. No. **1265** (filed **11 June 2024** with **Chitran Kala Seva Sansthan**, under examination in March 2026) in the Complete Magazine.',
+        'The sources do not agree about **Phad**. Some list a GI number 132 from 2010. The magazine lists application number **1265**, filed on **11 June 2024** and still being checked in March 2026.',
       route: '/tradition/phad',
-      actionLabel: 'Explore Phad Tradition',
+      actionLabel: 'Phad',
     },
     {
       id: 'lore-museum-partners',
       category: 'platform',
       triggers: ['ignca national crafts museum bharat bhavan', 'research sources kalakatha'],
       answer:
-        "KalāKathā's curatorial scholarship draws from **Intellectual Property India GI Registry dossiers**, **IGNCA**, the **National Crafts Museum (New Delhi)**, **Bharat Bhavan (Bhopal)**, field documentation, and open-access conservation chemistry literature.",
+        'The texts use the **GI registry of India**, **IGNCA**, the **National Crafts Museum** in New Delhi, **Bharat Bhavan** in Bhopal and articles about natural colours. These are sources, not partners.',
       route: '/archives',
-      actionLabel: 'Open Verified Archives',
+      actionLabel: 'Verified Archives',
     },
     {
       id: 'plat-dastkari-founder',
       category: 'platform',
       triggers: ['who founded dastkari haat samiti', 'jaya jaitly 1986'],
       answer:
-        '**Dastkari Haat Samiti** was founded in **1986** by **Jaya Jaitly**, uniting over 1,500 Indian craftspeople for fair wages and direct market access through haats and exhibitions.',
+        '**Dastkari Haat Samiti** was started in **1986** by **Jaya Jaitly**. More than 1,500 craftspeople are members, and they sell their work at bazaars called haats.',
       route: '/archives',
-      actionLabel: 'Open Verified Archives',
+      actionLabel: 'Verified Archives',
     },
     {
       id: 'plat-trifed-ministry',
       category: 'platform',
       triggers: ['what does trifed stand for', 'ministry of tribal affairs tribes india'],
       answer:
-        '**TRIFED** stands for **Tribal Cooperative Marketing Development Federation of India** under the **Ministry of Tribal Affairs**. Its flagship **Tribes India** initiative markets authentic tribal crafts including Gond, Warli, Saura, and Pithora.',
+        '**TRIFED** is the Tribal Cooperative Marketing Development Federation of India. It belongs to the **Ministry of Tribal Affairs** and runs the **Tribes India** shops.',
       route: '/archives',
-      actionLabel: 'Open Verified Archives',
+      actionLabel: 'Verified Archives',
     },
     {
       id: 'plat-dwaraka-acronym',
       category: 'platform',
       triggers: ['what does dwaraka stand for', 'dwaraka srikalahasti kalamkari'],
       answer:
-        '**DWARAKA** (*Development of Weavers and Rural Artisans in Kalamkari Art*) is a non-profit enterprise in **Srikalahasti, Andhra Pradesh** empowering women artisans and protecting natural-dye pen-Kalamkari from cheap screen-printed imitations.',
+        '**DWARAKA** stands for *Development of Weavers and Rural Artisans in Kalamkari Art*. It is a non-profit in **Srikalahasti** that works with women who paint Kalamkari by hand.',
       route: '/archives',
-      actionLabel: 'Open Verified Archives',
+      actionLabel: 'Verified Archives',
     },
     {
       id: 'plat-paramparik-karigar-1996',
       category: 'platform',
       triggers: ['when was paramparik karigar founded', 'paramparik karigar 1996'],
       answer:
-        '**Paramparik Karigar** is a Pan-India artisan collective established in **1996** supporting master practitioners across Kalamkari, Gond, pottery, and traditional Indian crafts through workshops and exhibitions.',
+        '**Paramparik Karigar** started in **1996**. It helps craftspeople sell their work and runs workshops and exhibitions.',
       route: '/archives',
-      actionLabel: 'Open Verified Archives',
+      actionLabel: 'Verified Archives',
     },
     {
       id: 'plat-nima-courses',
       category: 'platform',
       triggers: ['what does nima do', 'national institute of mithila art'],
       answer:
-        '**National Institute of Mithila Art (NIMA)** in Madhubani, Bihar runs structured certificate courses preserving authentic Bharni, Kachni, and traditional Mithila styles without dilution.',
+        'The **National Institute of Mithila Art (NIMA)** in Madhubani teaches Madhubani painting in courses that end with a certificate.',
       route: '/archives',
-      actionLabel: 'Open Verified Archives',
+      actionLabel: 'Verified Archives',
     },
   ];
   for (const fm of fineMagazineFacts) {
@@ -4022,99 +3862,99 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       category: 'style',
       triggers: ['which traditions paint on mud walls', 'mud wall painting traditions india', 'bhittichitra traditions'],
       answer:
-        'Three KalāKathā lineages began on earthen cow-dung plastered mud walls: **Warli** (Karvi reed *shend* & *geru* walls), **Madhubani** (*Bhittichitra* & *Gobar lepan* bridal walls), and **Gond** (domestic *Digna* walls with *Chui Mitti*).',
+        '**Warli**, **Gond** and **Madhubani** all began on the mud walls of people\'s homes.',
       route: '/parallel-canvases',
-      actionLabel: 'Compare Parallel Canvases',
+      actionLabel: 'Parallel Canvases',
     },
     {
       id: 'style-which-traditions-use-cotton',
       category: 'style',
       triggers: ['which traditions paint on cotton cloth', 'textile painting traditions india', 'scroll textile arts'],
       answer:
-        'Two KalāKathā traditions are monumental handwoven cotton textile arts: **Srikalahasti & Machilipatnam Kalamkari** (myrobalan + buffalo milk *gada* cotton) and **Mewar Phad** (Kalp wheat-starched + cowrie-burnished *khaddar* scrolls).',
+        '**Kalamkari** and **Phad** are both painted on cotton cloth. Kalamkari cloth is soaked in myrobalan and milk, and phad cloth is stiffened with flour paste and rubbed smooth.',
       route: '/parallel-canvases',
-      actionLabel: 'Compare Parallel Canvases',
+      actionLabel: 'Parallel Canvases',
     },
     {
       id: 'style-which-traditions-chew-twigs',
       category: 'style',
       triggers: ['which traditions use bamboo or neem twigs', 'chewed twig brush traditions'],
       answer:
-        'Chewed plant-fiber twigs are used in **Warli** (green bamboo *kamthi*), **Gond** (chewed neem twigs *Koochi*), and **Madhubani** (cotton-wrapped bamboo slivers & matchsticks), while **Kalamkari** uses a carved split-bamboo reed pen (*kalam*) with a wool ink reservoir.',
+        '**Warli** painters chew the end of a bamboo stick until it is soft like a brush. **Gond** wall painters did the same with neem twigs. **Kalamkari** uses a bamboo pen instead, and **Madhubani** a split bamboo stick with cotton.',
       route: '/parallel-canvases',
-      actionLabel: 'Compare Parallel Canvases',
+      actionLabel: 'Parallel Canvases',
     },
     {
       id: 'style-which-traditions-no-faces',
       category: 'style',
       triggers: ['which tradition has no faces on people', 'strict profile vs geometric people'],
       answer:
-        '**Warli** constructs human figures strictly from triangles, circles, and lines with zero facial features, whereas **Phad**, **Madhubani**, and **Kalamkari** depict iconic faces—often in strict profile with large almond or fish-like eyes.',
+        '**Warli** people have no eyes or mouths. In **Phad**, **Madhubani** and **Kalamkari** the faces matter a lot, and the eyes are large.',
       route: '/parallel-canvases',
-      actionLabel: 'Compare Parallel Canvases',
+      actionLabel: 'Parallel Canvases',
     },
     {
       id: 'style-oral-ballads-comparison',
       category: 'lore',
       triggers: ['which traditions have oral singing and instruments', 'compare folk instruments kalakatha'],
       answer:
-        'Every KalāKathā tradition pairs visual art with music: **Warli** (*Tarpa* gourd trumpet), **Kalamkari** (*Harikatha* with Mridangam, Tambura & Talam), **Madhubani** (*Maithili* songs with Dholak, Harmonium & Ektara), **Gond** (3-stringed *Bana* fiddle), and **Phad** (*Rawanhattha* spike fiddle).',
+        'Every one of the five arts belongs with music: **Warli** with the tarpa, **Kalamkari** with temple singers, **Madhubani** with wedding songs, **Gond** with the bana and **Phad** with the rawanhattha.',
       route: '/parallel-canvases',
-      actionLabel: 'Compare Parallel Canvases',
+      actionLabel: 'Parallel Canvases',
     },
     {
       id: 'lore-tree-of-life-comparison',
       category: 'motifs',
       triggers: ['compare tree of life across traditions', 'kalpavriksha vs mahua vs banyan warli'],
       answer:
-        'The **Tree of Life** appears across lineages: **Kalamkari** paints the symmetrical **Kalpavriksha** anchored in a lotus pond; **Gond** renders the metamorphic **Sacred Mahua & Banyan** teeming with spirits and birds; **Madhubani** shows the *Kadamba* and *Kalpavriksha* sheltering parakeets; and **Warli** draws stylized branching forest trees sheltering **Hirva**.',
+        'The tree is in almost all of them. **Kalamkari** has the tree of life with birds and flowers, **Gond** paints forest trees full of animals, **Madhubani** puts parrots and peacocks in the branches, and **Warli** draws the trees around the village.',
       route: '/parallel-canvases',
-      actionLabel: 'Compare Parallel Canvases',
+      actionLabel: 'Parallel Canvases',
     },
     {
       id: 'lore-peacock-across-traditions',
       category: 'motifs',
       triggers: ['mayur peacock in indian folk art', 'compare peacocks kalamkari madhubani gond'],
       answer:
-        'The **Peacock (Mayur)** appears as perched celestial guardian in **Kalamkari**\'s Kalpavriksha, monsoon courtship sentinel in **Madhubani**, and rain-dance marvel filled with seed-stippled feathers in **Gond**.',
+        'Peacocks appear in **Kalamkari**, **Madhubani** and **Gond**. In Gond the feathers are filled with tiny dots, and in Madhubani with fine lines.',
       route: '/parallel-canvases',
-      actionLabel: 'Compare Parallel Canvases',
+      actionLabel: 'Parallel Canvases',
     },
     {
       id: 'pigment-black-inks-comparison',
       category: 'pigments',
       triggers: ['compare black pigments across traditions', 'kasimi vs kajal vs wood charcoal'],
       answer:
-        'Three distinct natural blacks appear on KalāKathā: **Kalamkari** brews 21-day fermented iron-jaggery **Kasimi** ink forming ferric tannate; **Madhubani & Phad** use mustard-oil lampblack **Kajal**; and **Gond** grinds pulverized **wood charcoal**.',
+        'Black comes from different places. **Kalamkari** uses iron and jaggery, **Madhubani** and **Phad** use soot from a lamp, and **Gond** wall painters used charcoal.',
       route: '/prayoga/rasayana',
-      actionLabel: 'Enter Rasāyana Studio',
+      actionLabel: 'Rasāyana Studio',
     },
     {
       id: 'pigment-white-pigments-comparison',
       category: 'pigments',
       triggers: ['compare white pigments warli and gond', 'tandulache peeth vs chui mitti'],
       answer:
-        '**Warli** paints sacred white using stone-ground winter rice starch (**Tandulache Peeth**) stabilized with Babool gum, whereas **Gond** uses washed riverbed white kaolin clay (**Chui Mitti**) bound with tamarind seed paste.',
+        'White in **Warli** is rice paste. White on **Gond** walls is a soft clay called chui mitti.',
       route: '/prayoga/rasayana',
-      actionLabel: 'Enter Rasāyana Studio',
+      actionLabel: 'Rasāyana Studio',
     },
     {
       id: 'pigment-red-pigments-comparison',
       category: 'pigments',
       triggers: ['compare red pigments geru hinglu manjistha sindoor', 'red mineral vs plant dyes'],
       answer:
-        'Reds across KalāKathā span earth, stone, and plant chemistry: **Geru** ferric red ochre earth (Warli, Gond, Phad), **Laterite** clay (Gond), crushed **Hinglu** cinnabar ore (Phad), alum-mordanted **Manjistha / Chay root** crimson (Kalamkari), and **Sindoor / Kusum** safflower (Madhubani).',
+        'Red comes from **geru**, a red earth (Warli, Gond and Phad), from **hinglu**, a stone (Phad), from **madder or chay root** (Kalamkari) and from **sindoor** (Madhubani).',
       route: '/prayoga/rasayana',
-      actionLabel: 'Enter Rasāyana Studio',
+      actionLabel: 'Rasāyana Studio',
     },
     {
       id: 'pigment-yellow-pigments-comparison',
       category: 'pigments',
       triggers: ['compare yellow pigments hartal haldi ramraj pomegranate', 'natural yellows rasayana'],
       answer:
-        'Yellows across the archive include volcanic **Hartal** orpiment stone (Phad), golden **Ramraj** goethite ochre (Gond & Phad), fresh **Pili Haldi** turmeric root (Madhubani), and boiled **pomegranate rind** yellow (Kalamkari).',
+        'Yellow comes from **hartal**, a stone (Phad), from **yellow clay** (Gond), from **turmeric** (Madhubani) and from **pomegranate rind** (Kalamkari).',
       route: '/prayoga/rasayana',
-      actionLabel: 'Enter Rasāyana Studio',
+      actionLabel: 'Rasāyana Studio',
     },
   ];
   for (const cd of crossDomainCards) {
@@ -4143,9 +3983,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `${key} primary color source magazine`,
         `${meta.short.toLowerCase()} rasayana box primary color`,
       ],
-      answer: `**${meta.short} Primary Color Source**: ${spread.rasayana.primaryColorSource}`,
+      answer: `**${meta.short}**: ${spread.rasayana.primaryColorSource}`,
       route: '/prayoga/rasayana',
-      actionLabel: 'Enter Rasāyana Studio',
+      actionLabel: 'Rasāyana Studio',
     });
     push({
       id: `mag-rasayana-ground-${key}`,
@@ -4154,9 +3994,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `${key} ground secondary material magazine`,
         `${meta.short.toLowerCase()} rasayana box ground`,
       ],
-      answer: `**${meta.short} Ground / Secondary Medium**: ${spread.rasayana.groundOrSecondary}`,
+      answer: `**${meta.short}**: ${spread.rasayana.groundOrSecondary}`,
       route: '/prayoga/rasayana',
-      actionLabel: 'Enter Rasāyana Studio',
+      actionLabel: 'Rasāyana Studio',
     });
     push({
       id: `mag-rasayana-chem-${key}`,
@@ -4165,9 +4005,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `${key} natural binder chemistry magazine`,
         `${meta.short.toLowerCase()} binder science`,
       ],
-      answer: `**${meta.short} Natural Binder Chemistry**: ${spread.rasayana.naturalBinderChemistry}`,
+      answer: `**${meta.short}**: ${spread.rasayana.naturalBinderChemistry}`,
       route: '/prayoga/rasayana',
-      actionLabel: 'Enter Rasāyana Studio',
+      actionLabel: 'Rasāyana Studio',
     });
     push({
       id: `mag-rasayana-tools-${key}`,
@@ -4176,7 +4016,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `${key} substrate and tools magazine`,
         `${meta.short.toLowerCase()} substrate and brush`,
       ],
-      answer: `**${meta.short} Substrate & Tools**: ${spread.rasayana.substrateAndTools}`,
+      answer: `**${meta.short}**: ${spread.rasayana.substrateAndTools}`,
       route: t.route,
       actionLabel: meta.actionLabel,
     });
@@ -4192,7 +4032,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
           `art from ${lp}`,
           `${lp} ${meta.short.toLowerCase()}`,
         ],
-        answer: `**${part}** (${t.state}) is a historic epicenter of **${t.name}**. ${t.summary}`,
+        answer: `**${meta.short}** is painted in and around **${part}** in ${meta.state}. ${t.summary}`,
         route: t.route,
         actionLabel: meta.actionLabel,
       });
@@ -4210,35 +4050,35 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       {
         id: 'substrate-prep',
         trig: [`how is the surface prepared in ${low}`, `${low} surface preparation method`],
-        ans: `**${short} Surface Preparation**: ${dim.substrate}`,
+        ans: `**${short}**: ${dim.substrate}`,
         route: '/parallel-canvases',
-        act: 'Compare Parallel Canvases',
+        act: 'Parallel Canvases',
       },
       {
         id: 'tool-craft',
         trig: [`how are ${low} brushes crafted`, `crafting tools in ${low}`],
-        ans: `**${short} Tool Craftsmanship**: ${dim.tools}`,
+        ans: `**${short}**: ${dim.tools}`,
         route: '/parallel-canvases',
-        act: 'Compare Parallel Canvases',
+        act: 'Parallel Canvases',
       },
       {
         id: 'binder-mech',
         trig: [`chemical mechanism of ${low} binder`, `${low} fixative reaction`],
-        ans: `**${short} Natural Chemistry**: ${dim.chemistry}`,
+        ans: `**${short}**: ${dim.chemistry}`,
         route: '/prayoga/rasayana',
-        act: 'Enter Rasāyana Studio',
+        act: 'Rasāyana Studio',
       },
       {
         id: 'ritual-custodians',
         trig: [`who are the traditional painters of ${low}`, `${low} custodianship priesthood`],
-        ans: `**${short} Custodianship & Liturgy**: ${dim.ritual}`,
+        ans: `**${short}**: ${dim.ritual}`,
         route: `/tradition/${key}`,
         act: TRADITION_DISPLAY[key].actionLabel,
       },
       {
         id: 'geometry-rules',
         trig: [`what are the composition rules of ${low}`, `${low} linework rules`],
-        ans: `**${short} Geometry & Semiotics**: ${dim.geometry}`,
+        ans: `**${short}**: ${dim.geometry}`,
         route: `/tradition/${key}`,
         act: TRADITION_DISPLAY[key].actionLabel,
       },
@@ -4266,9 +4106,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `complete magazine pages for ${z.key}`,
         `checklist ${z.zoneLabel.toLowerCase()} magazine`,
       ],
-      answer: `**${z.title}** (${z.zoneLabel}) appears on **${z.pages}** of the Complete Magazine: ${z.summary}`,
+      answer: `**${z.title}** is on ${z.pages} of the Complete Edition. ${z.summary}`,
       route: '/magazines',
-      actionLabel: 'Open KalāKathā Magazines',
+      actionLabel: 'Read the magazine',
     });
   }
   for (const bz of BOOKLET_PAGE2.zones) {
@@ -4279,9 +4119,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `compact booklet page for ${bz.key}`,
         `8 page magazine ${bz.key}`,
       ],
-      answer: `In the **Compact 8-Page Booklet**, **${bz.title}** (${bz.zoneLabel}) is featured on **${bz.pageRef}**: ${bz.summary}`,
+      answer: `**${bz.title}** is on ${bz.pageRef} of the Compact Version. ${bz.summary}`,
       route: '/magazine-compact-parchment-terracotta',
-      actionLabel: 'Read Compact Booklet',
+      actionLabel: 'Read the magazine',
     });
   }
 
@@ -4295,7 +4135,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
           `magazine spotlight ${mf.name.toLowerCase()}`,
           `visual and symbolic summary of ${mf.name.toLowerCase()}`,
         ],
-        answer: `**${mf.name}** (*${TRADITION_DISPLAY[sp.key].short}*):\n- **Visual Form**: ${mf.visualDescription}\n- **Meaning**: ${mf.symbolicMeaning}`,
+        answer: `**${mf.name}** (*${TRADITION_DISPLAY[sp.key].short}*):\n- What you see: ${mf.visualDescription}\n- What it means: ${mf.symbolicMeaning}`,
         route: `/tradition/${sp.key}`,
         actionLabel: TRADITION_DISPLAY[sp.key].actionLabel,
       });
@@ -4312,7 +4152,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       ],
       answer: `**${step.title}**: ${step.body}`,
       route: '/magazines',
-      actionLabel: 'Open KalāKathā Magazines',
+      actionLabel: 'Read the magazine',
     });
   }
 
@@ -4334,9 +4174,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
           `${meta.short.toLowerCase()} ${row.dimension.toLowerCase()}`,
           `${row.dimension.toLowerCase()} of ${meta.short.toLowerCase()}`,
         ],
-        answer: `**${meta.short} — ${row.dimension}**: ${val}`,
+        answer: `**${meta.short}**: ${val}`,
         route: '/parallel-canvases',
-        actionLabel: 'Compare Parallel Canvases',
+        actionLabel: 'Parallel Canvases',
       });
     }
   }
@@ -4353,7 +4193,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
           `${meta.short.toLowerCase()} concept ${qItem.id} ${qItem.options[qItem.correctIndex].slice(0, 45).toLowerCase()}`,
           `explain why ${qItem.options[qItem.correctIndex].slice(0, 50).toLowerCase()}`,
         ],
-        answer: `**${meta.short} Curatorial Note**: ${qItem.explanation}`,
+        answer: `**${meta.short}**: ${qItem.explanation}`,
         route: t.route,
         actionLabel: meta.actionLabel,
       });
@@ -4380,9 +4220,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
           `${al} vs ${bl} palette colors`,
           `${bl} vs ${al} palette colors`,
         ],
-        answer: `**${aShort} vs. ${bShort} Color Sources**:\n- **${aShort}**: ${aSpread.rasayana.primaryColorSource}\n- **${bShort}**: ${bSpread.rasayana.primaryColorSource}`,
+        answer: `Where the colours come from:\n- **${aShort}**: ${aSpread.rasayana.primaryColorSource}\n- **${bShort}**: ${bSpread.rasayana.primaryColorSource}`,
         route: '/prayoga/rasayana',
-        actionLabel: 'Enter Rasāyana Studio',
+        actionLabel: 'Rasāyana Studio',
       });
 
       push({
@@ -4393,9 +4233,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
           `${al} vs ${bl} symbols`,
           `${bl} vs ${al} motifs`,
         ],
-        answer: `**${aShort} vs. ${bShort} Core Motifs**:\n- **${aShort}**: ${TRADITIONS[aKey].hotspots.map((h) => h.name).join(', ')}\n- **${bShort}**: ${TRADITIONS[bKey].hotspots.map((h) => h.name).join(', ')}`,
+        answer: `Motifs you can look for:\n- **${aShort}**: ${TRADITIONS[aKey].hotspots.map((h) => h.name).join(', ')}\n- **${bShort}**: ${TRADITIONS[bKey].hotspots.map((h) => h.name).join(', ')}`,
         route: '/parallel-canvases',
-        actionLabel: 'Compare Parallel Canvases',
+        actionLabel: 'Parallel Canvases',
       });
 
       push({
@@ -4405,9 +4245,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
           `compare oral traditions of ${al} and ${bl}`,
           `${al} vs ${bl} musical instruments`,
         ],
-        answer: `**${aShort} vs. ${bShort} Oral Heritage**:\n- **${aShort}**: ${TRADITIONS[aKey].oralHeritage.title} (${TRADITIONS[aKey].oralHeritage.instrument})\n- **${bShort}**: ${TRADITIONS[bKey].oralHeritage.title} (${TRADITIONS[bKey].oralHeritage.instrument})`,
+        answer: `The music that belongs to them:\n- **${aShort}**: ${TRADITIONS[aKey].oralHeritage.title} (${TRADITIONS[aKey].oralHeritage.instrument})\n- **${bShort}**: ${TRADITIONS[bKey].oralHeritage.title} (${TRADITIONS[bKey].oralHeritage.instrument})`,
         route: '/parallel-canvases',
-        actionLabel: 'Compare Parallel Canvases',
+        actionLabel: 'Parallel Canvases',
       });
     }
   }
@@ -4425,7 +4265,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `indigenous art represented by ${lowState} in kalakatha`,
         `which zone covers ${lowState}`,
       ],
-      answer: `In KalāKathā's 5-zone subcontinental cartography, **${s.state}** falls under the **${meta.zone}** represented by **${t.name}** (epicenter: **${meta.epicenter}**).`,
+      answer: describeState(s.state, s.key),
       route: t.route,
       actionLabel: meta.actionLabel,
     });
@@ -4446,7 +4286,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       triggers: ['take me to worley art', 'show wallet painting', 'open varli tradition', 'warli maharashtra page'],
       answer: `**${TRADITIONS.warli.name}** (${TRADITIONS.warli.zone}): ${TRADITIONS.warli.summary}`,
       route: '/tradition/warli',
-      actionLabel: 'Explore Warli Tradition',
+      actionLabel: 'Warli',
     },
     {
       id: 'nav-voice-phad-direct',
@@ -4454,7 +4294,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       triggers: ['take me to fad painting', 'open path scroll painting', 'open padh art', 'phad rajasthan page'],
       answer: `**${TRADITIONS.phad.name}** (${TRADITIONS.phad.zone}): ${TRADITIONS.phad.summary}`,
       route: '/tradition/phad',
-      actionLabel: 'Explore Phad Tradition',
+      actionLabel: 'Phad',
     },
     {
       id: 'nav-voice-kalamkari-direct',
@@ -4462,7 +4302,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       triggers: ['open kalam kari', 'show me calamari art', 'open srikalahasti page', 'kalamkari andhra page'],
       answer: `**${TRADITIONS.kalamkari.name}** (${TRADITIONS.kalamkari.zone}): ${TRADITIONS.kalamkari.summary}`,
       route: '/tradition/kalamkari',
-      actionLabel: 'Explore Kalamkari Tradition',
+      actionLabel: 'Kalamkari',
     },
     {
       id: 'nav-voice-gond-direct',
@@ -4470,7 +4310,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       triggers: ['open gone painting', 'take me to pardhan art', 'gond madhya pradesh page', 'jangarh kalam page'],
       answer: `**${TRADITIONS.gond.name}** (${TRADITIONS.gond.zone}): ${TRADITIONS.gond.summary}`,
       route: '/tradition/gond',
-      actionLabel: 'Explore Gond Tradition',
+      actionLabel: 'Gond',
     },
     {
       id: 'nav-voice-madhubani-direct',
@@ -4478,23 +4318,23 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       triggers: ['open madhu bani', 'take me to mithila art', 'madhubani bihar page', 'mithilanchal art page'],
       answer: `**${TRADITIONS.madhubani.name}** (${TRADITIONS.madhubani.zone}): ${TRADITIONS.madhubani.summary}`,
       route: '/tradition/madhubani',
-      actionLabel: 'Explore Madhubani Tradition',
+      actionLabel: 'Madhubani',
     },
     {
       id: 'plat-offline-printing',
       category: 'magazines',
       triggers: ['how to print the 20 page magazine', 'how to print the 8 page booklet', 'save magazine as pdf'],
       answer:
-        'Open **KalāKathā Magazines** (`/magazines`), choose any of the four editions in the **Editions** drawer, and click **Download PDF** for the pre-built A4 PDF or click **Print** to send all A4 pages straight to your printer.',
+        'Open the magazine, choose a version, and press **PDF** to download it or **Print** to print every page.',
       route: '/magazines',
-      actionLabel: 'Open KalāKathā Magazines',
+      actionLabel: 'Read the magazine',
     },
     {
       id: 'plat-lineage-filter-search',
       category: 'platform',
       triggers: ['how to search artworks in hall of lineage', 'filter tributes by tradition', 'ai gallery search'],
       answer:
-        'Inside the **Hall of Living Lineage** (`/lineage`), use the tradition filter pills (*Warli, Kalamkari, Phad, Gond, Madhubani*) or type a natural-language search query to filter exhibits by motifs, pigments, or artist.',
+        'In the **Hall of Living Lineage** you can choose one art, or type what you are looking for in the search box.',
       route: '/lineage',
       actionLabel: 'Hall of Living Lineage',
     },
@@ -4503,7 +4343,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       category: 'platform',
       triggers: ['filter stories by lens', 'search reflections in perspectives'],
       answer:
-        'Inside the **Hall of Living Perspectives** (`/prayoga/perspectives`), filter community reflections by thematic lens (*Perspective Shifts, Living Traditions, Global Parallels, Hands-on Memories, Other Reflections*) or by tradition.',
+        'In the **Hall of Living Perspectives** you can choose what the stories are about, or see only the stories about one art.',
       route: '/prayoga/perspectives',
       actionLabel: 'Hall of Living Perspectives',
     },
@@ -4512,18 +4352,18 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       category: 'pigments',
       triggers: ['does rasayana studio track my experiments', 'paint swatch readout'],
       answer:
-        'Yes! Selecting a **Raw Source Material** and a **Natural Binder** in the **Rasāyana Studio** automatically updates the **Paint Swatch & Surface Readout**, checks for traditional matches, and records your formulation experiment on your Explorer profile.',
+        'Yes. As soon as you choose a colour and a binder, the **Rasāyana Studio** shows the paint, tells you if one of the five arts really uses this mix, and counts it in your profile.',
       route: '/prayoga/rasayana',
-      actionLabel: 'Enter Rasāyana Studio',
+      actionLabel: 'Rasāyana Studio',
     },
     {
       id: 'plat-parallel-swap',
       category: 'platform',
       triggers: ['can i swap traditions in parallel canvases', 'how to use parallel canvases'],
       answer:
-        'Choose Tradition A and Tradition B from the top selector bar in **Parallel Canvases**, click the circular **Swap** button anytime, and switch across the **5 Thematic Lenses** to read side-by-side specs and curatorial takeaways.',
+        'In **Parallel Canvases** choose the two arts at the top. The button between them swaps their sides, and the buttons below change what you compare.',
       route: '/parallel-canvases',
-      actionLabel: 'Compare Parallel Canvases',
+      actionLabel: 'Parallel Canvases',
     },
   ];
   for (const ui of additionalUserIntents) {
@@ -4550,9 +4390,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
           `${binder.shortName.toLowerCase()} on ${sub.label.toLowerCase()}`,
           `using ${binder.shortName.toLowerCase()} on ${subShort === 'mud' ? 'mud plaster' : subShort === 'cloth' ? 'cotton' : 'paper'}`,
         ],
-        answer: `**${binder.title} on ${sub.label}**: *${binder.mechanism}* (${sub.porosity}). ${binder.description} ${sub.description}`,
+        answer: `**${binder.title} on ${sub.label.toLowerCase()}**: ${binder.description} ${sub.description}`,
         route: '/prayoga/rasayana',
-        actionLabel: 'Test in Rasāyana Studio',
+        actionLabel: 'Rasāyana Studio',
       });
     }
   }
@@ -4561,18 +4401,18 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
   const binderLevels: Array<{ key: 'low' | 'balanced' | 'high'; label: string; behavior: string }> = [
     {
       key: 'low',
-      label: 'Low Binder',
-      behavior: 'Insufficient binder leaves dry pigment particles powdery so they rub off easily on touch.',
+      label: 'Little binder',
+      behavior: 'The paint dries like dust and comes off when you touch it.',
     },
     {
       key: 'balanced',
-      label: 'Balanced Binder',
-      behavior: 'Balanced natural binder locks pigment grains cleanly while preserving surface flexibility.',
+      label: 'The right amount of binder',
+      behavior: 'The paint sticks well and can still bend a little.',
     },
     {
       key: 'high',
-      label: 'High Binder',
-      behavior: 'Excess gum pulls tightly while drying, causing crisp tension cracks when rolled or flexed.',
+      label: 'Too much binder',
+      behavior: 'The paint pulls tight as it dries, and it cracks when you roll it.',
     },
   ];
   for (const raw of RASAYANA_RAW_LIST) {
@@ -4586,7 +4426,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         ],
         answer: `**${raw.title} (${lvl.label})**: ${lvl.behavior}`,
         route: '/prayoga/rasayana',
-        actionLabel: 'Test Binder Ratio',
+        actionLabel: 'Rasāyana Studio',
       });
     }
   }
@@ -4603,7 +4443,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
           `colors in ${g.title.toLowerCase()}`,
           `hex palette for ${g.title.split(':')[0].toLowerCase()}`,
         ],
-        answer: `The archival artwork **"${g.title}"** (*${meta.short}*) uses the palette **${g.palette.join(', ')}** in medium: *${g.medium}*.`,
+        answer: `**${g.title}** (${meta.short}): ${g.medium}.`,
         route: t.route,
         actionLabel: meta.actionLabel,
       });
@@ -4622,9 +4462,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
           `verified archive for ${meta.short.toLowerCase()}`,
           `${meta.short.toLowerCase()} cooperative organization`,
         ],
-        answer: `In **Verified Archives**, **${col.name}** (${col.location || 'India'} · ${col.giReg || ''}) preserves and supports **${TRADITIONS[col.traditionKey].name}**: ${col.description}`,
+        answer: `For ${TRADITION_DISPLAY[col.traditionKey].short} you can visit **${col.name}** (${col.location || 'India'}). ${col.description}`,
         route: '/archives',
-        actionLabel: 'Open Verified Archives',
+        actionLabel: 'Verified Archives',
       });
     }
   }
@@ -4646,9 +4486,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `compare gi status of ${al} and ${bl}`,
         `${al} and ${bl} regions states`,
       ],
-      answer: `**${aShort} vs. ${bShort} Provenance**:\n- **${aShort}**: ${aT.state} (**${aT.giStatus}**)\n- **${bShort}**: ${bT.state} (**${bT.giStatus}**)`,
+      answer: `Where they come from:\n- **${aShort}**: ${aT.state} (**${aT.giStatus}**)\n- **${bShort}**: ${bT.state} (**${bT.giStatus}**)`,
       route: '/parallel-canvases',
-      actionLabel: 'Compare Parallel Canvases',
+      actionLabel: 'Parallel Canvases',
     });
 
     push({
@@ -4658,9 +4498,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `compare sacred traditions of ${al} and ${bl}`,
         `ceremonial use of ${al} vs ${bl}`,
       ],
-      answer: `**${aShort} vs. ${bShort} Sacred Purpose**:\n- **${aShort}** (*${aT.sacredPurpose.title}*): ${aT.sacredPurpose.description}\n- **${bShort}** (*${bT.sacredPurpose.title}*): ${bT.sacredPurpose.description}`,
+      answer: `What they are for:\n- **${aShort}** (*${aT.sacredPurpose.title}*): ${aT.sacredPurpose.description}\n- **${bShort}** (*${bT.sacredPurpose.title}*): ${bT.sacredPurpose.description}`,
       route: '/parallel-canvases',
-      actionLabel: 'Compare Parallel Canvases',
+      actionLabel: 'Parallel Canvases',
     });
   }
 
@@ -4676,7 +4516,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `select ${lowState} on map`,
         `explore ${lowState} region`,
       ],
-      answer: `Clicking **${s.state}** on the interactive **Living Traditions Map** opens **${TRADITIONS[s.key].name}** (${meta.zone} · ${meta.epicenter}).`,
+      answer: describeState(s.state, s.key),
       route: TRADITIONS[s.key].route,
       actionLabel: meta.actionLabel,
     });
@@ -4686,7 +4526,6 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
   for (const key of TRADITION_ORDER) {
     const t = TRADITIONS[key];
     const meta = TRADITION_DISPLAY[key];
-    const seal = TRADITION_SEALS.find((s) => s.key === key);
     for (const hs of t.hotspots) {
       push({
         id: `seal-hotspot-${hs.id}`,
@@ -4695,9 +4534,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
           `does ${hs.name.toLowerCase()} count toward seal`,
           `motif pin ${hs.name.toLowerCase()} unlock seal`,
         ],
-        answer: `Yes! Discovering **${hs.name}** on the ${meta.short} Motif Decoder brings you closer to unlocking the **${seal?.sanskrit || meta.short}** Lineage Seal (requires all 5 hotspots + the ${meta.short} quiz).`,
+        answer: `Yes. **${hs.name}** is one of the 5 points you open for the ${meta.short} seal. You also need to finish the ${meta.short} quiz.`,
         route: t.route,
-        actionLabel: `Decode ${meta.short} Motifs`,
+        actionLabel: meta.short,
       });
     }
   }
@@ -4716,21 +4555,21 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       title: 'Complete Edition · Kohl & Mustard (20 Pages)',
       palette: 'Deep kohl black (#0D0C0B) with mustard gold (#EBB146) and warm parchment studio insets',
       route: '/magazine-complete-kohl-mustard',
-      summary: 'All 20 A4 archival spreads including 5 tradition dossiers, 5 studio canvases, Parallel Canvases matrix, community pages, archives, and quiz.',
+      summary: '20 pages with all five arts, a drawing page for each, comparisons and a quiz.',
     },
     {
       id: 'compact-parchment',
       title: 'Compact Edition · Parchment & Terracotta (8 Pages)',
       palette: 'Warm archival parchment (#FAF6EE) with terracotta (#B33925) accents',
       route: '/magazine-compact-parchment-terracotta',
-      summary: '8-page saddle-stitch booklet with map, Warli/Madhubani/Gond studio spreads, Kalamkari & Phad spotlights, quick matrix, and community studio.',
+      summary: '8 pages with all five arts. Quick to read and to print.',
     },
     {
       id: 'compact-kohl',
       title: 'Compact Edition · Kohl & Mustard (8 Pages)',
       palette: 'Deep kohl black (#0D0C0B) with mustard gold (#EBB146) accents',
       route: '/magazine-compact-kohl-mustard',
-      summary: 'Compact 8-page booklet in kohl & mustard with light parchment inset boxes for drawing, swatch testing, and reflections.',
+      summary: 'The same 8 pages in dark colours.',
     },
   ];
   for (const me of magEditionCards) {
@@ -4741,9 +4580,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `colors of ${me.id.replace('-', ' ')} magazine`,
         `contents of ${me.id.replace('-', ' ')} edition`,
       ],
-      answer: `**${me.title}** uses ${me.palette}. Contents: ${me.summary}.`,
+      answer: `**${me.title}**: ${me.summary}`,
       route: me.route,
-      actionLabel: 'Open Magazine Edition',
+      actionLabel: 'Read the magazine',
     });
   }
 
@@ -4766,22 +4605,22 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       {
         tag: 'learning-path',
         q: [`how should a beginner explore ${low}`, `where to start learning ${low} on kalakatha`],
-        a: `Start on the **${t.name}** page to read its Sacred Purpose & Oral Heritage, click all **5 Motif Decoder pins**, inspect the 6-work Archival Gallery, and complete the 5-question Mastery Quiz to earn your **${TRADITION_SEALS.find((s) => s.key === key)?.sanskrit || meta.short}** Lineage Seal.`,
+        a: `Start on the ${meta.short} page. Look at the big artwork first and open its 5 points. Then read the short texts, look at the pictures, and try the quiz at the end.`,
       },
       {
         tag: 'pioneer-guild',
         q: [`key institution or pioneer for ${low}`, `guild safeguarding ${low}`],
-        a: `**${t.name}** (${t.giStatus}) is championed by **${t.cooperativeName}**.`,
+        a: `For ${meta.short} you can look at **${t.cooperativeName}**.`,
       },
       {
         tag: 'hotspot-list',
         q: [`what motifs can i decode in ${low}`, `five symbols in ${low}`],
-        a: `You can decode five canonical motifs in **${t.name}**: ${t.hotspots.map((h) => `**${h.name}**`).join(', ')}.`,
+        a: `On the ${meta.short} artwork you can open five points: ${t.hotspots.map((h) => `**${h.name}**`).join(', ')}.`,
       },
       {
         tag: 'quiz-reward',
         q: [`what do i earn from the ${low} quiz`, `${low} mastery certificate`],
-        a: `Scoring 80%+ on the **${t.name}** 5-question quiz unlocks a downloadable **Certificate of Knowledge & Custodianship** and (together with all 5 Motif Decoder pins) awards the **${TRADITION_SEALS.find((s) => s.key === key)?.sanskrit}** Lineage Seal.`,
+        a: `After the ${meta.short} quiz you can make a certificate. If you have opened all 5 points on the artwork too, you also get the ${meta.short} seal.`,
       },
     ];
     for (const sc of subCultureFacts) {
@@ -4802,12 +4641,12 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       {
         tag: 'classify',
         q: [`is ${lowRaw} mineral plant or earth pigment`, `classification of ${lowRaw}`],
-        a: `**${raw.title}** is classified as a **${raw.classification}** (${raw.hexCode}). ${raw.description}`,
+        a: `**${raw.title}**: ${raw.classification.toLowerCase()}. ${raw.description}`,
       },
       {
         tag: 'match-color',
         q: [`what shade is ${lowRaw}`, `color swatch of ${lowRaw}`],
-        a: `In Rasāyana Studio, **${raw.title}** renders at calibrated archival hex **${raw.hexCode}** (*${raw.classification}*).`,
+        a: `In the Rasāyana Studio **${raw.title}** is shown as ${raw.hexCode}.`,
       },
     ]) {
       push({
@@ -4816,7 +4655,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         canonicalTriggers: extraTopic.q,
         answer: extraTopic.a,
         route: '/prayoga/rasayana',
-        actionLabel: 'Enter Rasāyana Studio',
+        actionLabel: 'Rasāyana Studio',
       });
     }
   }
@@ -4835,90 +4674,90 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       category: 'lore',
       triggers: ['european chintz and kalamkari', 'coromandel export palampore 17th century'],
       answer:
-        'From the 17th century onward, carved teak woodblock-printed and hand-painted **Coromandel Palampores** from **Machilipatnam and Pedana** shaped European **chintz** textile aesthetics globally.',
+        'From the 17th century, printed and painted cotton from **Machilipatnam** was sold in Europe. People there called it **chintz**.',
       route: '/tradition/kalamkari',
-      actionLabel: 'Explore Kalamkari Tradition',
+      actionLabel: 'Kalamkari',
     },
     {
       id: 'pack-warli-bhimbetka',
       category: 'lore',
       triggers: ['bhimbetka kinship warli', 'prehistoric rock art comparison inside kalakatha warli'],
       answer:
-        'As documented in the Complete Magazine, Warli\'s stark geometric vocabulary of circles, triangles, and lines on mud-ochre walls shares deep kinship with prehistoric **Bhimbetka** rock engravings.',
+        'Warli shapes remind many people of the very old rock paintings at **Bhimbetka** in Madhya Pradesh. Both use simple shapes for people and animals.',
       route: '/tradition/warli',
-      actionLabel: 'Explore Warli Tradition',
+      actionLabel: 'Warli',
     },
     {
       id: 'pack-warli-tarpa-growth',
       category: 'motifs',
       triggers: ['why is tarpa spiral counter clockwise', 'archimedean spiral nature snails warli'],
       answer:
-        'Drawn as a counter-clockwise **Archimedean spiral**, the Warli Tarpa dance echoes natural growth spirals of snail shells and forest tendrils, expressing unending cyclical time.',
+        'The tarpa dance is drawn as a **spiral**. It has no real beginning or end, like the seasons.',
       route: '/tradition/warli',
-      actionLabel: 'Explore Warli Tradition',
+      actionLabel: 'Warli',
     },
     {
       id: 'pack-madhubani-terai',
       category: 'lore',
       triggers: ['king janaka sita rama madhubani', 'mithila nepal terai origin'],
       answer:
-        'Madhubani painting originates in ancient **Mithila** across northern Bihar and the adjoining **Terai**, traditionally traced to **King Janaka** commissioning bridal wall murals for **Sita and Rama\'s** wedding.',
+        'Madhubani comes from **Mithila**, a region in the north of Bihar that continues into Nepal. People say **King Janaka** asked for the first paintings for the wedding of **Sita and Rama**.',
       route: '/tradition/madhubani',
-      actionLabel: 'Explore Madhubani Tradition',
+      actionLabel: 'Madhubani',
     },
     {
       id: 'pack-gond-night-trees',
       category: 'lore',
       triggers: ['what happens in the night life of trees', 'owls serpents fireflies gond painting'],
       answer:
-        'In *The Night Life of Trees: Forest After Dark* (inspired by **Bhajju Shyam** and **Durgabai Vyam**), Gond forest trees come alive at night: owls emerge, serpents coil, and fireflies glow across the seed-stippled canopy.',
+        '*The Night Life of Trees* is a book of Gond paintings by **Bhajju Shyam**, **Durgabai Vyam** and **Ram Singh Urveti**. It shows forest trees that come alive at night.',
       route: '/tradition/gond',
-      actionLabel: 'Explore Gond Tradition',
+      actionLabel: 'Gond',
     },
     {
       id: 'pack-phad-length',
       category: 'style',
       triggers: ['how long is a phad scroll', '15 feet vs 30 feet phad', 'pabuji scroll size vs devnarayan'],
       answer:
-        'Traditional Mewar Phad scrolls span roughly **15 feet** for hero-deity **Pabuji** and up to **30 feet** for **Devnarayan** (Vishnu\'s incarnation revered by the Gurjar community).',
+        'A phad of **Pabuji** is about **15 feet** long. A phad of **Devnarayan** can be about **30 feet**.',
       route: '/tradition/phad',
-      actionLabel: 'Explore Phad Tradition',
+      actionLabel: 'Phad',
     },
     {
       id: 'pack-phad-diya-lamp',
       category: 'lore',
       triggers: ['role of brass oil lamp diya in phad', 'what does bhopi do during phad performance'],
       answer:
-        'During nocturnal *Phad Vachan* performances, as the **Bhopa** sings and bows the *Rawanhattha*, his wife the **Bhopi** holds a **brass oil lamp (*diya*)** to spotlight each hero episode painted on the unfurled scroll.',
+        'While the **Bhopa** sings and plays, his wife, the **Bhopi**, holds an oil lamp up to the part of the cloth they are singing about. Everything else is dark.',
       route: '/tradition/phad',
-      actionLabel: 'Explore Phad Tradition',
+      actionLabel: 'Phad',
     },
     {
       id: 'pack-madhubani-100-infill',
       category: 'style',
       triggers: ['why is background filled in madhubani canvas', 'avoid empty space mithila studio'],
       answer:
-        'Following **Horror Vacui** (*100% infill*), blank spaces in Mithila art are believed to invite negative omens—so artists pack borders and gaps with floral rosettes, creepers, birds, or hatched scales.',
+        'In Madhubani every gap is filled with flowers, leaves, birds or lines. An empty space looks unfinished.',
       route: '/tradition/madhubani',
-      actionLabel: 'Explore Madhubani Tradition',
+      actionLabel: 'Madhubani',
     },
     {
       id: 'pack-kalamkari-chay-root-latin',
       category: 'pigments',
       triggers: ['scientific name of chay root', 'oldenlandia umbellata rubia cordifolia'],
       answer:
-        'Kalamkari ceremonial crimson dyes come from **Chay root** (*Oldenlandia umbellata* / Surugudu) and **Indian Madder** (*Rubia cordifolia* / Manjistha), both rich in alizarin.',
+        'Kalamkari red comes from **chay root** (*Oldenlandia umbellata*) and **madder** (*Rubia cordifolia*). Both contain the same red dye, alizarin.',
       route: '/prayoga/rasayana',
-      actionLabel: 'Enter Rasāyana Studio',
+      actionLabel: 'Rasāyana Studio',
     },
     {
       id: 'pack-warli-rice-variety',
       category: 'pigments',
       triggers: ['which rice makes tandulache peeth', 'oryza sativa indica warli paste'],
       answer:
-        '**Tandulache Peeth** is prepared from freshly harvested unpolished winter **Indica rice** (*Oryza sativa*), soaked overnight and wet-milled on a stone mill before mixing with water and Babool gum.',
+        '**Tandulache peeth** is Warli white. Rice is soaked overnight, ground on a stone, and mixed with water and babool gum.',
       route: '/prayoga/rasayana',
-      actionLabel: 'Enter Rasāyana Studio',
+      actionLabel: 'Rasāyana Studio',
     },
   ];
   for (const pk of extraKnowledgePack) {
