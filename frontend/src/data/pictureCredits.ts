@@ -150,8 +150,8 @@ export const PICTURE_CREDITS: Record<TraditionKey, PictureCredit[]> = {
     {
       image: '/art/kalamkari-chintz.jpg',
       title: 'Antique palampore',
-      photographer: 'Wovensouls',
-      licence: null,
+      photographer: 'Jainamishra',
+      licence: 'CC BY-SA 4.0',
       commonsFile: 'Antique_Palampore_Chintz_Indian_Textile.jpg',
     },
     {

@@ -23,7 +23,7 @@ export const Footer: React.FC<FooterProps> = ({
       }`}
     >
       <div className="max-w-360 mx-auto px-4 sm:px-6 lg:px-12 pt-8 pb-24 sm:pb-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-x-10 gap-y-4">
-        <p className="text-[17px]">KalāKathā, an MYP Personal Project</p>
+        <p className="text-[17px]">KalāKathā</p>
         <nav aria-label="Footer" className="flex flex-wrap gap-x-7">
           <button type="button" onClick={onOpenAbout} className={link}>
             About

@@ -2626,7 +2626,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'what traditions are on kalakatha',
       ],
       answer:
-        '**KalāKathā** is a website about five Indian arts: **Warli**, **Kalamkari**, **Phad**, **Gond** and **Madhubani**. You can read about them, mix paints in the [Rasāyana Studio](/prayoga/rasayana), compare two arts in [Parallel Canvases](/parallel-canvases), and share your own art and stories. It was made as an MYP Personal Project.',
+        '**KalāKathā** is a website about five Indian arts: **Warli**, **Kalamkari**, **Phad**, **Gond** and **Madhubani**. You can read about them, mix paints in the [Rasāyana Studio](/prayoga/rasayana), compare two arts in [Parallel Canvases](/parallel-canvases), and share your own art and stories.',
       route: '/',
       actionLabel: 'Home page',
     },
