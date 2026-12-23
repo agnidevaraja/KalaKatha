@@ -37,7 +37,8 @@ export async function saveUserFeedbackDraft(
     const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
     const list: FeedbackDraft[] = raw ? JSON.parse(raw) : [];
     const exists = list.some((d) => d.id === draft.id);
-    const updated = exists ? list.map((d) => (d.id === draft.id ? draft : d)) : [draft, ...list];
+    const entry: FeedbackDraft = { ...draft, userId };
+    const updated = exists ? list.map((d) => (d.id === draft.id ? entry : d)) : [entry, ...list];
     safeSetLocalStorage(LOCAL_STORAGE_KEY, JSON.stringify(updated));
   } catch (err) {
     console.warn('[FeedbackService] Error updating local feedback draft cache:', err);
@@ -85,7 +86,7 @@ export async function saveUserFeedbackDraft(
  * Fetches feedback drafts for a user from Firestore (merged with local cache).
  */
 export async function fetchUserFeedbackDrafts(userId?: string): Promise<FeedbackDraft[]> {
-  const localList: FeedbackDraft[] = (() => {
+  const storedList: FeedbackDraft[] = (() => {
     try {
       const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
       return raw ? JSON.parse(raw) : [];
@@ -93,6 +94,10 @@ export async function fetchUserFeedbackDrafts(userId?: string): Promise<Feedback
       return [];
     }
   })();
+  // Guest drafts stay in this browser, so keep them out of an account's list
+  const guestDrafts = storedList.filter((d) => d.userId === 'guest_explorer');
+  const localList =
+    userId === 'guest_explorer' ? storedList : storedList.filter((d) => d.userId !== 'guest_explorer');
 
   if (!userId || userId === 'anonymous' || userId === 'guest_explorer' || auth.currentUser?.uid !== userId) {
     return localList;
@@ -120,7 +125,7 @@ export async function fetchUserFeedbackDrafts(userId?: string): Promise<Feedback
     // Merge remote and local (remote takes precedence for identical IDs)
     const remoteIds = new Set(remoteList.map((d) => d.id));
     const merged = [...remoteList, ...localList.filter((d) => !remoteIds.has(d.id))];
-    safeSetLocalStorage(LOCAL_STORAGE_KEY, JSON.stringify(merged));
+    safeSetLocalStorage(LOCAL_STORAGE_KEY, JSON.stringify([...merged, ...guestDrafts]));
     return merged;
   } catch (err) {
     console.warn('[FeedbackService] Error loading feedback drafts from Firestore, using local cache:', err);

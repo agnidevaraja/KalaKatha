@@ -28,14 +28,15 @@ import { TRADITIONS } from '../data/traditionsData';
 import { GRADE_ROLE_OPTIONS } from '../data/formOptions';
 import { CustomSelect } from '../components/CustomSelect';
 import { CommunityTribute } from '../types/communityTribute';
-import { LivingPerspective, LivingPerspectiveCategory, LivingPerspectiveStatus } from '../types/livingPerspective';
+import { LivingPerspective, LivingPerspectiveCategory } from '../types/livingPerspective';
 import { TRIBUTE_TRADITION_LABELS } from '../data/mockTributes';
 import {
   TributeDossierModal,
   formatTributeDate,
 } from '../components/lineage/TributeDossierModal';
 import { PerspectiveReaderModal } from '../components/perspectives/PerspectiveReaderModal';
-import { normalizeTimestampToIso } from '../services/perspectiveService';
+import { normalizeTimestampToIso, toPerspectiveStatus } from '../services/perspectiveService';
+import { deletePostAsAdmin, type PostKind } from '../services/privatePostService';
 import {
   AdminDoubleConfirmModal,
   AdminDestructiveAction,
@@ -128,11 +129,24 @@ interface FeedbackRecord {
   category: string;
   categoryOther?: string | null;
   rating: number;
+  culturalAestheticRating?: number;
+  navigationUsabilityRating?: number;
+  interactiveLearningRating?: number;
   traditionFocus?: string;
   primaryObservations?: string;
   additionalNotes?: string;
   submittedAt?: unknown;
 }
+
+/** The three separate ratings. Feedback saved before these were recorded has none. */
+const feedbackRatingParts = (f: FeedbackRecord): { label: string; value: string }[] =>
+  [
+    { label: 'Aesthetic', rating: f.culturalAestheticRating },
+    { label: 'Navigation', rating: f.navigationUsabilityRating },
+    { label: 'Learning', rating: f.interactiveLearningRating },
+  ]
+    .filter((part) => typeof part.rating === 'number')
+    .map((part) => ({ label: part.label, value: `${part.rating} / 5` }));
 
 // Build motif dictionary for human-readable labels
 const MOTIF_MAP: Record<string, { title: string; tradition: string }> = {};
@@ -211,6 +225,13 @@ const FEATURED_TRADITION_OPTIONS = [
   'Gond',
   'Madhubani',
 ];
+
+/** Removes the private owner records that belong to purged posts. */
+async function deleteOwnerRecords(kind: PostKind): Promise<void> {
+  const snap = await getDocs(collection(db, 'post_owners'));
+  const refs = snap.docs.filter((d) => d.data().kind === kind).map((d) => d.ref);
+  if (refs.length > 0) await commitChunkedDeletes(refs);
+}
 
 async function commitChunkedDeletes(refs: DocumentReference[]): Promise<number> {
   for (let i = 0; i < refs.length; i += 400) {
@@ -341,10 +362,12 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   const [feedbackList, setFeedbackList] = useState<FeedbackRecord[]>([]);
   const [tributesList, setTributesList] = useState<CommunityTribute[]>([]);
   const [perspectivesList, setPerspectivesList] = useState<LivingPerspective[]>([]);
+  // Posts whose public record hides its owner: `{kind}_{postId}` -> posted by a guest?
+  const [privateOwners, setPrivateOwners] = useState<Map<string, boolean>>(new Map());
   const [telemetryLogs, setTelemetryLogs] = useState<TelemetryEventRecord[]>([]);
   const [telemetryFilter, setTelemetryFilter] = useState<'all' | 'auth' | 'quizzes' | 'lineage' | 'lab'>('all');
   const [tributesFilter, setTributesFilter] = useState<'all' | 'pending' | 'published' | 'featured'>('all');
-  const [perspectivesFilter, setPerspectivesFilter] = useState<'all' | 'published' | 'draft'>('all');
+  const [perspectivesFilter, setPerspectivesFilter] = useState<'all' | 'pending' | 'published' | 'draft'>('all');
   const [studentToDelete, setStudentToDelete] = useState<UserRecord | null>(null);
   const [tributeToDelete, setTributeToDelete] = useState<CommunityTribute | null>(null);
   const [perspectiveToDelete, setPerspectiveToDelete] = useState<LivingPerspective | null>(null);
@@ -361,6 +384,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
     submissionsEnabled,
     autoApprove,
     requireTributeApproval,
+    requireGuestApproval,
     announcementBanner,
     spotlightTradition,
     appCacheVersion,
@@ -590,12 +614,13 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
           fetchedPerspectives.push({
             id: d.id,
             userId: data.userId || data.authorId || 'anonymous_explorer',
+            privateOwner: Boolean(data.privateOwner),
             contributorName: data.contributorName || 'Explorer',
             location: data.location || '',
             category: (data.category as LivingPerspectiveCategory) || 'Other Reflections',
             tradition: data.tradition || 'Warli',
             story: data.story || '',
-            status: (data.status === 'draft' ? 'draft' : 'published') as LivingPerspectiveStatus,
+            status: toPerspectiveStatus(data.status),
             featured: !!data.featured,
             createdAt: createdAtStr,
             updatedAt: updatedAtStr,
@@ -746,12 +771,13 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
             list.push({
               id: d.id,
               userId: data.userId || data.authorId || 'anonymous_explorer',
+            privateOwner: Boolean(data.privateOwner),
               contributorName: data.contributorName || 'Explorer',
               location: data.location || '',
               category: (data.category as LivingPerspectiveCategory) || 'Other Reflections',
               tradition: data.tradition || 'Warli',
               story: data.story || '',
-              status: (data.status === 'draft' ? 'draft' : 'published') as LivingPerspectiveStatus,
+              status: toPerspectiveStatus(data.status),
               featured: !!data.featured,
               createdAt: createdAtStr,
               updatedAt: updatedAtStr,
@@ -765,6 +791,17 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
     } catch (err) {
       console.warn('[AdminDashboard] Perspectives listener setup error:', err);
     }
+
+    // 3C. Owner records for guest and anonymous posts
+    const unsubOwners = onSnapshot(
+      collection(db, 'post_owners'),
+      (snap) => {
+        const owners = new Map<string, boolean>();
+        snap.forEach((d) => owners.set(d.id, d.data().isGuest === true));
+        setPrivateOwners(owners);
+      },
+      (err) => console.warn('[AdminDashboard] Post owners onSnapshot error:', err)
+    );
 
     // 4. Live Telemetry Stream
     let unsubTelemetry: () => void = () => {};
@@ -790,6 +827,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       unsubFeedback();
       unsubTributes();
       unsubPerspectives();
+      unsubOwners();
       unsubTelemetry();
     };
   }, []);
@@ -909,6 +947,44 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
     };
   }, [usersList, feedbackList, tributesList]);
 
+  const postedByLabel = (kind: PostKind, id: string): string => {
+    const isGuestPost = privateOwners.get(`${kind}_${id}`);
+    if (isGuestPost === undefined) return '';
+    return isGuestPost ? 'Guest' : 'Account hidden';
+  };
+
+  const deletePost = (kind: PostKind, id: string): Promise<void> =>
+    privateOwners.has(`${kind}_${id}`)
+      ? deletePostAsAdmin(kind, id)
+      : deleteDoc(doc(db, kind === 'tribute' ? 'community_tributes' : 'living_perspectives', id));
+
+  const handleModeratePost = async (
+    kind: PostKind,
+    id: string,
+    label: string,
+    decision: 'approve' | 'reject'
+  ) => {
+    const status = decision === 'approve' ? 'published' : 'archived';
+    try {
+      await updateDoc(doc(db, kind === 'tribute' ? 'community_tributes' : 'living_perspectives', id), {
+        status,
+        adminId: activeAdminId,
+        updatedBy: activeAdminId,
+        updatedAt: serverTimestamp(),
+      });
+      await logTelemetryEvent(`${kind}_${decision === 'approve' ? 'approved' : 'rejected'}`, {
+        actorId: activeAdminId,
+        actorName: currentUser?.name || 'Curator Admin',
+        status,
+        details: `Curator ${decision === 'approve' ? 'approved' : 'rejected'} ${label}.`,
+      });
+      showToast(decision === 'approve' ? `Approved ${label}.` : `Rejected ${label}. It stays hidden from visitors.`);
+    } catch (err) {
+      console.error('Error moderating post:', err);
+      showToast(`Failed to ${decision} ${label}.`);
+    }
+  };
+
   // ACTION HANDLERS: Tributes Approval, Unpublish, Feature, Delete
   const handleApproveTribute = async (tribute: CommunityTribute) => {
     try {
@@ -982,8 +1058,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   const handleDeleteTribute = async (tribute: CommunityTribute) => {
     try {
       await openAdminWipeWindow(activeAdminId);
-      const docRef = doc(db, 'community_tributes', tribute.id);
-      await deleteDoc(docRef);
+      await deletePost('tribute', tribute.id);
       await closeAdminWipeWindow(activeAdminId);
       await logTelemetryEvent('tribute_deleted_by_curator', {
         tributeId: tribute.id,
@@ -1002,8 +1077,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
 
   // ACTION HANDLERS: Living Perspectives Moderation & Deletion
   const handleTogglePerspectiveStatus = async (perspective: LivingPerspective) => {
-    const nextStatus: LivingPerspectiveStatus =
-      perspective.status === 'published' ? 'draft' : 'published';
+    const nextStatus = perspective.status === 'published' ? 'draft' : 'published';
     try {
       const docRef = doc(db, 'living_perspectives', perspective.id);
       await updateDoc(docRef, {
@@ -1040,8 +1114,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   const handleDeletePerspective = async (perspective: LivingPerspective) => {
     try {
       await openAdminWipeWindow(activeAdminId);
-      const docRef = doc(db, 'living_perspectives', perspective.id);
-      await deleteDoc(docRef);
+      await deletePost('perspective', perspective.id);
       if (perspective.userId && perspective.userId !== 'anonymous_explorer') {
         try {
           await deleteDoc(doc(db, 'users', perspective.userId, 'perspective_drafts', perspective.id));
@@ -1136,6 +1209,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   // Filtered Living Perspectives based on status filter
   const displayedPerspectives = useMemo(() => {
     return perspectivesList.filter((p) => {
+      if (perspectivesFilter === 'pending') return p.status === 'pending';
       if (perspectivesFilter === 'published') return p.status === 'published';
       if (perspectivesFilter === 'draft') return p.status === 'draft';
       return true;
@@ -1208,6 +1282,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         'Tradition / Subject',
         'Status',
         'User ID',
+        'Posted By',
       ];
       const rows = perspectivesList.map((p) => [
         p.id,
@@ -1218,6 +1293,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         p.tradition || '',
         p.status || 'published',
         p.userId || '',
+        postedByLabel('perspective', p.id),
       ]);
 
       if (format === 'json') {
@@ -1244,6 +1320,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         'Motifs Count',
         'Swatches Count',
         'Status',
+        'Posted By',
       ];
       const rows = tributesList.map((t) => [
         t.id,
@@ -1255,6 +1332,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         t.motifs.length,
         t.swatches.length,
         t.status || 'published',
+        postedByLabel('tribute', t.id),
       ]);
 
       if (format === 'json') {
@@ -1353,6 +1431,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
             metadata: [
               { label: 'Explorer ID', value: f.explorerId },
               { label: 'Rating', value: `${f.rating} / 10` },
+              ...feedbackRatingParts(f).map((part) => ({ label: `${part.label} Rating`, value: part.value })),
               {
                 label: 'Category',
                 value: `${f.category}${f.categoryOther ? ` (${f.categoryOther})` : ''}`,
@@ -1428,6 +1507,15 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
           }
         } catch (err) {
           console.warn('[Admin] Error deleting living_perspectives:', err);
+        }
+
+        try {
+          const ownersSnap = await getDocs(collection(db, 'post_owners'));
+          if (!ownersSnap.empty) {
+            deletedCount += await commitChunkedDeletes(ownersSnap.docs.map((d) => d.ref));
+          }
+        } catch (err) {
+          console.warn('[Admin] Error deleting post_owners:', err);
         }
 
         // B. Delete feedback
@@ -1564,6 +1652,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
             submissionsEnabled: true,
             preventModalBackdropClose: false,
             requireTributeApproval: false,
+            requireGuestApproval: false,
             autoApprove: true,
             spotlightTradition: 'NONE',
             featuredTradition: 'NONE',
@@ -1602,6 +1691,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         if (!snap.empty) {
           await commitChunkedDeletes(snap.docs.map((d) => doc(db, 'community_tributes', d.id)));
         }
+        await deleteOwnerRecords('tribute');
         await fetchData();
         showToast('All community tributes purged successfully.');
       } else if (action.id === 'purge_living_perspectives') {
@@ -1609,6 +1699,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         if (!snap.empty) {
           await commitChunkedDeletes(snap.docs.map((d) => doc(db, 'living_perspectives', d.id)));
         }
+        await deleteOwnerRecords('perspective');
         try {
           localStorage.removeItem('kalakatha_perspective_drafts');
           localStorage.removeItem('kalakatha_guest_perspectives');
@@ -1662,7 +1753,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         sessionStorage.removeItem('kalakatha_explorer_banner_dismissed');
         showToast('Local test sessions and active explorer tokens purged.');
       } else if (action.id === 'reset_firestore') {
-        const collectionsToReset = ['community_tributes', 'living_perspectives', 'feedback', 'telemetry'];
+        const collectionsToReset = ['community_tributes', 'living_perspectives', 'post_owners', 'feedback', 'telemetry'];
         let deletedCount = 0;
         for (const colName of collectionsToReset) {
           try {
@@ -2080,6 +2171,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                         displayedTributes.map((tribute) => {
                           const isPending = tribute.status === 'pending';
                           const isPublished = tribute.status === 'published';
+                          const isRejected = tribute.status === 'archived';
+                          const postedBy = postedByLabel('tribute', tribute.id);
                           return (
                             <tr
                               key={tribute.id}
@@ -2139,7 +2232,9 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                               </td>
                               <td className="py-3.5 px-3 font-medium">
                                 <div>{tribute.artistName}</div>
-                                {tribute.authorId && (
+                                {postedBy ? (
+                                  <span className="text-[10px] font-mono opacity-60 block">{postedBy}</span>
+                                ) : tribute.authorId && (
                                   <span className="text-[10px] font-mono opacity-50 block">{tribute.authorId}</span>
                                 )}
                               </td>
@@ -2150,7 +2245,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                                 {tribute.motifs.length}
                               </td>
                               <td className="py-3.5 px-3 text-right whitespace-nowrap space-x-1.5">
-                                {isPending ? (
+                                {isPending || isRejected ? (
                                   <button
                                     type="button"
                                     onClick={() => handleApproveTribute(tribute)}
@@ -2169,6 +2264,18 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                                   >
                                     <EyeOff size={12} />
                                     <span>Unpublish</span>
+                                  </button>
+                                )}
+
+                                {isPending && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleModeratePost('tribute', tribute.id, `"${tribute.title}"`, 'reject')}
+                                    title="Reject this tribute and keep it hidden"
+                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-rose-500/40 text-rose-500 hover:bg-rose-500/10 text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer"
+                                  >
+                                    <CloseX size={12} />
+                                    <span>Reject</span>
                                   </button>
                                 )}
 
@@ -2244,8 +2351,12 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                   {([
                     { id: 'all', label: `All Perspectives (${perspectivesList.length})` },
                     {
+                      id: 'pending',
+                      label: `Pending Approval (${perspectivesList.filter((p) => p.status === 'pending').length})`,
+                    },
+                    {
                       id: 'published',
-                      label: `Published (${perspectivesList.filter((p) => p.status !== 'draft').length})`,
+                      label: `Published (${perspectivesList.filter((p) => p.status === 'published').length})`,
                     },
                     {
                       id: 'draft',
@@ -2304,7 +2415,9 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                         </tr>
                       ) : (
                         displayedPerspectives.map((p) => {
-                          const isDraft = p.status === 'draft';
+                          const isDraft = p.status !== 'published';
+                          const isPending = p.status === 'pending';
+                          const postedBy = postedByLabel('perspective', p.id);
                           return (
                             <tr
                               key={p.id}
@@ -2348,7 +2461,9 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                               <td className="py-3.5 px-3 font-medium">
                                 <div>{p.contributorName}</div>
                                 <span className="text-[11px] opacity-65 block">{p.location}</span>
-                                {p.userId && (
+                                {postedBy ? (
+                                  <span className="text-[10px] font-mono opacity-60 block">{postedBy}</span>
+                                ) : p.userId && (
                                   <span className="text-[10px] font-mono opacity-45 block">{p.userId}</span>
                                 )}
                               </td>
@@ -2361,8 +2476,12 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                               <td className="py-3.5 px-3 text-right whitespace-nowrap space-x-1.5">
                                 <button
                                   type="button"
-                                  onClick={() => handleTogglePerspectiveStatus(p)}
-                                  title={isDraft ? 'Publish story to public hall' : 'Unpublish to draft'}
+                                  onClick={() =>
+                                    isPending
+                                      ? handleModeratePost('perspective', p.id, `story by ${p.contributorName}`, 'approve')
+                                      : handleTogglePerspectiveStatus(p)
+                                  }
+                                  title={isPending ? 'Approve this story' : isDraft ? 'Publish story to public hall' : 'Unpublish to draft'}
                                   className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-all cursor-pointer ${
                                     isDraft
                                       ? 'bg-emerald-600 hover:bg-emerald-700 border-emerald-600 text-white shadow-sm'
@@ -2370,8 +2489,22 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                                   }`}
                                 >
                                   {isDraft ? <Check size={12} /> : <EyeOff size={12} />}
-                                  <span>{isDraft ? 'Publish' : 'Unpublish'}</span>
+                                  <span>{isPending ? 'Approve' : isDraft ? 'Publish' : 'Unpublish'}</span>
                                 </button>
+
+                                {isPending && (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      handleModeratePost('perspective', p.id, `story by ${p.contributorName}`, 'reject')
+                                    }
+                                    title="Reject this story and keep it hidden"
+                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-rose-500/40 text-rose-500 hover:bg-rose-500/10 text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer"
+                                  >
+                                    <CloseX size={12} />
+                                    <span>Reject</span>
+                                  </button>
+                                )}
 
                                 <button
                                   type="button"
@@ -2702,6 +2835,18 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                           >
                             {f.category}
                           </span>
+                          {feedbackRatingParts(f).map((part) => (
+                            <span
+                              key={part.label}
+                              className={`text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded border ${
+                                isDark
+                                  ? 'bg-[#221F1C] border-[#3A332C] text-[#EDE5D8]'
+                                  : 'bg-[#F2ECE1] border-[#E0D7C7] text-[#181513]'
+                              }`}
+                            >
+                              {part.label}: {part.value}
+                            </span>
+                          ))}
                           {f.traditionFocus && (
                             <span
                               className={`text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded border ${
@@ -3005,6 +3150,61 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                   <span
                     className={`pointer-events-none inline-block h-6 w-6 transform rounded-full shadow-md ring-0 transition duration-200 ease-in-out ${
                       requireTributeApproval
+                        ? isDark
+                          ? 'translate-x-5 bg-[#0D0C0B]'
+                          : 'translate-x-5 bg-[#FAF6EE]'
+                        : 'translate-x-0 bg-white'
+                    }`}
+                  />
+                </button>
+              </div>
+
+              {/* Row 0B: Require Curator Approval for Guest Posts (both Halls) */}
+              <div className="flex items-center justify-between py-4 border-b border-current/10">
+                <div className="space-y-1 max-w-xl pr-4">
+                  <div className="flex items-center gap-2">
+                    <h3 className="font-semibold text-sm sm:text-base">Require Curator Approval for Guest Posts</h3>
+                    <span className={`text-[10px] font-mono uppercase font-bold px-2 py-0.5 rounded border ${
+                      requireGuestApproval
+                        ? isDark ? 'bg-amber-950/40 text-amber-300 border-amber-600/40' : 'bg-amber-100 text-amber-900 border-amber-300'
+                        : isDark ? 'bg-emerald-950/40 text-emerald-300 border-emerald-600/40' : 'bg-emerald-100 text-emerald-900 border-emerald-300'
+                    }`}>
+                      {requireGuestApproval ? 'Moderation ON' : 'Instant Publish'}
+                    </span>
+                  </div>
+                  <p className="text-xs sm:text-sm opacity-70 leading-relaxed">
+                    {requireGuestApproval
+                      ? 'Guest tributes and stories wait in the moderation queue until you approve them. Edits by guests are reviewed again.'
+                      : 'Guest tributes and stories appear in both Halls immediately. Guest tributes still wait if approval for new tributes is on.'}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-label="Toggle Require Curator Approval for Guest Posts"
+                  aria-checked={requireGuestApproval}
+                  onClick={() => {
+                    const next = !requireGuestApproval;
+                    persistSetting(
+                      () => updateSetting('requireGuestApproval', next),
+                      next
+                        ? 'Guest posts now need your approval.'
+                        : 'Guest posts now publish instantly.'
+                    );
+                  }}
+                  className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
+                    requireGuestApproval
+                      ? isDark
+                        ? 'bg-[#EBB146]'
+                        : 'bg-[#B33925]'
+                      : isDark
+                      ? 'bg-[#2C2621]'
+                      : 'bg-[#D8CFC0]'
+                  }`}
+                >
+                  <span
+                    className={`pointer-events-none inline-block h-6 w-6 transform rounded-full shadow-md ring-0 transition duration-200 ease-in-out ${
+                      requireGuestApproval
                         ? isDark
                           ? 'translate-x-5 bg-[#0D0C0B]'
                           : 'translate-x-5 bg-[#FAF6EE]'

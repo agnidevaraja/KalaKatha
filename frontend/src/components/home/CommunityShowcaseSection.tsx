@@ -257,7 +257,7 @@ export const CommunityShowcaseSection: React.FC<CommunityShowcaseSectionProps> =
   // 2. Prioritize and rank Hall of Living Perspectives stories
   const prioritizedPerspectives = useMemo(() => {
     const source = perspectives && perspectives.length > 0 ? perspectives : MOCK_PERSPECTIVES;
-    const published = source.filter((p) => p.status !== 'draft');
+    const published = source.filter((p) => p.status === 'published');
     const list = published.length > 0 ? published : MOCK_PERSPECTIVES;
 
     // Count how many published reflections each contributor has submitted

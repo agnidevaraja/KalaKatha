@@ -18,6 +18,19 @@ import {
   LivingPerspectiveStatus,
 } from '../types/livingPerspective';
 import { MOCK_PERSPECTIVES } from '../data/mockPerspectives';
+import { isGuestUser } from '../lib/telemetry';
+import {
+  ANONYMOUS_NAME,
+  GUEST_NAME,
+  createPrivatePost,
+  deletePostAsAdmin,
+  deletePrivatePost,
+  fetchMyPrivatePosts,
+  isMyPrivatePost,
+  isPrivateOwnerPost,
+  rememberPrivateOwnerPost,
+  updatePrivatePost,
+} from './privatePostService';
 
 const LOCAL_PERSPECTIVE_DRAFTS_KEY = 'kalakatha_perspective_drafts';
 const LOCAL_GUEST_PERSPECTIVES_KEY = 'kalakatha_guest_perspectives';
@@ -52,7 +65,16 @@ export function normalizeTimestampToIso(val: unknown): string {
   return Number.isNaN(parsed.getTime()) ? new Date().toISOString() : parsed.toISOString();
 }
 
-function docToPerspective(docId: string, data: Record<string, unknown>): LivingPerspective {
+const NON_PUBLIC_STATUSES: LivingPerspectiveStatus[] = ['draft', 'pending', 'archived'];
+
+export function toPerspectiveStatus(status: unknown): LivingPerspectiveStatus {
+  return NON_PUBLIC_STATUSES.find((candidate) => candidate === status) ?? 'published';
+}
+
+const deletedPerspectiveIds = new Set<string>();
+
+function docToPerspective(docId: string, data: Record<string, unknown>, isMine = false): LivingPerspective {
+  if (data.privateOwner) rememberPrivateOwnerPost('perspective', docId);
   const createdAtIso = normalizeTimestampToIso(data.createdAt);
   const updatedAtIso = data.updatedAt ? normalizeTimestampToIso(data.updatedAt) : createdAtIso;
   const validCategories: LivingPerspectiveCategory[] = [
@@ -63,7 +85,7 @@ function docToPerspective(docId: string, data: Record<string, unknown>): LivingP
     'Other Reflections',
   ];
   const category = validCategories.find((candidate) => candidate === data.category) ?? 'Other Reflections';
-  const status: LivingPerspectiveStatus = data.status === 'draft' ? 'draft' : 'published';
+  const status = toPerspectiveStatus(data.status);
 
   return {
     id: docId,
@@ -74,6 +96,8 @@ function docToPerspective(docId: string, data: Record<string, unknown>): LivingP
     tradition: typeof data.tradition === 'string' ? data.tradition : 'Warli',
     story: typeof data.story === 'string' ? data.story : '',
     status,
+    privateOwner: Boolean(data.privateOwner),
+    isMine,
     featured: !!data.featured,
     createdAt: createdAtIso,
     updatedAt: updatedAtIso,
@@ -134,13 +158,19 @@ export async function fetchLivingPerspectives(currentUserId?: string): Promise<L
     console.warn('[PerspectiveService] Error fetching living_perspectives from Firestore, using baseline stories:', err);
   }
 
-  // 3. Merge local guest published stories
+  // Own guest and anonymous stories, including ones waiting for approval
+  const myPrivatePosts = await fetchMyPrivatePosts('perspective', currentUserId);
+  myPrivatePosts.forEach((post) => {
+    perspectiveMap.set(post.id, docToPerspective(post.id, post.data, true));
+  });
+
+  // 3. Merge stories saved only in this browser, for the person who wrote them
   try {
     const rawGuest = localStorage.getItem(LOCAL_GUEST_PERSPECTIVES_KEY);
     if (rawGuest) {
       const guestList: LivingPerspective[] = JSON.parse(rawGuest);
       guestList.forEach((gp) => {
-        if (!perspectiveMap.has(gp.id)) {
+        if (gp.userId === currentUserId && !perspectiveMap.has(gp.id)) {
           perspectiveMap.set(gp.id, gp);
         }
       });
@@ -244,14 +274,79 @@ export async function saveLivingPerspective(
     story: string;
     status: LivingPerspectiveStatus;
     createdAt?: string;
-  }
+  },
+  options: { anonymous?: boolean } = {}
 ): Promise<LivingPerspective> {
   const nowIso = new Date().toISOString();
   const effectiveUserId = auth.currentUser?.uid || input.userId || 'guest_explorer';
-  const isGuest =
-    !auth.currentUser ||
-    effectiveUserId === 'guest_explorer' ||
-    (typeof localStorage !== 'undefined' && localStorage.getItem('kalakatha_is_guest') === 'true');
+  const isGuest = isGuestUser();
+  const isLocalOnlyPost = Boolean(input.id?.startsWith('guest-'));
+  const isMyPrivate = Boolean(input.id && isMyPrivatePost('perspective', input.id));
+
+  if (input.status !== 'draft' && !isLocalOnlyPost && (isGuest || options.anonymous || isMyPrivate)) {
+    const story = {
+      contributorName: options.anonymous
+        ? ANONYMOUS_NAME
+        : input.contributorName.trim() || (isGuest ? GUEST_NAME : 'Explorer'),
+      location: input.location.trim() || (isGuest ? 'Global' : 'India'),
+      category: input.category,
+      tradition: input.tradition.trim() || 'Warli',
+      story: input.story.trim(),
+      status: input.status,
+    };
+
+    let docId: string;
+    if (isMyPrivate) {
+      docId = input.id!;
+      await updatePrivatePost('perspective', docId, story);
+    } else {
+      const isCloudDoc = Boolean(!isGuest && input.id && !/^(local|draft)-/.test(input.id));
+      docId = await createPrivatePost('perspective', story, isCloudDoc ? input.id : undefined);
+
+      if (input.id) {
+        try {
+          const drafts: LivingPerspective[] = JSON.parse(
+            localStorage.getItem(LOCAL_PERSPECTIVE_DRAFTS_KEY) || '[]'
+          );
+          safeSetLocalStorage(
+            LOCAL_PERSPECTIVE_DRAFTS_KEY,
+            JSON.stringify(drafts.filter((d) => d.id !== input.id))
+          );
+        } catch {
+          // ignore
+        }
+        if (isCloudDoc) {
+          await deleteDoc(
+            doc(db, 'users', auth.currentUser!.uid, 'perspective_drafts', input.id)
+          ).catch((err) => console.warn('[PerspectiveService] Could not remove the draft copy:', err));
+        }
+      }
+
+      if (!isGuest) {
+        // No account ID or name: this event must not link the story to its author
+        await addDoc(collection(db, 'telemetry'), {
+          event: 'perspective_published',
+          userName: ANONYMOUS_NAME,
+          category: story.category,
+          traditionKey: story.tradition,
+          status: story.status,
+          details: `A story was posted anonymously in Hall of Living Perspectives [${story.category} • ${story.tradition}].`,
+          timestamp: serverTimestamp(),
+          isoTimestamp: nowIso,
+        }).catch((err) => console.warn('[PerspectiveService] Could not log perspective telemetry:', err));
+      }
+    }
+
+    return {
+      ...story,
+      id: docId,
+      userId: 'anonymous_explorer',
+      privateOwner: true,
+      isMine: true,
+      createdAt: (isMyPrivate && input.createdAt) || nowIso,
+      updatedAt: nowIso,
+    };
+  }
 
   if (isGuest) {
     const docId =
@@ -495,13 +590,28 @@ export async function deleteLivingPerspective(id: string, userId?: string): Prom
     // ignore
   }
 
+  if (deletedPerspectiveIds.has(id)) return;
+
+  if (isMyPrivatePost('perspective', id)) {
+    await deletePrivatePost('perspective', id);
+    deletedPerspectiveIds.add(id);
+    return;
+  }
+
   if (
     id.startsWith('guest-') ||
     id.startsWith('local-') ||
     id.startsWith('draft-perspective-') ||
     !auth.currentUser ||
-    (typeof localStorage !== 'undefined' && localStorage.getItem('kalakatha_is_guest') === 'true')
+    isGuestUser()
   ) {
+    return;
+  }
+
+  // Someone else's private-owner story: only an admin can do this
+  if (isPrivateOwnerPost('perspective', id)) {
+    await deletePostAsAdmin('perspective', id);
+    deletedPerspectiveIds.add(id);
     return;
   }
 

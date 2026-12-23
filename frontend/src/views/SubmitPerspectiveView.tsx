@@ -9,6 +9,7 @@ import {
   AlertTriangle,
 } from '../components/ArchivalIcons';
 import { CustomSelect } from '../components/CustomSelect';
+import { AnonymousChoice } from '../components/AnonymousChoice';
 import {
   LivingPerspective,
   LivingPerspectiveCategory,
@@ -20,6 +21,8 @@ import {
   SPARK_PROMPTS,
 } from '../data/mockPerspectives';
 import { saveLivingPerspective } from '../services/perspectiveService';
+import { ANONYMOUS_NAME } from '../services/privatePostService';
+import { useSettings } from '../context/SettingsContext';
 import { refineTextWithAI } from '../services/curatorialAiService';
 import { UserProfile } from '../types';
 import { auth } from '../lib/firebase';
@@ -48,9 +51,17 @@ export const SubmitPerspectiveView: React.FC<SubmitPerspectiveViewProps> = ({
   const isKnownTradition = (trad?: string) =>
     !trad || CANONICAL_TRADITIONS.some((c) => c.toLowerCase() === trad.trim().toLowerCase());
 
+  const { requireGuestApproval } = useSettings();
+  const isGuest = !currentUser || Boolean(currentUser.isGuest);
+  // An already posted story is edited in place; "Save as Draft" would only make a second copy
+  const isEditingPosted = Boolean(initialDraft?.privateOwner && initialDraft.status !== 'draft');
+
+  const [isAnonymous, setIsAnonymous] = useState<boolean>(() =>
+    initialDraft ? initialDraft.contributorName === ANONYMOUS_NAME : isGuest
+  );
   const [contributorName, setContributorName] = useState<string>(
     () =>
-      initialDraft?.contributorName ||
+      (initialDraft?.contributorName === ANONYMOUS_NAME ? '' : initialDraft?.contributorName) ||
       (currentUser && !currentUser.isGuest ? currentUser.name : '') ||
       ''
   );
@@ -74,6 +85,7 @@ export const SubmitPerspectiveView: React.FC<SubmitPerspectiveViewProps> = ({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSavingDraft, setIsSavingDraft] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [pendingStory, setPendingStory] = useState<LivingPerspective | null>(null);
   const [isRefiningStory, setIsRefiningStory] = useState<boolean>(false);
   const [toastMessage, setToastMessage] = useState<string>('');
 
@@ -124,10 +136,11 @@ export const SubmitPerspectiveView: React.FC<SubmitPerspectiveViewProps> = ({
       const saved = await saveLivingPerspective({
         id: activeDraftId,
         userId: activeUserId,
-        contributorName:
-          contributorName.trim() ||
-          currentUser?.name ||
-          'Explorer',
+        contributorName: isAnonymous
+          ? ANONYMOUS_NAME
+          : contributorName.trim() ||
+            currentUser?.name ||
+            'Explorer',
         location: location.trim() || 'Global',
         category: validCat,
         tradition: resolvedTradition,
@@ -152,7 +165,7 @@ export const SubmitPerspectiveView: React.FC<SubmitPerspectiveViewProps> = ({
     if (isSubmitting || isSavingDraft) return;
 
     const nextErrors: Record<string, string> = {};
-    if (!contributorName.trim()) {
+    if (!isAnonymous && !contributorName.trim()) {
       nextErrors.contributorName = 'Please enter your contributor name.';
     }
     if (!location.trim()) {
@@ -178,19 +191,31 @@ export const SubmitPerspectiveView: React.FC<SubmitPerspectiveViewProps> = ({
       const validCat = (PERSPECTIVE_CATEGORIES.find((c) => c.key === category)?.key ||
         'Perspective Shifts') as LivingPerspectiveCategory;
 
-      const saved = await saveLivingPerspective({
-        id: activeDraftId,
-        userId: activeUserId,
-        contributorName: contributorName.trim(),
-        location: location.trim(),
-        category: validCat,
-        tradition: resolvedTradition,
-        story: story.trim(),
-        status: 'published',
-        createdAt: initialDraft?.createdAt,
-      });
+      // A guest's story that is not public yet stays in the approval queue when edited
+      const isAwaitingApproval = Boolean(isEditingPosted && initialDraft?.status !== 'published');
+      const needsApproval = isGuest && (requireGuestApproval || isAwaitingApproval);
 
-      onPublish(saved);
+      const saved = await saveLivingPerspective(
+        {
+          id: activeDraftId,
+          userId: activeUserId,
+          contributorName: contributorName.trim(),
+          location: location.trim(),
+          category: validCat,
+          tradition: resolvedTradition,
+          story: story.trim(),
+          status: needsApproval ? 'pending' : 'published',
+          createdAt: initialDraft?.createdAt,
+        },
+        { anonymous: isAnonymous }
+      );
+
+      if (saved.status === 'pending') {
+        setPendingStory(saved);
+        setIsSubmitting(false);
+      } else {
+        onPublish(saved);
+      }
     } catch (err) {
       console.error('[SubmitPerspectiveView] Failed to publish story:', err);
       setErrors({ form: 'Could not publish your story right now. Please try again.' });
@@ -229,6 +254,39 @@ export const SubmitPerspectiveView: React.FC<SubmitPerspectiveViewProps> = ({
         >
           <Check size={17} className="shrink-0" />
           <span className="text-xs font-medium">{toastMessage}</span>
+        </div>
+      )}
+
+      {pendingStory && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={`${formId}-pending-title`}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
+        >
+          <div
+            className={`w-full max-w-md max-h-[88vh] overflow-y-auto rounded-2xl border p-6 sm:p-8 text-center space-y-4 shadow-2xl ${cardSurface}`}
+          >
+            <h2 id={`${formId}-pending-title`} className="font-serif text-2xl font-normal">
+              Waiting for approval
+            </h2>
+            <p className="text-sm opacity-80 leading-relaxed">
+              Your story has been sent to a curator. It will appear in the Hall of Living Perspectives once approved.
+              You can find it under My Submissions on this device.
+            </p>
+            <button
+              type="button"
+              autoFocus
+              onClick={() => onPublish(pendingStory)}
+              className={`px-6 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${
+                isDark
+                  ? 'bg-[#EBB146] text-[#0D0C0B] hover:bg-[#D9A136]'
+                  : 'bg-[#B33925] text-[#FAF6EE] hover:bg-[#8F2C1B]'
+              }`}
+            >
+              Continue to Hall of Living Perspectives
+            </button>
+          </div>
         </div>
       )}
 
@@ -329,8 +387,16 @@ export const SubmitPerspectiveView: React.FC<SubmitPerspectiveViewProps> = ({
               </h2>
             </div>
 
+            <AnonymousChoice
+              id={`${formId}-anonymous`}
+              checked={isAnonymous}
+              onChange={setIsAnonymous}
+              isDark={isDark}
+            />
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               {/* Contributor Name */}
+              {!isAnonymous && (
               <div>
                 <label htmlFor={`${formId}-contributor`} className={labelClass}>
                   Contributor Name <span className={errorText}>*</span>
@@ -359,6 +425,7 @@ export const SubmitPerspectiveView: React.FC<SubmitPerspectiveViewProps> = ({
                   </p>
                 )}
               </div>
+              )}
 
               {/* Location / Region */}
               <div>
@@ -587,6 +654,7 @@ export const SubmitPerspectiveView: React.FC<SubmitPerspectiveViewProps> = ({
             </button>
 
             <div className="flex flex-wrap items-center gap-3">
+              {!isEditingPosted && (
               <button
                 type="button"
                 onClick={handleSaveDraft}
@@ -606,6 +674,7 @@ export const SubmitPerspectiveView: React.FC<SubmitPerspectiveViewProps> = ({
                   <span>Save as Draft</span>
                 )}
               </button>
+              )}
 
               <button
                 type="submit"

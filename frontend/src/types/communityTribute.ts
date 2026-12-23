@@ -18,6 +18,10 @@ export interface CommunityTribute {
   authorId?: string; // Firebase Auth UID of the author for ownership verification
   explorerId?: string;
   userId?: string;
+  /** The public record carries no account ID (guest or anonymous post). */
+  privateOwner?: boolean;
+  /** Set on load: this private-owner post belongs to the active person. */
+  isMine?: boolean;
   status?: 'published' | 'pending' | 'approved' | 'draft' | 'archived' | string; // Submission / approval status
   featured?: boolean;
   title: string;

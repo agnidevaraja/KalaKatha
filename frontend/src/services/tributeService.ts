@@ -16,6 +16,19 @@ import {
 import { auth, db } from '../lib/firebase';
 import { CommunityTribute } from '../types/communityTribute';
 import { MOCK_TRIBUTES } from '../data/mockTributes';
+import { isGuestUser } from '../lib/telemetry';
+import {
+  ANONYMOUS_NAME,
+  GUEST_NAME,
+  createPrivatePost,
+  deletePostAsAdmin,
+  deletePrivatePost,
+  fetchMyPrivatePosts,
+  isMyPrivatePost,
+  isPrivateOwnerPost,
+  rememberPrivateOwnerPost,
+  updatePrivatePost,
+} from './privatePostService';
 
 const LOCAL_DRAFTS_KEY = 'kalakatha_lineage_drafts';
 const LOCAL_GUEST_TRIBUTES_KEY = 'kalakatha_guest_tributes';
@@ -39,6 +52,26 @@ function safeSetLocalStorage(key: string, value: string): boolean {
     return false;
   }
 }
+
+function readLocalTributes(key: string): CommunityTribute[] {
+  try {
+    const list = JSON.parse(localStorage.getItem(key) || '[]');
+    return Array.isArray(list) ? list : [];
+  } catch {
+    return [];
+  }
+}
+
+/** A guest's drafts and older posts, which exist only in this browser. */
+function readGuestLocalTributes(currentUserId?: string): CommunityTribute[] {
+  if (currentUserId !== 'guest_explorer') return [];
+  return [
+    ...readLocalTributes(LOCAL_DRAFTS_KEY).filter((d) => d.authorId === 'guest_explorer'),
+    ...readLocalTributes(LOCAL_GUEST_TRIBUTES_KEY),
+  ];
+}
+
+const deletedTributeIds = new Set<string>();
 
 /**
  * Fetches approved community tributes from Firestore for the public exhibition gallery,
@@ -70,13 +103,14 @@ export async function fetchCommunityTributes(
     const seenIds = new Set<string>();
     const firestoreTributes: CommunityTribute[] = [];
 
-    const pushDoc = (docSnap: QueryDocumentSnapshot<DocumentData>) => {
-      if (seenIds.has(docSnap.id)) return;
-      seenIds.add(docSnap.id);
-      const data = docSnap.data();
+    const pushRecord = (id: string, data: DocumentData, isMine: boolean) => {
+      if (seenIds.has(id)) return;
+      seenIds.add(id);
+      if (data.privateOwner) rememberPrivateOwnerPost('tribute', id);
 
       const rawStatus = data.status || 'approved';
-      if (rawStatus === 'draft' || rawStatus === 'archived') {
+      // Authors still see their own private-owner post after a curator turns it down
+      if (rawStatus === 'draft' || (rawStatus === 'archived' && !isMine)) {
         return;
       }
 
@@ -93,7 +127,9 @@ export async function fetchCommunityTributes(
       }
 
       firestoreTributes.push({
-        id: docSnap.id,
+        id,
+        privateOwner: Boolean(data.privateOwner),
+        isMine,
         traditionId: data.traditionId,
         artistName: data.artistName || 'Explorer',
         artistRole: data.artistRole,
@@ -111,6 +147,12 @@ export async function fetchCommunityTributes(
       });
     };
 
+    const pushDoc = (docSnap: QueryDocumentSnapshot<DocumentData>) =>
+      pushRecord(docSnap.id, docSnap.data(), false);
+
+    const myPrivatePosts = await fetchMyPrivatePosts('tribute', currentUserId);
+    myPrivatePosts.forEach((post) => pushRecord(post.id, post.data, true));
+
     snapshot.forEach(pushDoc);
 
     // Also load authenticated user's own pending submissions
@@ -127,18 +169,8 @@ export async function fetchCommunityTributes(
 
     const existingIds = new Set(firestoreTributes.map((t) => t.id));
 
-    let guestTributes: CommunityTribute[] = [];
-    try {
-      const rawGuest = localStorage.getItem(LOCAL_GUEST_TRIBUTES_KEY);
-      if (rawGuest) {
-        guestTributes = JSON.parse(rawGuest);
-      }
-    } catch {
-      // ignore
-    }
-
     const merged = [
-      ...guestTributes,
+      ...readGuestLocalTributes(currentUserId),
       ...firestoreTributes,
       ...MOCK_TRIBUTES.filter((m) => !existingIds.has(m.id)),
     ];
@@ -149,10 +181,11 @@ export async function fetchCommunityTributes(
     return merged;
   } catch (error) {
     console.warn('[TributeService] Error fetching community tributes from Firestore, using baseline exhibits:', error);
+    const offlineList = [...readGuestLocalTributes(currentUserId), ...MOCK_TRIBUTES];
     if (traditionId && traditionId !== 'all') {
-      return MOCK_TRIBUTES.filter((t) => t.traditionId === traditionId);
+      return offlineList.filter((t) => t.traditionId === traditionId);
     }
-    return [...MOCK_TRIBUTES];
+    return offlineList;
   }
 }
 
@@ -161,32 +194,59 @@ export async function fetchCommunityTributes(
  * author identification (authorId), status preservation, and logs an analytics event.
  */
 export async function saveCommunityTribute(
-  tributeData: Omit<CommunityTribute, 'id' | 'createdAt'> & { id?: string }
+  tributeData: Omit<CommunityTribute, 'id' | 'createdAt'> & { id?: string },
+  options: { anonymous?: boolean } = {}
 ): Promise<string> {
-  const isGuestAuthor =
-    !auth.currentUser ||
-    tributeData.authorId === 'guest_explorer' ||
-    (typeof localStorage !== 'undefined' && localStorage.getItem('kalakatha_is_guest') === 'true');
+  const isGuest = isGuestUser();
 
-  if (isGuestAuthor) {
-    const docId = tributeData.id || `guest-tribute-${Date.now()}`;
-    const guestTribute: CommunityTribute = {
-      ...tributeData,
-      id: docId,
-      artistName: tributeData.artistName || '',
-      status: 'approved',
-      createdAt: new Date().toISOString(),
-    };
-    try {
-      const raw = localStorage.getItem(LOCAL_GUEST_TRIBUTES_KEY);
-      const list: CommunityTribute[] = raw ? JSON.parse(raw) : [];
-      const updated = [guestTribute, ...list.filter((t) => t.id !== docId)];
-      safeSetLocalStorage(LOCAL_GUEST_TRIBUTES_KEY, JSON.stringify(updated));
-    } catch {
-      // ignore
+  if (isGuest || options.anonymous) {
+    const {
+      id: draftId,
+      authorId: _authorId,
+      explorerId: _explorerId,
+      userId: _userId,
+      artistRole: _artistRole,
+      isMine: _isMine,
+      ...publicFields
+    } = tributeData;
+    const isCloudDraft = Boolean(!isGuest && draftId && !draftId.startsWith('draft-'));
+    const artistName = options.anonymous ? ANONYMOUS_NAME : tributeData.artistName.trim() || GUEST_NAME;
+
+    const docId = await createPrivatePost(
+      'tribute',
+      { ...publicFields, artistName },
+      isCloudDraft ? draftId : undefined
+    );
+
+    if (draftId) {
+      safeSetLocalStorage(
+        LOCAL_DRAFTS_KEY,
+        JSON.stringify(readLocalTributes(LOCAL_DRAFTS_KEY).filter((d) => d.id !== draftId))
+      );
+      if (isCloudDraft) {
+        await deleteDoc(doc(db, 'users', auth.currentUser!.uid, 'lineage_drafts', draftId)).catch((err) =>
+          console.warn('[TributeService] Could not remove the draft copy:', err)
+        );
+      }
+    }
+
+    if (!isGuest) {
+      const isPending = tributeData.status === 'pending';
+      // No account ID or name: this event must not link the post to its author
+      await addDoc(collection(db, 'telemetry'), {
+        event: isPending ? 'tribute_submitted_pending' : 'tribute_published',
+        traditionId: tributeData.traditionId,
+        artistName: ANONYMOUS_NAME,
+        tributeId: docId,
+        title: tributeData.title,
+        details: `Tribute "${tributeData.title}" posted anonymously.`,
+        timestamp: serverTimestamp(),
+        isoTimestamp: new Date().toISOString(),
+      }).catch((err) => console.warn('[TributeService] Could not log telemetry event:', err));
     }
     return docId;
   }
+
   const uid = auth.currentUser!.uid;
   const payload = {
     ...tributeData,
@@ -428,7 +488,12 @@ export async function updateCommunityTribute(
   id: string,
   updatedFields: Partial<Omit<CommunityTribute, 'id' | 'createdAt'>>
 ): Promise<void> {
-  if (id.startsWith('guest-') || !auth.currentUser || (typeof localStorage !== 'undefined' && localStorage.getItem('kalakatha_is_guest') === 'true')) {
+  if (isMyPrivatePost('tribute', id)) {
+    await updatePrivatePost('tribute', id, updatedFields);
+    return;
+  }
+
+  if (id.startsWith('guest-') || isGuestUser()) {
     try {
       const raw = localStorage.getItem(LOCAL_GUEST_TRIBUTES_KEY);
       if (raw) {
@@ -474,8 +539,23 @@ export async function deleteCommunityTribute(id: string, userId?: string): Promi
     // ignore
   }
 
+  if (deletedTributeIds.has(id)) return;
+
+  if (isMyPrivatePost('tribute', id)) {
+    await deletePrivatePost('tribute', id);
+    deletedTributeIds.add(id);
+    return;
+  }
+
   // If this was a guest item or unauthenticated, do not touch Firestore
-  if (id.startsWith('guest-') || !auth.currentUser || (typeof localStorage !== 'undefined' && localStorage.getItem('kalakatha_is_guest') === 'true')) {
+  if (id.startsWith('guest-') || !auth.currentUser || isGuestUser()) {
+    return;
+  }
+
+  // Someone else's private-owner post: only an admin can do this
+  if (isPrivateOwnerPost('tribute', id)) {
+    await deletePostAsAdmin('tribute', id);
+    deletedTributeIds.add(id);
     return;
   }
 
