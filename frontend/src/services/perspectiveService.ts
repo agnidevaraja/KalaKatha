@@ -18,6 +18,7 @@ import {
   LivingPerspectiveStatus,
 } from '../types/livingPerspective';
 import { MOCK_PERSPECTIVES } from '../data/mockPerspectives';
+import { confirmWrite } from '../lib/confirmedWrite';
 import { isGuestUser } from '../lib/telemetry';
 import {
   ANONYMOUS_NAME,
@@ -369,11 +370,12 @@ export async function saveLivingPerspective(
 
     const storageKey =
       input.status === 'draft' ? LOCAL_PERSPECTIVE_DRAFTS_KEY : LOCAL_GUEST_PERSPECTIVES_KEY;
+    let stored = false;
     try {
       const raw = localStorage.getItem(storageKey);
       const list: LivingPerspective[] = raw ? JSON.parse(raw) : [];
       const updated = [record, ...list.filter((item) => item.id !== docId)];
-      safeSetLocalStorage(storageKey, JSON.stringify(updated));
+      stored = safeSetLocalStorage(storageKey, JSON.stringify(updated));
 
       if (input.status === 'published') {
         const rawDrafts = localStorage.getItem(LOCAL_PERSPECTIVE_DRAFTS_KEY);
@@ -388,6 +390,7 @@ export async function saveLivingPerspective(
     } catch {
       // ignore
     }
+    if (!stored) throw new Error('This device could not store the story.');
     return record;
   }
 
@@ -409,52 +412,44 @@ export async function saveLivingPerspective(
     docId.startsWith('draft-') ||
     docId.startsWith('guest-');
 
-  let savedToFirestore = false;
-
-  try {
+  const saveToFirestore = async (): Promise<string> => {
     if (!isLocalOrTempId && docId) {
-      const docRef = doc(db, 'living_perspectives', docId);
       try {
         await setDoc(
-          docRef,
+          doc(db, 'living_perspectives', docId),
           {
             ...firestorePayload,
             id: docId,
           },
           { merge: true }
         );
-        savedToFirestore = true;
+        return docId;
       } catch {
         // Document may not exist yet or update rules differed; create as a fresh Firestore document
-        const addedRef = await addDoc(collection(db, 'living_perspectives'), {
-          ...firestorePayload,
-          createdAt: serverTimestamp(),
-        });
-        docId = addedRef.id;
-        savedToFirestore = true;
       }
-    } else {
-      const addedRef = await addDoc(collection(db, 'living_perspectives'), {
-        ...firestorePayload,
-        createdAt: serverTimestamp(),
-      });
-      docId = addedRef.id;
-      savedToFirestore = true;
     }
+    const addedRef = await addDoc(collection(db, 'living_perspectives'), {
+      ...firestorePayload,
+      createdAt: serverTimestamp(),
+    });
+    return addedRef.id;
+  };
+
+  try {
+    docId = await confirmWrite(saveToFirestore);
   } catch (firestoreErr) {
+    // Only drafts may fall back to this device: a published story must really be public
+    if (input.status !== 'draft') throw firestoreErr;
     console.warn(
       '[PerspectiveService] Firestore write encountered an issue, falling back to local persistence:',
       firestoreErr
     );
     if (!docId) {
-      docId =
-        input.status === 'draft'
-          ? `draft-perspective-${Date.now()}`
-          : `local-perspective-${Date.now()}`;
+      docId = `draft-perspective-${Date.now()}`;
     }
   }
 
-  const finalDocId = docId || `local-perspective-${Date.now()}`;
+  const finalDocId = docId;
 
   const savedRecord: LivingPerspective = {
     id: finalDocId,
@@ -469,12 +464,14 @@ export async function saveLivingPerspective(
     updatedAt: nowIso,
   };
 
-  if (!savedToFirestore && input.status === 'published') {
+  // An older story that never reached the server is now posted, so drop its device-only copy
+  if (input.id?.startsWith('local-') && finalDocId !== input.id) {
     try {
-      const raw = localStorage.getItem(LOCAL_GUEST_PERSPECTIVES_KEY);
-      const list: LivingPerspective[] = raw ? JSON.parse(raw) : [];
-      const updated = [savedRecord, ...list.filter((item) => item.id !== finalDocId && item.id !== input.id)];
-      safeSetLocalStorage(LOCAL_GUEST_PERSPECTIVES_KEY, JSON.stringify(updated));
+      const list: LivingPerspective[] = JSON.parse(localStorage.getItem(LOCAL_GUEST_PERSPECTIVES_KEY) || '[]');
+      safeSetLocalStorage(
+        LOCAL_GUEST_PERSPECTIVES_KEY,
+        JSON.stringify(list.filter((item) => item.id !== input.id))
+      );
     } catch {
       // ignore
     }
@@ -615,18 +612,12 @@ export async function deleteLivingPerspective(id: string, userId?: string): Prom
     return;
   }
 
-  try {
-    await deleteDoc(doc(db, 'living_perspectives', id));
-  } catch (delErr) {
-    console.warn('[PerspectiveService] Could not delete from living_perspectives:', delErr);
-  }
   const targetDraftUid = userId || auth.currentUser.uid;
-  if (targetDraftUid) {
-    try {
-      await deleteDoc(doc(db, 'users', targetDraftUid, 'perspective_drafts', id));
-    } catch {
-      // ignore
-    }
-  }
+  // Together, so a lost connection is reported after one wait rather than two
+  const [deletion] = await Promise.allSettled([
+    confirmWrite(() => deleteDoc(doc(db, 'living_perspectives', id))),
+    confirmWrite(() => deleteDoc(doc(db, 'users', targetDraftUid, 'perspective_drafts', id))),
+  ]);
+  if (deletion.status === 'rejected') throw deletion.reason;
+  deletedPerspectiveIds.add(id);
 }
-

@@ -16,6 +16,7 @@ import {
 import { auth, db } from '../lib/firebase';
 import { CommunityTribute } from '../types/communityTribute';
 import { MOCK_TRIBUTES } from '../data/mockTributes';
+import { confirmWrite } from '../lib/confirmedWrite';
 import { isGuestUser } from '../lib/telemetry';
 import {
   ANONYMOUS_NAME,
@@ -261,9 +262,9 @@ export async function saveCommunityTribute(
   let docId = tributeData.id;
   if (docId) {
     const docRef = doc(db, 'community_tributes', docId);
-    await setDoc(docRef, payload, { merge: true });
+    await confirmWrite(() => setDoc(docRef, payload, { merge: true }));
   } else {
-    const docRef = await addDoc(collection(db, 'community_tributes'), payload);
+    const docRef = await confirmWrite(() => addDoc(collection(db, 'community_tributes'), payload));
     docId = docRef.id;
   }
 
@@ -322,18 +323,22 @@ export async function saveLineageDraft(
       authorId: 'guest_explorer',
       userId: 'guest_explorer',
     };
+    let stored = false;
     try {
       const raw = localStorage.getItem(LOCAL_DRAFTS_KEY);
       const list: CommunityTribute[] = raw ? JSON.parse(raw) : [];
       const updated = [guestDraft, ...list.filter((d) => d.id !== draftId)];
-      safeSetLocalStorage(LOCAL_DRAFTS_KEY, JSON.stringify(updated));
+      stored = safeSetLocalStorage(LOCAL_DRAFTS_KEY, JSON.stringify(updated));
     } catch {
       // ignore
     }
+    if (!stored) throw new DOMException('This device could not store the draft.', 'QuotaExceededError');
     return draftId;
   }
+  // `id` is undefined on a first save, which Firestore rejects
+  const { id: _draftId, ...draftFields } = draftData;
   const payload = {
-    ...draftData,
+    ...draftFields,
     status: 'draft',
     authorId: targetUserId,
     userId: targetUserId,
@@ -345,13 +350,17 @@ export async function saveLineageDraft(
   if (draftId) {
     // Update existing document
     const tributeDocRef = doc(db, 'community_tributes', draftId);
-    await setDoc(tributeDocRef, payload, { merge: true });
+    // createdAt is fixed by the first save and the rules refuse any change to it
+    const { createdAt: _createdAt, ...changes } = payload;
+    await confirmWrite(() => setDoc(tributeDocRef, changes, { merge: true }));
   } else {
     // Create new document
-    const tributeDocRef = await addDoc(collection(db, 'community_tributes'), {
-      ...payload,
-      createdAt: serverTimestamp(),
-    });
+    const tributeDocRef = await confirmWrite(() =>
+      addDoc(collection(db, 'community_tributes'), {
+        ...payload,
+        createdAt: serverTimestamp(),
+      })
+    );
     draftId = tributeDocRef.id;
   }
 
@@ -508,10 +517,24 @@ export async function updateCommunityTribute(
   }
 
   const docRef = doc(db, 'community_tributes', id);
-  await updateDoc(docRef, {
-    ...updatedFields,
-    updatedAt: serverTimestamp(),
-  });
+  await confirmWrite(() =>
+    updateDoc(docRef, {
+      ...updatedFields,
+      updatedAt: serverTimestamp(),
+    })
+  );
+
+  // A published draft must not come back as a draft from its backup copies
+  if (updatedFields.status && updatedFields.status !== 'draft') {
+    safeSetLocalStorage(
+      LOCAL_DRAFTS_KEY,
+      JSON.stringify(readLocalTributes(LOCAL_DRAFTS_KEY).filter((d) => d.id !== id))
+    );
+    const uid = auth.currentUser!.uid;
+    await deleteDoc(doc(db, 'users', uid, 'lineage_drafts', id)).catch((err) =>
+      console.warn('[TributeService] Could not remove the draft copy:', err)
+    );
+  }
 }
 
 /**
@@ -548,7 +571,7 @@ export async function deleteCommunityTribute(id: string, userId?: string): Promi
   }
 
   // If this was a guest item or unauthenticated, do not touch Firestore
-  if (id.startsWith('guest-') || !auth.currentUser || isGuestUser()) {
+  if (id.startsWith('guest-') || id.startsWith('draft-') || !auth.currentUser || isGuestUser()) {
     return;
   }
 
@@ -560,16 +583,14 @@ export async function deleteCommunityTribute(id: string, userId?: string): Promi
   }
 
   const docRef = doc(db, 'community_tributes', id);
-  await deleteDoc(docRef);
-
   const targetDraftUid = userId || auth.currentUser.uid;
-  if (targetDraftUid) {
-    try {
-      await deleteDoc(doc(db, 'users', targetDraftUid, 'lineage_drafts', id));
-    } catch {
-      // ignore
-    }
-  }
+  // Together, so a lost connection is reported after one wait rather than two
+  const [deletion] = await Promise.allSettled([
+    confirmWrite(() => deleteDoc(docRef)),
+    confirmWrite(() => deleteDoc(doc(db, 'users', targetDraftUid, 'lineage_drafts', id))),
+  ]);
+  if (deletion.status === 'rejected') throw deletion.reason;
+  deletedTributeIds.add(id);
 
   // Log telemetry event for deletion
   try {

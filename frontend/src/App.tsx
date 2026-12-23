@@ -162,24 +162,6 @@ export default function App() {
     };
   }, [currentUser?.explorerId]);
 
-  // Sync user lineage drafts from Firestore and merge into tributes list for "My Submissions"
-  useEffect(() => {
-    if (!currentUser?.explorerId) return;
-    let active = true;
-    fetchUserLineageDrafts(currentUser.explorerId).then((userDrafts) => {
-      if (active && userDrafts.length > 0) {
-        setTributes((prev) => {
-          const draftIds = new Set(userDrafts.map((d) => d.id));
-          const filtered = prev.filter((t) => !draftIds.has(t.id));
-          return [...userDrafts, ...filtered];
-        });
-      }
-    });
-    return () => {
-      active = false;
-    };
-  }, [currentUser?.explorerId]);
-
   // Standalone entry cover state
   const [hasEntered, setHasEntered] = useState<boolean>(() => {
     const path = window.location.pathname;
@@ -207,13 +189,19 @@ export default function App() {
     return path || '/';
   });
 
-  // Load community tributes from Firestore on mount & when active user changes
+  // Load community tributes and the user's lineage drafts on mount & when active user changes
   useEffect(() => {
     let active = true;
     setIsTributesLoading(true);
-    fetchCommunityTributes(undefined, currentUser?.explorerId)
-      .then((loaded) => {
-        if (active) setTributes(loaded);
+    // Loaded together so the gallery cannot overwrite the user's own drafts
+    Promise.all([
+      fetchCommunityTributes(undefined, currentUser?.explorerId),
+      currentUser?.explorerId ? fetchUserLineageDrafts(currentUser.explorerId) : Promise.resolve([]),
+    ])
+      .then(([loaded, drafts]) => {
+        if (!active) return;
+        const draftIds = new Set(drafts.map((d) => d.id));
+        setTributes([...drafts, ...loaded.filter((t) => !draftIds.has(t.id))]);
       })
       .finally(() => {
         if (active) setIsTributesLoading(false);

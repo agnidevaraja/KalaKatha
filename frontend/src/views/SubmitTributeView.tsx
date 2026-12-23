@@ -494,7 +494,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
       onSaveDraft?.(savedTribute);
       setDraftSavedNotice('Draft saved to your archive. You can resume it anytime from Hall of Living Lineage → My Submissions.');
     } catch (err: unknown) {
-      console.warn('Could not sync draft to cloud, saving locally in session:', err);
+      console.warn('Could not save draft:', err);
       const isQuotaExceeded =
         err instanceof DOMException &&
         (err.name === 'QuotaExceededError' || err.code === 22 || err.code === 1014);
@@ -504,15 +504,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
           'Storage quota reached. Artwork was compressed to preserve space, but local draft storage is limited. Consider submitting your tribute directly.'
         );
       } else {
-        const fallbackId = activeDraftId || `draft-${Date.now()}`;
-        setActiveDraftId(fallbackId);
-        const savedTribute: CommunityTribute = {
-          ...draftPayload,
-          id: fallbackId,
-          createdAt: initialDraft?.createdAt || new Date().toISOString(),
-        };
-        onSaveDraft?.(savedTribute);
-        setDraftSavedNotice('Draft saved to your archive. You can resume it anytime from Hall of Living Lineage → My Submissions.');
+        setPublishError('Could not save your draft. Your work is still on this page. Please check your connection and try again.');
       }
     } finally {
       setIsSavingDraft(false);

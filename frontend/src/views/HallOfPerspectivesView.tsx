@@ -363,7 +363,7 @@ export const HallOfPerspectivesView: React.FC<HallOfPerspectivesViewProps> = ({
                   Not Approved
                 </span>
               )}
-              {p.id.startsWith('guest-') && (
+              {(p.id.startsWith('guest-') || p.id.startsWith('local-')) && (
                 <span className="px-2 py-0.5 rounded text-[10px] font-mono font-semibold uppercase tracking-wider bg-stone-500/15 text-stone-600 dark:text-stone-300 border border-stone-500/30">
                   Only on This Device
                 </span>

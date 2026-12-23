@@ -323,13 +323,7 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
       setDeletingTribute(null);
     } catch (err) {
       console.error('Failed to delete tribute:', err);
-      if (deletingTribute.status === 'draft' && onDeleteTribute) {
-        onDeleteTribute(deletingTribute.id);
-        showToast(`Draft "${deletingTribute.title}" was deleted.`);
-        setDeletingTribute(null);
-      } else {
-        showToast('Could not delete artwork. Please try again.');
-      }
+      showToast('Could not delete artwork. Please try again.');
     } finally {
       setIsDeleting(false);
     }
