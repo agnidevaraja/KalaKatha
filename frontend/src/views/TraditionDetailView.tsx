@@ -25,6 +25,7 @@ import {
   primaryButton,
   quietButton,
 } from '../lib/ui';
+import { smallArt } from '../lib/smallArt';
 
 interface TraditionDetailViewProps {
   tradition: TraditionData;
@@ -276,7 +277,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
               >
                 <span className="block w-full h-60 rounded-xl overflow-hidden bg-black/5">
                   <img
-                    src={artwork.imageUrl}
+                    src={smallArt(artwork.imageUrl)}
                     alt=""
                     loading="lazy"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"

@@ -417,7 +417,7 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
         <section className={`${card(isDark)} p-5 sm:p-7 min-w-0`}>
           <h2 className={`text-2xl sm:text-3xl ${headingText(isDark)}`}>Pick a colour</h2>
           <p className="mt-1 text-[15px]">Ground from earth and stone, or made from plants.</p>
-          <div className="mt-4 -mx-2 px-2 py-1 space-y-1 md:max-h-[26rem] md:overflow-y-auto">
+          <div className="mt-4 -mx-2 px-2 py-1 space-y-1">
             {filteredRawMaterials.map((item) => (
               <button
                 key={item.id}
@@ -447,7 +447,7 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
         <section className={`${card(isDark)} p-5 sm:p-7 min-w-0`}>
           <h2 className={`text-2xl sm:text-3xl ${headingText(isDark)}`}>Pick something to hold it</h2>
           <p className="mt-1 text-[15px]">Dry colour is only powder. A gum, a paste or a salt keeps it in place.</p>
-          <div className="mt-4 -mx-2 px-2 py-1 space-y-1 md:max-h-[26rem] md:overflow-y-auto">
+          <div className="mt-4 -mx-2 px-2 py-1 space-y-1">
             {filteredBinders.map((item) => (
               <button
                 key={item.id}

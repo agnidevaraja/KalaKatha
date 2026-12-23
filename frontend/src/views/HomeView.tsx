@@ -8,6 +8,7 @@ import { CommunityTribute } from '../types/communityTribute';
 import { LivingPerspective } from '../types/livingPerspective';
 import { CommunityShowcaseSection } from '../components/home/CommunityShowcaseSection';
 import { accentText, card, headingText, iconCircle } from '../lib/ui';
+import { smallArt } from '../lib/smallArt';
 
 interface HomeViewProps {
   onNavigate: (path: string) => void;
@@ -81,7 +82,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   aria-hidden="true"
                   className="block h-full min-h-36 sm:min-h-44 lg:min-h-0 lg:h-[340px] w-full bg-cover"
                   style={{
-                    backgroundImage: `url(${art.doorImage})`,
+                    backgroundImage: `url(${smallArt(art.doorImage)})`,
                     backgroundPosition: art.doorPosition,
                   }}
                 />
@@ -136,7 +137,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   aria-hidden="true"
                   className="w-20 h-20 shrink-0 rounded-xl bg-cover"
                   style={{
-                    backgroundImage: `url(${TRADITIONS[key].gallery[0].imageUrl})`,
+                    backgroundImage: `url(${smallArt(TRADITIONS[key].gallery[0].imageUrl)})`,
                     backgroundPosition: 'center',
                   }}
                 />

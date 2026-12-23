@@ -13,6 +13,7 @@ import {
 } from '../data/comparisonData';
 import { findPictureCredit } from '../data/pictureCredits';
 import { card, choice, headingText, iconCircle, quietButton } from '../lib/ui';
+import { smallArt } from '../lib/smallArt';
 
 interface ParallelCanvasesViewProps {
   isDark: boolean;
@@ -37,7 +38,7 @@ const ArtSide: React.FC<{ school: ComparisonSchool; topicIndex: number; isDark: 
   return (
     <article className={`min-w-0 overflow-hidden flex flex-col ${card(isDark)}`}>
       <img
-        src={picture}
+        src={smallArt(picture)}
         alt={credit?.title ?? `${theme.shortName} painting`}
         className="block w-full h-64 sm:h-80 object-cover"
       />

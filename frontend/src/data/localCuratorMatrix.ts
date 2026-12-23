@@ -4759,6 +4759,208 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       route: '/prayoga/rasayana',
       actionLabel: 'Rasāyana Studio',
     },
+    // Questions visitors ask in their own words. New ones go at the end, so the search data keeps its order.
+    {
+      id: 'ask-warli-why-white',
+      category: 'style',
+      triggers: [
+        'why is warli painted in white',
+        'why is warli white',
+        'why is warli art white',
+        'why are warli paintings white',
+        'why are warli figures white',
+        'why does warli use white',
+        'why does warli only use white',
+        'what is the white in warli',
+      ],
+      answer:
+        'Warli is white because it is painted with **rice paste**. Rice is soaked overnight, ground, and mixed with water and gum from the babool tree. The wall behind it is washed with **geru**, a red earth, so the white stands out.',
+      route: '/tradition/warli',
+      actionLabel: 'Warli',
+    },
+    {
+      id: 'ask-warli-colours',
+      category: 'style',
+      triggers: [
+        'what colours does warli use',
+        'which colours are used in warli',
+        'why is the warli wall red',
+        'why is warli background red',
+        'why is warli red and white',
+      ],
+      answer:
+        'Warli uses two colours: **white** from ground rice, and the **red-brown** of the wall, which is washed with a red earth called geru.',
+      route: '/tradition/warli',
+      actionLabel: 'Warli',
+    },
+    {
+      id: 'ask-madhubani-colours',
+      category: 'pigments',
+      triggers: [
+        'what colours does madhubani use',
+        'which colours are used in madhubani',
+        'what do the colours in madhubani mean',
+        'how are madhubani colours made',
+        'where do madhubani colours come from',
+      ],
+      answer:
+        'Madhubani colours come from plants and the kitchen: **black** from lamp soot, **yellow** from turmeric, **green** from bilva leaves, **blue** from indigo, **orange** from palash flowers and **red** from sindoor.',
+      route: '/tradition/madhubani',
+      actionLabel: 'Madhubani',
+    },
+    {
+      id: 'ask-madhubani-who',
+      category: 'lore',
+      triggers: [
+        'who paints madhubani',
+        'who makes madhubani',
+        'who made madhubani',
+        'who are the madhubani artists',
+        'is madhubani painted by women',
+      ],
+      answer:
+        '**Women** of the Mithila region in Bihar paint Madhubani. They began on the walls of their homes, above all in the **kohbar**, the room where a newly married couple first sits together. Mothers pass the songs and the know-how to their daughters.',
+      route: '/tradition/madhubani',
+      actionLabel: 'Madhubani',
+    },
+    {
+      id: 'ask-gond-dots',
+      category: 'style',
+      triggers: [
+        'why does gond use dots',
+        'what are gond dots for',
+        'why are there dots in gond',
+        'why do gond artists use dots',
+        'why is gond filled with dots',
+        'what do the dots in gond mean',
+      ],
+      answer:
+        'Gond painters fill every shape with small marks such as dots, dashes and little curves. Each artist has a pattern of their own, almost like a signature. Artists also compare the marks to the music of the **bana**, the fiddle of the Pardhan singers.',
+      route: '/tradition/gond',
+      actionLabel: 'Gond',
+    },
+    {
+      id: 'ask-gond-where',
+      category: 'lore',
+      triggers: [
+        'where does gond come from',
+        'where is gond from',
+        'which state is gond from',
+        'who paints gond',
+        'who are the gond artists',
+      ],
+      answer:
+        'Gond painting comes from **Madhya Pradesh**, from places such as Dindori, Mandla and Patangarh. Families painted patterns called **digna** on their walls and floors. In the early 1980s **Jangarh Singh Shyam** began to paint on paper and canvas, and many Pardhan Gond artists followed.',
+      route: '/tradition/gond',
+      actionLabel: 'Gond',
+    },
+    {
+      id: 'ask-gond-colours',
+      category: 'pigments',
+      triggers: [
+        'what colours does gond use',
+        'which colours are used in gond',
+        'how are gond colours made',
+      ],
+      answer:
+        'Older Gond wall paintings use **white clay**, **yellow clay**, **red soil** and **charcoal**. Most painters today use acrylic colours.',
+      route: '/tradition/gond',
+      actionLabel: 'Gond',
+    },
+    {
+      id: 'ask-kalamkari-time',
+      category: 'lore',
+      triggers: [
+        'how long does a kalamkari take',
+        'how long does it take to make a kalamkari',
+        'how long does kalamkari take',
+      ],
+      answer:
+        'We don’t have one number, because it depends on the cloth. It is slow work, though. The **black ink** alone is left for about 21 days, and the cloth is washed in the river many times before it is finished.',
+      route: '/tradition/kalamkari',
+      actionLabel: 'Kalamkari',
+    },
+    {
+      id: 'ask-kalamkari-colours',
+      category: 'pigments',
+      triggers: [
+        'what colours does kalamkari use',
+        'which colours are used in kalamkari',
+        'how are kalamkari colours made',
+      ],
+      answer:
+        'Kalamkari colours are dyes. **Black** comes from rusted iron and palm jaggery, **red** from chay root or madder with alum, **blue** from indigo and **yellow** from pomegranate rind.',
+      route: '/tradition/kalamkari',
+      actionLabel: 'Kalamkari',
+    },
+    {
+      id: 'ask-phad-colours',
+      category: 'pigments',
+      triggers: [
+        'what colours does phad use',
+        'which colours are used in phad',
+        'how are phad colours made',
+      ],
+      answer:
+        'Phad colours come from stones and earth: **red** from cinnabar, **yellow** from orpiment, **green** from green earth, along with red ochre and lamp black. They are mixed with babool gum. The painter starts with yellow and ends with the black outline.',
+      route: '/tradition/phad',
+      actionLabel: 'Phad',
+    },
+    {
+      id: 'ask-pabuji-who',
+      category: 'lore',
+      triggers: [
+        'who was pabuji',
+        'who is pabuji',
+        'tell me about pabuji',
+        'why is pabuji important',
+      ],
+      answer:
+        '**Pabuji** is a hero of the Rajasthan desert who promised to protect cattle. Herding families still pray to him as a god. In a phad he is the largest figure, and singers tell his story from dusk to dawn.',
+      route: '/tradition/phad',
+      actionLabel: 'Phad',
+    },
+    {
+      id: 'ask-indigo',
+      category: 'pigments',
+      triggers: [
+        'what is indigo',
+        'what is neel',
+        'where does indigo come from',
+      ],
+      answer:
+        '**Indigo**, or **neel**, is a blue dye made from the leaves of the indigo plant. Kalamkari and Madhubani painters both use it.',
+      route: '/prayoga/rasayana',
+      actionLabel: 'Rasāyana Studio',
+    },
+    {
+      id: 'ask-post-artwork',
+      category: 'platform',
+      triggers: [
+        'how do i post my artwork',
+        'how do i share my artwork',
+        'how do i upload my artwork',
+        'how can i post my art',
+        'where do i upload my painting',
+      ],
+      answer:
+        'Open the **Hall of Living Lineage** and choose to share an artwork. Add a photo, choose the art, and give it a title and a description. You don’t need an account, and you can stay anonymous.',
+      route: '/lineage/submit',
+      actionLabel: 'Share an artwork',
+    },
+    {
+      id: 'ask-certificate',
+      category: 'platform',
+      triggers: [
+        'how do i get a certificate',
+        'how to get a certificate',
+        'where is my certificate',
+      ],
+      answer:
+        'Open one of the five arts and take the quiz at the bottom of the page. If you get at least one answer right, you can make a certificate and download it.',
+      route: '/tradition/warli',
+      actionLabel: 'Try the Warli quiz',
+    },
   ];
   for (const pk of extraKnowledgePack) {
     push({

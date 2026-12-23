@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import IndiaMapData from '@svg-maps/india';
 import { ART_THEME } from '../data/artTheme';
 import { TraditionKey } from '../types';
+import { smallArt } from '../lib/smallArt';
 
 interface IndiaMapProps {
   onSelectTradition: (key: TraditionKey) => void;
@@ -477,7 +478,7 @@ export const IndiaMap: React.FC<IndiaMapProps> = ({ onSelectTradition, isDark })
               aria-hidden="true"
               className="block h-24 bg-cover"
               style={{
-                backgroundImage: `url(${activeArt.doorImage})`,
+                backgroundImage: `url(${smallArt(activeArt.doorImage)})`,
                 backgroundPosition: activeArt.doorPosition,
               }}
             />

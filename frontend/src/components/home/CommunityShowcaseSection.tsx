@@ -10,6 +10,7 @@ import { TributeDossierModal } from '../lineage/TributeDossierModal';
 import { PerspectiveReaderModal } from '../perspectives/PerspectiveReaderModal';
 import { sanitizeImageSrc } from '../../utils/urlSafety';
 import { accentText, card, cardHover, headingText, primaryButton, quietButton } from '../../lib/ui';
+import { smallArt } from '../../lib/smallArt';
 
 interface CommunityShowcaseSectionProps {
   tributes: CommunityTribute[];
@@ -332,7 +333,7 @@ export const CommunityShowcaseSection: React.FC<CommunityShowcaseSectionProps> =
     >
       <span className={`block w-full h-64 sm:h-72 overflow-hidden ${isDark ? 'bg-[#12100E]' : 'bg-[#F4EFE5]'}`}>
         <img
-          src={image}
+          src={image && smallArt(image)}
           alt=""
           loading="lazy"
           referrerPolicy="no-referrer"
@@ -421,7 +422,7 @@ export const CommunityShowcaseSection: React.FC<CommunityShowcaseSectionProps> =
               aria-hidden="true"
               className="block h-full bg-cover"
               style={{
-                backgroundImage: `url(${TRADITIONS[key].gallery[4].imageUrl})`,
+                backgroundImage: `url(${smallArt(TRADITIONS[key].gallery[4].imageUrl)})`,
                 backgroundPosition: 'center',
               }}
             />

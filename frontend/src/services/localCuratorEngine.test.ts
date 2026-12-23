@@ -14,3 +14,12 @@ test('escalates external knowledge and commercial requests', async () => {
   assert.equal(result.handledLocally, false);
   assert.equal(result.escalationReason, 'external_or_extended_query');
 });
+
+test('answers everyday questions about the arts directly', async () => {
+  const white = await queryLocalCuratorEngine('Why is Warli painted in white?');
+  const women = await queryLocalCuratorEngine('Who paints Madhubani?');
+
+  assert.equal(white.handledLocally, true);
+  assert.match(white.formattedResponse ?? '', /rice paste/);
+  assert.match(women.formattedResponse ?? '', /Women/);
+});

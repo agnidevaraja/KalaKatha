@@ -3,6 +3,7 @@ import { ART_ORDER, ART_THEME } from '../data/artTheme';
 import { PICTURE_CREDITS, commonsUrl } from '../data/pictureCredits';
 import { PageHeader } from '../components/PageHeader';
 import { accentText, headingText } from '../lib/ui';
+import { smallArt } from '../lib/smallArt';
 
 interface PictureCreditsViewProps {
   isDark: boolean;
@@ -28,7 +29,7 @@ export const PictureCreditsView: React.FC<PictureCreditsViewProps> = ({
             {PICTURE_CREDITS[key].map((credit) => (
               <li key={credit.image} className="flex gap-4">
                 <img
-                  src={credit.image}
+                  src={smallArt(credit.image)}
                   alt=""
                   loading="lazy"
                   className="w-24 h-24 rounded-xl object-cover shrink-0"
