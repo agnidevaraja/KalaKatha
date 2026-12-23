@@ -5,211 +5,210 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
     key: 'kalamkari',
     route: '/tradition/kalamkari',
     name: 'Srikalahasti & Machilipatnam Kalamkari',
-    zone: 'South India',
-    state: 'Andhra Pradesh (Srikalahasti and the Coromandel coast)',
-    summary: 'Cotton cloth drawn with a bamboo pen or printed with carved wooden blocks, then coloured with dyes made from plants and iron.',
-    heroImage: '/art/kalamkari-gita.jpg',
+    zone: 'South Zone • Andhra Pradesh',
+    state: 'Andhra Pradesh (Srikalahasti & Coromandel Coast)',
+    summary: 'Centuries-old narrative textile art drawn with split bamboo pens (Kalam) and printed with carved teak blocks, bathed 21 times in flowing river currents with natural chay root and fermented iron chemistry.',
+    heroImage: '/images/kalamkari/kalpavriksha.jpg',
     giStatus: 'GI Registered (Craft No. 28)',
     cooperativeName: 'DWARAKA (Development of Weavers and Rural Artisans)',
     cooperativeUrl: 'https://dwarakaart.com',
 
     sacredPurpose: {
-      title: 'Stories for the temple',
-      description: 'Long painted cloths hung in temples and on temple chariots. People who could not read Sanskrit could follow the Ramayana, the Mahabharata and the Puranas from the pictures.',
-      details: 'The cloth is prepared with buffalo milk and myrobalan, a sour nut, and washed in the river many times before it is finished.'
+      title: 'Temple Hangings, Processional Chariots & Toranas',
+      description: 'Originated during the Vijayanagara Empire as large-scale narrative cloth draperies (Vrukshas and Toranas) suspended in temple sanctums and processional chariots (rathas) for pilgrims who could not read Sanskrit scriptures.',
+      details: 'Consecrated through river ablutions, treated with buffalo milk and myrobalan nut astringent, depicting episodes from the Ramayana, Mahabharata, and Puranas in sequential visual registers.'
     },
     oralHeritage: {
-      title: 'Sung while it is shown',
-      instrument: 'Mridangam, tambura and talam',
-      description: 'Singers performed the epics in temple halls while listeners looked at the painted panels.',
-      recitationTradition: 'Each part of the song matches a panel on the cloth, so the pictures and the singing move along together.'
+      title: 'Harikatha Recitations & Temple Percussion',
+      instrument: 'Mridangam, Tambura & Talam',
+      description: 'Artisans painted narrative scrolls while bards sang Harikatha and Purana epics in temple mandapams, rhythmically chanting episodes matching each painted panel.',
+      recitationTradition: 'Oral recitation of Puranic and Ramayana slokas synchronised with the sequential narrative registers unfolding across the cotton bolt.'
     },
     materialCraft: {
-      title: 'Milk, iron and a bamboo pen',
-      canvasSubstrate: 'Plain cotton soaked in myrobalan and raw buffalo milk. The fat in the milk stops the ink from spreading.',
-      tools: 'A pointed bamboo or date-palm pen, the kalam, with a ball of wool tied on to hold the ink. In Machilipatnam, carved teak blocks.',
-      pigmentsAndBinders: 'Black comes from rusted iron left for 21 days with palm jaggery. Red comes from chay root or madder with alum, blue from indigo and yellow from pomegranate rind.'
+      title: 'Split Bamboo Kalam, Buffalo Milk & Fermented Kasimi',
+      canvasSubstrate: 'Handspun organic kora cotton steeped in myrobalan nut (kadukkai) and raw buffalo milk solution, whose natural fat prevents capillary ink bleeding.',
+      tools: 'Pointed bamboo or date-palm reed (Kalam) bound with a reservoir ball of felted sheep wool; carved teak wood blocks for Machilipatnam borders.',
+      pigmentsAndBinders: '21-day fermented iron rust with palm jaggery (Kasimi black), alum mordant with chay root (Oldenlandia umbellata) and madder for reds, natural indigo vat dye, and boiled pomegranate rind yellow.'
     },
 
-    hotspotArtworkImage: '/art/kalamkari-peacock.jpg',
-    hotspotArtworkAspect: '1700 / 1275',
+    hotspotArtworkImage: '/images/kalamkari/decoder.jpg',
     hotspots: [
       {
         id: 'kalamkari-1',
-        name: 'The vine',
-        pinX: 63,
-        pinY: 30,
-        title: 'One vine, the whole cloth',
-        symbolism: 'A pale stem curls across the cloth and carries every flower and leaf.',
-        cosmology: 'Flowering trees and vines are among the oldest Kalamkari patterns. A tree that never stops growing stands for plenty.'
+        name: 'Kalpavriksha Central Trunk',
+        pinX: 50,
+        pinY: 58,
+        title: 'Kalpavriksha (The Sinuous Tree of Life Trunk)',
+        symbolism: 'Sinuous undulating trunk rendered with crosshatched scale patterning, emerging from a rocky subterranean mound.',
+        cosmology: 'Serves as the axis mundi uniting the subterranean waters, mortal earth, and the divine celestial canopy of wish-fulfillment.'
       },
       {
         id: 'kalamkari-2',
-        name: 'The peacock',
-        pinX: 47,
-        pinY: 45,
-        title: 'The peacock',
-        symbolism: 'A red head, a green scaled neck and a long blue and yellow tail, all outlined with the pen first.',
-        cosmology: 'The peacock dances when the rains come, so in Indian art it is a sign of rain, beauty and joy.'
+        name: 'Perched Celestial Peacock',
+        pinX: 61,
+        pinY: 20,
+        title: 'Mayur (The Perched Celestial Guardian)',
+        symbolism: 'Paired crested peacocks perched high in the canopy with ornate scrolling tail feathers, sipping amrita nectar.',
+        cosmology: 'The peacock embodies royal majesty, spiritual vigilance, and immortality, guarding the sacred blossoms of the wish-fulfilling tree.'
       },
       {
         id: 'kalamkari-3',
-        name: 'A lotus',
-        pinX: 83,
-        pinY: 60,
-        title: 'The lotus',
-        symbolism: 'Lotuses in red, green and yellow, each petal outlined and then filled with one flat colour.',
-        cosmology: 'The lotus grows clean out of muddy water. It stands for purity and is the seat of many gods.'
+        name: 'Pushkarini (Lotus Pond at Base)',
+        pinX: 50,
+        pinY: 88,
+        title: 'Pushkarini (The Sacred Lotus Pond of Creation)',
+        symbolism: 'Crescent-shaped subterranean pool at the roots filled with blooming pink lotus blossoms, lily pads, and swimming fish.',
+        cosmology: 'Represents the primordial cosmic ocean (Kshira Sagara) and spiritual womb from which all life and the sacred tree originate.'
       },
       {
         id: 'kalamkari-4',
-        name: 'White leaves',
-        pinX: 12,
-        pinY: 26,
-        title: 'Leaves left white',
-        symbolism: 'Hundreds of small round leaves in the colour of the bare cloth, with a few red veins.',
-        cosmology: 'The dark colour is painted around the leaves, not over them. The white you see is the cotton itself.'
+        name: 'Ripening Pomegranate Fruit',
+        pinX: 69.5,
+        pinY: 37,
+        title: 'Pomegranate Blossoms (Fruit of Abundance)',
+        symbolism: 'Ripening pomegranate fruits with notched calyxes and exposed seed chambers hanging from serpentine floral boughs.',
+        cosmology: 'Symbolizes boundless fertility, prosperity, and the fruitful synthesis of Persian palampore aesthetics with Coromandel temple art.'
       },
       {
         id: 'kalamkari-5',
-        name: 'The border',
-        pinX: 31,
-        pinY: 84,
-        title: 'The border',
-        symbolism: 'Half lotuses under pointed arches run along the bottom edge.',
-        cosmology: 'A border closes the picture the way a frame does. On temple cloths it separates the story from the world outside it.'
+        name: 'Torana Floral Border',
+        pinX: 6.7,
+        pinY: 49,
+        title: 'Torana Seema (Protective Floral Perimeter)',
+        symbolism: 'Continuous running vine border (Bel) filled with acanthus palmettes and stylized rosettes outlined in fermented kasimi black.',
+        cosmology: 'Acts as a consecrated boundary holding sacred temple vibrations within the narrative scroll while repelling negative external energies.'
       }
     ],
 
     gallery: [
       {
         id: 'k1',
-        title: 'Flowering vine chintz',
-        periodOrStyle: 'Old palampore from the Coromandel coast',
-        medium: 'Dyed cotton',
-        description: 'Red flowers and blue-green leaves around a medallion. Cloths like this were made in India and sold across Asia and Europe.',
-        imageUrl: '/art/kalamkari-chintz.jpg',
-        palette: ['#585956', '#AA584F', '#B28E75', '#768481', '#D7BB99'],
-        motifs: ['Flowers', 'Vine', 'Medallion']
+        title: 'Tree of Life with Kalpavriksha Vines',
+        periodOrStyle: 'Coromandel Antique Palampore (18th–19th c.)',
+        medium: 'Alum mordant, iron acetate, and natural madder dyes on myrobalan-treated cotton',
+        description: 'Masterwork Palampore portraying the sacred Kalpavriksha (wish-fulfilling tree) with sprawling branches bearing multi-species blossoms, pomegranate fruits, and lotus rosettes, sheltering paired celestial birds.',
+        imageUrl: '/images/kalamkari/kalpavriksha.jpg',
+        palette: ['#8B0000', '#000080', '#B8860B', '#000000'],
+        motifs: ['Kalpavriksha', 'Paired Celestial Birds', 'Pomegranate', 'Lotus Rosettes', 'Floral Scrollwork']
       },
       {
         id: 'k2',
-        title: 'Vishnu on the serpent Ananta',
-        periodOrStyle: 'Narrative cloth',
-        medium: 'Hand-drawn and dyed cotton',
-        description: 'Vishnu rests in the middle. Around him are rows of small panels, one scene after another, like the pages of a comic.',
-        imageUrl: '/art/kalamkari-vishnu.jpg',
-        palette: ['#694832', '#907046', '#817C7F', '#AF935F', '#F8F7F6'],
-        motifs: ['Vishnu', 'Ananta', 'Story panels']
+        title: 'Ramayana Sabha & Celestial Procession',
+        periodOrStyle: 'Srikalahasti Pen-Kalamkari (Epic Purana Narrative Style)',
+        medium: 'Hand-drawn organic pigments on unbleached kora cotton, using bamboo kalam and kasimi ink',
+        description: 'Expansive ceremonial banner depicting royal assemblies, courtly charioteers, and divine guardians enclosed within floral borders. Sequential narrative panels render episodes from the Ramayana in classical Srikalahasti style.',
+        imageUrl: '/images/kalamkari/ramayana.jpg',
+        palette: ['#8B0000', '#000080', '#B8860B', '#F5DEB3'],
+        motifs: ['Ramayana Narrative Panels', 'Chariot Procession', 'Deities', 'Bel Border Friezes']
       },
       {
         id: 'k3',
-        title: 'Peacock among lotuses',
-        periodOrStyle: 'Hand-painted, Srikalahasti',
-        medium: 'Hand-painted cotton',
-        description: 'A peacock on a dark cloth full of lotuses. Look at how the outline is drawn first and the colour filled in after.',
-        imageUrl: '/art/kalamkari-peacock.jpg',
-        palette: ['#434244', '#916552', '#A28E61', '#286B83', '#B0A38C'],
-        motifs: ['Peacock', 'Lotus', 'Vine']
+        title: 'Srikalahasti Temple Devotional Hanging',
+        periodOrStyle: 'Srikalahasti Pen-Kalamkari (Andhra Pradesh Living Tradition)',
+        medium: 'Fermented kasimi black ink, harda astringent, and natural indigo on cotton',
+        description: 'Living artisan composition painted in the traditional Srikalahasti workshop tradition, washed in the flowing waters of the Swarnamukhi River during the natural dyeing cycle.',
+        imageUrl: '/images/kalamkari/srikalahasti.jpg',
+        palette: ['#8B0000', '#000080', '#DAA520', '#000000'],
+        motifs: ['Sacred Birds (Hamsa, Peacock)', 'Temple Deities', 'Floral Canopy', 'Running Vine Borders']
       },
       {
         id: 'k4',
-        title: 'The avatars of Vishnu',
-        periodOrStyle: 'Block-printed and painted cloth, British Museum',
-        medium: 'Dyed cotton',
-        description: 'The ten forms Vishnu takes, each in a separate box around a large lotus.',
-        imageUrl: '/art/kalamkari-avatars.jpg',
-        palette: ['#563940', '#8A6A6D', '#90807F', '#A79C9D', '#D3CECD'],
-        motifs: ['Dashavatara', 'Lotus', 'Chevron border']
+        title: 'Manga Paisley & Pomegranate Scroll',
+        periodOrStyle: 'Machilipatnam Block-Print (Coromandel Export Tradition)',
+        medium: 'Carved teak blocks, natural dyes (chay root red, indigo blue, pomegranate yellow)',
+        description: 'Repeating pattern panel featuring the iconic paisley (manga/ambi) motif intertwined with pomegranate flowers, carnations, and lotus chains, exhibiting Persian-Indian hybrid aesthetics.',
+        imageUrl: '/images/kalamkari/floral.jpg',
+        palette: ['#8B0000', '#000080', '#228B22', '#F5DEB3'],
+        motifs: ['Paisley (Manga/Ambi)', 'Pomegranate Blossom', 'Carnation', 'Lotus Chains']
       },
       {
         id: 'k5',
-        title: 'A large story cloth',
-        periodOrStyle: 'Museum display',
-        medium: 'Dyed cotton',
-        description: 'One circle in the middle and dozens of scenes around it. The lights in the photo are reflections on the museum glass.',
-        imageUrl: '/art/kalamkari-hanging.jpg',
-        palette: ['#331A0B', '#592D10', '#75461B', '#925822', '#C5AA7D'],
-        motifs: ['Story panels', 'Central circle']
+        title: 'Hamsa & Peacock: The Celestial Guardians',
+        periodOrStyle: 'Srikalahasti Pen-Kalamkari Masterwork',
+        medium: 'Bamboo kalam with kasimi ink, alum-mordanted chay root red on organic cotton',
+        description: 'Paired sacred birds, the hamsa (divine goose) and mayura (peacock), depicted on flowering branches within an ornate floral canopy, symbolizing discernment and celestial majesty.',
+        imageUrl: '/images/kalamkari/birds.jpg',
+        palette: ['#8B0000', '#DAA520', '#000080', '#000000'],
+        motifs: ['Hamsa', 'Peacock (Mayur)', 'Parrot', 'Flowering Branches', 'Vine Borders']
       },
       {
         id: 'k6',
-        title: 'Krishna speaks to Arjuna',
-        periodOrStyle: 'Scene from the Mahabharata',
-        medium: 'Pen-drawn and dyed cotton',
-        description: 'Arjuna folds his hands and listens while Krishna gives him the teaching of the Gita. Their chariot waits with its white horses.',
-        imageUrl: '/art/kalamkari-gita.jpg',
-        palette: ['#522519', '#A4542F', '#C69553', '#A87D86', '#D0C2A2'],
-        motifs: ['Krishna', 'Arjuna', 'Chariot and horses']
+        title: 'Ratha Yatra: The Divine Chariot Procession',
+        periodOrStyle: 'Srikalahasti Temple Narrative Border',
+        medium: 'Hand-drawn on cotton using natural dyes with kasimi black contours',
+        description: 'Elaborate processional frieze depicting the ceremonial chariot (ratha) with horses, elephants, musicians, and deities marching in sacred order along temple borders.',
+        imageUrl: '/images/kalamkari/chariot.jpg',
+        palette: ['#8B0000', '#B8860B', '#000080', '#000000'],
+        motifs: ['Temple Chariots (Ratha)', 'Processional Elephants', 'War Horses', 'Musicians', 'Deities']
       }
     ],
 
     quiz: [
       {
         id: 1,
-        question: 'Why is cotton treated with raw buffalo milk before a Kalamkari is painted?',
+        question: 'Why must organic cotton in Srikalahasti Kalamkari be treated with raw buffalo milk prior to painting?',
         options: [
-          'It gives the finished cloth a glossy white shine',
-          'It keeps insects away while the cloth dries outdoors',
-          'It makes the cloth waterproof for use in temples',
-          'It coats the fibres so the dye does not spread'
+          'To impart a glossy white industrial sheen to the fabric',
+          'The milk fat and natural proteins coat the fibers, preventing organic dyes from bleeding and feathering',
+          'To repel desert insects and humidity',
+          'To make the cloth waterproof for temple courtyards'
         ],
-        correctIndex: 3,
-        explanation: 'Buffalo milk is full of fat and protein. They settle on the cotton and stop the ink from running along the threads.'
+        correctIndex: 1,
+        explanation: 'Buffalo milk is rich in natural fats and casein proteins that bond with the cellulose fibers, creating a smooth barrier that stops the bamboo reed ink from spreading uncontrollably.'
       },
       {
         id: 2,
-        question: 'How is kasimi, the black outline ink, made in Srikalahasti?',
+        question: 'How is the traditional black outline pigment (Kasimi) formulated in Srikalahasti?',
         options: [
-          'By fermenting rusted iron with palm jaggery for 21 days',
-          'By mixing lamp soot with tamarind paste and river water',
-          'By boiling pomegranate rind with mustard oil for a day',
-          'By grinding black river stone into rice starch and water'
+          'Crushed charcoal soot mixed with synthetic chemical binders',
+          'Rusted iron pieces fermented anaerobically with palm jaggery in earthenware jars for 21 days',
+          'Boiled pomegranate rinds blended with mustard oil',
+          'Imported black stone powder ground with distilled water'
         ],
-        correctIndex: 0,
-        explanation: 'Iron and palm jaggery ferment in a clay pot for about 21 days. The liquid turns a deep black when it touches cloth treated with myrobalan.'
+        correctIndex: 1,
+        explanation: 'Kasimi is formulated through an ancient anaerobic fermentation of iron scrap and palm jaggery (cane sugar), producing ferric acetate that turns indelible jet-black when reacting with myrobalan tannins.'
       },
       {
         id: 3,
-        question: 'Which motif is shown in this close-up of a Srikalahasti Kalamkari, and what does it stand for?',
+        question: 'Which sacred motif is highlighted in this cropped view of the Srikalahasti Kalamkari textile, and what does it embody?',
         options: [
-          'A pheasant, a sign of the royal hunt and the court',
-          'A peacock, a sign of watchfulness and immortality',
-          'A waterbird, a sign of the monsoon floods and rain',
-          'An eagle, a sign of offerings carried to the temple'
+          'A court pheasant adapted from Mughal miniature painting conventions',
+          'Mayur (the celestial peacock guardian) perched in the Kalpavriksha branches, symbolizing divine vigilance, royal majesty, and immortality',
+          'A migratory waterbird representing the monsoon flooding of the sacred Swarnamukhi river',
+          'A mythical raptor depicted carrying offerings to Shaivite temple shrines'
         ],
         correctIndex: 1,
-        explanation: 'Peacocks appear again and again in Srikalahasti cloths. They stand for watchfulness and for a life that does not end.',
+        explanation: 'In Srikalahasti temple hangings, paired Mayur (peacocks) with flowing tail feathers are hand-drawn in the canopy of the wish-fulfilling tree to embody spiritual vigilance and sacred immortality.',
         motifCrop: {
-          imageSrc: '/art/kalamkari-peacock.jpg',
-          x: 47,
-          y: 45,
-          zoom: 2.2
+          imageSrc: '/images/kalamkari/decoder.jpg',
+          x: 61,
+          y: 20,
+          zoom: 2.8
         }
       },
       {
         id: 4,
-        question: 'Which plant gives Kalamkari its deep red?',
+        question: 'Which natural plant root produces the deep ceremonial crimson and red hues in Kalamkari?',
         options: [
-          'Beetroot, crushed and soaked in water',
-          'Hibiscus flowers, dried and powdered',
-          'Chay root or madder, boiled with alum',
-          'Red sandalwood, ground and mixed with oil'
+          'Beetroot extracts preserved in alcohol',
+          'Surugudu or Chay root (Oldenlandia umbellata) and Rubia cordifolia (Madder) boiled with alum mordant',
+          'Dried red hibiscus flower powder',
+          'Red sandalwood dust dissolved in hot oil'
         ],
-        correctIndex: 2,
-        explanation: 'Chay root and madder both contain a red dye. Alum fixes that dye to the cloth.'
+        correctIndex: 1,
+        explanation: 'Natural madder root (Rubia cordifolia) and Surugudu contain alizarin that binds chemically to areas pre-treated with alum mordant during boiling water baths.'
       },
       {
         id: 5,
-        question: 'Why is Kalamkari cloth washed again and again in a flowing river?',
+        question: 'Why are authentic Kalamkari textiles repeatedly washed in flowing river currents like the Swarnamukhi?',
         options: [
-          'To shrink the cloth to its final size before it is sold',
-          'To wash out loose dye without staining the white areas',
-          'To soften the cotton so the bamboo pen can glide over it',
-          'To bleach the outlines so that new colours can be added'
+          'The natural minerals, dissolved oxygen, and gentle agitation clear loose dye particles without transferring stains to non-mordanted white cloth',
+          'To shrink the cloth to its final garment size',
+          'Because municipal tap water was strictly prohibited by colonial edict',
+          'To bleach the cotton using river sand abrasion'
         ],
-        correctIndex: 1,
-        explanation: 'The moving water carries loose dye away before it can settle on the parts that should stay white.'
+        correctIndex: 0,
+        explanation: 'Flowing river water provides natural alkalinity and continuous current, safely clearing excess unbonded dye without staining non-mordanted white areas.'
       }
     ]
   },
@@ -218,182 +217,181 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
     key: 'warli',
     route: '/tradition/warli',
     name: 'Warli (Varli) Tribal Art',
-    zone: 'West India',
-    state: 'Maharashtra (the north Sahyadri hills, Palghar and Thane)',
-    summary: 'White rice paste on red earth walls. Circles, triangles and lines are enough to draw a whole village.',
-    heroImage: '/art/warli-spiral.jpg',
+    zone: 'West Zone • Maharashtra',
+    state: 'Maharashtra (North Sahyadri Hills, Palghar & Thane)',
+    summary: 'Prehistoric-lineage ritual mural art executed by married tribal women (Savasinis) using white rice paste on cow dung and red geru-ochre walls, expressing an animist communion with Mother Earth.',
+    heroImage: '/images/warli/tarpa.jpg',
     giStatus: 'GI Reg. No. 239 (2014)',
     cooperativeName: 'AYSS (Adivasi Yuva Seva Sangh) & Warli Art Foundation',
 
     sacredPurpose: {
-      title: 'Painted for a wedding',
-      description: 'Before a Warli wedding, women paint a square called the chauk on the wall of the house. The mother goddess Palghat sits inside it and blesses the couple.',
-      details: 'Married women, the Savasinis, paint it. A priestess, the Dhavaleri, sings and guides them. The wedding is not complete without it.'
+      title: 'Lagna Chawk Nuptial Sanctuaries & Fertility Murals',
+      description: 'Painted directly onto the inner mud walls of the bridal hut during matrimonial ceremonies (Lagna Chawk) to enshrine the mother goddess Palghat and ensure agrarian abundance and ancestral protection.',
+      details: 'Strictly the domain of married women (Savasinis) guided by the priestess (Dhavaleri). Without the completed sacred mural, a Warli wedding is ritually incomplete.'
     },
     oralHeritage: {
-      title: 'The tarpa and the spiral',
-      instrument: 'The tarpa, a wind instrument made from a dried gourd and bamboo',
-      description: 'At harvest time one person plays the tarpa and everyone else joins hands and dances around them in a spiral. The dancers never turn their backs to the player.',
-      recitationTradition: 'Wedding songs tell how the world began. They name Hirva, the spirit of plants, and Waghya, the tiger spirit.'
+      title: 'Tarpa Harvest Dance & Dhavaleri Chants',
+      instrument: 'The Tarpa (Sacred dried gourd & bamboo wind trumpet)',
+      description: 'The hypnotic drone of the Tarpa horn guides the Archimedean spiral steps of dozens of villagers holding hands, dancing in synchrony without turning their backs to the musician.',
+      recitationTradition: 'Oral matrimonial ballads detailing the creation of the universe, the vegetation spirit Hirva, and the guardian tiger spirit Waghya.'
     },
     materialCraft: {
-      title: 'Rice, red earth and a chewed stick',
-      canvasSubstrate: 'A wall of woven reeds covered with mud and cow dung, then washed with geru, a red earth.',
-      tools: 'A bamboo stick chewed at one end until it works like a brush.',
-      pigmentsAndBinders: 'Rice soaked overnight and ground to a paste, mixed with water and gum from the babool tree.'
+      title: 'Geru Ochre, Cow Dung & Stone-Ground Rice Slurry',
+      canvasSubstrate: 'Woven karvi reed walls plastered with alluvial clay and cow dung (shend), finished with a ferric oxide red earth (geru) wash.',
+      tools: 'Masticated bamboo twigs (kamthi) or dry grass stalks chewed into fibrous capillary brush nibs; strictly geometric vocabulary of circles, triangles, and straight lines.',
+      pigmentsAndBinders: 'Freshly harvested winter rice soaked overnight, crushed to a silky slurry on a stone mill (tandulache peeth), bound with water-soluble babool (Acacia nilotica) gum.'
     },
 
-    hotspotArtworkImage: '/art/warli-spiral.jpg',
-    hotspotArtworkAspect: '1600 / 1200',
+    hotspotArtworkImage: '/images/warli/decoder.jpg',
     hotspots: [
       {
         id: 'warli-1',
-        name: 'The tarpa player',
+        name: 'Central Tarpa Musician',
         pinX: 50.5,
         pinY: 51.5,
-        title: 'The musician in the middle',
-        symbolism: 'One person stands at the centre and blows into a long curved horn. That is the tarpa.',
-        cosmology: 'The dancers follow the sound and never turn their backs to the player.'
+        title: 'Tarpa Player (The Sacred Gourd Trumpet)',
+        symbolism: 'The solo musician standing in the spiral vortex, blowing into a large curved reed-and-gourd horn (Tarpa).',
+        cosmology: 'The voice of the Tarpa embodies the breath of life; dancers never turn their backs to the musician, honoring the source of vital rhythm.'
       },
       {
         id: 'warli-2',
-        name: 'The dancers',
+        name: 'Spiral Chain of Dancers',
         pinX: 62.5,
         pinY: 52,
-        title: 'The spiral of dancers',
-        symbolism: 'Men and women hold hands in one long line that winds round and round.',
-        cosmology: 'The line has no clear start or end, like the seasons and the farming year.'
+        title: 'The Eternal Spiral Chain of Life',
+        symbolism: 'Concentric interlocking chains of men and women clasping hands, moving together in a counter-clockwise spiral without beginning or end.',
+        cosmology: 'Embodies non-linear cyclical time: the eternal loop of life, death, harvest, and regeneration mirroring celestial orbits.'
       },
       {
         id: 'warli-3',
-        name: 'Two triangles',
+        name: 'Dual-Triangle Human Form',
         pinX: 37.5,
         pinY: 49.5,
-        title: 'Two triangles make a person',
-        symbolism: 'Every body is two triangles that touch at the waist, with a circle for the head.',
-        cosmology: 'The two triangles are often explained as a balance between sky and earth.'
+        title: 'Purusha & Prakriti (The Cosmic Balance)',
+        symbolism: 'Human figures constructed from two inverted equilateral triangles touching at the apex.',
+        cosmology: 'Upper triangle represents heavenly fire and breath (Purusha); lower triangle represents earth and stability (Prakriti); their intersection is universal equilibrium.'
       },
       {
         id: 'warli-4',
-        name: 'The tree',
+        name: 'Branching Sacred Tree',
         pinX: 83.5,
         pinY: 31,
-        title: 'The tree',
-        symbolism: 'A tall tree with thin, even branches, standing outside the dance.',
-        cosmology: 'Warli life depends on the forest for food, wood and shade, so trees are in almost every painting.'
+        title: 'Tree of Life (The Forest Axis Mundi)',
+        symbolism: 'Sprawling sacred tree with stylized triangular foliage sheltering nesting birds, squirrels, and forest spirits.',
+        cosmology: 'Connects earth to sky; sacred abode of the vegetation spirit Hirva, providing shade, shelter, and wild sustenance to tribal life.'
       },
       {
         id: 'warli-5',
-        name: 'The hut',
+        name: 'Thatched Village Hut',
         pinX: 70.5,
         pinY: 93,
-        title: 'The village hut',
-        symbolism: 'A small house with a thatched roof, with people busy around it.',
-        cosmology: 'The dance belongs to the whole village, so the homes are in the picture too.'
+        title: 'Thatched Homestead & Domestic Sanctum',
+        symbolism: 'Triangular-roofed wattle mud huts flanked by winnowing baskets, grain mortars, and resting cattle.',
+        cosmology: 'The consecrated human shelter carved out of the wild Sahyadri forest, where daily domestic chores are performed as sacred communion.'
       }
     ],
 
     gallery: [
       {
         id: 'w1',
-        title: 'The wedding square',
-        periodOrStyle: 'Sabarmati Ashram, Ahmedabad',
-        medium: 'White paint on a red wall',
-        description: 'A couple holds hands inside a square with many borders. This is the chauk that is painted for weddings.',
-        imageUrl: '/art/warli-chauk.jpg',
-        palette: ['#3D211B', '#5D2820', '#8E564A', '#A28679', '#C9BAB6'],
-        motifs: ['Chauk', 'Couple', 'Borders']
+        title: 'Lagna Chawk: The Sacred Nuptial Square',
+        periodOrStyle: 'Traditional Ritual Suvasini Wedding Fresco',
+        medium: 'Ground white rice paste with acacia tree resin on mud-ochre background',
+        description: 'The sacred wedding square painted inside the bridal hut, enclosing the mother goddess Palghat at its center, bordered by protective saw-tooth motifs (harni) and celestial bodies.',
+        imageUrl: '/images/warli/lagnachawk.jpg',
+        palette: ['#8B4513', '#FFFFFF'],
+        motifs: ['Lagna Chawk', 'Palghat (Mother Goddess)', 'Harni Saw-Tooth Borders', 'Celestial Markers']
       },
       {
         id: 'w2',
-        title: 'The tarpa dance',
-        periodOrStyle: 'By Jivya Soma Mashe, Thane district',
-        medium: 'Acrylic and cow dung on canvas, 2003',
-        description: 'Hundreds of dancers wind around one musician. Look at the edges for the rest of the village at work.',
-        imageUrl: '/art/warli-spiral.jpg',
-        palette: ['#453127', '#4E3329', '#6B5A55', '#8A7871', '#BDB7B7'],
-        motifs: ['Tarpa dance', 'Spiral', 'Village life']
+        title: 'Tarpa Dance: The Community Spiral of Life',
+        periodOrStyle: 'Traditional Warli Mural Tradition',
+        medium: 'White rice paste on red earth (geru) wall',
+        description: 'Dozens of dancers hold hands in an interlocking chain encircling the central Tarpa musician in an Archimedean spiral mimicking growth spirals of nature, embodying cyclical time.',
+        imageUrl: '/images/warli/tarpa.jpg',
+        palette: ['#8B4513', '#FFFFFF'],
+        motifs: ['Tarpa Dance Spiral', 'Tarpa Musician', 'Interlocking Human Chain', 'Dual-Triangle Figures']
       },
       {
         id: 'w3',
-        title: 'Carrying things home',
-        periodOrStyle: 'Mural at Borivali station, Mumbai',
-        medium: 'Dark blue paint on a yellow wall',
-        description: 'People carry wood and baskets on their heads past a huge tree. Today Warli figures are painted on stations and streets too.',
-        imageUrl: '/art/warli-station.jpg',
-        palette: ['#534F43', '#8B784B', '#A9955D', '#C8B06F', '#CABA8A'],
-        motifs: ['Tree', 'People carrying loads']
+        title: 'Forest Life of the Sahyadri Hills',
+        periodOrStyle: 'Contemporary Canvas Adaptation',
+        medium: 'Natural white earth pigments and plant resin on rust-red ground',
+        description: 'Expansive panorama celebrating the biodiversity of the Western Ghats, featuring hunting parties, fishing in river streams, and festive processions among sacred flora.',
+        imageUrl: '/images/warli/forest.jpg',
+        palette: ['#8B4513', '#FFFFFF'],
+        motifs: ['Trees', 'Deer', 'Birds', 'Hunters & Fishers', 'Festive Processions']
       },
       {
         id: 'w4',
-        title: 'The rice year',
-        periodOrStyle: 'Four scenes in one painting',
-        medium: 'White paint on red ground',
-        description: 'Cutting the field, carrying the rice, pounding it and cooking it. Each box is one part of the work.',
-        imageUrl: '/art/warli-farming.jpg',
-        palette: ['#7A2E14', '#97472C', '#A86B56', '#B68875', '#C9B7B1'],
-        motifs: ['Rice field', 'Harvest', 'Pounding grain', 'Hut']
+        title: 'The Harvest Cycle: Sowing to Winnowing',
+        periodOrStyle: 'Traditional Warli Narrative',
+        medium: 'Rice flour suspension on clay-washed wall',
+        description: 'Complete agricultural narrative showing farmers harvesting golden paddy sheaves, women winnowing grains on bamboo platters, and bullock carts transporting the bountiful harvest.',
+        imageUrl: '/images/warli/harvest.jpg',
+        palette: ['#8B4513', '#FFFFFF'],
+        motifs: ['Farming Cycle', 'Sowing & Reaping', 'Winnowing Platters', 'Bullock Carts', 'Paddy Sheaves']
       },
       {
         id: 'w5',
-        title: 'A painted house',
-        periodOrStyle: 'Sanjay Gandhi National Park, Mumbai',
-        medium: 'Painted house wall',
-        description: 'This is where the art began, on the wall of a home. The white figures cover the whole front.',
-        imageUrl: '/art/warli-house.jpg',
-        palette: ['#1C1A1B', '#585148', '#7F8669', '#9DA09A', '#FAFBFB'],
-        motifs: ['House wall', 'Forest']
+        title: 'Sacred Homestead: Village Life & Domestic Sanctum',
+        periodOrStyle: 'Traditional Warli Domestic Narrative',
+        medium: 'Rice flour paste on cow-dung and red ochre (geru) ground',
+        description: 'Intricate composition depicting traditional Warli homestead life: thatched huts, women pounding grain in wooden mortars, cooking over clay chulhas, poultry, and a sprawling sacred banyan tree.',
+        imageUrl: '/images/warli/homestead.jpg',
+        palette: ['#8B4513', '#FFFFFF'],
+        motifs: ['Thatched Huts', 'Grain Mortar & Pestle', 'Clay Chulha', 'Cattle Pen', 'Sacred Banyan Tree']
       },
       {
         id: 'w6',
-        title: 'Dancers in a circle',
-        periodOrStyle: 'Wall painting',
-        medium: 'White paint on a mud wall',
-        description: 'Twelve dancers with joined hands, seen from above, with the tarpa player in the middle.',
-        imageUrl: '/art/warli-circle.jpg',
-        palette: ['#53432F', '#71644F', '#87755B', '#918775', '#ADB5B8'],
-        motifs: ['Tarpa dance', 'Circle']
+        title: 'Celestial Calendar: Sun & Moon Above the Village',
+        periodOrStyle: 'Traditional Warli Mural',
+        medium: 'White rice paste on mud-ochre wall',
+        description: 'Sun and moon depicted as celestial markers governing the ritual calendar, seasons, and agricultural timing, presiding over daily village life below in geometric stick figures.',
+        imageUrl: '/images/warli/celestial.jpg',
+        palette: ['#8B4513', '#FFFFFF'],
+        motifs: ['Surya (Sun)', 'Chandra (Moon)', 'Stars', 'Seasonal Indicators', 'Village Encampment']
       }
     ],
 
     quiz: [
       {
         id: 1,
-        question: 'What do the two joined triangles in a Warli figure stand for?',
+        question: 'What do the two inverted triangles forming a Warli figure represent cosmologically?',
         options: [
-          'The two hills beside the village',
-          'The bride and groom at a wedding',
-          'The balance between sky and earth',
-          'The sowing and harvest seasons'
+          'Royal thrones of Maratha rulers',
+          'The harmonious balance of cosmic elements: the upper triangle represents fire/sky (Purusha) and the lower triangle represents earth/water (Prakriti)',
+          'Navigational compass coordinates used by coastal sailors',
+          'Two sacred hills of the Western Ghats'
         ],
-        correctIndex: 2,
-        explanation: 'The upper triangle points to the sky and the lower one to the earth. A person is where the two meet.'
+        correctIndex: 1,
+        explanation: 'In Warli cosmology, human life is synthesized by joining two triangles: one pointing skyward (celestial energy) and one inverted toward earth (terrestrial balance).'
       },
       {
         id: 2,
-        question: 'What is a tarpa, and why does it matter in Warli life?',
+        question: 'What is the "Tarpa", and why is it central to Warli life?',
         options: [
-          'A wind instrument whose sound leads the spiral dance',
-          'A clay oven where bread is baked for village weddings',
-          'A carved wooden shield carried in the harvest festival',
-          'A stone pestle used to grind rice for the wall paintings'
+          'A ceremonial battle shield carved from teak wood',
+          'A sacred wind instrument crafted from a dried bottle gourd and bamboo, whose drone guides community spiral dances',
+          'A clay oven used exclusively for ceremonial breads',
+          'A pestle used for crushing natural dyes'
         ],
-        correctIndex: 0,
-        explanation: 'The tarpa is made from a dried gourd and bamboo. Its sound leads the harvest dance.'
+        correctIndex: 1,
+        explanation: 'The Tarpa is a trumpet fashioned from a dried gourd and bamboo reeds, played by village elders to direct collective harvest dances under open starlight.'
       },
       {
         id: 3,
-        question: 'Who is shown at the centre in this close-up of a Warli painting, and what are they doing?',
+        question: 'Which central motif is highlighted in this cropped detail of the Warli painting, and what role does it perform?',
         options: [
-          'The village headman, settling a dispute over land',
-          'A hunter, blowing a horn to begin the deer hunt',
-          'A guard, sounding a warning to protect the village',
-          'The tarpa player, leading the dancers in a spiral'
+          'A village headman presiding over an ancestral land settlement council',
+          'The Central Tarpa Musician whose wind instrument breathes the rhythm of life and guides the continuous spiral dance of the community',
+          'A hunter blowing an animal horn to signal the start of the forest deer expedition',
+          'A warrior sounding a battle horn to rally clan defense forces'
         ],
-        correctIndex: 3,
-        explanation: 'The tarpa player stands in the middle and the dancers never turn their backs to them.',
+        correctIndex: 1,
+        explanation: 'The Tarpa player stands at the vortex of the spiral dance, blowing the sacred gourd-and-bamboo trumpet; dancers never turn their backs to him, honoring the vital breath of life and community harmony.',
         motifCrop: {
-          imageSrc: '/art/warli-spiral.jpg',
+          imageSrc: '/images/warli/decoder.jpg',
           x: 50.5,
           y: 51.5,
           zoom: 2.8
@@ -401,27 +399,27 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
       },
       {
         id: 4,
-        question: 'Who are the Savasini and Dhavaleri in Warli culture?',
+        question: 'Who are the "Savasini" and "Dhavaleri" in Warli ritual culture?',
         options: [
-          'The musicians who play at the harvest dance each year',
-          'The women who paint and bless the marriage square',
-          'The weavers who make clothes for the village elders',
-          'The traders who carry Warli paintings to city markets'
+          'Professional merchant dealers who sell canvas art in urban markets',
+          'Venerated married women and tribal priestesses who alone hold the customary authority to execute the sacred Lagna Chawk marriage murals',
+          'Musicians who play the Dholak drum during monsoon festivals',
+          'Weavers who craft cotton clothing for village elders'
         ],
         correctIndex: 1,
-        explanation: 'Savasinis are married women and the Dhavaleri is the priestess who sings. Together they make the wedding square.'
+        explanation: 'Only Savasini (married women with living spouses) and elderly Dhavaleri priestesses are permitted to draw the sacred marriage square (Chauk) that blesses nuptials.'
       },
       {
         id: 5,
-        question: 'What is the white paint in a traditional Warli wall painting made from?',
+        question: 'What natural ingredient serves as the white pigment in authentic Warli wall paintings?',
         options: [
-          'Chalk rock crushed and soaked in milk',
-          'River clay washed and strained through cloth',
-          'Burnt limestone mixed with vegetable oil',
-          'Rice ground to a paste with water and gum'
+          'Industrial titanium dioxide paste',
+          'Finely soaked and stone-ground rice flour paste (Tandulache peeth) blended with water and acacia gum',
+          'Crushed chalk rocks soaked in milk',
+          'Bleached limestone mixed with animal fat'
         ],
-        correctIndex: 3,
-        explanation: 'The rice is soaked overnight, ground on a stone and mixed with water and babool gum.'
+        correctIndex: 1,
+        explanation: 'Authentic Warli white is purely organic: soaked winter rice ground into a smooth slurry on a stone pestle and bound with babool tree resin.'
       }
     ]
   },
@@ -430,210 +428,209 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
     key: 'madhubani',
     route: '/tradition/madhubani',
     name: 'Madhubani (Mithila) Painting',
-    zone: 'East India',
-    state: 'Bihar (Madhubani, Darbhanga and Jitwarpur, in the Mithila region)',
-    summary: 'Bright, crowded pictures first painted by women on the walls of their homes, with a double outline and no empty space.',
-    heroImage: '/art/madhubani-stall.jpg',
+    zone: 'East Zone • Bihar',
+    state: 'Bihar (Mithilanchal: Madhubani, Darbhanga, Jitwarpur)',
+    summary: 'Ancient matrilineal ritual art of northern Bihar, painted with bamboo nibs, cotton swabs, and natural pigments across distinct Bharni, Kachni, Tantrik, and Godna styles.',
+    heroImage: '/images/madhubani/kohbar.jpg',
     giStatus: 'GI Reg. No. 37 (2007)',
     cooperativeName: 'Mithila Art Institute / SEWA Mithila',
 
     sacredPurpose: {
-      title: 'For the wedding room',
-      description: 'Women paint the kohbar, the room where a newly married couple first sits together. Lotus, bamboo and fish are painted there as wishes for a happy marriage and children.',
-      details: 'The outside world noticed these paintings in 1934, when W. G. Archer saw them on walls broken open by an earthquake. For festivals, women also draw aripana on the floor with rice paste.'
+      title: 'Kohbar Bridal Sanctums & Aripana Floor Mandalas',
+      description: 'Executed inside the bridal nuptial bedroom (Kohbar Ghar) to invoke fertility, marital harmony, and protection through the sacred lotus-bamboo axis and auspicious paired fish.',
+      details: 'Originated in antiquity; rediscovered by William G. Archer after the 1934 Bihar earthquake; ritual aripan diagrams are drawn with rice paste during Madhushravani and Chhath.'
     },
     oralHeritage: {
-      title: 'Songs of Sita',
-      instrument: 'Dholak, harmonium and ektara',
-      description: 'Women sing in Maithili while they paint. Many of the songs are about the wedding of Sita and Rama, because Sita is said to come from Mithila.',
-      recitationTradition: 'The songs carry blessings, and they also carry the know-how of plants and colours from mothers to daughters.'
+      title: 'Maithili Nuptial Songs & Sita Geet',
+      instrument: 'Dholak, Harmonium & Ektara',
+      description: 'Women sing collective Maithili folk songs recounting Sita’s marriage to Lord Rama and domestic blessings while simultaneously tracing fine double-ruled outlines.',
+      recitationTradition: 'Oral verses passing down botanical formulas, astrological alignments, and nuptial blessings across generations.'
     },
     materialCraft: {
-      title: 'Lamp soot and turmeric',
-      canvasSubstrate: 'Mud walls washed with rice paste, or handmade paper treated with cow dung.',
-      tools: 'A split bamboo stick for lines, a matchstick for the finest ones and cotton on a stick to fill in colour.',
-      pigmentsAndBinders: 'Black from lamp soot, yellow from turmeric, green from bilva leaves, blue from indigo, orange from palash flowers and red from sindoor.'
+      title: 'Bamboo Nibs, Kajal Soot & Bilva Leaves',
+      canvasSubstrate: 'Handmade sun-cured paper treated with cow dung and multani mitti, or plastered mud walls washed with rice paste (pithar).',
+      tools: 'Split bamboo twigs for line-drawing, fine matchsticks for Kachni hatching, and cotton wrapped around bamboo stalks for pigment flooding.',
+      pigmentsAndBinders: 'Lampblack soot (kajal) from mustard oil flames, sindoor vermillion, turmeric rhizome yellow (haldi), bilva leaf green, Aparajita/indigo blue, and palash flower orange.'
     },
 
-    hotspotArtworkImage: '/art/madhubani-decoder.jpg',
-    hotspotArtworkAspect: '1300 / 1575',
+    hotspotArtworkImage: '/images/madhubani/decoder.jpg',
     hotspots: [
       {
         id: 'madhubani-1',
-        name: 'Lotus petals',
-        pinX: 80,
+        name: 'Kamal (Sacred Lotus Bloom)',
+        pinX: 50,
         pinY: 57,
-        title: 'The lotus ring',
-        symbolism: 'Pink petals all the way round the circle turn it into one large lotus.',
-        cosmology: 'The lotus is a sign of purity. In wedding paintings it stands for the bride.'
+        title: 'Kamal (The Sacred Lotus of Purity & Cosmic Womb)',
+        symbolism: 'Multi-petaled radiating pink lotus blossoming in the sacred pond waters at the center of the nuptial shrine.',
+        cosmology: 'The primordial womb (Garbha) and spiritual seat of divine energy; symbolizes purity, auspicious fertility, and transcendent consciousness untainted by worldly mire.'
       },
       {
         id: 'madhubani-2',
-        name: 'The fish',
-        pinX: 54,
+        name: 'Matsya (Paired Fish of Fertility)',
+        pinX: 39,
         pinY: 51,
-        title: 'The fish',
-        symbolism: 'A red and white fish with a round eye and a net of scales, lying across the peacock.',
-        cosmology: 'Fish stand for plenty and for children. They are painted for weddings and good luck.'
+        title: 'Matsya (Twin Fish of Marital Prosperity & Life Flow)',
+        symbolism: 'Paired swimming fish rendered with double-ruled black ink outlines, intricate crosshatched scales, and round watchful eyes.',
+        cosmology: 'Matsya symbolizes fertility, abundance, auspicious procreation, and the perpetual flow of Prana (vital life force) within the domestic sanctum.'
       },
       {
         id: 'madhubani-3',
-        name: 'The tree',
-        pinX: 47,
-        pinY: 83,
-        title: 'The tree',
-        symbolism: 'A trunk with black and white bands. Its branches fill every corner with leaves and yellow fruit.',
-        cosmology: 'A tree with birds and fruit is a wish for a family that keeps growing.'
+        name: 'Bans (Sacred Bamboo Stalks)',
+        pinX: 78,
+        pinY: 42,
+        title: 'Bans (The Sacred Bamboo Pillar of Lineage)',
+        symbolism: 'Tall vertical bamboo stalks segmented by dark ring-nodes, crowned with spreading linear foliage reaching to the heavens.',
+        cosmology: 'Represents the male ancestral principle (Vamsha/lineage), unbending moral strength, and the continuous prosperity of future generations.'
       },
       {
         id: 'madhubani-4',
-        name: 'The peacock',
-        pinX: 33,
-        pinY: 42,
-        title: 'The peacock',
-        symbolism: 'A blue peacock curls round to fit the circle, with its feathers opened behind it.',
-        cosmology: 'The peacock is a bird of the rains and a sign of love.'
+        name: 'Mayur (Peacock Guardian)',
+        pinX: 22,
+        pinY: 76,
+        title: 'Mayur (The Guardian Peacock of Monsoon & Love)',
+        symbolism: 'Proud crested peacock standing with an elaborate fanned tail and fine crosshatched feather filigree.',
+        cosmology: 'Rain herald and romantic sentinel; symbolizes courtship, marital affection, and divine vigilance guarding the nuptial chamber.'
       },
       {
         id: 'madhubani-5',
-        name: 'The border',
-        pinX: 92,
-        pinY: 47,
-        title: 'The border',
-        symbolism: 'Rows of triangles filled with fine lines, and small white squares inside them.',
-        cosmology: 'Madhubani painters leave no empty space. The border holds the picture together.'
+        name: 'Kachni Framing Borders',
+        pinX: 6.7,
+        pinY: 50,
+        title: 'Kachni Linework & Sacred Perimeter Borders',
+        symbolism: 'Concentric geometric bands of sawtooth triangles, fine hatched grid checks, and undulating floral creepers outlined in double-ruling.',
+        cosmology: 'Embodies horror vacui: sealing every void in sacred geometric weave to ward off negative omens and preserve spiritual harmony.'
       }
     ],
 
     gallery: [
       {
         id: 'm1',
-        title: 'An exhibition wall',
-        periodOrStyle: 'Exhibition in Navi Mumbai',
-        medium: 'Paintings on paper',
-        description: 'Framed paintings along a wall. The same subjects keep coming back: gods, weddings, trees and birds.',
-        imageUrl: '/art/madhubani-exhibition.jpg',
-        palette: ['#181815', '#5A5239', '#75837C', '#A39A5C', '#B1B7B3'],
-        motifs: ['Exhibition', 'Framed paintings']
+        title: 'Kohbar: The Sacred Nuptial Chamber',
+        periodOrStyle: 'Bharni (filled-colour) Ritual Tradition',
+        medium: 'Lampblack, vermillion, turmeric, indigo, and rice powder on mud-plastered wall',
+        description: 'Sacred wedding sanctum diagram featuring the sacred lotus stalk (Kamaldah), paired fish (Matsya), bamboo grove (Bans), seven auspicious signs, swimming fish, and divine protectors.',
+        imageUrl: '/images/madhubani/kohbar.jpg',
+        palette: ['#CC3333', '#223366', '#FFD700', '#111111'],
+        motifs: ['Kamal (Lotus)', 'Bans (Bamboo)', 'Matsya (Paired Fish)', 'Surya (Sun)', 'Divine Protectors']
       },
       {
         id: 'm2',
-        title: 'Peacock and fish',
-        periodOrStyle: 'By Bhuvana Meenakshi',
-        medium: 'Paint on paper, with small mirrors',
-        description: 'A peacock and a fish share one circle inside a lotus. A tree grows around them and triangles make the frame.',
-        imageUrl: '/art/madhubani-peacock.jpg',
-        palette: ['#151C1A', '#535549', '#896166', '#D9B52C', '#C8CDCB'],
-        motifs: ['Peacock', 'Fish', 'Lotus', 'Tree']
+        title: 'Matsya: Twin Fish of Marital Prosperity',
+        periodOrStyle: 'Kachni (line-work) Style',
+        medium: 'Bamboo stylus and iron gall ink on aged sun-dried handmade paper',
+        description: 'Intricate monochrome or duo-tone composition depicting dual swimming fish representing fertility, prosperity, and cosmic life waters, rendered in fine Kachni crosshatching.',
+        imageUrl: '/images/madhubani/matsya.jpg',
+        palette: ['#111111', '#DD3333', '#F5F5DC'],
+        motifs: ['Matsya (Paired Fish)', 'Lotus Borders', 'Geometric Kachni Hatching', 'Prana Waters']
       },
       {
         id: 'm3',
-        title: 'At the painter’s stall',
-        periodOrStyle: 'Photo of a stall',
-        medium: 'Paintings on paper',
-        description: 'Hundreds of paintings around one seller, in colour and in plain black lines.',
-        imageUrl: '/art/madhubani-stall.jpg',
-        palette: ['#2E2C2D', '#635F60', '#9C675D', '#868883', '#ACABAB'],
-        motifs: ['Line work', 'Filled colour', 'Stall']
+        title: 'Surya Devta: The Radiant Sun God of Chhath',
+        periodOrStyle: 'Bharni (filled-colour) Iconography',
+        medium: 'Lampblack, bilva leaf extract, natural madder, and vermillion on handmade paper',
+        description: 'The blazing solar deity worshipped during the Chhath festival, depicted as a radiant circular disk with flame petals, moustache, and vermillion mark, flanked by sacred peacocks.',
+        imageUrl: '/images/madhubani/surya.jpg',
+        palette: ['#D94A38', '#F2A900', '#FFD700', '#111111'],
+        motifs: ['Surya Devta', 'Flame Petals', 'Peacocks', 'Lotus Blossoms']
       },
       {
         id: 'm4',
-        title: 'A stack of paintings',
-        periodOrStyle: 'Detail of the same stall',
-        medium: 'Paintings on paper',
-        description: 'Look at the pink border, the fish swimming around the edge and the people resting under a tree.',
-        imageUrl: '/art/madhubani-stack.jpg',
-        palette: ['#4A474D', '#A17A7E', '#617296', '#9EA0A3', '#C9BDC2'],
-        motifs: ['Fish', 'Tree', 'Flower border']
+        title: 'Tree of Life & Birds of Mithilanchal',
+        periodOrStyle: 'Bharni (filled-colour) Style',
+        medium: 'Mineral pigments and vegetable gum on hand-pressed paper',
+        description: 'Magnificent sacred tree sheltering parakeets, songbirds, and floral garlands, rendered with bold mineral contours and warm earthen tones, symbolizing cosmic unity.',
+        imageUrl: '/images/madhubani/kalpavriksha.jpg',
+        palette: ['#2E8B57', '#B22222', '#FFD700', '#111111'],
+        motifs: ['Kalpavriksha (Tree of Life)', 'Parakeets', 'Songbirds', 'Floral Garlands', 'Leafy Borders']
       },
       {
         id: 'm5',
-        title: 'Choosing a painting',
-        periodOrStyle: 'Photo of a shop',
-        medium: 'Paintings on paper',
-        description: 'A buyer and a seller talk over a pile of paintings. Selling work like this is how many families now live.',
-        imageUrl: '/art/madhubani-shop.jpg',
-        palette: ['#382929', '#605659', '#9A645E', '#908A83', '#B5B1AE'],
-        motifs: ['Shop', 'Framed paintings']
+        title: 'Mayur: The Dancing Peacock Sentinel',
+        periodOrStyle: 'Bharni / Kachni Hybrid Style',
+        medium: 'Organic indigo, soot, and marigold dye on coarse tussar fabric',
+        description: 'Twin dancing peacocks intertwined with flowering creepers, showcasing double-contour linework and stippled feather textures as rain heralds and romantic sentinels.',
+        imageUrl: '/images/madhubani/mayur.jpg',
+        palette: ['#191970', '#228B22', '#FFD700', '#111111'],
+        motifs: ['Mayur (Peacock Pair)', 'Flowering Creepers', 'Rain Clouds', 'Border Friezes']
       },
       {
         id: 'm6',
-        title: 'Krishna and Radha',
-        periodOrStyle: 'Little World museum, Aichi, Japan',
-        medium: 'Large painting with fine lines',
-        description: 'Krishna plays the flute and Radha stands close to him. The painting is taller than a person.',
-        imageUrl: '/art/madhubani-krishna.jpg',
-        palette: ['#4E392B', '#64655E', '#8C765C', '#9E8E70', '#878C8A'],
-        motifs: ['Krishna', 'Radha', 'Flute']
+        title: 'Radha Krishna Rasleela in Kadamba Grove',
+        periodOrStyle: 'Bharni (filled-colour) Masterwork',
+        medium: 'Nib-drawn soot lines with filled natural pigment fields',
+        description: 'The divine couple surrounded by singing gopis under blooming kadamba branches, framed by geometric and leafy border ribbons, depicting eternal divine romance.',
+        imageUrl: '/images/madhubani/krishna.jpg',
+        palette: ['#223366', '#CC3333', '#FFD700', '#111111'],
+        motifs: ['Radha & Krishna', 'Gopis', 'Kadamba Tree', 'Lotus Grove', 'Floral Ribbons']
       }
     ],
 
     quiz: [
       {
         id: 1,
-        question: 'What is the difference between the Kachni and Bharni styles?',
+        question: 'What is the stylistic distinction between "Kachni" and "Bharni" styles in Madhubani art?',
         options: [
-          'Kachni uses fine lines, while Bharni fills shapes with colour',
-          'Kachni is painted on cloth, while Bharni is painted on walls',
-          'Kachni shows only animals, while Bharni shows gods and people',
-          'Kachni is made for weddings, while Bharni is made for harvests'
+          'Kachni uses synthetic acrylics, while Bharni uses clay minerals',
+          'Kachni relies exclusively on delicate parallel cross-hatching linework, whereas Bharni utilizes bold, solid color fills',
+          'Kachni is painted by men and Bharni by children',
+          'Kachni is painted on wood and Bharni on silk'
         ],
-        correctIndex: 0,
-        explanation: 'Kachni comes from the word for line and Bharni from the word for filling. Many painters use both in one picture.'
+        correctIndex: 1,
+        explanation: 'Kachni (meaning line) relies on fine monochromatic hatching with bamboo nibs, while Bharni (meaning filling) employs vibrant solid washes of natural pigments.'
       },
       {
         id: 2,
-        question: 'In a Kohbar marriage painting, what do the lotus and the bamboo stand for?',
+        question: 'In the sacred "Kohbar" marriage painting, what do the central lotus and bamboo stalk signify?',
         options: [
-          'The sun and the moon',
-          'The river and the forest',
-          'The bride and the groom',
-          'The home and the temple'
+          'Victory in royal territorial warfare',
+          'The lotus represents feminine fertility and purity, while the bamboo stalk represents masculine vitality and unbroken lineage continuity',
+          'A simple map of the village agricultural fields',
+          'A calendar tracking lunar eclipse dates'
         ],
-        correctIndex: 2,
-        explanation: 'The lotus stands for the bride and the bamboo for the groom and his family line.'
+        correctIndex: 1,
+        explanation: 'The lotus and bamboo are the twin generative pillars of Mithila matrimonial art, invoking marital prosperity and flourishing generations.'
       },
       {
         id: 3,
-        question: 'Which animal shares the circle with the peacock in this Madhubani painting, and what does it stand for?',
+        question: 'Which auspicious motif is displayed in this cropped section of the Mithila Kohbar painting, and what does it symbolize?',
         options: [
-          'A turtle, for a long life and patience',
-          'A snake, for good rain in the fields',
-          'A small bird, for safety from bad luck',
-          'A fish, for plenty and for children'
+          'Garuda birds depicted with double outlines to shield the nuptial room from aerial demons',
+          'Matsya (paired swimming fish) rendered with double lines and fine Kachni hatching, symbolizing fertility, abundance, and the flow of life force (Prana)',
+          'River serpents painted to invoke seasonal rainfall across the northern plains of Bihar',
+          'Decorative river carp introduced during colonial-era aquatic documentation'
         ],
-        correctIndex: 3,
-        explanation: 'The fish is a sign of plenty and of children, so it is painted for weddings.',
+        correctIndex: 1,
+        explanation: 'In Mithila matrimonial art, Matsya (twin fish) swimming in the sacred waters signify fertility, marital harmony, and the uninterrupted flow of Prana (vital life energy).',
         motifCrop: {
-          imageSrc: '/art/madhubani-decoder.jpg',
-          x: 48,
-          y: 49,
-          zoom: 2.0
+          imageSrc: '/images/madhubani/decoder.jpg',
+          x: 39,
+          y: 51,
+          zoom: 2.8
         }
       },
       {
         id: 4,
-        question: 'How is yellow paint traditionally made in Mithila villages?',
+        question: 'How is the traditional yellow pigment ("Peori" or "Haldi") prepared in Mithila villages?',
         options: [
-          'By boiling marigold petals in mustard oil',
-          'By grinding turmeric with milk or tree gum',
-          'By crushing yellow sandstone with rice water',
-          'By soaking mango bark in lime water overnight'
+          'Imported synthetic sulfur powder mixed with gasoline',
+          'Freshly ground Curcuma longa (turmeric) rhizomes blended with milk or acacia resin',
+          'Crushed yellow butterfly wings',
+          'Ground sandstone mixed with kerosene'
         ],
         correctIndex: 1,
-        explanation: 'Turmeric root is ground and mixed with milk or gum. It gives a warm yellow.'
+        explanation: 'Turmeric root is peeled, stone-ground, and steeped in water or milk with acacia gum, producing an auspicious warm yellow.'
       },
       {
         id: 5,
-        question: 'What is Aripana?',
+        question: 'What is "Aripana" in the cultural landscape of Mithilanchal?',
         options: [
-          'A floor drawing made with rice paste',
-          'A clay pot used in wedding ceremonies',
-          'A cotton sari worn only by the bride',
-          'A song that women sing while painting'
+          'A ceremonial clay cooking vessel',
+          'Sacred geometric floor paintings drawn with ground rice paste (Pithar) using fingertips during festive vows and solar pujas',
+          'A handwoven cotton sari worn exclusively by brides',
+          'A musical instrument played during harvest dances'
         ],
-        correctIndex: 0,
-        explanation: 'Aripana is drawn on the floor with the fingers, using rice paste, for festivals and weddings.'
+        correctIndex: 1,
+        explanation: 'Aripana are sacred threshold floor diagrams made with soaked rice paste applied directly with fingertips to purify courtyards.'
       }
     ]
   },
@@ -642,211 +639,210 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
     key: 'gond',
     route: '/tradition/gond',
     name: 'Gond (Pardhan Gond) Tribal Art',
-    zone: 'Central India',
-    state: 'Madhya Pradesh (Dindori, Mandla and Patangarh)',
-    summary: 'Animals, birds and trees filled from edge to edge with fine lines and dots. Every artist has a pattern of their own.',
-    heroImage: '/art/gond-tiger.jpg',
+    zone: 'Central Zone • Madhya Pradesh',
+    state: 'Madhya Pradesh (Dindori, Mandla, Patangarh)',
+    summary: 'Vibrant animist paintings composed of vibrating micro-dots, dashes, and seed-stippling by hereditary Pardhan Gond bards, transforming folklore into luminous sacred trees of life.',
+    heroImage: '/images/gond/mahua.jpg',
     giStatus: 'GI Reg. No. 701 (2023)',
     cooperativeName: 'TRIFED Central Gondwana Guild / Bharat Bhavan',
     cooperativeUrl: 'https://tribesindia.com',
 
     sacredPurpose: {
-      title: 'From the wall to paper',
-      description: 'Gond families paint patterns called digna on the mud walls and floors of their homes, to welcome good luck and the gods of the forest.',
-      details: 'In the early 1980s Jangarh Singh Shyam began painting on paper and canvas at Bharat Bhavan in Bhopal. Many Pardhan Gond artists followed, and the style is now called Jangarh Kalam.'
+      title: 'Digna Wall Reliefs & Animist Cosmograms',
+      description: 'Evolved from ancient Digna geometric patterns painted on earthen mud walls and hearths to invite protective forest deities (Bara Dev) and ancestral spirits into the homestead.',
+      details: 'Transformed into contemporary canvas masterworks in 1981 by pioneer Jangarh Singh Shyam at Bharat Bhavan Bhopal, originating the internationally celebrated Jangarh Kalam.'
     },
     oralHeritage: {
-      title: 'The bana and its singers',
-      instrument: 'The bana, a three-string fiddle played with a bow',
-      description: 'The Pardhans were the singers of the Gond people. They went from house to house, played the bana and sang the histories of each family.',
-      recitationTradition: 'The songs tell of the god Bara Dev, the mahua tree and how the world was made. Many paintings show the same stories.'
+      title: 'Bana Ballads & Pardhan Clan Genealogies',
+      instrument: 'The Bana (3-string bowed horsehair fiddle)',
+      description: 'Pardhan bards wander between clan households singing sacred genealogies of their patrons (Mukhia), accompanying stories with rhythmic bowed notes of the Bana.',
+      recitationTradition: 'Oral epics recounting the creation of the sacred Mahua tree, the flight of the winged elephant, and the divine music of Lord Lingo.'
     },
     materialCraft: {
-      title: 'Clay, soot and tiny dots',
-      canvasSubstrate: 'Mud walls first. Today, paper and canvas.',
-      tools: 'Fine brushes, sharpened sticks and pens for the lines and dots that fill each shape.',
-      pigmentsAndBinders: 'White clay (chui mitti), yellow clay, red soil and charcoal. Most painters today use acrylic colours.'
+      title: 'Chui Clay, Laterite Soil & Seed-Stippling',
+      canvasSubstrate: 'Traditionally mud and cow dung walls; translated to textured khadi canvas and acid-free archival sheets.',
+      tools: 'Fine squirrel hair brushes, sharpened neem sticks, and micro-nib quills for rhythmic infill work.',
+      pigmentsAndBinders: 'White Chui Mitti (local kaolin clay), yellow Pili Mitti (Ramraj ochre), iron-rich laterite red soil, charcoal soot, and plant sap bound with Mahua tree gum.'
     },
 
-    hotspotArtworkImage: '/art/gond-tiger.jpg',
-    hotspotArtworkAspect: '1125 / 1500',
+    hotspotArtworkImage: '/images/gond/decoder.jpg',
     hotspots: [
       {
         id: 'gond-1',
-        name: 'The tiger’s head',
+        name: 'Bara Dev Tiger Head',
         pinX: 15,
         pinY: 65,
-        title: 'The tiger',
-        symbolism: 'An open mouth, a round eye and small ears, seen from the side.',
-        cosmology: 'In Gond stories the tiger guards the forest and is linked with the great god Bara Dev.'
+        title: 'Bara Dev (Supreme Forest Deity in Feline Form)',
+        symbolism: 'Open-jawed tiger head with watchful almond eye, erect ears, and assertive profile gazing westward.',
+        cosmology: 'Bara Dev is the supreme guardian-deity of the Gond cosmos, manifesting as the apex predator who maintains balance across the Satpura forests.'
       },
       {
         id: 'gond-2',
-        name: 'The stripes',
+        name: 'Striped Flanks & Line-Hatching',
         pinX: 47,
         pinY: 72,
-        title: 'Lines inside lines',
-        symbolism: 'Black stripes, and between them rows of thin lines that follow the shape of the body.',
-        cosmology: 'Each Gond artist fills shapes with their own pattern, almost like a signature.'
+        title: 'Bana Dhwani (Visual Rhythm & Digna Line-Hatching)',
+        symbolism: 'Repetitive black curving stripes filled with micro-linear hatching across the warm terracotta-orange coat.',
+        cosmology: 'Translates the acoustic drone and rhythmic bowing of the Pardhan bard’s Bana fiddle into visual texture, preserving clan identity.'
       },
       {
         id: 'gond-3',
-        name: 'The trunk',
+        name: 'Sacred Tree Trunk',
         pinX: 47,
         pinY: 42,
-        title: 'The tree',
-        symbolism: 'A straight trunk rises from the tiger’s back and opens into branches.',
-        cosmology: 'Animals and trees grow into each other in Gond painting. The idea is that everything alive is connected.'
+        title: 'Sacred Forest Tree (The Cosmic Axis Mundi)',
+        symbolism: 'Towering segmented trunk rooted in the earth, its branches spreading upward to support the celestial canopy.',
+        cosmology: 'The axis mundi linking Patal (underworld), Dharti (mortal earth), and Akash (heavens); provides cosmic shelter for all creatures.'
       },
       {
         id: 'gond-4',
-        name: 'The bird',
+        name: 'Perched Songbird (Chirindi)',
         pinX: 62,
         pinY: 28,
-        title: 'The small bird',
-        symbolism: 'One yellow bird with a blue wing sits alone in all that green.',
-        cosmology: 'Birds carry messages in many Gond stories.'
+        title: 'Chirindi (The Ancestral Messenger Bird)',
+        symbolism: 'Bright yellow songbird with indigo wing and hatched feathers resting quietly upon the flowering tree bough.',
+        cosmology: 'Birds are sacred totems and messengers in Gond belief, carrying prayers from mortals to ancestral spirits (Purvaja) and announcing dawn.'
       },
       {
         id: 'gond-5',
-        name: 'The paws and roots',
+        name: 'Grounded Paws & Roots',
         pinX: 22,
         pinY: 87,
-        title: 'Feet and roots',
-        symbolism: 'The tiger’s paws and the roots of the tree reach the ground in the same place.',
-        cosmology: 'The tiger and the forest stand on the same earth. One does not live without the other.'
+        title: 'Grounded Claws & Deep Roots (Sacred Earth Harmony)',
+        symbolism: 'Sharp hooked claws and flared root anchors grasping the primordial earth without artificial pedestals.',
+        cosmology: 'Signifies deep ecological rootedness: the Gond animist bond between the creature, the soil of the forest floor, and the spirit world.'
       }
     ],
 
     gallery: [
       {
         id: 'g1',
-        title: 'Elephant with a tree',
-        periodOrStyle: 'Pardhan Gond painting',
-        medium: 'Paint on paper',
-        description: 'The elephant’s trunk turns into a branch and the branch turns into a whole tree.',
-        imageUrl: '/art/gond-elephant.jpg',
-        palette: ['#236240', '#895946', '#3165B3', '#AEAFAE', '#D2D0D2'],
-        motifs: ['Elephant', 'Tree', 'Berries']
+        title: 'The Mahua: Sacred Tree of Life & Forest Spirits',
+        periodOrStyle: 'Pardhan Gond Sacred Forest Series / Jangarh Kalam',
+        medium: 'Acrylic and natural earth colors on canvas with fine seed-stippling',
+        description: 'Vibrant Pardhan Gond composition depicting the sacred Mahua tree sheltering forest spirits, mythical birds, and ancestral totems, with intricate seed-stippling.',
+        imageUrl: '/images/gond/mahua.jpg',
+        palette: ['#228B22', '#FF4500', '#000000', '#FFFFFF'],
+        motifs: ['Mahua Tree', 'Birds (Parrot, Hornbill)', 'Forest Spirits', 'Seed-Stipple Hatching']
       },
       {
         id: 'g2',
-        title: 'Tiger under a tree',
-        periodOrStyle: 'Pardhan Gond painting',
-        medium: 'Paint on paper',
-        description: 'A tiger with a tree growing from its back and one small bird above it.',
-        imageUrl: '/art/gond-tiger.jpg',
-        palette: ['#2E5A3B', '#B04B35', '#378B53', '#B1AEB1', '#D1CFD1'],
-        motifs: ['Tiger', 'Tree', 'Bird']
+        title: 'Bara Dev: The Tiger Guardian of the Satpura Range',
+        periodOrStyle: 'Jangarh Kalam / Jangarh Singh Shyam School of Art',
+        medium: 'Natural mineral clays, soot, and gum on textured handmade sheet',
+        description: 'The forest deity (Bara Dev) in feline form, surrounded by deer and protective forest spirits, rendered with signature Gond wavy hatching patterns filling the body.',
+        imageUrl: '/images/gond/baradev.jpg',
+        palette: ['#FF8C00', '#000000', '#FFFFFF', '#8B0000'],
+        motifs: ['Tiger (Bara Dev)', 'Deer', 'Forest Spirits', 'Seed-Stipple Hatching', 'Trees']
       },
       {
         id: 'g3',
-        title: 'A peacock family',
-        periodOrStyle: 'Pardhan Gond painting',
-        medium: 'Paint on paper',
-        description: 'Peacocks and a small bird under a berry tree. Every part of the feathers has a different pattern.',
-        imageUrl: '/art/gond-peacocks.jpg',
-        palette: ['#34543E', '#AA433B', '#697689', '#B1B0B0', '#D1CFD1'],
-        motifs: ['Peacock', 'Tree', 'Berries']
+        title: 'Mayur: The Monsoon Peacock in Full Display',
+        periodOrStyle: 'Pardhan Gond / Jangarh Kalam',
+        medium: 'Fine squirrel-hair brushwork with organic earth pigments on primed khadi sheet',
+        description: 'Masterwork portraying the peacock in full rain-dance display, its elaborate tail feathers filled with intricate dot-dash patterns heralding the monsoon.',
+        imageUrl: '/images/gond/mayur.jpg',
+        palette: ['#4169E1', '#32CD32', '#000000', '#FFFFFF'],
+        motifs: ['Peacock (Mayur)', 'Tail Feathers with Seed-Stipple', 'Rain Clouds', 'Flowering Branches']
       },
       {
         id: 'g4',
-        title: 'The big bird',
-        periodOrStyle: 'Pardhan Gond painting',
-        medium: 'Paint on paper',
-        description: 'A large bird stands on a rock while four small ones feed on red flowers.',
-        imageUrl: '/art/gond-bird.jpg',
-        palette: ['#59503B', '#A85948', '#748459', '#ACA8A6', '#CCCECF'],
-        motifs: ['Bird', 'Flowers', 'Tree']
+        title: 'The Banyan: Cosmic Shelter of Ancestral Birds',
+        periodOrStyle: 'Pardhan Gond Sacred Forest Series',
+        medium: 'Acrylic and natural earth colors on canvas',
+        description: 'Ancient banyan tree sheltering roosters, hornbills, and parrots, messengers of dawn and totemic ancestors, each bird filled with distinct species-specific stipple patterns.',
+        imageUrl: '/images/gond/banyan.jpg',
+        palette: ['#8B4513', '#228B22', '#000000', '#FFFFFF'],
+        motifs: ['Banyan Tree', 'Rooster', 'Hornbill', 'Parrot', 'Seed-Stipple Hatching']
       },
       {
         id: 'g5',
-        title: 'Collecting fruit',
-        periodOrStyle: 'By Durga Bai Vyam',
-        medium: 'Paint on paper',
-        description: 'Two women fill their baskets under a tree while black birds watch from the branches.',
-        imageUrl: '/art/gond-durgabai.jpg',
-        palette: ['#5B624A', '#B3693D', '#548F77', '#DE9B30', '#D4D2C3'],
-        motifs: ['Tree', 'Baskets', 'Birds']
+        title: 'Sacred Tree & Songbirds: Masterwork by Durgabai Vyam',
+        periodOrStyle: 'Contemporary Pardhan Gond / Durgabai Vyam School',
+        medium: 'Acrylic and organic mineral pigments on paper with fine line-dot hatching',
+        description: 'Celebrated authentic composition by Padma Shri Durgabai Vyam depicting a vibrant sacred tree with emerald trunk, orange floral rosettes, and six black songbirds perched on branches.',
+        imageUrl: '/images/gond/songbirds.jpg',
+        palette: ['#806020', '#206020', '#E08020', '#111111'],
+        motifs: ['Sacred Flowering Tree', 'Six Songbirds', 'Floral Rosettes', 'Line-and-Dot Hatching']
       },
       {
         id: 'g6',
-        title: 'Painting birds on a wall',
-        periodOrStyle: 'Photo from Madhya Pradesh',
-        medium: 'Wall painting in progress',
-        description: 'The birds are drawn in white first, then painted, then filled with small marks one by one.',
-        imageUrl: '/art/gond-artist.jpg',
-        palette: ['#1C211D', '#515145', '#848777', '#A7AAA2', '#C0C7C2'],
-        motifs: ['Artist at work', 'Birds']
+        title: 'The Night Life of Trees: Forest After Dark',
+        periodOrStyle: 'Contemporary Pardhan Gond / Book Illustration Tradition',
+        medium: 'Silk-screened or hand-painted ink on handmade paper',
+        description: 'Inspired by the celebrated book by Bhajju Shyam and Durga Bai Vyam. Trees come alive after nightfall: owls emerge, serpents coil, and fireflies illuminate the seed-stippled canopy.',
+        imageUrl: '/images/gond/night.jpg',
+        palette: ['#191970', '#FFFFFF', '#FFFF00'],
+        motifs: ['Night Trees', 'Owls', 'Serpents', 'Fireflies', 'Cosmic Stippling']
       }
     ],
 
     quiz: [
       {
         id: 1,
-        question: 'What is Jangarh Singh Shyam known for?',
+        question: 'Who was Jangarh Singh Shyam, and what was his monumental contribution to Gond art?',
         options: [
-          'Collecting old Gond paintings for a museum in Bhopal',
-          'Taking Gond wall painting onto paper and canvas',
-          'Translating Gond songs and stories into Hindi books',
-          'Teaching wood carving in the villages of his region'
+          'A royal courtier who cataloged paintings for British collectors',
+          'A visionary Pardhan artist who translated sacred Digna mud murals to paper and canvas, founding the globally recognized Jangarh Kalam school',
+          'A ceramic sculptor who invented electric pottery kilns',
+          'A poet who translated the Rigveda into the Gondi language'
         ],
         correctIndex: 1,
-        explanation: 'Jangarh Singh Shyam (1962 to 2001) painted at Bharat Bhavan in Bhopal. The style that grew from his work is called Jangarh Kalam.'
+        explanation: 'Jangarh Singh Shyam (1962–2001) pioneered modern Gond art at Bharat Bhavan Bhopal, creating the distinctive school known as Jangarh Kalam.'
       },
       {
         id: 2,
-        question: 'What is the bana, and how is it linked to Gond patterns?',
+        question: 'What is the "Bana", and how is it related to the visual patterns in Gond art?',
         options: [
-          'A woven hat whose weave is copied in the patterns',
-          'A red berry whose juice colours the dots and lines',
-          'A fiddle whose music inspires the dots and dashes',
-          'A grinding stone whose marks are copied in the art'
+          'A type of woven bamboo hat worn by farmers',
+          'A 3-string bowed fiddle played by Pardhan bards; the rhythmic cadences of its songs directly inspire the artists signature infill patterns (dots, dashes, curves)',
+          'A natural red berry used for coloring lips',
+          'A stone mortar used for grinding spices'
         ],
-        correctIndex: 2,
-        explanation: 'The bana is the fiddle of the Pardhan singers. Artists compare their dots and dashes to its music.'
+        correctIndex: 1,
+        explanation: 'The Bana is the sacred sacred instrument of Pardhan bards; artists describe their stippling and dotting as visually playing the music of the Bana onto paper.'
       },
       {
         id: 3,
-        question: 'What does the animal in this close-up of a Gond painting stand for?',
+        question: 'Which sacred forest entity is depicted in this cropped view of the Gond painting, and what does it represent in tribal belief?',
         options: [
-          'A warning to travellers who enter the forest at night',
-          'A royal hunting badge used by the old Gondwana kings',
-          'A pet kept by the village to guard its grain and cattle',
-          'Bara Dev in the form of a tiger, guarding the forest'
+          'A predatory beast painted as a cautionary warning for village travelers',
+          'Bara Dev manifested in feline form as the supreme forest guardian who maintains the ecological equilibrium of the Satpura woodland',
+          'A royal hunting emblem commissioned by regional Gondwana chieftains',
+          'A decorative village guardian figure devoid of animist spiritual meaning'
         ],
-        correctIndex: 3,
-        explanation: 'Bara Dev is the great god of the Gond people. In the forest he can appear as a tiger.',
+        correctIndex: 1,
+        explanation: 'In Gond animist cosmology, Bara Dev is the supreme forest deity who manifests as the tiger, the apex guardian who preserves ecological equilibrium across the wilderness.',
         motifCrop: {
-          imageSrc: '/art/gond-tiger.jpg',
+          imageSrc: '/images/gond/decoder.jpg',
           x: 23,
-          y: 66,
-          zoom: 2.4
+          y: 64,
+          zoom: 2.8
         }
       },
       {
         id: 4,
-        question: 'In Gond art, what does a deer whose antlers grow into a tree tell us?',
+        question: 'What concept does the Barasingha deer transforming into a tree symbolize in Gond philosophy?',
         options: [
-          'All living things share one spirit',
-          'Deer hide from tigers among the trees',
-          'The kings of Gondwana ruled the forest',
-          'The deer return when the trees flower'
+          'A camouflage tactic used during tiger hunts',
+          'Animist continuity: the understanding that all life forms (trees, animals, humans, water) share a single unified soul (Jeeva)',
+          'An ancient military crest of Gondwana kings',
+          'A lunar calendar tracking deer migration'
         ],
-        correctIndex: 0,
-        explanation: 'Animals and trees often grow into each other in Gond art, because people, animals and plants belong to one world.'
+        correctIndex: 1,
+        explanation: 'Gond art reflects animism, where species boundaries dissolve; an animal’s antlers naturally bloom into tree branches because both are manifestations of sacred nature.'
       },
       {
         id: 5,
-        question: 'What did Gond painting on paper and canvas grow out of?',
+        question: 'What was the ancestral domestic precursor to modern Gond canvas painting?',
         options: [
-          'Patterns stitched onto woollen blankets for winter',
-          'Figures carved into the wooden doors of the temples',
-          'Digna patterns painted on the mud walls of homes',
-          'Hunting scenes cast in metal on spears and shields'
+          'Digna: geometric patterns rendered with red clay and white chui on mud walls and hearths to ward off negativity',
+          'Embroidery on wool blankets for desert winters',
+          'Wood carving on temple doorways',
+          'Metal casting of hunting spears'
         ],
-        correctIndex: 2,
-        explanation: 'Digna patterns were painted on walls, floors and stoves long before anyone painted on paper.'
+        correctIndex: 0,
+        explanation: 'Long before painting on paper, Gond women painted geometric Digna patterns on the earthen walls and cooking stoves of their village homes.'
       }
     ]
   },
@@ -855,211 +851,210 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
     key: 'phad',
     route: '/tradition/phad',
     name: 'Phad (Scroll Painting) of Rajasthan',
-    zone: 'North India',
-    state: 'Rajasthan (Bhilwara and Shahpura)',
-    summary: 'A painted cloth as long as a room. Singers unroll it after dark and sing the story of the hero Pabuji until morning.',
-    heroImage: '/art/phad-pabuji.jpg',
+    zone: 'North Zone • Rajasthan',
+    state: 'Rajasthan (Bhilwara district, Shahpura)',
+    summary: 'Consecrated 15-to-30-foot portable khadi scroll shrines painted by the Joshi family of Shahpura, unfurled at night by itinerant Bhopa priest-singers to perform epic ballads with the Rawanhattha fiddle.',
+    heroImage: '/images/phad/bhopa.jpg',
     giStatus: 'GI Reg. No. 132 (2010)',
     cooperativeName: 'Chitrashala / Joshi Kala Kunj (Kalyan Joshi Studio)',
     cooperativeUrl: 'https://kalyanjoshi.com',
 
     sacredPurpose: {
-      title: 'A temple you can carry',
-      description: 'A phad is a temple made of cloth. The Bhopa, a priest who is also a singer, carries it from village to village and unrolls it when a family asks for a blessing.',
-      details: 'The eyes of the hero are painted last. From then on the cloth is treated as sacred. When it is worn out it is lowered into a lake or river with prayers.'
+      title: 'Consecrated Traveling Shrines (Chal-Mandir)',
+      description: 'Functions as a consecrated portable temple carried by Bhopa-Bhopi pastoral minstrels across the Thar Desert to cure cattle epidemics and fulfill village vows.',
+      details: 'Consecrated through the ritual of Aankh Kholna (Opening of the Deity’s Eyes); when faded with age, the scroll is ritually cooled (Thandi Karna) in holy lake Pushkar.'
     },
     oralHeritage: {
-      title: 'Sung through the night',
-      instrument: 'The rawanhattha, a bowed fiddle with a coconut shell and small bells',
-      description: 'The Bhopa sings, dances and plays the rawanhattha. His wife, the Bhopi, sings with him and holds an oil lamp up to the part of the cloth they are singing about.',
-      recitationTradition: 'The songs tell the life of Pabuji or of Devnarayan. They start at dusk and go on until dawn.'
+      title: 'Phad Vachan Liturgy & Rawanhattha Fiddle',
+      instrument: 'Rawanhattha (Bowed spiked coconut fiddle with jingle bells)',
+      description: 'The Bhopa sings and plays the Rawanhattha while his wife, the Bhopi, illuminates each narrative episode on the scroll with a brass oil lamp (diya) through the desert night.',
+      recitationTradition: 'Nocturnal pastoral liturgy reciting the 52 battles of folk-hero Pabuji and the life-cycle of deity Devnarayan from dusk till dawn.'
     },
     materialCraft: {
-      title: 'Starched cloth and stone colours',
-      canvasSubstrate: 'Rough cotton stiffened with boiled flour paste and rubbed smooth with a stone.',
-      tools: 'Fine hair brushes. The painter fills in one colour at a time, starting with yellow and ending with the black outline.',
-      pigmentsAndBinders: 'Colours from stones and earth: cinnabar for red, orpiment for yellow, green earth, red ochre and lamp black, mixed with babool gum.'
+      title: 'Handspun Khaddar, Wheat Starch & Stone Minerals',
+      canvasSubstrate: 'Coarse handspun khadi cotton soaked in boiled wheat starch (kalp) and burnished smooth with an agate or cowrie shell Mohra stone.',
+      tools: 'Fine squirrel tail and camel hair brushes set in bamboo handles; multi-stage "panna" outline sequence from yellow to red-brown to black.',
+      pigmentsAndBinders: 'Natural stone minerals: cinnabar (hinglu red), orpiment (hartal yellow), terre verte (ramraj green), red ochre (geru), and lampblack (kajal) bound with babool tree gum.'
     },
 
-    hotspotArtworkImage: '/art/phad-decoder.jpg',
-    hotspotArtworkAspect: '1800 / 1116',
+    hotspotArtworkImage: '/images/phad/decoder.jpg',
     hotspots: [
       {
         id: 'phad-1',
-        name: 'Pabuji',
-        pinX: 37,
+        name: 'Pabuji Rathore Charging',
+        pinX: 61,
         pinY: 42,
-        title: 'Pabuji on his throne',
-        symbolism: 'The largest figure on the whole cloth, in red, under a striped canopy.',
-        cosmology: 'Pabuji is a hero of the Rajasthan desert who promised to protect cattle. Herding families still pray to him as a god.'
+        title: 'Pabuji Rathore (The Folk-Hero Deity)',
+        symbolism: 'Central hero-deity depicted larger than all surrounding figures in royal armor and Rajput turban, thrusting his sacred lance forward.',
+        cosmology: 'Reified 14th-century folk deity of the Thar Desert, worshipped by Rebari pastoralists as the protector of cattle herds, oath-keeper, and defender of dharma.'
       },
       {
         id: 'phad-2',
-        name: 'The black mare',
-        pinX: 65,
-        pinY: 78,
-        title: 'Kesar Kalmi, the black mare',
-        symbolism: 'A huge black horse with a decorated saddle, held by an attendant.',
-        cosmology: 'She was given to Pabuji by Deval in return for his promise to guard her cows. In the story she warns him when they are stolen.'
+        name: 'Kesar Kalmi Black Mare',
+        pinX: 58,
+        pinY: 56,
+        title: 'Kesar Kalmi (The Legendary Black Mare)',
+        symbolism: 'Pabuji’s mythic jet-black steed with flaring mane, curved ears, ceremonial tassels, and galloping hooves, gifted by the holy woman Deval Charani.',
+        cosmology: 'Symbol of divine loyalty, unearthly speed, and self-sacrifice; her neighing announced battle to protect the pastoralists\' sacred cattle.'
       },
       {
         id: 'phad-3',
-        name: 'The tiger',
-        pinX: 10,
-        pinY: 36,
-        title: 'A tiger in the crowd',
-        symbolism: 'A yellow tiger, larger than the men around it.',
-        cosmology: 'Size on a phad shows importance, not distance. The painter wants you to find this scene from far away.'
+        name: 'Jindrav Khinchi on Brown Steed',
+        pinX: 35,
+        pinY: 44,
+        title: 'The Clash of Dharma (Pabuji vs. Jindrav Khinchi)',
+        symbolism: 'Fully armored antagonist on his brown warhorse with raised curved talwar sword clashing against Pabuji\'s lance.',
+        cosmology: 'Embodies the historic and karmic conflict over the stolen cattle of the Charani community; the pivotal battle recorded in the Phad scroll.'
       },
       {
         id: 'phad-4',
-        name: 'His companions',
-        pinX: 60,
-        pinY: 31,
-        title: 'The men beside him',
-        symbolism: 'Four men sit in a row, each under an arch, and face Pabuji.',
-        cosmology: 'They are Pabuji’s closest companions. They ride with him all through the story.'
+        name: 'Rebari Camel Cavalry',
+        pinX: 83,
+        pinY: 68,
+        title: 'Rebari Camel Cavalry & Desert Retinue',
+        symbolism: 'Desert camels with ornamental bridles and saddles bearing Rajput scouts and warriors equipped with dhal shields.',
+        cosmology: 'Represents the desert ecology of the Thar and the nomadic Rebari pastoralists who commissioned the Bhopa bards to recite Pabuji\'s glory.'
       },
       {
         id: 'phad-5',
-        name: 'Sun and moon',
-        pinX: 39,
-        pinY: 8,
-        title: 'Two round faces',
-        symbolism: 'Two round faces between a pair of peacocks, above the canopy.',
-        cosmology: 'The sun and the moon stand for a story that will be told as long as they last.'
+        name: 'Celestial Deities in Clouds',
+        pinX: 50,
+        pinY: 15,
+        title: 'Sacred Standards & Celestial Observers',
+        symbolism: 'Four-armed blue deity accompanied by celestial apsaras and sacred kettle drums (nagada) looking down from cloud chariots.',
+        cosmology: 'Signifies heavenly sanction and cosmic witness of the hero\'s ultimate sacrifice (Veer Gati) on the consecrated battlefield.'
       }
     ],
 
     gallery: [
       {
         id: 'p1',
-        title: 'Pabuji’s court',
-        periodOrStyle: 'Detail, Tropenmuseum, Amsterdam',
-        medium: 'Paint on cloth',
-        description: 'Pabuji sits under a striped canopy with a spear and a flower. Two of his men sit beside him.',
-        imageUrl: '/art/phad-court.jpg',
-        palette: ['#5E2A05', '#503E10', '#94490F', '#B09F60', '#CDC38B'],
-        motifs: ['Pabuji', 'Companions', 'Canopy']
+        title: 'The Epic Saga of Pabuji: Narrative Registers & Royal Durbar',
+        periodOrStyle: 'Traditional Phad Scroll Narrative (Bhilwara Joshi School)',
+        medium: 'Natural stone mineral pigments (kesariya, peori, geru, ramraj, kajal) on starch-treated cotton cloth',
+        description: 'Multi-tiered Phad narrative composition depicting the heroic saga of Pabuji: arched palace pavilions, Pabuji under royal chhatri, Deval Charani on camel, swings, and floral vine borders.',
+        imageUrl: '/images/phad/durbar.jpg',
+        palette: ['#E02000', '#A08020', '#606040', '#111111'],
+        motifs: ['Pabuji under Royal Chhatri', 'Jharokha Pavilions', 'Deval Charani on Camel', 'Shehnai Musicians', 'Floral Vine Border']
       },
       {
         id: 'p2',
-        title: 'Riders and a tiger',
-        periodOrStyle: 'Detail, Tropenmuseum, Amsterdam',
-        medium: 'Paint on cloth',
-        description: 'Riders charge in from every side. The space between them is filled with leaves so nothing is empty.',
-        imageUrl: '/art/phad-tiger.jpg',
-        palette: ['#5B2E0B', '#493B14', '#945117', '#AA9D63', '#C5BD89'],
-        motifs: ['Riders', 'Tiger', 'Horses']
+        title: 'The Great Battle: Pabuji vs. Jindrav Khinchi',
+        periodOrStyle: 'Traditional Phad Scroll Narrative',
+        medium: 'Natural mineral stone pigments on hand-woven khaddar cloth',
+        description: 'Dynamic battle scene depicting Pabuji mounted on his black steed charging with a raised lance against Jindrav Khinchi, surrounded by camel cavalry, clashing warriors, and celestial deities.',
+        imageUrl: '/images/phad/battle.jpg',
+        palette: ['#404020', '#604020', '#804020', '#111111'],
+        motifs: ['Pabuji with Lance', 'Jindrav Khinchi with Shield', 'Camel Cavalry', 'Battle Standards', 'Celestial Deities']
       },
       {
         id: 'p3',
-        title: 'The black mare',
-        periodOrStyle: 'Detail, Tropenmuseum, Amsterdam',
-        medium: 'Paint on cloth',
-        description: 'Kesar Kalmi, Pabuji’s horse, is painted almost as large as he is.',
-        imageUrl: '/art/phad-mare.jpg',
-        palette: ['#201403', '#5B2806', '#695220', '#8F521B', '#AA9A5F'],
-        motifs: ['Kesar Kalmi', 'Attendants']
+        title: 'Kesar Kalmi: The Legendary Black Mare in Royal Retinue',
+        periodOrStyle: 'Traditional Phad Scroll Detail',
+        medium: 'Mineral pigments on khaddar cloth',
+        description: 'The iconic black mare Kesar Kalmi galloping with flaring mane, bearing folk-hero Pabuji holding twin pennants and lance, surrounded by his loyal equestrian retinue and musicians.',
+        imageUrl: '/images/phad/mare.jpg',
+        palette: ['#804020', '#A02020', '#806020', '#111111'],
+        motifs: ['Kesar Kalmi (Black Mare)', 'Pabuji with Lance', 'Royal Pennants', 'Dhol Musicians', 'Scalloped Arches']
       },
       {
         id: 'p4',
-        title: 'An older scroll',
-        periodOrStyle: 'Shown at the National Museum, New Delhi',
-        medium: 'Paint on cloth',
-        description: 'The colours have faded, but the plan is the same. Pabuji sits in the middle and everything else happens around him.',
-        imageUrl: '/art/phad-old.jpg',
-        palette: ['#A1682E', '#BC7137', '#BF8B45', '#BE9B67', '#D2A058'],
-        motifs: ['Pabuji', 'Story scenes']
+        title: 'Royal Procession: The Ceremonial Elephant & Red Stallion (Sawari)',
+        periodOrStyle: 'Traditional Phad Scroll Detail (Bhilwara Joshi School)',
+        medium: 'Natural stone mineral pigments with gum arabic on starch-treated cotton',
+        description: 'Vibrant ceremonial composition depicting a grand sawari: a caparisoned ceremonial elephant carrying noble dignitaries in a gold howdah, escorted by an equestrian warrior on a red stallion.',
+        imageUrl: '/images/phad/elephant_sawari.jpg',
+        palette: ['#800000', '#600000', '#E0E0E0', '#C0C0C0', '#111111'],
+        motifs: ['Royal Elephant with Howdah', 'Equestrian Warrior on Red Stallion', 'Flywhisk Attendant', 'Floral Border']
       },
       {
         id: 'p5',
-        title: 'In the museum',
-        periodOrStyle: 'Tropenmuseum, Amsterdam',
-        medium: 'Painted cloth in a glass case',
-        description: 'The same cloth behind glass. In Rajasthan it would be tied between two poles, with a singer in front of it.',
-        imageUrl: '/art/phad-museum.jpg',
-        palette: ['#42231E', '#AB5E3E', '#CB926A', '#8D768F', '#CCACA3'],
-        motifs: ['Museum display']
+        title: 'Devnarayan Ki Phad: Enthroned on Cosmic Lotus',
+        periodOrStyle: 'Devnarayan Phad Tradition (Sacred Gurjar Lineage)',
+        medium: 'Mineral pigments on hand-woven khaddar',
+        description: 'Devnarayan, revered incarnation of Lord Vishnu and guardian deity of the Gurjar community, seated upon a blooming cosmic lotus under the multi-headed serpent canopy, flanked by his five warrior brothers.',
+        imageUrl: '/images/phad/devnarayan.jpg',
+        palette: ['#804020', '#806020', '#604020', '#111111'],
+        motifs: ['Devnarayan', 'Cosmic Lotus Throne', 'Five-Headed Serpent Canopy', 'Five Bagrawat Brothers', 'Kamadhenu Cows']
       },
       {
         id: 'p6',
-        title: 'The whole story',
-        periodOrStyle: 'Pabuji phad, Tropenmuseum, Amsterdam',
-        medium: 'Paint on cloth',
-        description: 'The full cloth. Scenes are placed by where they happen, not in the order they are sung.',
-        imageUrl: '/art/phad-pabuji.jpg',
-        palette: ['#5A2E0C', '#41392E', '#695021', '#8F5D28', '#A49764'],
-        motifs: ['Full scroll', 'Pabuji', 'Horses']
+        title: 'The Living Portable Temple: Unfurled Pabuji Scroll',
+        periodOrStyle: 'Traditional Phad Scroll Masterwork',
+        medium: 'Stone-ground mineral pigments (kesariya, ramraj, geru, peori) with gum arabic on starch-treated hand-woven khaddar cloth',
+        description: 'Complete panoramic view of the 15-foot sacred painted cloth scroll (phad), unfurled in its ritual entirety, mapping the complete cosmic and martial journey of folk-hero deity Pabuji.',
+        imageUrl: '/images/phad/bhopa.jpg',
+        palette: ['#A0A080', '#A08060', '#808060', '#C0A080'],
+        motifs: ['Full Narrative Panorama', 'Cosmic Registers', 'Royal Durbar', 'Equestrian Retinues', 'Battlefields']
       }
     ],
 
     quiz: [
       {
         id: 1,
-        question: 'What happens in Aankh Kholna, the "opening of the eyes"?',
+        question: 'What is the sacred ritual of "Aankh Kholna" (Opening of the Eyes) in Phad scroll making?',
         options: [
-          'The cloth is sprinkled with holy water before painting',
-          'The scroll is unrolled for the village for the first time',
-          'The painter says a night prayer before mixing the colours',
-          'The deity’s eyes are painted last, making the scroll sacred'
+          'Sprinkling the canvas with blessed holy water',
+          'The final ceremonial act where the master painter paints the pupils of the deity’s eyes, consecrating the cloth from an illustration into a living shrine',
+          'A night prayer before mixing cinnabar mineral pigments',
+          'Unrolling the scroll for the first time in front of royal patrons'
         ],
-        correctIndex: 3,
-        explanation: 'Until the eyes are painted the scroll is only cloth and paint. After that it is treated as a temple.'
+        correctIndex: 1,
+        explanation: 'Before the eyes are painted, the scroll is merely cloth and paint; painting the pupils breathes divine life into the deity, after which it must be treated with religious sanctity.'
       },
       {
         id: 2,
-        question: 'Who performs the story of Pabuji through the night?',
+        question: 'Who performs the nocturnal liturgical storytelling ("Phad Vachan") of Pabuji?',
         options: [
-          'A Bhopa and Bhopi, who sing and light up the scroll',
-          'A group of court dancers, who act out each battle scene',
-          'The temple priests, who recite it after evening prayers',
-          'The scroll’s painter, who explains each scene to the crowd'
+          'Court dancers in royal palaces',
+          'Itinerant Bhopa (priest-singer) and Bhopi (priestess) from the Rebari and pastoral communities, accompanied by the Rawanhattha fiddle and oil lamp',
+          'Temple priests during morning aarti',
+          'Academic folklorists at state universities'
         ],
-        correctIndex: 0,
-        explanation: 'The Bhopa sings and plays the fiddle. The Bhopi sings with him and lights each scene with an oil lamp.'
+        correctIndex: 1,
+        explanation: 'The Bhopa sings and plays the Rawanhattha while his wife, the Bhopi, illuminates each narrative episode with a brass oil lamp before village devotees.'
       },
       {
         id: 3,
-        question: 'Which animal is shown in this close-up of a Phad scroll, and why does it matter in the story?',
+        question: 'Which revered narrative motif is shown in this cropped view of the Phad scroll, and what is its significance in the epic?',
         options: [
-          'A warhorse that Pabuji captured from a rival king',
-          'Kesar Kalmi, the mare who warned Pabuji of the raid',
-          'A pack horse that carried supplies across the desert',
-          'A white horse given to the king when he was crowned'
+          'A royal warhorse seized from rival rulers during a cavalry battle',
+          'Kesar Kalmi, Pabuji’s mythic black mare whose unearthly neigh alerted him to defend the pastoralists’ sacred cattle herds',
+          'A desert pack-mare carrying supplies for the Rebari nomadic migration',
+          'A sacrificial horse consecrated during a Vedic royal coronation rite'
         ],
         correctIndex: 1,
-        explanation: 'Kesar Kalmi was given to Pabuji by Deval. In the story she warns him that the cows are being stolen.',
+        explanation: 'Kesar Kalmi is Pabuji’s legendary jet-black mare gifted by the holy priestess Deval Charani; her neighing announced the raid on community cattle and summoned Pabuji to fulfill his sacred vow of protection.',
         motifCrop: {
-          imageSrc: '/art/phad-decoder.jpg',
-          x: 65,
-          y: 78,
-          zoom: 2.2
+          imageSrc: '/images/phad/decoder.jpg',
+          x: 58,
+          y: 56,
+          zoom: 2.8
         }
       },
       {
         id: 4,
-        question: 'Which instrument is played during Pabuji Ki Phad?',
+        question: 'What traditional musical instrument is played during the recitation of Pabuji Ki Phad?',
         options: [
-          'Sarangi',
+          'Sitar',
+          'Rawanhattha: an ancient bowed fiddle made of half a coconut shell, bamboo shaft, and resonant horsehair strings with jingle bells',
           'Shehnai',
-          'Rawanhattha',
-          'Algoza'
+          'Tabla pair'
         ],
-        correctIndex: 2,
-        explanation: 'The rawanhattha is a bowed fiddle with a coconut shell and small bells.'
+        correctIndex: 1,
+        explanation: 'The Rawanhattha is the sacred spiked fiddle of the Bhopas; its melancholic drone and percussive bells accompany the ballad of Pabuji through the desert night.'
       },
       {
         id: 5,
-        question: 'What happens to a Phad scroll when it becomes too old or worn to use?',
+        question: 'What happens to an authentic Phad scroll when it becomes aged, damaged, or ritually worn out?',
         options: [
-          'It is sold to a collector to pay for a new scroll',
-          'It is lowered into a sacred river or lake with prayers',
-          'It is cut up and shared among the families of the village',
-          'It is folded away in the temple beside the older scrolls'
+          'It is sold to antique dealers',
+          'It is immersed with sacred Vedic rites in the holy waters of the Ganges or Pushkar Lake (Thanda Karna)',
+          'It is burned in the village hearth',
+          'It is cut into souvenir pieces'
         ],
         correctIndex: 1,
-        explanation: 'This is called thanda karna, which means cooling. A worn-out phad is not thrown away or sold.'
+        explanation: 'A worn-out Phad is never discarded or sold; it is ritually "cooled" (Thanda Karna) by immersing it in sacred river or lake waters with ceremonial prayers.'
       }
     ]
   }
@@ -1069,74 +1064,74 @@ export const VERIFIED_COLLECTIONS: VerifiedCollection[] = [
   {
     id: 'paramparik-karigar',
     name: 'Paramparik Karigar',
-    subtext: 'A group of craftspeople, started in 1996',
+    subtext: 'Artisan Collective (Est. 1996)',
+    giReg: 'Craft Preservation Guild',
     portalUrl: 'https://paramparikkarigar.com/',
     contact: 'paramparik@gmail.com',
-    focus: 'Kalamkari, Gond, pottery and other crafts',
-    location: 'All over India',
+    focus: 'Kalamkari, Gond, Pottery & Traditional Crafts',
+    location: 'Pan-India',
     bannerImage: '/images/archives/paramparik_karigar.jpg',
-    description:
-      'They help craftspeople sell their own work, and they run workshops and exhibitions across India. Kalamkari, Gond and pottery are some of the crafts you can find there.',
+    description: "An artistic collective founded in 1996 to preserve and promote India's traditional arts and crafts. They support artisans directly, helping them sell their work, conducting workshops, and organizing exhibitions across India. They cover a wide array of authentic crafts including Kalamkari, Gond, and pottery."
   },
   {
     id: 'dwaraka-kalamkari',
     traditionKey: 'kalamkari',
     name: 'Dwaraka',
     subtext: 'Development of Weavers and Rural Artisans in Kalamkari Art',
+    giReg: 'GI Reg. Srikalahasti Kalamkari',
     portalUrl: 'https://dwarakacommunity.org/',
     contact: 'anita.drrt@gmail.com',
-    focus: 'Hand-painted Srikalahasti Kalamkari',
+    focus: 'Hand-Painted Srikalahasti Kalamkari',
     location: 'Srikalahasti, Andhra Pradesh',
     bannerImage: '/images/archives/dwaraka_kalamkari.jpg',
-    description:
-      'A non-profit that works with women in and around Srikalahasti who draw and paint Kalamkari by hand with natural dyes. Cheap screen prints copy the look, so work like this needs support.',
+    description: 'A non-profit social enterprise focused on reviving the traditional art of hand-painted Kalamkari. Originating in the Srikalahasti region of Andhra Pradesh, they empower women artisans and ensure the lineage of natural-dye, hand-drawn Kalamkari is protected from cheap screen-printed imitations.'
   },
   {
     id: 'chitrashala-phad',
     traditionKey: 'phad',
     name: 'Chitrashala by Kalyan Joshi',
-    subtext: 'A Phad painting school, started in 1960 by Shree Lal Joshi',
+    subtext: 'Joshi Kala Kendra (Founded 1960 by Padma Shri Shree Lal Joshi)',
+    giReg: 'GI Reg. Rajasthan Phad',
     portalUrl: 'https://www.phadchitra.com/',
-    focus: 'Phad painting and scroll stories',
+    focus: 'Phad Painting & Scroll Storytelling',
     location: 'Bhilwara, Rajasthan',
     bannerImage: '/images/archives/chitrashala_phad.jpg',
-    description:
-      'Shree Lal Joshi, who received the Padma Shri, opened this school in Bhilwara as Joshi Kala Kunj. The painter Kalyan Joshi runs it today and teaches people how to paint a Phad.',
+    description: 'Originally founded as Joshi Kala Kunj in 1960 by Padma Shri Shree Lal Joshi, it was later rebranded as Chitrashala. Located in Bhilwara, Rajasthan, it is the premier institution dedicated to preserving Phad painting. Today, master artist Kalyan Joshi leads the effort to teach and preserve this ancient storytelling scroll art.'
   },
   {
     id: 'nima-mithila',
     traditionKey: 'madhubani',
     name: 'National Institute of Mithila Art (NIMA)',
-    subtext: 'A school for Madhubani painting',
+    subtext: 'Mithila / Madhubani Academic Institution',
+    giReg: 'GI Reg. Madhubani Art',
     portalUrl: 'https://mithila-art.com/',
-    focus: 'Madhubani, also called Mithila painting',
+    focus: 'Mithila / Madhubani Art',
     location: 'Madhubani, Bihar',
     bannerImage: '/images/archives/mithila_art.jpg',
-    description:
-      'Students learn the styles, motifs and methods of Mithila painting here, in courses that end with a certificate.',
+    description: 'An organization dedicated to teaching and preserving the authentic styles of Madhubani (Mithila) art. They offer structured certificate courses to ensure the stylistic integrity, motifs, and traditional methods of Mithila painting are passed down to new generations without dilution.'
   },
   {
     id: 'tribes-india',
     traditionKey: 'gond',
     name: 'Tribes India (TRIFED)',
-    subtext: 'Run by the Ministry of Tribal Affairs, Government of India',
+    subtext: 'Ministry of Tribal Affairs, Government of India',
+    giReg: 'Tribal Sovereign Registry',
     portalUrl: 'https://tribesindia.com/',
     secondaryUrl: 'https://trifed.tribal.gov.in/',
-    focus: 'Tribal arts, including Gond, Warli, Saura and Pithora',
-    location: 'New Delhi and all over India',
+    focus: 'All Tribal Arts (Gond, Warli, Saura, Pithora, etc.)',
+    location: 'New Delhi & Pan-India',
     bannerImage: '/images/archives/tribes_india.jpg',
-    description:
-      'TRIFED is the government body that helps tribal makers sell what they make at a fair price. Tribes India is the name of its shops, and Gond and Warli painters sell there too.',
+    description: 'The Tribal Cooperative Marketing Development Federation of India (TRIFED) is a government agency under the Ministry of Tribal Affairs. Tribes India is their flagship initiative that markets authentic tribal products, ensuring fair prices and sovereign protection for tribal artisans, including Gond and Warli painters.'
   },
   {
     id: 'dastkari-haat-samiti',
     name: 'Dastkari Haat Samiti',
-    subtext: 'A national crafts association, started in 1986 by Jaya Jaitly',
+    subtext: 'National Crafts Association (Founded by Jaya Jaitly, 1986)',
+    giReg: '1500+ Artisan Collective',
     portalUrl: 'https://dastkarihaat.com/',
-    focus: 'Handicrafts and handlooms from all over India',
-    location: 'New Delhi and all over India',
+    focus: 'Pan-Indian Handicrafts and Handlooms',
+    location: 'New Delhi & Pan-India',
     bannerImage: '/images/archives/dastkari_haat.jpg',
-    description:
-      'More than 1,500 craftspeople are members. The Samiti holds bazaars, called haats, where they sell straight to visitors with nobody in between.',
-  },
+    description: 'A national association of Indian crafts-people founded by Jaya Jaitly in 1986. The Samiti has over 1500 artisan members and focuses on providing them dignity, fair wages, and direct access to markets through haats (bazaars) and exhibitions without the interference of middlemen.'
+  }
 ];

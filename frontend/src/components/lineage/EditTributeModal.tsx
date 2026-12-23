@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { CloseX } from '../ArchivalIcons';
+import { CloseX, RefreshSync, AlertCircle } from '../ArchivalIcons';
 import { CommunityTribute } from '../../types/communityTribute';
-import { FieldLabel, Notice, SelectField } from '../FormParts';
-import { field, iconButton, primaryButton, quietButton } from '../../lib/ui';
+import { CustomSelect } from '../CustomSelect';
 import {
   TRIBUTE_TRADITION_LABELS,
   TRIBUTE_TRADITION_ORDER,
@@ -54,10 +53,18 @@ export const EditTributeModal: React.FC<EditTributeModalProps> = ({
 
   if (!isOpen) return null;
 
+  const traditionOptions = TRIBUTE_TRADITION_ORDER.map((k) => TRIBUTE_TRADITION_LABELS[k]);
+  const currentTraditionLabel = TRIBUTE_TRADITION_LABELS[traditionId];
+
+  const handleSelectTradition = (label: string) => {
+    const found = TRIBUTE_TRADITION_ORDER.find((k) => TRIBUTE_TRADITION_LABELS[k] === label);
+    if (found) setTraditionId(found);
+  };
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) {
-      setError('Give your artwork a title.');
+      setError('Title cannot be empty.');
       return;
     }
     setError('');
@@ -78,13 +85,32 @@ export const EditTributeModal: React.FC<EditTributeModalProps> = ({
       onClose();
     } catch (err) {
       console.error('Failed to update tribute:', err);
-      setError('The changes could not be saved. Check your connection and try again.');
+      setError('Unable to save changes right now. Please try again.');
     } finally {
       setIsSaving(false);
     }
   };
 
-  const input = field(isDark);
+  const getCounterStyle = (count: number, max: number) => {
+    const ratio = count / max;
+    if (ratio >= 1.0) return 'text-rose-600 dark:text-rose-400 font-bold';
+    if (ratio >= 0.85) return 'text-amber-600 dark:text-amber-400 font-semibold';
+    return 'text-current/50';
+  };
+
+  const inputBase = `w-full rounded-lg border px-3.5 py-2.5 text-sm outline-none transition-colors focus:ring-2 ${
+    isDark
+      ? 'bg-[#141210] border-[#2C2621] text-[#EDE5D8] placeholder:text-[#EDE5D8]/40 focus:border-[#EBB146] focus:ring-[#EBB146]/20'
+      : 'bg-[#FDFBF7] border-[#E0D7C7] text-[#181513] placeholder:text-[#181513]/40 focus:border-[#B33925] focus:ring-[#B33925]/15'
+  }`;
+  const labelText = isDark ? 'text-[#E05A47]' : 'text-[#B33925]';
+  const fieldLabel = 'block text-[11px] uppercase tracking-wider font-semibold opacity-80 mb-1.5';
+  const primaryBtn = isDark
+    ? 'bg-[#EBB146] text-[#0D0C0B] hover:bg-[#EBB146]/90 shadow-[#EBB146]/20'
+    : 'bg-[#B33925] text-[#FAF6EE] hover:bg-[#B33925]/90 shadow-[#B33925]/20';
+  const secondaryBtn = isDark
+    ? 'border-[#EBB146]/50 text-[#EBB146] hover:bg-[#EBB146]/10'
+    : 'border-[#B33925]/50 text-[#B33925] hover:bg-[#B33925]/10';
 
   return (
     <div
@@ -94,32 +120,58 @@ export const EditTributeModal: React.FC<EditTributeModalProps> = ({
       onClick={() => {
         if (!isBackdropLocked && !isSaving) onClose();
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-ink/80"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-200"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`w-full max-w-xl max-h-[92vh] overflow-y-auto p-6 sm:p-9 ${
-          isDark ? 'bg-night-card text-moon' : 'bg-paper text-ink'
+        className={`w-[92vw] max-w-lg max-h-[88vh] flex flex-col rounded-2xl border shadow-2xl overflow-hidden ${
+          isDark ? 'bg-[#181614] border-[#2C2621] text-[#EDE5D8]' : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513]'
         }`}
       >
-        <div className="flex items-start justify-between gap-4">
-          <h2 id="edit-tribute-title" className="text-3xl">
-            Edit your artwork
-          </h2>
+        {/* Header */}
+        <div className="flex items-center justify-between p-5 border-b border-current/10">
+          <div>
+            <span className={`text-[10px] uppercase tracking-widest font-bold block ${labelText}`}>
+              Artisan Dossier
+            </span>
+            <h2 id="edit-tribute-title" className="font-serif text-xl sm:text-2xl font-normal mt-0.5">
+              Edit Artwork
+            </h2>
+          </div>
           <button
             type="button"
             onClick={onClose}
             disabled={isSaving}
-            className={`${iconButton(isDark)} -mt-1 -mr-2`}
-            aria-label="Close"
+            className="p-1.5 rounded-lg text-current/60 hover:text-current hover:bg-current/5 transition-colors cursor-pointer"
+            aria-label="Close edit modal"
           >
-            <CloseX size={24} monochrome />
+            <CloseX size={18} />
           </button>
         </div>
 
-        <form onSubmit={handleSave} className="mt-6 space-y-6">
+        {/* Form Body (Scrolls internally) */}
+        <form onSubmit={handleSave} className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-4">
+          {error && (
+            <div className="p-3 rounded-lg border border-rose-500/40 bg-rose-500/10 text-xs flex items-center gap-2 text-rose-500">
+              <AlertCircle size={15} className="shrink-0" />
+              <span>{error}</span>
+            </div>
+          )}
+
           <div>
-            <FieldLabel htmlFor="edit-title">Title</FieldLabel>
+            <label className={fieldLabel}>Tradition</label>
+            <CustomSelect
+              value={currentTraditionLabel}
+              onChange={handleSelectTradition}
+              options={traditionOptions}
+              isDark={isDark}
+            />
+          </div>
+
+          <div>
+            <label htmlFor="edit-title" className={fieldLabel}>
+              Title
+            </label>
             <input
               id="edit-title"
               type="text"
@@ -127,24 +179,14 @@ export const EditTributeModal: React.FC<EditTributeModalProps> = ({
               onChange={(e) => setTitle(e.target.value)}
               maxLength={120}
               required
-              className={input}
+              className={inputBase}
             />
           </div>
+
           <div>
-            <FieldLabel htmlFor="edit-tradition">Which art is it?</FieldLabel>
-            <SelectField
-              id="edit-tradition"
-              value={traditionId}
-              onChange={(value) => setTraditionId(value as TributeTraditionId)}
-              options={TRIBUTE_TRADITION_ORDER.map((k) => ({
-                value: k,
-                label: TRIBUTE_TRADITION_LABELS[k],
-              }))}
-              isDark={isDark}
-            />
-          </div>
-          <div>
-            <FieldLabel htmlFor="edit-description">What is in the picture?</FieldLabel>
+            <label htmlFor="edit-description" className={fieldLabel}>
+              Description
+            </label>
             <textarea
               id="edit-description"
               value={description}
@@ -153,12 +195,20 @@ export const EditTributeModal: React.FC<EditTributeModalProps> = ({
               }}
               rows={3}
               maxLength={600}
-              className={`${input} resize-y`}
+              placeholder="Describe what you created..."
+              className={`${inputBase} resize-y min-h-[72px]`}
             />
-            <p className="text-right">{description.length} of 600</p>
+            <div className="flex justify-end mt-1">
+              <span className={`text-[11px] ${getCounterStyle(description.length, 600)}`}>
+                {description.length} / 600
+              </span>
+            </div>
           </div>
+
           <div>
-            <FieldLabel htmlFor="edit-statement">Why did you make it?</FieldLabel>
+            <label htmlFor="edit-statement" className={fieldLabel}>
+              Curatorial Reflection
+            </label>
             <textarea
               id="edit-statement"
               value={statement}
@@ -167,27 +217,33 @@ export const EditTributeModal: React.FC<EditTributeModalProps> = ({
               }}
               rows={4}
               maxLength={1200}
-              className={`${input} resize-y`}
+              placeholder="Curatorial reflection..."
+              className={`${inputBase} resize-y min-h-[96px]`}
             />
-            <p className="text-right">{statement.length} of 1200</p>
+            <div className="flex justify-end mt-1">
+              <span className={`text-[11px] ${getCounterStyle(statement.length, 1200)}`}>
+                {statement.length} / 1200
+              </span>
+            </div>
           </div>
 
-          {error && (
-            <Notice isDark={isDark} tone="problem">
-              {error}
-            </Notice>
-          )}
-          <div className="flex flex-wrap gap-3">
-            <button type="submit" disabled={isSaving} className={primaryButton(isDark)}>
-              {isSaving ? 'Saving' : 'Save the changes'}
-            </button>
+          {/* Footer actions */}
+          <div className="flex items-center justify-end gap-3 pt-3 border-t border-current/10">
             <button
               type="button"
               onClick={onClose}
               disabled={isSaving}
-              className={quietButton(isDark)}
+              className={`px-4 py-2 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-50 ${secondaryBtn}`}
             >
               Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={isSaving}
+              className={`inline-flex items-center gap-1.5 px-5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all shadow-md cursor-pointer disabled:opacity-60 ${primaryBtn}`}
+            >
+              {isSaving && <RefreshSync size={13} className="animate-spin" />}
+              <span>{isSaving ? 'Saving…' : 'Save Changes'}</span>
             </button>
           </div>
         </form>
@@ -195,3 +251,4 @@ export const EditTributeModal: React.FC<EditTributeModalProps> = ({
     </div>
   );
 };
+

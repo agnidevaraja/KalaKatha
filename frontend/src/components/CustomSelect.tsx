@@ -13,7 +13,8 @@ interface CustomSelectProps {
 }
 
 /**
- * Dropdown for the admin pages, with its own option panel.
+ * KalāKathā-styled dropdown: replaces the raw browser <select> with a
+ * parchment-friendly trigger, custom chevron, and a fully styled option panel.
  * Supports mouse, keyboard (Arrow keys, Home/End, Enter/Space, Escape, Tab)
  * and click-outside dismissal.
  */
@@ -112,16 +113,16 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
   const hasValue = value !== '' && options.includes(value);
 
   const triggerClass = isDark
-    ? `bg-night-raised text-moon ${
-        invalid ? 'border-coral' : isOpen ? 'border-marigold' : 'border-night-line hover:border-marigold/50'
-      } focus-visible:border-marigold focus-visible:ring-marigold/20`
-    : `bg-paper text-ink ${
-        invalid ? 'border-ink' : isOpen ? 'border-ink' : 'border-line hover:border-ink/40'
-      } focus-visible:border-ink focus-visible:ring-ink/15`;
+    ? `bg-[#1E1B18] text-[#EDE5D8] ${
+        invalid ? 'border-[#E06A55]' : isOpen ? 'border-[#EBB146]' : 'border-[#3A332C] hover:border-[#EBB146]/50'
+      } focus-visible:border-[#EBB146] focus-visible:ring-[#EBB146]/20`
+    : `bg-[#FDFBF6] text-[#181513] ${
+        invalid ? 'border-[#B33925]' : isOpen ? 'border-[#B33925]' : 'border-[#E0D7C7] hover:border-[#B33925]/40'
+      } focus-visible:border-[#B33925] focus-visible:ring-[#B33925]/15`;
 
   const panelClass = isDark
-    ? 'bg-night-raised border-night-line '
-    : 'bg-paper border-line ';
+    ? 'bg-[#1E1B18] border-[#3A332C] shadow-[0_12px_40px_rgba(0,0,0,0.6)]'
+    : 'bg-[#FDFBF6] border-[#E0D7C7] shadow-[0_12px_40px_rgba(24,21,19,0.12)]';
 
   return (
     <div ref={rootRef} className="relative">
@@ -137,15 +138,15 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
         aria-activedescendant={isOpen ? `${baseId}-opt-${activeIndex}` : undefined}
         onClick={() => (isOpen ? setIsOpen(false) : openMenu())}
         onKeyDown={handleKeyDown}
-        className={`w-full flex items-center justify-between gap-3 pl-4 pr-3 py-2.5 min-h-11 border-2 text-base text-left transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 ${triggerClass} ${
-          isOpen ? (isDark ? 'ring-2 ring-marigold/20' : 'ring-2 ring-ink/15') : ''
+        className={`w-full flex items-center justify-between gap-3 pl-4 pr-3 py-3 rounded-lg border text-sm text-left transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 ${triggerClass} ${
+          isOpen ? (isDark ? 'ring-2 ring-[#EBB146]/20' : 'ring-2 ring-[#B33925]/15') : ''
         }`}
       >
-        <span className={`truncate ${hasValue ? '' : 'opacity-75'}`}>{hasValue ? value : placeholder}</span>
+        <span className={`truncate ${hasValue ? '' : 'opacity-45'}`}>{hasValue ? value : placeholder}</span>
         <ChevronDown
           size={16}
           className={`shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''} ${
-            isDark ? 'text-marigold/80' : 'text-ink/70'
+            isDark ? 'text-[#EBB146]/80' : 'text-[#B33925]/70'
           }`}
         />
       </button>
@@ -156,7 +157,7 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
           id={listboxId}
           role="listbox"
           aria-labelledby={ariaLabelledBy}
-          className={`absolute left-0 right-0 z-30 mt-2 max-h-64 overflow-y-auto border-2 p-1 ${panelClass}`}
+          className={`absolute left-0 right-0 z-30 mt-2 max-h-64 overflow-y-auto rounded-xl border p-1.5 animate-fade-in ${panelClass}`}
         >
           {options.map((opt, index) => {
             const isSelected = opt === value;
@@ -171,19 +172,19 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
                 onMouseEnter={() => setActiveIndex(index)}
                 onMouseDown={(e) => e.preventDefault()} // keep focus on trigger
                 onClick={() => selectIndex(index)}
-                className={`flex items-center justify-between gap-3 px-3 py-2.5 text-base leading-relaxed cursor-pointer transition-colors ${
+                className={`flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg text-sm leading-relaxed cursor-pointer transition-colors ${
                   isActive
                     ? isDark
-                      ? 'bg-marigold/12 text-paper'
-                      : 'bg-ink/8 text-ink'
+                      ? 'bg-[#EBB146]/12 text-[#FAF6EE]'
+                      : 'bg-[#B33925]/8 text-[#181513]'
                     : isDark
-                    ? 'text-moon/85'
-                    : 'text-ink/85'
+                    ? 'text-[#EDE5D8]/85'
+                    : 'text-[#181513]/85'
                 } ${isSelected ? 'font-semibold' : ''}`}
               >
                 <span>{opt}</span>
                 {isSelected && (
-                  <Check size={14} className={isDark ? 'text-marigold' : 'text-ink'} />
+                  <Check size={14} className={isDark ? 'text-[#EBB146]' : 'text-[#B33925]'} />
                 )}
               </li>
             );

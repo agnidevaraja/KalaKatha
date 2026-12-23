@@ -1,54 +1,11 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Colours, type and shape for the whole site. See project-docs/DESIGN.md. */
 @theme {
-  --font-serif: "Anek Latin", "Anek Devanagari", "Anek Telugu", system-ui, sans-serif;
-  --font-heading: "Anek Latin", "Anek Devanagari", "Anek Telugu", system-ui, sans-serif;
-  --font-sans: "Anek Latin", "Anek Devanagari", "Anek Telugu", system-ui, sans-serif;
-  --font-body: "Anek Latin", "Anek Devanagari", "Anek Telugu", system-ui, sans-serif;
-
-  /* Light mode */
-  --color-paper: #ffffff;
-  --color-mist: #f3f1fa;
-  --color-mist-deep: #e4e0f2;
-  --color-line: #d9d5e8;
-  --color-line-strong: #b9b3d1;
-  --color-ink: #1d1a3d;
-  --color-ink-soft: #35307a;
-
-  /* Dark mode */
-  --color-night: #14122b;
-  --color-night-well: #1a1835;
-  --color-night-card: #211e42;
-  --color-night-raised: #2c2857;
-  --color-night-line: #3b3669;
-  --color-moon: #e8e5f6;
-
-  /* Paint colours, used in both modes */
-  --color-marigold: #f2a900;
-  --color-marigold-deep: #d18f00;
-  --color-sun: #ffd23f;
-  --color-coral: #ff9a85;
-  --color-leaf: #0b7a45;
-  --color-madder: #b3201a;
-  --color-geru: #6e2a17;
-
-  /* Painted walls have straight edges */
-  --radius-xs: 0px;
-  --radius-sm: 0px;
-  --radius-md: 0px;
-  --radius-lg: 0px;
-  --radius-xl: 0px;
-  --radius-2xl: 0px;
-  --radius-3xl: 0px;
-
-  --shadow-2xs: 0 0 #0000;
-  --shadow-xs: 0 0 #0000;
-  --shadow-sm: 0 0 #0000;
-  --shadow-md: 0 0 #0000;
-  --shadow-lg: 0 0 #0000;
-  --shadow-xl: 0 0 #0000;
+  --font-serif: "Rozha One", Georgia, serif;
+  --font-heading: "Rozha One", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", "Hind", sans-serif;
+  --font-body: "Hind", "Plus Jakarta Sans", sans-serif;
 }
 
 @layer base {
@@ -56,78 +13,54 @@
     margin: 0;
     padding: 0;
     font-family: var(--font-body);
+    scroll-behavior: smooth;
     font-synthesis: none;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
-  html {
-    scroll-behavior: smooth;
+  h1, h2, h3, h4, .font-serif {
+    font-family: var(--font-serif);
+    font-weight: 400 !important;
   }
+}
 
-  h1, h2, h3, h4 {
-    font-family: var(--font-heading);
-    font-weight: 800 !important;
-    letter-spacing: -0.015em;
-    line-height: 1.1;
-    text-wrap: balance;
-  }
+/* Subtle parchment grain overlay effect */
+.parchment-grain {
+  background-image: radial-gradient(rgba(0, 0, 0, 0.03) 1px, transparent 0);
+  background-size: 24px 24px;
+}
 
-  .font-serif {
-    font-weight: 700 !important;
-  }
-
-  p {
-    text-wrap: pretty;
-  }
-
-  :focus-visible {
-    outline: 3px solid var(--color-marigold);
-    outline-offset: 2px;
-  }
-
-  ::selection {
-    background: var(--color-sun);
-    color: var(--color-ink);
-  }
+.sanctum-grain {
+  background-image: radial-gradient(rgba(235, 177, 70, 0.02) 1px, transparent 0);
+  background-size: 24px 24px;
 }
 
 @keyframes fadeIn {
   from {
     opacity: 0;
+    transform: scale(0.98);
   }
   to {
     opacity: 1;
+    transform: scale(1);
   }
 }
 
 .animate-fade-in {
-  animation: fadeIn 0.2s ease-out forwards;
+  animation: fadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* The five art doors on the home page: the one you point at opens wider. */
-.art-door {
-  flex: 1 1 0%;
-  transition: flex-grow 0.35s ease;
-}
-
-@media (hover: hover) and (min-width: 768px) {
-  .art-door:hover,
-  .art-door:focus-visible {
-    flex-grow: 1.7;
+@keyframes panoramaLoop {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
+.animate-panorama-loop {
+  animation: panoramaLoop 55s linear infinite;
 }
+

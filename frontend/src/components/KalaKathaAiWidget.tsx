@@ -1,6 +1,12 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { CloseX, Send } from './ArchivalIcons';
-import { field, iconButton, primaryButton } from '../lib/ui';
+import {
+  DeepamAI,
+  CloseX,
+  Send,
+  AstrolabeCompass,
+  ArrowUpRight,
+  RefreshSync,
+} from './ArchivalIcons';
 import {
   askKalakathaChatbot,
   getCuratorialFallbackResponse,
@@ -22,12 +28,13 @@ interface ChatMessage {
 }
 
 const INITIAL_GREETING =
-  'Namaste! Ask me anything about Warli, Kalamkari, Phad, Gond or Madhubani, or how to use this site. I am an AI, so I can be wrong. Check anything important somewhere else too.';
+  'Namaste. I am your KalāKathā AI guide. Ask me about our five living traditions (Warli, Kalamkari, Phad, Gond, Madhubani), explore community stories in the Hall of Living Perspectives, or let me guide you through the archive.';
 
 const STARTER_CHIPS = [
   'What is KalāKathā?',
-  'How is Kalamkari made?',
-  'What does the Warli spiral mean?',
+  'Explore the 5 Traditions',
+  'Visit Hall of Living Perspectives',
+  'Take me to Hall of Living Lineage',
   'How do I share a story?',
 ];
 
@@ -217,19 +224,19 @@ export function getAssistantMessageActions(text: string): { label: string; route
   const actions: { label: string; route: string }[] = [];
 
   if (lower.includes('warli')) {
-    actions.push({ label: 'Warli', route: '/tradition/warli' });
+    actions.push({ label: 'Explore Warli', route: '/tradition/warli' });
   }
   if (lower.includes('kalamkari')) {
-    actions.push({ label: 'Kalamkari', route: '/tradition/kalamkari' });
+    actions.push({ label: 'Explore Kalamkari', route: '/tradition/kalamkari' });
   }
   if (lower.includes('phad')) {
-    actions.push({ label: 'Phad', route: '/tradition/phad' });
+    actions.push({ label: 'Explore Phad', route: '/tradition/phad' });
   }
   if (lower.includes('gond')) {
-    actions.push({ label: 'Gond', route: '/tradition/gond' });
+    actions.push({ label: 'Explore Gond', route: '/tradition/gond' });
   }
   if (lower.includes('madhubani') || lower.includes('mithila')) {
-    actions.push({ label: 'Madhubani', route: '/tradition/madhubani' });
+    actions.push({ label: 'Explore Madhubani', route: '/tradition/madhubani' });
   }
   if (
     lower.includes('perspective') ||
@@ -237,9 +244,9 @@ export function getAssistantMessageActions(text: string): { label: string; route
     lower.includes('stories') ||
     lower.includes('reflection')
   ) {
-    actions.push({ label: 'Hall of Living Perspectives', route: '/prayoga/perspectives' });
+    actions.push({ label: 'Hall of Perspectives', route: '/prayoga/perspectives' });
     if (lower.includes('share') || lower.includes('submit') || lower.includes('write')) {
-      actions.push({ label: 'Tell a story', route: '/prayoga/perspectives/submit' });
+      actions.push({ label: 'Share Your Story', route: '/prayoga/perspectives/submit' });
     }
   }
   if (
@@ -249,7 +256,7 @@ export function getAssistantMessageActions(text: string): { label: string; route
     lower.includes('exhibit') ||
     lower.includes('gallery')
   ) {
-    actions.push({ label: 'Hall of Living Lineage', route: '/lineage' });
+    actions.push({ label: 'Hall of Lineage', route: '/lineage' });
   }
   if (
     lower.includes('submit') ||
@@ -257,7 +264,7 @@ export function getAssistantMessageActions(text: string): { label: string; route
     lower.includes('creator') ||
     lower.includes('contribute')
   ) {
-    actions.push({ label: 'Share an artwork', route: '/lineage/submit' });
+    actions.push({ label: 'Submit Artwork', route: '/lineage/submit' });
   }
   if (
     lower.includes('rasayana') ||
@@ -275,13 +282,13 @@ export function getAssistantMessageActions(text: string): { label: string; route
     actions.push({ label: 'Verified Archives', route: '/archives' });
   }
   if (lower.includes('magazine') || lower.includes('booklet') || lower.includes('pdf')) {
-    actions.push({ label: 'Magazine', route: '/magazines' });
+    actions.push({ label: 'KalāKathā Magazines', route: '/magazines' });
   }
 
   if (actions.length === 0) {
     actions.push(
-      { label: 'Home page', route: '/' },
-      { label: 'Hall of Living Perspectives', route: '/prayoga/perspectives' },
+      { label: 'Living Traditions Map', route: '/' },
+      { label: 'Hall of Perspectives', route: '/prayoga/perspectives' },
       { label: 'Hall of Living Lineage', route: '/lineage' }
     );
   }
@@ -447,9 +454,15 @@ export const KalaKathaAiWidget: React.FC<KalaKathaAiWidgetProps> = ({
               key={`${keyPrefix}-nav-${match.index}`}
               type="button"
               onClick={() => onNavigate(targetRoute)}
-              className="font-semibold underline underline-offset-4 decoration-2 cursor-pointer"
+              className={`inline-flex items-center gap-1 mx-0.5 px-2 py-0.5 rounded-md border text-[11px] font-semibold tracking-wide transition-colors cursor-pointer align-baseline ${
+                isDark
+                  ? 'bg-[#EBB146]/15 border-[#EBB146]/40 text-[#EBB146] hover:bg-[#EBB146]/25'
+                  : 'bg-[#B33925]/10 border-[#B33925]/30 text-[#B33925] hover:bg-[#B33925]/20'
+              }`}
             >
-              {label}
+              <AstrolabeCompass size={11} className="shrink-0" />
+              <span>{label}</span>
+              <ArrowUpRight size={11} className="shrink-0" />
             </button>
           );
         } else {
@@ -460,7 +473,7 @@ export const KalaKathaAiWidget: React.FC<KalaKathaAiWidgetProps> = ({
         elements.push(
           <strong
             key={`${keyPrefix}-b-${match.index}`}
-            className="font-bold"
+            className={`font-semibold ${isDark ? 'text-[#FAF6EE]' : 'text-[#181513]'}`}
           >
             {match[5]}
           </strong>
@@ -468,7 +481,10 @@ export const KalaKathaAiWidget: React.FC<KalaKathaAiWidgetProps> = ({
       } else if (match[6]) {
         // Italic
         elements.push(
-          <em key={`${keyPrefix}-i-${match.index}`}>
+          <em
+            key={`${keyPrefix}-i-${match.index}`}
+            className={`italic ${isDark ? 'text-[#EDE5D8]' : 'text-[#181513]'}`}
+          >
             {match[7]}
           </em>
         );
@@ -498,7 +514,7 @@ export const KalaKathaAiWidget: React.FC<KalaKathaAiWidgetProps> = ({
         nodes.push(
           <ul key={`ul-${idx}`} className="list-disc pl-4 space-y-1 my-1.5">
             {currentList.items.map((item, itemIdx) => (
-              <li key={`li-${idx}-${itemIdx}`}>
+              <li key={`li-${idx}-${itemIdx}`} className={`leading-relaxed text-sm ${isDark ? 'text-[#EDE5D8]' : 'text-[#181513]'}`}>
                 {parseInlineMarkdown(item, `ul-${idx}-${itemIdx}`)}
               </li>
             ))}
@@ -508,7 +524,7 @@ export const KalaKathaAiWidget: React.FC<KalaKathaAiWidgetProps> = ({
         nodes.push(
           <ol key={`ol-${idx}`} className="list-decimal pl-4 space-y-1 my-1.5">
             {currentList.items.map((item, itemIdx) => (
-              <li key={`oli-${idx}-${itemIdx}`}>
+              <li key={`oli-${idx}-${itemIdx}`} className={`leading-relaxed text-sm ${isDark ? 'text-[#EDE5D8]' : 'text-[#181513]'}`}>
                 {parseInlineMarkdown(item, `ol-${idx}-${itemIdx}`)}
               </li>
             ))}
@@ -548,7 +564,7 @@ export const KalaKathaAiWidget: React.FC<KalaKathaAiWidgetProps> = ({
       } else {
         flushList(lineIdx);
         nodes.push(
-          <p key={`p-${lineIdx}`} className="mb-2 last:mb-0">
+          <p key={`p-${lineIdx}`} className={`mb-2 last:mb-0 leading-relaxed text-sm ${isDark ? 'text-[#EDE5D8]' : 'text-[#181513]'}`}>
             {parseInlineMarkdown(trimmed, `p-${lineIdx}`)}
           </p>
         );
@@ -560,94 +576,164 @@ export const KalaKathaAiWidget: React.FC<KalaKathaAiWidgetProps> = ({
     return nodes;
   };
 
+  const primaryBtn = isDark
+    ? 'bg-[#EBB146] text-[#0D0C0B] hover:bg-[#F2BE5E]'
+    : 'bg-[#B33925] text-[#FAF6EE] hover:bg-[#C9422D]';
+
   return (
-    <div className="fixed bottom-0 right-0 z-40">
-      {isOpen ? (
+    <div className="fixed bottom-3 sm:bottom-5 right-3 sm:right-5 z-50 flex flex-col items-end">
+      {/* Expandable Chat Panel / Drawer */}
+      {isOpen && (
         <aside
           role="dialog"
-          aria-label="Ask the KalāKathā AI"
-          className={`w-screen sm:w-[27rem] h-[min(82dvh,38rem)] flex flex-col text-[17px] ${
-            isDark ? 'bg-night-card text-moon' : 'bg-mist text-ink'
+          aria-label="KalāKathā AI Curatorial Guide & Portal Navigator"
+          className={`fixed right-3 sm:right-4 bottom-18 sm:bottom-20 sm:static sm:inset-auto sm:mb-3 w-[92vw] sm:w-full max-w-md max-h-[78vh] sm:h-135 rounded-2xl border shadow-2xl flex flex-col overflow-hidden max-w-full overflow-x-hidden transition-all duration-200 ${
+            isDark
+              ? 'bg-[#181614] border-[#2C2621] text-[#EDE5D8]'
+              : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513]'
           }`}
         >
+          {/* Header */}
           <div
-            className={`pl-5 pr-2 py-2 flex items-center justify-between gap-3 ${
-              isDark ? 'bg-night-line' : 'bg-sun'
+            className={`px-5 py-4 border-b flex items-center justify-between gap-3 ${
+              isDark ? 'bg-[#141210] border-[#2C2621]' : 'bg-[#F4EFE5] border-[#E0D7C7]'
             }`}
           >
-            <h2 className="text-2xl">Ask the AI</h2>
+            <div className="flex items-center gap-3 min-w-0">
+              <div
+                className={`w-9 h-9 rounded-full flex items-center justify-center border shrink-0 ${
+                  isDark
+                    ? 'bg-[#EBB146]/15 border-[#EBB146]/40 text-[#EBB146]'
+                    : 'bg-[#B33925]/10 border-[#B33925]/30 text-[#B33925]'
+                }`}
+              >
+                <DeepamAI size={17} />
+              </div>
+              <div className="min-w-0">
+                <h2 className="font-serif text-lg font-normal leading-tight truncate">
+                  KalāKathā AI
+                </h2>
+                <p className="text-[11px] uppercase tracking-wider font-mono opacity-65 truncate">
+                  Curatorial Guide &amp; Portal Navigator
+                </p>
+              </div>
+            </div>
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              aria-label="Close the AI chat"
-              className={`${iconButton(isDark)} ${isDark ? '' : 'hover:bg-marigold!'}`}
+              aria-label="Minimize KalāKathā AI chat"
+              title="Close"
+              className="w-8 h-8 rounded-full flex items-center justify-center text-current/60 hover:text-current hover:bg-current/10 transition-colors cursor-pointer shrink-0"
             >
-              <CloseX size={24} monochrome />
+              <CloseX size={17} />
             </button>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-5 space-y-5" aria-live="polite">
+          {/* Chat Messages Container */}
+          <div className="flex-1 overflow-y-auto p-4 space-y-4">
             {messages.map((msg, idx) => {
-              if (msg.role === 'user') {
-                return (
-                  <p
-                    key={msg.id}
-                    className={`ml-10 w-fit max-w-full justify-self-end px-4 py-3 break-words whitespace-pre-wrap ${
-                      isDark ? 'bg-marigold text-night' : 'bg-ink text-paper'
-                    }`}
-                  >
-                    {msg.text}
-                  </p>
-                );
-              }
+              const isUser = msg.role === 'user';
               return (
-                <div key={msg.id} className="break-words">
-                  {renderFormattedContent(msg.text)}
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    {idx === 0
-                      ? STARTER_CHIPS.map((chip) => (
+                <div key={msg.id} className="space-y-3">
+                  <div className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}>
+                    <div
+                      className={`max-w-[88%] rounded-2xl px-4 py-3 text-xs sm:text-sm leading-relaxed break-words ${
+                        isUser
+                          ? isDark
+                            ? 'bg-[#2C2621] text-[#FAF6EE] border border-[#3E352F] rounded-br-xs whitespace-pre-wrap'
+                            : 'bg-[#26221E] text-[#FAF6EE] rounded-br-xs shadow-xs whitespace-pre-wrap'
+                          : isDark
+                          ? 'bg-[#141210] border border-[#2C2621] text-[#EDE5D8] rounded-bl-xs'
+                          : 'bg-[#F4EFE5] border border-[#E2DACD] text-[#181513] rounded-bl-xs shadow-xs'
+                      }`}
+                    >
+                      {!isUser && (
+                        <span
+                          className={`block text-[10px] font-mono uppercase tracking-widest font-bold mb-1.5 ${
+                            isDark ? 'text-[#EBB146]' : 'text-[#B33925]'
+                          }`}
+                        >
+                          KalāKathā AI
+                        </span>
+                      )}
+                      <div>{isUser ? msg.text : renderFormattedContent(msg.text)}</div>
+                    </div>
+                  </div>
+
+                  {/* Contextual navigation action clickables for EVERY assistant message */}
+                  {!isUser && (
+                    <div className="flex flex-wrap gap-1.5 pt-1">
+                      {/* For greeting, also show starter conversational prompts */}
+                      {idx === 0 &&
+                        STARTER_CHIPS.map((chip) => (
                           <button
                             key={chip}
                             type="button"
                             disabled={isTyping}
                             onClick={() => handleSend(chip)}
-                            className={`min-h-11 px-3 py-1.5 text-left font-semibold leading-tight cursor-pointer disabled:opacity-60 ${
+                            className={`px-3 py-1.5 rounded-full border text-[11px] font-medium transition-colors cursor-pointer disabled:opacity-50 ${
                               isDark
-                                ? 'bg-night-raised hover:bg-night-line'
-                                : 'bg-paper hover:bg-mist-deep'
+                                ? 'bg-[#141210] border-[#2C2621] text-[#EDE5D8]/90 hover:border-[#EBB146]/50 hover:text-[#EBB146]'
+                                : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513]/85 hover:border-[#B33925]/40 hover:text-[#B33925]'
                             }`}
                           >
                             {chip}
                           </button>
-                        ))
-                      : getAssistantMessageActions(msg.text).map((action) => (
-                          <button
-                            key={`${msg.id}-${action.route}`}
-                            type="button"
-                            onClick={() => onNavigate(action.route)}
-                            className={`min-h-11 px-3 py-1.5 text-left font-semibold leading-tight cursor-pointer ${
-                              isDark
-                                ? 'bg-night-raised hover:bg-night-line'
-                                : 'bg-paper hover:bg-mist-deep'
-                            }`}
-                          >
-                            {action.label}
-                          </button>
                         ))}
-                  </div>
+
+                      {/* Always show direct page navigation clickables */}
+                      {getAssistantMessageActions(msg.text).map((action) => (
+                        <button
+                          key={`${msg.id}-${action.route}`}
+                          type="button"
+                          onClick={() => onNavigate(action.route)}
+                          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-[11px] font-medium transition-colors cursor-pointer shadow-xs ${
+                            isDark
+                              ? 'bg-[#141210] border-[#EBB146]/40 text-[#EBB146] hover:bg-[#EBB146]/20'
+                              : 'bg-[#FAF6EE] border-[#B33925]/35 text-[#B33925] hover:bg-[#B33925]/15'
+                          }`}
+                        >
+                          <AstrolabeCompass size={11} className="shrink-0" />
+                          <span>{action.label}</span>
+                          <ArrowUpRight size={11} className="shrink-0" />
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
               );
             })}
-            {isTyping && <p>Thinking about it</p>}
+
+            {isTyping && (
+              <div className="flex justify-start">
+                <div
+                  className={`rounded-2xl rounded-bl-xs px-4 py-3 border text-xs inline-flex items-center gap-2 ${
+                    isDark
+                      ? 'bg-[#141210] border-[#2C2621] text-[#EDE5D8]/80'
+                      : 'bg-[#F4EFE5] border-[#E2DACD] text-[#181513]/80'
+                  }`}
+                >
+                  <RefreshSync
+                    size={13}
+                    className={`animate-spin ${isDark ? 'text-[#EBB146]' : 'text-[#B33925]'}`}
+                  />
+                  <span>Consulting archive...</span>
+                </div>
+              </div>
+            )}
+
             <div ref={messagesEndRef} />
           </div>
 
+          {/* Input Bar */}
           <form
             onSubmit={(e) => {
               e.preventDefault();
               handleSend();
             }}
-            className="p-3 flex gap-2"
+            className={`p-3 border-t flex items-center gap-2 ${
+              isDark ? 'bg-[#141210] border-[#2C2621]' : 'bg-[#F4EFE5] border-[#E0D7C7]'
+            }`}
           >
             <input
               ref={inputRef}
@@ -655,32 +741,45 @@ export const KalaKathaAiWidget: React.FC<KalaKathaAiWidgetProps> = ({
               maxLength={500}
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Type a question"
-              aria-label="Your question"
-              className={`${field(isDark)} min-w-0`}
+              placeholder="Ask about art traditions or navigation..."
+              aria-label="Ask KalāKathā AI"
+              className={`flex-1 px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm outline-none transition-colors ${
+                isDark
+                  ? 'bg-[#181614] border-[#2C2621] text-[#EDE5D8] placeholder:text-[#EDE5D8]/40 focus:border-[#EBB146]'
+                  : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513] placeholder:text-[#181513]/45 focus:border-[#B33925]'
+              }`}
             />
             <button
               type="submit"
               disabled={!input.trim() || isTyping}
-              aria-label="Send"
-              className={`${primaryButton(isDark)} shrink-0`}
+              aria-label="Send message"
+              className={`shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${primaryBtn}`}
             >
-              <Send size={20} monochrome />
+              <span>Send</span>
+              <Send size={13} monochrome={!isDark} />
             </button>
           </form>
         </aside>
-      ) : (
-        <button
-          type="button"
-          onClick={() => setIsOpen(true)}
-          aria-label="Ask the KalāKathā AI"
-          className={`h-12 px-4 text-[17px] font-bold cursor-pointer ${
-            isDark ? 'bg-night-line text-moon hover:bg-marigold hover:text-night' : 'bg-sun text-ink hover:bg-marigold'
-          }`}
-        >
-          Ask AI
-        </button>
       )}
+
+      {/* Floating Action Button */}
+      <button
+        type="button"
+        onClick={() => setIsOpen((prev) => !prev)}
+        aria-label="Ask KalāKathā AI"
+        title="Ask KalāKathā AI"
+        className={`group relative inline-flex items-center gap-2.5 px-4 py-3 rounded-full border shadow-xl transition-all duration-200 cursor-pointer hover:scale-[1.03] ${
+          isDark
+            ? 'bg-[#181614] border-[#EBB146]/50 text-[#EBB146] hover:bg-[#221F1C]'
+            : 'bg-[#B33925] border-[#B33925] text-[#FAF6EE] hover:bg-[#9E311F]'
+        }`}
+      >
+        <DeepamAI size={18} monochrome={!isDark} className="shrink-0" />
+        <span className="text-xs font-bold uppercase tracking-wider pr-0.5">
+          Ask KalāKathā AI
+        </span>
+      </button>
     </div>
   );
 };
+

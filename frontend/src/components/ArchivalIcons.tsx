@@ -2,11 +2,14 @@ import React from 'react';
 
 export interface ArchivalIconProps extends React.SVGProps<SVGSVGElement> {
   size?: number | string;
-  /** Kept for older callers. Every icon is now drawn in the colour of the text around it. */
+  /**
+   * When true, intentional terracotta (#B33925) accents render in currentColor so
+   * icons remain crisp inside solid terracotta or colored buttons and badges.
+   */
   monochrome?: boolean;
 }
 
-const ACCENT = 'currentColor';
+const ACCENT = '#B33925';
 
 // ============================================================================
 // SHEET 01 / CULTURAL LINEAGE, CRAFT & AI EMBLEMS (16 ICONS)

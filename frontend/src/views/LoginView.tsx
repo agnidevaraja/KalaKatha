@@ -1,7 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft } from '../components/ArchivalIcons';
-import { FieldLabel, Notice, SelectField } from '../components/FormParts';
-import { field, primaryButton, quietButton } from '../lib/ui';
+import { ArrowRight, ArrowLeft, Eye, EyeOff, Mail, CheckCircle } from '../components/ArchivalIcons';
 import {
   signInWithPopup,
   signInWithEmailAndPassword,
@@ -24,6 +22,7 @@ import {
   signInWithGoogleViaAndroidBridge,
 } from '../lib/androidBridge';
 import { UserProfile } from '../types';
+import { CustomSelect } from '../components/CustomSelect';
 import { GRADE_ROLE_OPTIONS } from '../data/formOptions';
 import { logUserRegistered, logUserLogin } from '../lib/telemetry';
 import { useUser } from '../context/UserContext';
@@ -85,35 +84,35 @@ function mapFirebaseAuthError(err: unknown): string {
   const code = typeof error.code === 'string' ? error.code : '';
   switch (code) {
     case 'auth/invalid-email':
-      return 'This email address doesn’t look right.';
+      return 'Please enter a valid email address.';
     case 'auth/user-disabled':
-      return 'This account has been switched off.';
+      return 'This explorer account has been disabled.';
     case 'auth/user-not-found':
     case 'auth/wrong-password':
     case 'auth/invalid-credential':
-      return 'The email or the password is wrong. Try again, or make a new account.';
+      return 'Incorrect email or password. Please verify your credentials or create an account.';
     case 'auth/email-already-in-use':
-      return 'There is already an account with this email. Log in instead.';
+      return 'An account with this email already exists. Try logging in instead.';
     case 'auth/weak-password':
-      return 'The password needs at least 6 characters.';
+      return 'Password must be at least 6 characters long.';
     case 'auth/popup-closed-by-user':
     case 'auth/cancelled-popup-request':
-      return 'The Google window was closed too early. Try again.';
+      return 'Google sign-in window was closed before finishing. Please try again.';
     case 'auth/popup-blocked':
-      return 'Your browser blocked the Google window. Allow pop-ups for this site and try again.';
+      return 'Sign-in popup was blocked by your browser. Please allow popups for this site and try again.';
     case 'auth/missing-initial-state':
     case 'auth/operation-not-supported-in-this-environment':
       clearStaleFirebaseRedirectState();
       clearPendingOAuthRedirect();
-      return 'Google sign-in did not work this time. Try again, use your email and password, or continue as a guest.';
+      return 'Google Sign-In could not restore its browser session state inside this WebView. We have reset the temporary login cache. Please tap "Log in with Google" to try again, use Email and Password, or tap "Log in as Guest" below.';
     case 'auth/network-request-failed':
-      return 'There is no connection. Check your internet and try again.';
+      return 'Network error while connecting to Firebase Authentication. Please check your connection.';
     case 'auth/too-many-requests':
-      return 'Too many tries. Wait a few minutes and try again.';
+      return 'Too many unsuccessful attempts. Please wait a moment before trying again.';
     default:
       return typeof error.message === 'string'
         ? error.message
-        : 'Signing in did not work. Try again.';
+        : 'Unable to authenticate right now. Please try again.';
   }
 }
 
@@ -228,7 +227,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
       } else if (isAndroidWebView()) {
         // Legacy embedded WebView without the native bridge: Google blocks embedded WebView OAuth
         setErrorMsg(
-          'Google sign-in does not work in this version of the app. Get the newest app from the opening screen, use your email and password, or continue as a guest.'
+          'Google Sign-In cannot complete inside an embedded WebView. Please update the KalāKathā Android app (Download latest APK on Cover), open in Chrome, sign in with Email and Password, or continue as Guest below.'
         );
         return;
       } else {
@@ -298,19 +297,19 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
     e.preventDefault();
     const targetFbUser = pendingGoogleUser || auth.currentUser;
     if (!targetFbUser) {
-      setErrorMsg('That took too long. Sign in with Google again.');
+      setErrorMsg('Google authentication session expired. Please sign in again.');
       setCreateStep('choose');
       return;
     }
 
     const cleanFirst = googleFirstName.trim();
     if (!cleanFirst) {
-      setErrorMsg('Enter your first name.');
+      setErrorMsg('Please confirm your first name.');
       return;
     }
 
     if (!googleGrade || !GRADE_ROLE_OPTIONS.includes(googleGrade)) {
-      setErrorMsg('Choose your grade or role.');
+      setErrorMsg('Please select a valid Grade / Role.');
       return;
     }
 
@@ -342,11 +341,11 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
     e.preventDefault();
     const cleanEmail = loginEmail.trim();
     if (!cleanEmail) {
-      setErrorMsg('Enter your email address.');
+      setErrorMsg('Please enter your email address.');
       return;
     }
     if (!loginPassword) {
-      setErrorMsg('Enter your password.');
+      setErrorMsg('Please enter your password.');
       return;
     }
 
@@ -419,23 +418,23 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
     const cleanEmail = regEmail.trim();
 
     if (!cleanFirst || cleanFirst.length > 50) {
-      setErrorMsg('Enter your first name, up to 50 letters.');
+      setErrorMsg('Please enter your first name (max 50 characters).');
       return;
     }
     if (cleanLast.length > 50) {
-      setErrorMsg('The last name can have up to 50 letters.');
+      setErrorMsg('Last name must be 50 characters or fewer.');
       return;
     }
     if (!grade || !GRADE_ROLE_OPTIONS.includes(grade)) {
-      setErrorMsg('Choose your grade or role.');
+      setErrorMsg('Please select a valid Grade / Role.');
       return;
     }
     if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-      setErrorMsg('This email address doesn’t look right.');
+      setErrorMsg('Please enter a valid email address.');
       return;
     }
     if (regPassword.length < 6) {
-      setErrorMsg('The password needs at least 6 characters.');
+      setErrorMsg('Password must be at least 6 characters long.');
       return;
     }
 
@@ -478,116 +477,252 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
     }
   };
 
-  const isFinishing = mode === 'create' && createStep === 'google_grade';
-  const heading = isFinishing ? 'Almost done' : mode === 'login' ? 'Log in' : 'Make an account';
-  const input = field(isDark);
-  const wide = `w-full ${primaryButton(isDark)}`;
-  const wideQuiet = `w-full ${quietButton(isDark)}`;
-  const linkButton =
-    'min-h-11 font-semibold underline underline-offset-4 decoration-2 cursor-pointer disabled:opacity-60';
-  const gradeOptions = GRADE_ROLE_OPTIONS.map((option) => ({ value: option, label: option }));
-  const clearError = () => {
-    if (errorMsg) setErrorMsg(null);
-  };
+  // Theme tokens aligned with DESIGN.md
+  const pageSurface = isDark
+    ? 'bg-[#0D0C0B] text-[#EDE5D8] sanctum-grain'
+    : 'bg-[#FAF6EE] text-[#181513] parchment-grain';
+
+  const cardSurface = isDark
+    ? 'border-[#2C2621] bg-[#181614] shadow-[0_8px_40px_rgba(0,0,0,0.65)]'
+    : 'border-[#E0D7C7] bg-[#FAF6EE] shadow-[0_8px_40px_rgba(24,21,19,0.08)]';
+
+  const inputClass = isDark
+    ? 'w-full px-4 py-3 rounded-lg border border-[#2C2621] bg-[#141210] text-[#EDE5D8] text-sm placeholder:text-[#EDE5D8]/40 focus:outline-none focus:border-[#EBB146] focus:ring-2 focus:ring-[#EBB146]/20 transition-colors'
+    : 'w-full px-4 py-3 rounded-lg border border-[#E0D7C7] bg-[#FDFBF7] text-[#181513] text-sm placeholder:text-[#181513]/40 focus:outline-none focus:border-[#B33925] focus:ring-2 focus:ring-[#B33925]/15 transition-colors';
+
+  const labelClass = `block text-[11px] uppercase tracking-widest font-semibold mb-2 ${
+    isDark ? 'text-[#EDE5D8]/70' : 'text-[#181513]/70'
+  }`;
+
+  const primaryBtnClass = isDark
+    ? 'group w-full px-6 py-3.5 rounded-lg text-xs uppercase tracking-widest font-bold bg-[#EBB146] text-[#0D0C0B] hover:bg-[#F2BE5E] transition-colors cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed shadow-sm'
+    : 'group w-full px-6 py-3.5 rounded-lg text-xs uppercase tracking-widest font-bold bg-[#B33925] text-[#FAF6EE] hover:bg-[#C9422D] transition-colors cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed shadow-sm';
+
+  const googleBtnClass = isDark
+    ? 'w-full px-5 py-3.5 rounded-lg text-xs uppercase tracking-wider font-bold border border-[#3A332C] bg-[#1E1B18] hover:bg-[#221F1C] hover:border-[#EBB146]/50 text-[#FAF6EE] transition-all cursor-pointer flex items-center justify-center gap-3 disabled:opacity-60 disabled:cursor-not-allowed shadow-sm'
+    : 'w-full px-5 py-3.5 rounded-lg text-xs uppercase tracking-wider font-bold border border-[#E0D7C7] bg-[#FDFBF7] hover:bg-[#F4EFE5] hover:border-[#B33925]/40 text-[#181513] transition-all cursor-pointer flex items-center justify-center gap-3 disabled:opacity-60 disabled:cursor-not-allowed shadow-sm';
+
+  const emailChoiceBtnClass = isDark
+    ? 'w-full px-5 py-3.5 rounded-lg text-xs uppercase tracking-wider font-bold border border-[#EBB146]/45 bg-[#141210] hover:bg-[#1E1B18] text-[#EBB146] transition-all cursor-pointer flex items-center justify-center gap-2.5 disabled:opacity-60 disabled:cursor-not-allowed'
+    : 'w-full px-5 py-3.5 rounded-lg text-xs uppercase tracking-wider font-bold border border-[#B33925]/45 bg-[#FDFBF7] hover:bg-[#F4EFE5] text-[#B33925] transition-all cursor-pointer flex items-center justify-center gap-2.5 disabled:opacity-60 disabled:cursor-not-allowed';
+
+  const tabClass = (active: boolean) =>
+    `flex-1 pb-3 text-xs uppercase tracking-widest font-semibold border-b-2 transition-colors cursor-pointer text-center ${
+      active
+        ? isDark
+          ? 'border-[#EBB146] text-[#FAF6EE]'
+          : 'border-[#B33925] text-[#181513]'
+        : isDark
+        ? 'border-transparent text-[#EDE5D8]/50 hover:text-[#EDE5D8]/80'
+        : 'border-transparent text-[#181513]/50 hover:text-[#181513]/80'
+    }`;
+
+  const accentLink = isDark
+    ? 'text-[#EBB146] hover:text-[#F2BE5E] font-semibold underline-offset-4 hover:underline cursor-pointer'
+    : 'text-[#B33925] hover:text-[#C9422D] font-semibold underline-offset-4 hover:underline cursor-pointer';
+
+  const dividerBg = isDark ? 'bg-[#181614]' : 'bg-[#FAF6EE]';
+  const dividerLine = isDark ? 'border-[#2C2621]' : 'border-[#E0D7C7]';
+
+  const headingText =
+    createStep === 'google_grade' && mode === 'create'
+      ? 'Complete Your Pass'
+      : mode === 'login'
+      ? 'Enter KalāKathā'
+      : 'Create Explorer Account';
+
+  const subheadingText =
+    createStep === 'google_grade' && mode === 'create'
+      ? 'Select your grade or role to finish setting up your KalāKathā profile.'
+      : mode === 'login'
+      ? 'Sign in with Google or your email credentials to sync your curatorial journey.'
+      : 'Join KalāKathā to save motifs, earn Lineage Seals, and contribute to living archives.';
 
   return (
     <div
-      className={`min-h-dvh w-full grid lg:grid-cols-2 ${
-        isDark ? 'bg-night text-moon' : 'bg-paper text-ink'
-      }`}
+      className={`min-h-screen w-full max-w-full overflow-x-hidden flex items-center justify-center px-4 py-10 font-sans selection:bg-[#B33925] selection:text-[#FAF6EE] transition-colors duration-300 ${pageSurface}`}
     >
-      <div className="px-4 sm:px-10 py-6 sm:py-10 flex flex-col">
+      <div className="w-full max-w-md animate-fade-in">
         <button
           type="button"
           onClick={onBack}
-          className="self-start min-h-11 inline-flex items-center gap-2 text-[17px] font-medium cursor-pointer underline-offset-[6px] decoration-2 hover:underline"
+          className={`mb-5 inline-flex items-center gap-2 text-xs uppercase tracking-widest font-semibold transition-colors cursor-pointer ${
+            isDark ? 'text-[#EDE5D8]/60 hover:text-[#EBB146]' : 'text-[#181513]/60 hover:text-[#B33925]'
+          }`}
         >
-          <ArrowLeft size={18} monochrome />
-          <span>Back</span>
+          <ArrowLeft size={14} />
+          <span>Back to Cover</span>
         </button>
 
-        <div className="w-full max-w-md mx-auto my-auto py-8 text-[17px]">
-          <h1 className="text-5xl">{heading}</h1>
-          <p className="mt-3">
-            {isFinishing
-              ? 'Check your name and tell us your grade or role.'
-              : 'With an account, your quizzes, seals and drafts are there on every device.'}
-          </p>
+        <div className={`rounded-2xl border px-6 sm:px-9 py-8 sm:py-9 ${cardSurface}`}>
+          {/* Logo + Heading */}
+          <div className="flex flex-col items-center text-center mb-6">
+            <div
+              className={`w-16 h-16 rounded-xl overflow-hidden border p-0.5 mb-4 flex items-center justify-center shadow-sm ${
+                isDark ? 'border-[#EBB146]/40 bg-[#FAF6EE]' : 'border-[#E0D7C7] bg-[#FAF6EE]'
+              }`}
+            >
+              <img src="/logo.png" alt="KalāKathā Logo" className="w-full h-full object-contain rounded-lg" />
+            </div>
+            <h1
+              className={`font-serif text-3xl font-normal tracking-tight mb-2 ${
+                isDark ? 'text-[#FAF6EE]' : 'text-[#181513]'
+              }`}
+            >
+              {headingText}
+            </h1>
+            <p className={`text-sm leading-relaxed ${isDark ? 'text-[#EDE5D8]/70' : 'text-[#181513]/70'}`}>
+              {subheadingText}
+            </p>
+          </div>
 
-          {errorMsg && (
-            <div className="mt-6">
-              <Notice isDark={isDark} tone="problem">
-                {errorMsg}
-              </Notice>
+          {/* Mode Tabs (hidden during 1-step Google Grade completion) */}
+          {!(mode === 'create' && createStep === 'google_grade') && (
+            <div className={`flex border-b mb-6 ${dividerLine}`} role="tablist">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === 'login'}
+                onClick={() => switchMode('login')}
+                className={tabClass(mode === 'login')}
+              >
+                Log In
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === 'create'}
+                onClick={() => switchMode('create')}
+                className={tabClass(mode === 'create')}
+              >
+                Create Account
+              </button>
             </div>
           )}
 
-          {!isFinishing && !(mode === 'create' && createStep === 'email_form') && (
-            <button
-              type="button"
-              onClick={handleGoogleAuth}
-              disabled={isLoading}
-              className={`mt-7 ${wideQuiet}`}
+          {/* Error Banner */}
+          {errorMsg && (
+            <div
+              role="alert"
+              className={`mb-5 px-4 py-3 rounded-lg border text-xs font-medium leading-relaxed ${
+                isDark
+                  ? 'bg-rose-950/40 border-rose-500/40 text-rose-300'
+                  : 'bg-rose-50 border-rose-300 text-[#B33925]'
+              }`}
             >
-              <OfficialGoogleGLogo className="w-5 h-5 shrink-0" />
-              <span>{isLoading ? 'Connecting' : 'Continue with Google'}</span>
-            </button>
+              {errorMsg}
+            </div>
           )}
 
+          {/* MODE 1: LOG IN (DEFAULT) */}
           {mode === 'login' && (
-            <form onSubmit={handleEmailLogin} className="mt-8 space-y-5">
-              <div>
-                <FieldLabel htmlFor="login-email">Email</FieldLabel>
-                <input
-                  id="login-email"
-                  type="email"
-                  autoComplete="email"
-                  value={loginEmail}
-                  onChange={(e) => {
-                    setLoginEmail(e.target.value);
-                    clearError();
-                  }}
-                  className={input}
-                  required
-                />
+            <div className="space-y-5 animate-fade-in" key="auth-login-mode">
+              <button
+                type="button"
+                onClick={handleGoogleAuth}
+                disabled={isLoading}
+                className={googleBtnClass}
+              >
+                <OfficialGoogleGLogo className="w-5 h-5 shrink-0" />
+                <span>{isLoading ? 'Connecting...' : 'Log in with Google'}</span>
+              </button>
+
+              <div className="relative text-center my-1">
+                <div className="absolute inset-0 flex items-center">
+                  <div className={`w-full border-t ${dividerLine}`} />
+                </div>
+                <div className="relative flex justify-center">
+                  <span
+                    className={`${dividerBg} px-3 text-[10px] uppercase tracking-[0.2em] font-semibold ${
+                      isDark ? 'text-[#EDE5D8]/50' : 'text-[#181513]/50'
+                    }`}
+                  >
+                    OR LOG IN WITH EMAIL
+                  </span>
+                </div>
               </div>
-              <div>
-                <FieldLabel htmlFor="login-password">Password</FieldLabel>
-                <input
-                  id="login-password"
-                  type={showLoginPassword ? 'text' : 'password'}
-                  autoComplete="current-password"
-                  value={loginPassword}
-                  onChange={(e) => {
-                    setLoginPassword(e.target.value);
-                    clearError();
-                  }}
-                  className={input}
-                  required
-                />
+
+              <form onSubmit={handleEmailLogin} className="space-y-4">
+                <div>
+                  <label htmlFor="login-email" className={labelClass}>
+                    Email ID
+                  </label>
+                  <input
+                    id="login-email"
+                    type="email"
+                    autoComplete="email"
+                    value={loginEmail}
+                    onChange={(e) => {
+                      setLoginEmail(e.target.value);
+                      if (errorMsg) setErrorMsg(null);
+                    }}
+                    placeholder="explorer@example.com"
+                    className={inputClass}
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="login-password" className={labelClass}>
+                    Password
+                  </label>
+                  <div className="relative">
+                    <input
+                      id="login-password"
+                      type={showLoginPassword ? 'text' : 'password'}
+                      autoComplete="current-password"
+                      value={loginPassword}
+                      onChange={(e) => {
+                        setLoginPassword(e.target.value);
+                        if (errorMsg) setErrorMsg(null);
+                      }}
+                      placeholder="Enter your password"
+                      className={`${inputClass} pr-11`}
+                      required
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowLoginPassword((s) => !s)}
+                      aria-label={showLoginPassword ? 'Hide password' : 'Show password'}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 opacity-60 hover:opacity-100 transition-opacity cursor-pointer"
+                    >
+                      {showLoginPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                    </button>
+                  </div>
+                </div>
+
+                <button type="submit" disabled={isLoading} className={primaryBtnClass}>
+                  <span>{isLoading ? 'Signing In...' : 'Log In'}</span>
+                  <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" />
+                </button>
+              </form>
+
+              <p className={`text-center text-xs pt-1 ${isDark ? 'text-[#EDE5D8]/70' : 'text-[#181513]/70'}`}>
+                New to KalāKathā?{' '}
                 <button
                   type="button"
-                  aria-pressed={showLoginPassword}
-                  onClick={() => setShowLoginPassword((s) => !s)}
-                  className={linkButton}
+                  onClick={() => switchMode('create')}
+                  className={accentLink}
                 >
-                  {showLoginPassword ? 'Hide the password' : 'Show the password'}
-                </button>
-              </div>
-              <button type="submit" disabled={isLoading} className={wide}>
-                {isLoading ? 'Logging in' : 'Log in'}
-              </button>
-              <p>
-                New here?{' '}
-                <button type="button" onClick={() => switchMode('create')} className={linkButton}>
-                  Make an account
+                  Create an Account
                 </button>
               </p>
-            </form>
+            </div>
           )}
 
+          {/* MODE 2: CREATE ACCOUNT */}
           {mode === 'create' && createStep === 'choose' && (
-            <div className="mt-3 space-y-5">
+            <div className="space-y-4 animate-fade-in" key="auth-create-choose">
+              <button
+                type="button"
+                onClick={handleGoogleAuth}
+                disabled={isLoading}
+                className={googleBtnClass}
+              >
+                <OfficialGoogleGLogo className="w-5 h-5 shrink-0" />
+                <span>{isLoading ? 'Connecting...' : 'Create with Google'}</span>
+              </button>
+
               <button
                 type="button"
                 onClick={() => {
@@ -595,80 +730,132 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
                   setCreateStep('email_form');
                 }}
                 disabled={isLoading}
-                className={wide}
+                className={emailChoiceBtnClass}
               >
-                Use my email
+                <Mail size={16} />
+                <span>Create with Email</span>
               </button>
-              <p>
+
+              <p className={`text-center text-xs pt-2 ${isDark ? 'text-[#EDE5D8]/70' : 'text-[#181513]/70'}`}>
                 Already have an account?{' '}
-                <button type="button" onClick={() => switchMode('login')} className={linkButton}>
-                  Log in
+                <button
+                  type="button"
+                  onClick={() => switchMode('login')}
+                  className={accentLink}
+                >
+                  Log In
                 </button>
               </p>
             </div>
           )}
 
-          {isFinishing && pendingGoogleUser && (
-            <form onSubmit={handleCompleteGoogleRegistration} className="mt-7 space-y-5">
-              <p className={`p-4 break-words ${isDark ? 'bg-night-card' : 'bg-mist'}`}>
-                Signed in with Google as {pendingGoogleUser.email}
-              </p>
-              <div className="grid sm:grid-cols-2 gap-5">
+          {/* MODE 2A: CREATE WITH GOOGLE -> 1-STEP GRADE / ROLE SELECTOR */}
+          {mode === 'create' && createStep === 'google_grade' && pendingGoogleUser && (
+            <form onSubmit={handleCompleteGoogleRegistration} className="space-y-4 animate-fade-in" key="auth-google-grade">
+              <div
+                className={`flex items-center gap-3.5 p-3.5 rounded-xl border ${
+                  isDark ? 'bg-[#141210] border-[#2C2621]' : 'bg-[#F4EFE5] border-[#E2DACD]'
+                }`}
+              >
+                {pendingGoogleUser.photoURL ? (
+                  <img
+                    src={pendingGoogleUser.photoURL}
+                    alt={pendingGoogleUser.displayName || 'Google avatar'}
+                    className="w-11 h-11 rounded-full object-cover border border-current/15 shrink-0"
+                    referrerPolicy="no-referrer"
+                  />
+                ) : (
+                  <div
+                    className={`w-11 h-11 rounded-full flex items-center justify-center font-serif text-lg shrink-0 ${
+                      isDark ? 'bg-[#221F1C] text-[#EBB146]' : 'bg-[#FAF6EE] text-[#B33925]'
+                    }`}
+                  >
+                    {(googleFirstName || 'E').charAt(0).toUpperCase()}
+                  </div>
+                )}
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5 text-sm font-semibold truncate">
+                    <span className="truncate">
+                      {`${googleFirstName} ${googleLastName}`.trim() || pendingGoogleUser.email}
+                    </span>
+                    <CheckCircle size={14} className="text-emerald-500 shrink-0" />
+                  </div>
+                  <div className="text-xs opacity-65 truncate">{pendingGoogleUser.email}</div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <FieldLabel htmlFor="google-first-name">First name</FieldLabel>
+                  <label htmlFor="google-first-name" className={labelClass}>
+                    First Name <span className="text-rose-500">*</span>
+                  </label>
                   <input
                     id="google-first-name"
                     type="text"
                     value={googleFirstName}
                     onChange={(e) => {
                       setGoogleFirstName(e.target.value);
-                      clearError();
+                      if (errorMsg) setErrorMsg(null);
                     }}
-                    className={input}
+                    className={inputClass}
                     required
                   />
                 </div>
                 <div>
-                  <FieldLabel htmlFor="google-last-name">Last name</FieldLabel>
+                  <label htmlFor="google-last-name" className={labelClass}>
+                    Last Name
+                  </label>
                   <input
                     id="google-last-name"
                     type="text"
                     value={googleLastName}
                     onChange={(e) => setGoogleLastName(e.target.value)}
-                    placeholder="If you like"
-                    className={input}
+                    placeholder="Optional"
+                    className={inputClass}
                   />
                 </div>
               </div>
+
               <div>
-                <FieldLabel htmlFor="google-grade">Grade or role</FieldLabel>
-                <SelectField
+                <label id="google-grade-label" htmlFor="google-grade" className={labelClass}>
+                  Grade / Role <span className="text-rose-500">*</span>
+                </label>
+                <CustomSelect
                   id="google-grade"
                   value={googleGrade}
                   onChange={setGoogleGrade}
-                  options={gradeOptions}
+                  options={GRADE_ROLE_OPTIONS}
                   isDark={isDark}
+                  ariaLabelledBy="google-grade-label"
                 />
               </div>
-              <button type="submit" disabled={isLoading} className={wide}>
-                {isLoading ? 'Making your account' : 'Finish'}
+
+              <button type="submit" disabled={isLoading} className={primaryBtnClass}>
+                <span>{isLoading ? 'Creating Profile...' : 'Complete Registration'}</span>
+                <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" />
               </button>
+
               <button
                 type="button"
                 onClick={handleUseDifferentGoogleAccount}
                 disabled={isLoading}
-                className={linkButton}
+                className={`w-full text-center text-xs uppercase tracking-widest font-semibold py-1.5 transition-colors cursor-pointer ${
+                  isDark ? 'text-[#EDE5D8]/55 hover:text-[#EBB146]' : 'text-[#181513]/55 hover:text-[#B33925]'
+                }`}
               >
-                Use another Google account
+                Use a different account
               </button>
             </form>
           )}
 
+          {/* MODE 2B: CREATE WITH EMAIL FORM */}
           {mode === 'create' && createStep === 'email_form' && (
-            <form onSubmit={handleEmailCreate} className="mt-7 space-y-5">
-              <div className="grid sm:grid-cols-2 gap-5">
+            <form onSubmit={handleEmailCreate} className="space-y-4 animate-fade-in" key="auth-email-form">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <FieldLabel htmlFor="reg-first-name">First name</FieldLabel>
+                  <label htmlFor="reg-first-name" className={labelClass}>
+                    First Name <span className="text-rose-500">*</span>
+                  </label>
                   <input
                     id="reg-first-name"
                     type="text"
@@ -676,37 +863,48 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
                     value={firstName}
                     onChange={(e) => {
                       setFirstName(e.target.value);
-                      clearError();
+                      if (errorMsg) setErrorMsg(null);
                     }}
-                    className={input}
+                    placeholder="e.g., Bhopa"
+                    className={inputClass}
                     required
                   />
                 </div>
+
                 <div>
-                  <FieldLabel htmlFor="reg-last-name">Last name</FieldLabel>
+                  <label htmlFor="reg-last-name" className={labelClass}>
+                    Last Name <span className="opacity-50 normal-case font-normal">(Optional)</span>
+                  </label>
                   <input
                     id="reg-last-name"
                     type="text"
                     autoComplete="family-name"
                     value={lastName}
                     onChange={(e) => setLastName(e.target.value)}
-                    placeholder="If you like"
-                    className={input}
+                    placeholder="e.g., Rathore"
+                    className={inputClass}
                   />
                 </div>
               </div>
+
               <div>
-                <FieldLabel htmlFor="reg-grade">Grade or role</FieldLabel>
-                <SelectField
+                <label id="reg-grade-label" htmlFor="reg-grade" className={labelClass}>
+                  Grade / Role <span className="text-rose-500">*</span>
+                </label>
+                <CustomSelect
                   id="reg-grade"
                   value={grade}
                   onChange={setGrade}
-                  options={gradeOptions}
+                  options={GRADE_ROLE_OPTIONS}
                   isDark={isDark}
+                  ariaLabelledBy="reg-grade-label"
                 />
               </div>
+
               <div>
-                <FieldLabel htmlFor="reg-email">Email</FieldLabel>
+                <label htmlFor="reg-email" className={labelClass}>
+                  Email ID <span className="text-rose-500">*</span>
+                </label>
                 <input
                   id="reg-email"
                   type="email"
@@ -714,78 +912,109 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
                   value={regEmail}
                   onChange={(e) => {
                     setRegEmail(e.target.value);
-                    clearError();
+                    if (errorMsg) setErrorMsg(null);
                   }}
-                  className={input}
+                  placeholder="explorer@example.com"
+                  className={inputClass}
                   required
                 />
               </div>
+
               <div>
-                <FieldLabel htmlFor="reg-password" hint="At least 6 characters">
-                  Password
-                </FieldLabel>
-                <input
-                  id="reg-password"
-                  type={showRegPassword ? 'text' : 'password'}
-                  autoComplete="new-password"
-                  value={regPassword}
-                  onChange={(e) => {
-                    setRegPassword(e.target.value);
-                    clearError();
-                  }}
-                  className={input}
-                  minLength={6}
-                  required
-                />
-                <button
-                  type="button"
-                  aria-pressed={showRegPassword}
-                  onClick={() => setShowRegPassword((s) => !s)}
-                  className={linkButton}
-                >
-                  {showRegPassword ? 'Hide the password' : 'Show the password'}
-                </button>
+                <label htmlFor="reg-password" className={labelClass}>
+                  Password <span className="text-rose-500">*</span>
+                </label>
+                <div className="relative">
+                  <input
+                    id="reg-password"
+                    type={showRegPassword ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    value={regPassword}
+                    onChange={(e) => {
+                      setRegPassword(e.target.value);
+                      if (errorMsg) setErrorMsg(null);
+                    }}
+                    placeholder="Minimum 6 characters"
+                    className={`${inputClass} pr-11`}
+                    minLength={6}
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowRegPassword((s) => !s)}
+                    aria-label={showRegPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 opacity-60 hover:opacity-100 transition-opacity cursor-pointer"
+                  >
+                    {showRegPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                </div>
+                {regPassword.length > 0 && regPassword.length < 6 && (
+                  <p className={`text-[11px] mt-1.5 ${isDark ? 'text-amber-400' : 'text-[#B33925]'}`}>
+                    Password needs at least 6 characters ({regPassword.length}/6).
+                  </p>
+                )}
               </div>
-              <button type="submit" disabled={isLoading} className={wide}>
-                {isLoading ? 'Making your account' : 'Make the account'}
+
+              <button type="submit" disabled={isLoading} className={primaryBtnClass}>
+                <span>{isLoading ? 'Creating Account...' : 'Complete Registration'}</span>
+                <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" />
               </button>
-              <div className="flex flex-wrap gap-x-6">
+
+              <div className="flex items-center justify-between pt-1 text-xs">
                 <button
                   type="button"
                   onClick={() => {
                     setCreateStep('choose');
                     setErrorMsg(null);
                   }}
-                  className={linkButton}
+                  className={`inline-flex items-center gap-1 font-medium transition-colors cursor-pointer ${
+                    isDark ? 'text-[#EDE5D8]/60 hover:text-[#EBB146]' : 'text-[#181513]/60 hover:text-[#B33925]'
+                  }`}
                 >
-                  Use Google instead
+                  <ArrowLeft size={12} />
+                  <span>All options</span>
                 </button>
-                <button type="button" onClick={() => switchMode('login')} className={linkButton}>
-                  I already have an account
-                </button>
+                <span className={isDark ? 'text-[#EDE5D8]/70' : 'text-[#181513]/70'}>
+                  Already have an account?{' '}
+                  <button type="button" onClick={() => switchMode('login')} className={accentLink}>
+                    Log In
+                  </button>
+                </span>
               </div>
             </form>
           )}
 
-          <div className={`mt-10 p-5 ${isDark ? 'bg-night-card' : 'bg-sun'}`}>
-            <p>You don’t need an account to look around, share an artwork or tell a story.</p>
-            <button
-              type="button"
-              onClick={handleGuestLogin}
-              disabled={isLoading}
-              className={`mt-4 ${primaryButton(isDark)}`}
-            >
-              Continue as a guest
-            </button>
+          {/* Guest Access Divider & Option */}
+          <div className="relative text-center my-6">
+            <div className="absolute inset-0 flex items-center">
+              <div className={`w-full border-t ${dividerLine}`} />
+            </div>
+            <div className="relative flex justify-center">
+              <span
+                className={`${dividerBg} px-3 text-[11px] uppercase tracking-wider font-semibold ${
+                  isDark ? 'text-[#EDE5D8]/50' : 'text-[#181513]/50'
+                }`}
+              >
+                or explore without an account
+              </span>
+            </div>
           </div>
+
+          <button
+            type="button"
+            onClick={handleGuestLogin}
+            disabled={isLoading}
+            className={`group w-full px-6 py-3 rounded-lg text-xs uppercase tracking-widest font-bold border-2 transition-all cursor-pointer flex items-center justify-center gap-2 shadow-sm disabled:opacity-60 ${
+              isDark
+                ? 'border-[#3A332C] hover:border-[#EBB146] text-[#EDE5D8] hover:text-[#EBB146] bg-[#141210] hover:bg-[#1E1B18]'
+                : 'border-[#181513]/20 hover:border-[#B33925] text-[#181513] hover:text-[#B33925] bg-[#FDFBF7] hover:bg-[#F4EFE5]'
+            }`}
+          >
+            <span>Log in as Guest</span>
+            <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" />
+          </button>
         </div>
       </div>
-
-      <img
-        src="/art/madhubani-peacock.jpg"
-        alt="Madhubani painting of a peacock and a fish inside a lotus"
-        className="hidden lg:block w-full h-full max-h-dvh sticky top-0 object-cover"
-      />
     </div>
   );
 };

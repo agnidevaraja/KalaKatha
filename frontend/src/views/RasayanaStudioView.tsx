@@ -1,5 +1,5 @@
 import React from 'react';
-import { PageHeader } from '../components/PageHeader';
+import { ArrowLeft } from '../components/ArchivalIcons';
 import { RasayanaLabModule } from '../components/RasayanaLabModule';
 
 interface RasayanaStudioViewProps {
@@ -10,15 +10,28 @@ interface RasayanaStudioViewProps {
 export const RasayanaStudioView: React.FC<RasayanaStudioViewProps> = ({
   isDark,
   onNavigateHome,
-}) => (
-  <div className="w-full">
-    <PageHeader
-      isDark={isDark}
-      wall="leaf"
-      title="Rasāyana Studio"
-      intro="Mix a paint the old way. Pick a colour from the earth or a plant, pick something sticky to hold it, and see what happens on a mud wall, on cloth or on paper."
-      onBack={onNavigateHome}
-    />
-    <RasayanaLabModule isDark={isDark} />
-  </div>
-);
+}) => {
+  return (
+    <div className="w-full max-w-full overflow-x-hidden pt-6 sm:pt-8 pb-16 md:pb-20">
+      <div className="max-w-340 mx-auto px-4 sm:px-6 md:px-8 lg:px-12 space-y-6">
+        {/* Top Breadcrumb Navigation */}
+        <div>
+          <button
+            onClick={onNavigateHome}
+            type="button"
+            className={`inline-flex items-center gap-2 text-xs uppercase tracking-widest font-semibold transition-colors group cursor-pointer ${
+              isDark ? 'text-[#EBB146] hover:text-[#FAF6EE]' : 'text-[#B33925] hover:text-[#181513]'
+            }`}
+          >
+            <ArrowLeft size={16} className="transition-transform group-hover:-translate-x-1" />
+            <span>Back to Home</span>
+          </button>
+        </div>
+
+        {/* Reusable Rasāyana Lab Module */}
+        <RasayanaLabModule isDark={isDark} />
+      </div>
+    </div>
+  );
+};
+

@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { CloseX, Plus } from './ArchivalIcons';
-import { FieldError, FieldLabel, Notice, SelectField } from './FormParts';
-import { field, iconButton, primaryButton, quietButton } from '../lib/ui';
+import { CloseX, Star, CheckCircle, Check, Plus, Trash } from './ArchivalIcons';
+import { CustomSelect } from './CustomSelect';
 import { submitFeedbackEntry } from '../lib/telemetry';
 import { UserProfile } from '../types';
 import { useModalBackdropLock } from '../utils/adminSettings';
@@ -49,28 +48,29 @@ interface FeedbackModalProps {
   onSubmitFeedback?: (payload: FeedbackSubmissionPayload) => Promise<void> | void;
 }
 
-/** The saved values stay as they are, because older feedback uses them. Visitors see the labels. */
 const TRADITION_EXPLORE_OPTIONS = [
-  { value: 'All 5 Traditions', label: 'All five' },
-  { value: 'Warli (Maharashtra)', label: 'Warli' },
-  { value: 'Kalamkari (Andhra Pradesh)', label: 'Kalamkari' },
-  { value: 'Madhubani (Bihar)', label: 'Madhubani' },
-  { value: 'Gond (Madhya Pradesh)', label: 'Gond' },
-  { value: 'Phad (Rajasthan)', label: 'Phad' },
+  'All 5 Traditions',
+  'Warli (Maharashtra)',
+  'Kalamkari (Andhra Pradesh)',
+  'Madhubani (Bihar)',
+  'Gond (Madhya Pradesh)',
+  'Phad (Rajasthan)',
 ];
 
 const OBSERVATION_AREA_OPTIONS = [
-  { value: 'Aesthetics & Visual Design', label: 'How it looks' },
-  { value: 'Navigation & 3-Click Rule', label: 'Finding my way around' },
-  { value: 'Content Depth & Traditions', label: 'What is written about the arts' },
-  { value: 'Interactive Tools (Rasayana Studio, Quiz)', label: 'The paint lab, the quiz and the other tools' },
-  { value: 'Bug / Layout Issue', label: 'Something is broken' },
-  { value: 'Other', label: 'Something else' },
+  'Aesthetics & Visual Design',
+  'Navigation & 3-Click Rule',
+  'Content Depth & Traditions',
+  'Interactive Tools (Rasayana Studio, Quiz)',
+  'Bug / Layout Issue',
+  'Other',
 ];
 
-const RATING_WORDS = ['', 'Poor', 'Not great', 'Okay', 'Good', 'Great'];
-
-/** Feedback form: three ratings and one or more comments. */
+/**
+ * Feedback & Impressions modal.
+ * Rubric-aligned multi-rating evaluation, dynamic modular observations builder,
+ * and seamless Firestore telemetry synchronization.
+ */
 export const FeedbackModal: React.FC<FeedbackModalProps> = ({
   isDark,
   currentUser,
@@ -91,18 +91,21 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
     if (initialDraft?.rating) return Math.min(5, Math.max(1, Math.round(initialDraft.rating / 2)));
     return 0;
   });
+  const [hoverAesthetic, setHoverAesthetic] = useState(0);
 
   const [navigationRating, setNavigationRating] = useState<number>(() => {
     if (initialDraft?.navigationUsabilityRating) return initialDraft.navigationUsabilityRating;
     if (initialDraft?.rating) return Math.min(5, Math.max(1, Math.round(initialDraft.rating / 2)));
     return 0;
   });
+  const [hoverNavigation, setHoverNavigation] = useState(0);
 
   const [learningRating, setLearningRating] = useState<number>(() => {
     if (initialDraft?.interactiveLearningRating) return initialDraft.interactiveLearningRating;
     if (initialDraft?.rating) return Math.min(5, Math.max(1, Math.round(initialDraft.rating / 2)));
     return 0;
   });
+  const [hoverLearning, setHoverLearning] = useState(0);
 
   // Tradition selector (optional)
   const [tradition, setTradition] = useState(() => initialDraft?.tradition || '');
@@ -216,7 +219,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
       rating: Math.round(((aestheticRating + navigationRating + learningRating) / 15) * 10) || 5,
     };
     onSaveDraft?.(draft);
-    setDraftSavedNotice('Draft saved. You can find it in your profile.');
+    setDraftSavedNotice('Draft saved to your profile under Saved Feedback Drafts.');
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -225,32 +228,32 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
 
     const nextErrors: Record<string, string> = {};
     if (!aestheticRating) {
-      nextErrors.aestheticRating = 'Choose a number for the look.';
+      nextErrors.aestheticRating = 'Please rate Cultural Aesthetic & Design.';
     }
     if (!navigationRating) {
-      nextErrors.navigationRating = 'Choose a number for finding your way around.';
+      nextErrors.navigationRating = 'Please rate Navigation & Usability.';
     }
     if (!learningRating) {
-      nextErrors.learningRating = 'Choose a number for learning.';
+      nextErrors.learningRating = 'Please rate Interactive Learning & Retention.';
     }
 
     if (observations.length === 0) {
-      nextErrors.observations = 'Write at least one comment.';
+      nextErrors.observations = 'Please provide at least one observation.';
     } else {
       observations.forEach((obs, idx) => {
         if (!obs.category.trim()) {
-          nextErrors[`obs_category_${idx}`] = 'Choose what it is about.';
+          nextErrors[`obs_category_${idx}`] = 'Please choose an area of feedback.';
         }
         if (!obs.text.trim()) {
-          nextErrors[`obs_text_${idx}`] = 'Write your comment.';
+          nextErrors[`obs_text_${idx}`] = 'Please share your observation or suggestion.';
         } else if (obs.text.trim().length > 2000) {
-          nextErrors[`obs_text_${idx}`] = 'This is too long. The limit is 2000 characters.';
+          nextErrors[`obs_text_${idx}`] = 'Observation exceeds maximum length (2000 chars).';
         }
       });
     }
 
     if (additional.trim().length > 2000) {
-      nextErrors.additional = 'This is too long. The limit is 2000 characters.';
+      nextErrors.additional = 'Additional feedback exceeds maximum length (2000 chars).';
     }
 
     setErrors(nextErrors);
@@ -278,7 +281,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
         if (!ok) {
           setErrors((prev) => ({
             ...prev,
-            submit: 'Your feedback could not be sent. Everything you wrote is still here, so try again.',
+            submit: 'Unable to submit your feedback right now. Your responses have been preserved. Please try again.',
           }));
           return;
         }
@@ -288,7 +291,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
         console.error('[FeedbackModal] Error submitting feedback:', err);
         setErrors((prev) => ({
           ...prev,
-          submit: 'Your feedback could not be sent. Check your connection and try again.',
+          submit: 'Unable to submit your feedback right now. Please check your connection and try again.',
         }));
       } finally {
         setIsSubmitting(false);
@@ -296,256 +299,460 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
     }
   };
 
-  const input = field(isDark);
-  const invalidBorder = isDark ? 'border-coral!' : 'border-madder!';
-  const linkButton =
-    'min-h-11 font-semibold underline underline-offset-4 decoration-2 cursor-pointer disabled:opacity-60';
+  // Theme tokens
+  const surface = isDark
+    ? 'bg-[#181614] border-[#2C2621] text-[#EDE5D8]'
+    : 'bg-[#FAF6EE] border-[#E0D7C7] text-[#181513]';
+  const accentText = isDark ? 'text-[#EBB146]' : 'text-[#B33925]';
+  const errorText = isDark ? 'text-[#E06A55]' : 'text-[#B33925]';
+  const labelClass = 'block text-[11px] uppercase tracking-widest font-semibold opacity-70 mb-2';
+  const fieldClass = isDark
+    ? 'w-full px-4 py-3 rounded-lg border border-[#3A332C] bg-[#1E1B18] text-[#EDE5D8] text-sm placeholder:text-[#EDE5D8]/35 focus:outline-none focus:border-[#EBB146] focus:ring-2 focus:ring-[#EBB146]/20 transition-colors'
+    : 'w-full px-4 py-3 rounded-lg border border-[#E0D7C7] bg-[#FDFBF6] text-[#181513] text-sm placeholder:text-[#181513]/40 focus:outline-none focus:border-[#B33925] focus:ring-2 focus:ring-[#B33925]/15 transition-colors';
+  const primaryBtn = isDark
+    ? 'bg-[#EBB146] text-[#0D0C0B] hover:bg-[#F2BE5E]'
+    : 'bg-[#B33925] text-[#FAF6EE] hover:bg-[#C9422D]';
+  const secondaryBtn = 'border border-current/20 hover:bg-current/5';
 
-  const renderRating = (
-    question: string,
+  const renderStarRatingRow = (
+    label: string,
+    caption: string,
     value: number,
+    hoverValue: number,
+    onHover: (val: number) => void,
     onChange: (val: number) => void,
     errorKey: string
-  ) => (
-    <fieldset className="border-0 p-0 min-w-0">
-      <legend className="p-0 mb-2 text-lg font-bold">{question}</legend>
-      <div className="flex flex-wrap items-center gap-2">
-        {[1, 2, 3, 4, 5].map((n) => (
-          <label
-            key={n}
-            className={`relative w-12 h-12 flex items-center justify-center text-xl font-bold cursor-pointer has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-marigold ${
-              value === n
-                ? isDark
-                  ? 'bg-marigold text-night'
-                  : 'bg-ink text-paper'
-                : isDark
-                  ? 'bg-night-raised hover:bg-night-line'
-                  : 'bg-mist hover:bg-mist-deep'
-            }`}
-          >
-            <input
-              type="radio"
-              name={errorKey}
-              value={n}
-              checked={value === n}
-              aria-label={`${n}, ${RATING_WORDS[n]}`}
-              onChange={() => {
-                onChange(n);
-                setErrors((prev) => {
-                  const next = { ...prev };
-                  delete next[errorKey];
-                  return next;
-                });
-              }}
-              className="sr-only"
-            />
-            {n}
-          </label>
-        ))}
-        {value > 0 && <span className="ml-1">{RATING_WORDS[value]}</span>}
+  ) => {
+    const displayVal = hoverValue || value;
+    const hasError = !!errors[errorKey];
+
+    return (
+      <div
+        className={`p-3.5 sm:p-4 rounded-xl border transition-colors ${
+          hasError
+            ? isDark
+              ? 'border-rose-500/50 bg-rose-950/15'
+              : 'border-rose-400 bg-rose-50/60'
+            : isDark
+            ? 'bg-[#1E1B18]/60 border-[#2C2621]'
+            : 'bg-[#FDFBF7] border-[#E0D7C7]'
+        }`}
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+          <div className="max-w-md">
+            <div className="text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5">
+              <span>{label}</span>
+              <span className={accentText}>*</span>
+            </div>
+            <p className="text-xs opacity-65 mt-0.5 leading-relaxed font-sans">{caption}</p>
+          </div>
+
+          <div className="flex items-center gap-3 shrink-0 pt-1 sm:pt-0">
+            <div
+              role="radiogroup"
+              aria-label={`${label} rating`}
+              className="flex items-center gap-0.5"
+              onMouseLeave={() => onHover(0)}
+            >
+              {[1, 2, 3, 4, 5].map((star) => {
+                const filled = star <= displayVal;
+                return (
+                  <button
+                    key={star}
+                    type="button"
+                    role="radio"
+                    aria-checked={value === star}
+                    aria-label={`${star} out of 5 stars for ${label}`}
+                    onMouseEnter={() => onHover(star)}
+                    onFocus={() => onHover(star)}
+                    onBlur={() => onHover(0)}
+                    onClick={() => {
+                      onChange(star);
+                      if (errors[errorKey]) {
+                        setErrors((e) => {
+                          const n = { ...e };
+                          delete n[errorKey];
+                          return n;
+                        });
+                      }
+                    }}
+                    className="p-1 rounded cursor-pointer transition-transform duration-150 hover:scale-125 focus:outline-none focus-visible:ring-2 focus-visible:ring-current/30"
+                  >
+                    <Star
+                      size={22}
+                      strokeWidth={1.5}
+                      monochrome={filled}
+                      className={`transition-colors ${
+                        filled
+                          ? isDark
+                            ? 'fill-[#EBB146] text-[#EBB146]'
+                            : 'fill-[#B33925] text-[#B33925]'
+                          : 'fill-transparent text-current opacity-30'
+                      }`}
+                    />
+                  </button>
+                );
+              })}
+            </div>
+            <span
+              className={`font-serif text-sm tabular-nums min-w-[3rem] text-right font-normal ${
+                displayVal ? accentText : 'opacity-40'
+              }`}
+              aria-live="polite"
+            >
+              {displayVal ? `${displayVal} / 5` : '– / 5'}
+            </span>
+          </div>
+        </div>
+        {hasError && <p className={`text-xs font-medium mt-2 ${errorText}`}>{errors[errorKey]}</p>}
       </div>
-      <FieldError isDark={isDark} message={errors[errorKey]} />
-    </fieldset>
-  );
+    );
+  };
 
   return (
-    <div
-      className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-6 bg-ink/80"
-      onClick={() => {
-        if (!isBackdropLocked) onClose();
-      }}
-    >
+    <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 sm:p-6">
+      <div
+        onClick={() => {
+          if (!isBackdropLocked) onClose();
+        }}
+        className={`absolute inset-0 bg-black/50 backdrop-blur-[2px] animate-fade-in ${
+          isBackdropLocked ? 'cursor-not-allowed' : 'cursor-pointer'
+        }`}
+      />
+
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="feedback-title"
-        onClick={(e) => e.stopPropagation()}
-        className={`w-full max-w-2xl max-h-[92vh] overflow-y-auto text-[17px] ${
-          isDark ? 'bg-night-card text-moon' : 'bg-paper text-ink'
+        className={`relative w-[92vw] max-w-xl max-h-[88vh] flex flex-col rounded-2xl border shadow-2xl animate-fade-in ${surface} ${
+          isDark ? 'sanctum-grain' : 'parchment-grain'
         }`}
       >
-        <div
-          className={`sticky top-0 z-10 px-6 sm:px-10 pt-6 pb-5 flex items-start justify-between gap-4 ${
-            isDark ? 'bg-night-raised' : 'bg-sun'
-          }`}
+        {/* Close button */}
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close feedback"
+          className="absolute top-4 right-4 w-9 h-9 rounded-full flex items-center justify-center hover:bg-current/10 transition-colors cursor-pointer z-10"
         >
-          <h2 id="feedback-title" className="text-3xl md:text-4xl">
-            {isSubmitted ? 'Thank you!' : 'What do you think?'}
-          </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close"
-            className={`${iconButton(isDark)} shrink-0 -mr-2 ${isDark ? '' : 'hover:bg-marigold!'}`}
-          >
-            <CloseX size={24} monochrome />
-          </button>
-        </div>
+          <CloseX size={18} />
+        </button>
 
         {isSubmitted ? (
-          <div className="px-6 sm:px-10 py-9">
-            <p className="text-lg">
-              Your feedback has arrived. It will be read, and it helps decide what to change next.
+          /* ---------- Confirmation state ---------- */
+          <div className="px-8 sm:px-12 py-14 flex flex-col items-center text-center animate-fade-in">
+            <div
+              className={`w-16 h-16 rounded-full flex items-center justify-center border mb-6 ${
+                isDark ? 'bg-[#221F1C] border-[#EBB146]/40' : 'bg-[#F2ECE1] border-[#E0D7C7]'
+              }`}
+            >
+              <CheckCircle size={30} className={accentText} />
+            </div>
+            <h2 className="font-serif text-3xl font-normal mb-3">Thank you for your reflections!</h2>
+            <p className="text-sm leading-relaxed opacity-75 max-w-sm mb-8 font-sans">
+              Your impressions have been recorded and will help strengthen KalāKathā.
             </p>
             <button
               type="button"
-              autoFocus
               onClick={onClose}
-              className={`mt-6 ${primaryButton(isDark)}`}
+              className={`px-8 py-3 rounded-lg text-xs uppercase tracking-widest font-bold transition-colors cursor-pointer ${primaryBtn}`}
             >
-              Back to the site
+              Back to Home
             </button>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} noValidate className="px-6 sm:px-10 py-8 space-y-9">
-            <div className="space-y-7">
-              <p>Give each one a number. 1 is poor and 5 is great.</p>
-              {renderRating('How does the site look?', aestheticRating, setAestheticRating, 'aestheticRating')}
-              {renderRating(
-                'How easy is it to find things?',
-                navigationRating,
-                setNavigationRating,
-                'navigationRating'
-              )}
-              {renderRating(
-                'How much did you learn from it?',
-                learningRating,
-                setLearningRating,
-                'learningRating'
-              )}
+          /* ---------- Form state ---------- */
+          <form onSubmit={handleSubmit} noValidate className="flex flex-col min-h-0">
+            {/* Header */}
+            <div className="px-6 sm:px-8 pt-7 pb-5 pr-14 border-b border-current/10">
+              <h2 id="feedback-title" className="font-serif text-2xl sm:text-3xl font-normal mb-1.5">
+                Share Feedback &amp; Impressions
+              </h2>
+              <p className="text-sm leading-relaxed opacity-70 font-sans">
+                Help refine KalāKathā with your ratings, observations, and suggestions.
+              </p>
             </div>
 
-            <div>
-              <FieldLabel htmlFor="fb-tradition">Which art did you look at most?</FieldLabel>
-              <SelectField
-                id="fb-tradition"
-                value={tradition}
-                onChange={setTradition}
-                options={TRADITION_EXPLORE_OPTIONS}
-                placeholder="Choose one, if you like"
-                isDark={isDark}
-              />
-            </div>
+            {/* Body */}
+            <div className="flex-1 overflow-y-auto px-6 sm:px-8 py-6 space-y-6">
+              {/* 1. Rubric-Aligned 5-Star Ratings */}
+              <div className="space-y-3">
+                <div>
+                  <span className={labelClass}>
+                    Rubric-Aligned Ratings <span className={accentText}>*</span>
+                  </span>
+                  <p className="text-xs opacity-65 -mt-1 leading-relaxed font-sans">
+                    Rate each dimension from 1 to 5 stars to evaluate the portal experience.
+                  </p>
+                </div>
 
-            <div className="space-y-6">
-              {observations.map((obs, idx) => {
-                const categoryError = errors[`obs_category_${idx}`];
-                const commentError = errors[`obs_text_${idx}`];
-                return (
-                  <div key={idx} className={`p-5 space-y-5 ${isDark ? 'bg-night-raised' : 'bg-mist'}`}>
-                    <div>
-                      <FieldLabel htmlFor={`fb-obs-area-${idx}`}>
-                        {idx === 0 ? 'What is your comment about?' : 'What is this one about?'}
-                      </FieldLabel>
-                      <SelectField
-                        id={`fb-obs-area-${idx}`}
-                        value={obs.category}
-                        onChange={(val) => updateObservation(idx, 'category', val)}
-                        options={OBSERVATION_AREA_OPTIONS}
-                        placeholder="Choose one"
-                        isDark={isDark}
-                        invalid={!!categoryError}
-                      />
-                      <FieldError isDark={isDark} message={categoryError} />
-                    </div>
-                    <div>
-                      <FieldLabel htmlFor={`fb-obs-text-${idx}`}>Your comment</FieldLabel>
-                      <textarea
-                        id={`fb-obs-text-${idx}`}
-                        rows={3}
-                        value={obs.text}
-                        onChange={(e) => updateObservation(idx, 'text', e.target.value)}
-                        placeholder="What did you like? What would you change?"
-                        className={`${input} resize-y ${commentError ? invalidBorder : ''}`}
-                      />
-                      <FieldError isDark={isDark} message={commentError} />
-                    </div>
-                    {observations.length > 1 && (
-                      <button type="button" onClick={() => removeObservation(idx)} className={linkButton}>
-                        Remove this comment
-                      </button>
-                    )}
-                  </div>
-                );
-              })}
-              <FieldError isDark={isDark} message={errors.observations} />
-              <button type="button" onClick={addObservation} className={quietButton(isDark)}>
-                <Plus size={18} monochrome />
-                Add another comment
-              </button>
-            </div>
+                <div className="space-y-3">
+                  {renderStarRatingRow(
+                    'Cultural Aesthetic & Design',
+                    'Authentic earthy palettes, typography, and interactive SVG map texture',
+                    aestheticRating,
+                    hoverAesthetic,
+                    setHoverAesthetic,
+                    setAestheticRating,
+                    'aestheticRating'
+                  )}
 
-            <div>
-              <FieldLabel htmlFor="fb-additional">Anything else?</FieldLabel>
-              <textarea
-                id="fb-additional"
-                rows={3}
-                value={additional}
-                onChange={(e) => {
-                  setAdditional(e.target.value);
-                  if (errors.additional) {
-                    setErrors((prev) => {
-                      const next = { ...prev };
-                      delete next.additional;
-                      return next;
-                    });
-                  }
-                }}
-                className={`${input} resize-y ${errors.additional ? invalidBorder : ''}`}
-              />
-              <FieldError isDark={isDark} message={errors.additional} />
-            </div>
+                  {renderStarRatingRow(
+                    'Navigation & Usability',
+                    'Ease of reaching any section in 3 clicks or fewer across screens',
+                    navigationRating,
+                    hoverNavigation,
+                    setHoverNavigation,
+                    setNavigationRating,
+                    'navigationRating'
+                  )}
 
-            {isGuest && (
+                  {renderStarRatingRow(
+                    'Interactive Learning & Retention',
+                    'Educational clarity of Motif Decoders, Rasayana Studio, and Visual Quiz',
+                    learningRating,
+                    hoverLearning,
+                    setHoverLearning,
+                    setLearningRating,
+                    'learningRating'
+                  )}
+                </div>
+              </div>
+
+              {/* 2. Tradition Selector */}
               <div>
-                <FieldLabel htmlFor="fb-guest-name" hint="Leave it empty to stay anonymous.">
-                  Your name
-                </FieldLabel>
-                <input
-                  id="fb-guest-name"
-                  type="text"
-                  value={guestName}
-                  onChange={(e) => setGuestName(e.target.value)}
-                  maxLength={80}
-                  className={input}
+                <label id="fb-tradition-label" className={labelClass}>
+                  Which tradition did you explore most? <span className="normal-case tracking-normal opacity-70">(Optional)</span>
+                </label>
+                <CustomSelect
+                  id="fb-tradition"
+                  value={tradition}
+                  onChange={setTradition}
+                  options={TRADITION_EXPLORE_OPTIONS}
+                  placeholder="Select a tradition"
+                  isDark={isDark}
+                  ariaLabelledBy="fb-tradition-label"
                 />
               </div>
-            )}
 
-            <p>
-              {isGuest
-                ? 'Your feedback is only used to make this site better. It is not shown on the site.'
-                : 'Your feedback is saved with your name. It is only used to make this site better and is not shown on the site.'}
-            </p>
+              {/* 3. Structured Qualitative Observations (Dynamic Multi-Row Input) */}
+              <div className="space-y-3">
+                <div>
+                  <div className="flex items-center gap-1">
+                    <span className={labelClass}>Structured Qualitative Observations</span>
+                    <span className={`${accentText} text-xs font-bold -mt-2`}>*</span>
+                  </div>
+                  <p className="text-xs opacity-65 -mt-1 leading-relaxed font-sans">
+                    Tag your observation to a specific area so feedback remains targeted.
+                  </p>
+                  {errors.observations && (
+                    <p className={`text-xs font-medium mt-1.5 ${errorText}`}>
+                      {errors.observations}
+                    </p>
+                  )}
+                </div>
 
-            {errors.submit && (
-              <Notice isDark={isDark} tone="problem">
-                {errors.submit}
-              </Notice>
-            )}
-            {!errors.submit && Object.keys(errors).length > 0 && (
-              <Notice isDark={isDark} tone="problem">
-                Something is still missing. Look for the red messages above.
-              </Notice>
-            )}
-            {draftSavedNotice && (
-              <Notice isDark={isDark} tone="done" onDismiss={() => setDraftSavedNotice('')}>
-                {draftSavedNotice}
-              </Notice>
-            )}
+                <div className="space-y-3">
+                  {observations.map((obs, idx) => (
+                    <div
+                      key={idx}
+                      className={`p-4 rounded-xl border relative transition-colors ${
+                        isDark ? 'bg-[#1E1B18]/70 border-[#2C2621]' : 'bg-[#FDFBF7] border-[#E0D7C7]'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between pb-2.5 mb-3 border-b border-current/10">
+                        <span className="text-[10px] font-mono uppercase tracking-wider font-semibold opacity-70">
+                          Observation #{idx + 1}
+                        </span>
+                        {observations.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => removeObservation(idx)}
+                            aria-label={`Remove observation ${idx + 1}`}
+                            className="text-rose-500 hover:text-rose-600 p-1 rounded-md hover:bg-rose-500/10 transition-colors cursor-pointer flex items-center gap-1 text-xs"
+                            title="Remove this observation"
+                          >
+                            <Trash size={14} />
+                            <span className="text-[11px] font-medium hidden sm:inline">Remove</span>
+                          </button>
+                        )}
+                      </div>
 
-            <div className="flex flex-wrap items-center gap-3">
-              <button type="submit" disabled={isSubmitting} className={primaryButton(isDark)}>
-                {isSubmitting ? 'Sending' : 'Send'}
-              </button>
+                      <div className="space-y-3">
+                        <div>
+                          <label id={`fb-obs-area-${idx}-label`} className={labelClass}>
+                            Area of Feedback <span className={accentText}>*</span>
+                          </label>
+                          <CustomSelect
+                            id={`fb-obs-area-${idx}`}
+                            value={obs.category}
+                            onChange={(val) => updateObservation(idx, 'category', val)}
+                            options={OBSERVATION_AREA_OPTIONS}
+                            placeholder="Choose an area of feedback"
+                            isDark={isDark}
+                            invalid={!!errors[`obs_category_${idx}`]}
+                            ariaLabelledBy={`fb-obs-area-${idx}-label`}
+                          />
+                          {errors[`obs_category_${idx}`] && (
+                            <p className={`text-xs font-medium mt-1.5 ${errorText}`}>
+                              {errors[`obs_category_${idx}`]}
+                            </p>
+                          )}
+                        </div>
+
+                        <div>
+                          <label htmlFor={`fb-obs-text-${idx}`} className={labelClass}>
+                            Observation &amp; Suggestions <span className={accentText}>*</span>
+                          </label>
+                          <textarea
+                            id={`fb-obs-text-${idx}`}
+                            rows={3}
+                            value={obs.text}
+                            onChange={(e) => updateObservation(idx, 'text', e.target.value)}
+                            placeholder="Share specific feedback, what worked well, or what needs refinement..."
+                            className={`${fieldClass} resize-y leading-relaxed`}
+                          />
+                          {errors[`obs_text_${idx}`] && (
+                            <p className={`text-xs font-medium mt-1.5 ${errorText}`}>
+                              {errors[`obs_text_${idx}`]}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+
+                  <div>
+                    <button
+                      type="button"
+                      onClick={addObservation}
+                      className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer border border-dashed ${
+                        isDark
+                          ? 'border-[#EBB146]/40 text-[#EBB146] hover:bg-[#EBB146]/10'
+                          : 'border-[#B33925]/40 text-[#B33925] hover:bg-[#B33925]/10'
+                      }`}
+                    >
+                      <Plus size={14} />
+                      <span>+ Add Observation</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* 4. Additional / Other Feedback (Optional) */}
+              <div>
+                <label htmlFor="fb-additional" className={labelClass}>
+                  Additional / Other Feedback <span className="normal-case tracking-normal opacity-70">(Optional)</span>
+                </label>
+                <textarea
+                  id="fb-additional"
+                  rows={3}
+                  value={additional}
+                  onChange={(e) => {
+                    setAdditional(e.target.value);
+                    if (errors.additional) {
+                      setErrors((prev) => {
+                        const n = { ...prev };
+                        delete n.additional;
+                        return n;
+                      });
+                    }
+                  }}
+                  placeholder="Any additional notes, feature ideas, or thoughts..."
+                  className={`${fieldClass} resize-y leading-relaxed`}
+                />
+                {errors.additional && (
+                  <p className={`text-xs font-medium mt-1.5 ${errorText}`}>
+                    {errors.additional}
+                  </p>
+                )}
+              </div>
+
+              {/* 5. Name (guests only, optional) */}
+              {isGuest && (
+                <div>
+                  <label htmlFor="fb-guest-name" className={labelClass}>
+                    Your Name <span className="normal-case tracking-normal opacity-70">(Optional)</span>
+                  </label>
+                  <input
+                    id="fb-guest-name"
+                    type="text"
+                    value={guestName}
+                    onChange={(e) => setGuestName(e.target.value)}
+                    maxLength={80}
+                    className={fieldClass}
+                  />
+                </div>
+              )}
+
+              {/* 6. Privacy note */}
+              <p className="text-[11px] leading-relaxed opacity-55 pt-1 font-sans">
+                {isGuest
+                  ? 'Leave your name blank to send this anonymously. Your feedback is used only for curatorial review and platform improvements. It will not be shared externally.'
+                  : 'Your feedback will be linked to your Explorer ID and name solely for curatorial review and platform improvements. It will not be shared externally.'}
+              </p>
+
+              {errors.submit && (
+                <div
+                  role="alert"
+                  className={`p-3.5 rounded-xl border text-xs font-medium ${
+                    isDark
+                      ? 'bg-[#2C1513] border-[#E06A55]/40 text-[#E06A55]'
+                      : 'bg-[#B33925]/10 border-[#B33925]/30 text-[#B33925]'
+                  }`}
+                >
+                  {errors.submit}
+                </div>
+              )}
+
+              {draftSavedNotice && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="p-3.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 text-xs flex items-center justify-between gap-2 text-emerald-600 dark:text-emerald-400"
+                >
+                  <div className="flex items-center gap-2">
+                    <Check size={15} className="shrink-0" />
+                    <span>{draftSavedNotice}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setDraftSavedNotice('')}
+                    aria-label="Dismiss draft notice"
+                    className="p-1 rounded hover:bg-emerald-500/20 cursor-pointer"
+                  >
+                    <CloseX size={13} />
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* Footer actions */}
+            <div className="px-6 sm:px-8 py-5 border-t border-current/10 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3">
               <button
                 type="button"
-                onClick={handleSaveDraft}
-                disabled={isSubmitting}
-                className={quietButton(isDark)}
+                onClick={onClose}
+                className={`px-5 py-3 rounded-lg text-xs uppercase tracking-widest font-bold transition-colors cursor-pointer ${secondaryBtn}`}
               >
-                Save as a draft
+                Cancel
               </button>
+              <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+                <button
+                  type="button"
+                  onClick={handleSaveDraft}
+                  disabled={isSubmitting}
+                  className={`px-5 py-3 rounded-lg text-xs uppercase tracking-widest font-bold transition-colors cursor-pointer disabled:opacity-50 ${secondaryBtn}`}
+                >
+                  Save as Draft
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className={`px-6 py-3 rounded-lg text-xs uppercase tracking-widest font-bold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${primaryBtn}`}
+                >
+                  {isSubmitting ? 'Submitting...' : 'Submit Feedback'}
+                </button>
+              </div>
             </div>
           </form>
         )}

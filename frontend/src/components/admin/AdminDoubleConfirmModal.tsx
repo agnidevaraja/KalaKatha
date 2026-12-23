@@ -98,8 +98,8 @@ export const AdminDoubleConfirmModal: React.FC<AdminDoubleConfirmModalProps> = (
         onClick={(e) => e.stopPropagation()}
         className={`relative z-10 w-[92vw] max-w-lg max-h-[88vh] flex flex-col rounded-2xl border shadow-2xl overflow-hidden transition-colors ${
           isDark
-            ? 'bg-night-card border-rose-500/40 text-moon'
-            : 'bg-paper border-rose-600/40 text-ink'
+            ? 'bg-[#181614] border-rose-500/40 text-[#EDE5D8]'
+            : 'bg-[#FAF6EE] border-rose-600/40 text-[#181513]'
         }`}
       >
         {/* Atlassian-Style Header */}
@@ -133,13 +133,13 @@ export const AdminDoubleConfirmModal: React.FC<AdminDoubleConfirmModalProps> = (
             <div
               className={`p-4 rounded-xl border text-xs leading-relaxed flex items-start gap-3 ${
                 isDark
-                  ? 'bg-night-well border-rose-500/30 text-rose-300'
+                  ? 'bg-[#141210] border-rose-500/30 text-rose-300'
                   : 'bg-rose-50/70 border-rose-300 text-rose-800'
               }`}
             >
               <AlertTriangle size={18} className="text-rose-500 shrink-0 mt-0.5" />
               <div className="space-y-1">
-                <span className="font-bold block">
+                <span className="font-bold uppercase tracking-wider block">
                   Irreversible Data Loss
                 </span>
                 <p id="admin-confirm-desc">{action.warningDetail || action.description}</p>
@@ -151,7 +151,7 @@ export const AdminDoubleConfirmModal: React.FC<AdminDoubleConfirmModalProps> = (
           <div className="space-y-2 pt-1">
             <label
               htmlFor="admin-type-confirm-input"
-              className="block text-xs font-semibold opacity-90"
+              className="block text-xs font-semibold uppercase tracking-wider opacity-90"
             >
               To confirm, type <span className="font-mono font-bold text-rose-500">CONFIRM</span> below:
             </label>
@@ -164,10 +164,10 @@ export const AdminDoubleConfirmModal: React.FC<AdminDoubleConfirmModalProps> = (
               placeholder="CONFIRM"
               autoComplete="off"
               disabled={isExecuting}
-              className={`w-full rounded-lg border px-3.5 py-2.5 text-sm font-mono outline-none transition-colors ${
+              className={`w-full rounded-lg border px-3.5 py-2.5 text-sm font-mono tracking-wider outline-none transition-colors ${
                 isDark
-                  ? 'bg-night-well border-night-line text-moon placeholder:text-moon/65 focus:border-rose-500'
-                  : 'bg-white border-line text-ink placeholder:text-ink/35 focus:border-rose-600'
+                  ? 'bg-[#141210] border-[#2C2621] text-[#EDE5D8] placeholder:text-[#EDE5D8]/30 focus:border-rose-500'
+                  : 'bg-white border-[#E0D7C7] text-[#181513] placeholder:text-[#181513]/35 focus:border-rose-600'
               }`}
             />
           </div>
@@ -178,10 +178,10 @@ export const AdminDoubleConfirmModal: React.FC<AdminDoubleConfirmModalProps> = (
               type="button"
               onClick={onCancel}
               disabled={isExecuting}
-              className={`px-5 py-2.5 rounded-lg border text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50 ${
+              className={`px-5 py-2.5 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-50 ${
                 isDark
-                  ? 'border-night-line bg-night-raised text-moon hover:bg-night-raised'
-                  : 'border-line bg-mist text-ink hover:bg-mist-deep'
+                  ? 'border-[#2C2621] bg-[#1E1B18] text-[#EDE5D8] hover:bg-[#282420]'
+                  : 'border-[#E0D7C7] bg-[#F2ECE1] text-[#181513] hover:bg-[#E6DEC8]'
               }`}
             >
               Cancel
@@ -190,7 +190,7 @@ export const AdminDoubleConfirmModal: React.FC<AdminDoubleConfirmModalProps> = (
             <button
               type="submit"
               disabled={!canExecute}
-              className={`inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg text-xs font-bold transition-all shadow-md ${
+              className={`inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all shadow-md ${
                 canExecute
                   ? 'bg-rose-600 hover:bg-rose-700 text-white cursor-pointer shadow-rose-600/25'
                   : 'bg-rose-600/30 text-white/40 cursor-not-allowed opacity-50'

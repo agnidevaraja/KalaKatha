@@ -22,8 +22,6 @@ import { ParallelCanvasesView } from './views/ParallelCanvasesView';
 import { RasayanaStudioView } from './views/RasayanaStudioView';
 import { MagazinesReaderView } from './views/MagazinesReaderView';
 import { NotFoundView } from './views/NotFoundView';
-import { PictureCreditsView } from './views/PictureCreditsView';
-import { ThemeChoice, deviceDarkQuery, readThemeChoice, saveThemeChoice } from './lib/themeChoice';
 import { TRADITIONS } from './data/traditionsData';
 import { MOCK_TRIBUTES } from './data/mockTributes';
 import { MOCK_PERSPECTIVES } from './data/mockPerspectives';
@@ -56,14 +54,14 @@ class PortalErrorBoundary extends Component<{ children: ReactNode }, PortalError
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-paper text-ink flex items-center justify-center p-6">
-          <div className="max-w-md w-full rounded-2xl border border-line bg-mist p-8 text-center shadow-lg space-y-4">
-            <span className="text-[13px] font-bold text-ink block">
-              KalāKathā
+        <div className="min-h-screen bg-[#FAF6EE] text-[#181513] flex items-center justify-center p-6">
+          <div className="max-w-md w-full rounded-2xl border border-[#E0D7C7] bg-[#F4EFE5] p-8 text-center shadow-lg space-y-4">
+            <span className="text-[11px] font-bold uppercase tracking-widest text-[#B33925] block">
+              KalāKathā Recovery
             </span>
-            <h1 className="font-serif text-2xl font-normal">This page did not open</h1>
-            <p className="text-sm text-ink/75 leading-relaxed">
-              Something went wrong while loading it. Try again, or go back to the home page.
+            <h1 className="font-serif text-2xl font-normal">Unable to Display View</h1>
+            <p className="text-sm text-[#181513]/75 leading-relaxed">
+              We hit an unexpected interruption while opening this gallery. Please reload or return home.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
               <button
@@ -72,16 +70,16 @@ class PortalErrorBoundary extends Component<{ children: ReactNode }, PortalError
                   window.history.replaceState({}, '', '/');
                   window.location.reload();
                 }}
-                className="px-5 py-2.5 rounded-lg bg-ink text-paper text-sm font-bold hover:bg-ink-soft transition-colors cursor-pointer"
+                className="px-5 py-2.5 rounded-lg bg-[#B33925] text-[#FAF6EE] text-xs font-bold uppercase tracking-wider hover:bg-[#C9422D] transition-colors cursor-pointer"
               >
-                Go home
+                Return Home
               </button>
               <button
                 type="button"
                 onClick={() => this.setState({ hasError: false })}
-                className="px-5 py-2.5 rounded-lg border border-ink/20 text-sm font-semibold hover:bg-black/5 transition-colors cursor-pointer"
+                className="px-5 py-2.5 rounded-lg border border-[#181513]/20 text-xs font-semibold uppercase tracking-wider hover:bg-black/5 transition-colors cursor-pointer"
               >
-                Try again
+                Retry
               </button>
             </div>
           </div>
@@ -108,23 +106,8 @@ function ScrollRestorationHandler() {
 }
 
 export default function App() {
-  // Light, dark, or the same as the device. The choice is remembered on this browser.
-  const [themeChoice, setThemeChoice] = useState<ThemeChoice>(readThemeChoice);
-  const [deviceIsDark, setDeviceIsDark] = useState<boolean>(() => deviceDarkQuery().matches);
-  const isDark = themeChoice === 'dark' || (themeChoice === 'device' && deviceIsDark);
-
-  const chooseTheme = (choice: ThemeChoice) => {
-    setThemeChoice(choice);
-    saveThemeChoice(choice);
-  };
-  const toggleTheme = () => chooseTheme(isDark ? 'light' : 'dark');
-
-  useEffect(() => {
-    const query = deviceDarkQuery();
-    const handleChange = () => setDeviceIsDark(query.matches);
-    query.addEventListener('change', handleChange);
-    return () => query.removeEventListener('change', handleChange);
-  }, []);
+  // Theme state: Parchment Light Mode (#FAF6EE) vs Sanctum Dark Mode (#0D0C0B)
+  const [isDark, setIsDark] = useState<boolean>(false);
 
   // Active authenticated user state from UserContext (real-time onSnapshot)
   const {
@@ -256,9 +239,6 @@ export default function App() {
     } else {
       document.documentElement.classList.remove('dark');
     }
-    document
-      .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', isDark ? '#14122B' : '#F2A900');
   }, [isDark]);
 
   // Handle browser back / forward navigation
@@ -408,14 +388,13 @@ export default function App() {
     currentPath === '/magazine-compact-parchment-terracotta';
   const isMagazineCompactKohl = currentPath === '/magazine-compact-kohl-mustard';
   const isHome = currentPath === '/' || currentPath === '' || currentPath === '/cover';
-  const isCredits = currentPath === '/credits';
   const isAdminRoute = currentPath === '/admin';
   const isAdminPending = isAdminRoute && isAuthLoading;
   const isAdminView = hasVerifiedAdminSession && isAdminRoute;
 
   // -------------------------------------------------------------
   // Curatorial Time-Dilated Portal Transition
-  // 1. 'dimming': Slowly fades the current view into the night colour over 500ms
+  // 1. 'dimming': Slowly fades current view into sanctum black (#0D0C0B) over 500ms
   // 2. 'holding': Swaps the underlying view seamlessly behind the opaque sanctum curtain
   // 3. 'brightening': Gently dissolves the darkness over 700ms, slowly brightening the new view
   // -------------------------------------------------------------
@@ -570,14 +549,14 @@ export default function App() {
       {isAdminPending ? (
         <div
           className={`min-h-screen flex items-center justify-center p-6 ${
-            isDark ? 'bg-night text-moon' : 'bg-paper text-ink'
+            isDark ? 'bg-[#0D0C0B] text-[#EDE5D8]' : 'bg-[#FAF6EE] text-[#181513]'
           }`}
         >
           <div className="text-center space-y-2">
-            <span className="text-[13px] font-bold opacity-75 block">
-              Admin
+            <span className="text-[11px] font-bold uppercase tracking-widest opacity-60 block">
+              KalāKathā Curator Sanctum
             </span>
-            <p className="font-serif text-xl font-normal">Signing you back in…</p>
+            <p className="font-serif text-xl font-normal">Restoring curatorial session…</p>
           </div>
         </div>
       ) : isAdminView ? (
@@ -594,26 +573,25 @@ export default function App() {
       ) : isMagazinesHub ? (
         <MagazinesReaderView
           isDark={isDark}
-          onToggleTheme={toggleTheme}
+          onToggleTheme={() => setIsDark(!isDark)}
           onBack={handleBackFromMagazines}
         />
       ) : isMagazineCompleteParchment || isMagazineCompleteKohl ? (
         <MagazinesReaderView
           isDark={isDark}
-          onToggleTheme={toggleTheme}
+          onToggleTheme={() => setIsDark(!isDark)}
           onBack={handleBackFromMagazines}
           initialEdition="Complete_Edition"
         />
       ) : isMagazineCompactParchment || isMagazineCompactKohl ? (
         <MagazinesReaderView
           isDark={isDark}
-          onToggleTheme={toggleTheme}
+          onToggleTheme={() => setIsDark(!isDark)}
           onBack={handleBackFromMagazines}
           initialEdition="Compact_Version"
         />
       ) : (!hasEntered && currentPath === '/') || currentPath === '/cover' ? (
         <LandingCoverView
-          isDark={isDark}
           onOpen={handleOpenFromCover}
           onOpenMagazines={() => handleNavigate('/magazines')}
           isOpening={portalTransitionStage !== 'idle'}
@@ -623,14 +601,14 @@ export default function App() {
       ) : !isAdminRoute && isAuthLoading ? (
         <div
           className={`min-h-screen flex items-center justify-center p-6 ${
-            isDark ? 'bg-night text-moon' : 'bg-paper text-ink'
+            isDark ? 'bg-[#0D0C0B] text-[#EDE5D8]' : 'bg-[#FAF6EE] text-[#181513]'
           }`}
         >
           <div className="text-center space-y-2">
-            <span className="text-[13px] font-bold opacity-75 block">
-              KalāKathā
+            <span className="text-[11px] font-bold uppercase tracking-widest opacity-60 block">
+              KalāKathā Living Archive
             </span>
-            <p className="font-serif text-xl font-normal">Loading…</p>
+            <p className="font-serif text-xl font-normal">Restoring explorer session…</p>
           </div>
         </div>
       ) : !isAdminRoute && !hasActiveExplorerAccess ? (
@@ -646,9 +624,9 @@ export default function App() {
         />
       ) : (
         <div
-      className={`min-h-screen transition-colors duration-300 font-sans flex flex-col justify-between ${isDark
-        ? 'bg-night text-moon '
-        : 'bg-paper text-ink '
+      className={`min-h-screen transition-colors duration-300 font-sans flex flex-col justify-between selection:bg-[#B33925] selection:text-[#FAF6EE] ${isDark
+        ? 'bg-[#0D0C0B] text-[#EDE5D8] sanctum-grain'
+        : 'bg-[#FAF6EE] text-[#181513] parchment-grain'
         }`}
     >
       {/* History Scroll Restoration */}
@@ -662,9 +640,9 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed top-20 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-2xl border animate-fade-in bg-night-card text-moon border-marigold max-w-md"
+          className="fixed top-20 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-2xl border animate-fade-in bg-[#181614] text-[#EDE5D8] border-[#EBB146] max-w-md"
         >
-          <span className="text-sm font-medium leading-snug">{userToastMessage}</span>
+          <span className="text-xs font-medium leading-snug">{userToastMessage}</span>
         </div>
       )}
 
@@ -673,8 +651,7 @@ export default function App() {
         currentPath={currentPath}
         onNavigate={handleNavigate}
         isDark={isDark}
-        themeChoice={themeChoice}
-        onChooseTheme={chooseTheme}
+        onToggleTheme={() => setIsDark(!isDark)}
         onOpenAccount={() => setIsAccountOpen(true)}
         onOpenAbout={() => setIsAboutOpen(true)}
         isAboutOpen={isAboutOpen}
@@ -891,12 +868,9 @@ export default function App() {
             tradition={activeTradition}
             onNavigateHome={() => handleNavigate('/')}
             onNavigateToLineage={() => handleNavigate('/lineage')}
-            onNavigateToPaintLab={() => handleNavigate('/prayoga/rasayana')}
             isDark={isDark}
             userName={currentUser?.name}
           />
-        ) : isCredits ? (
-          <PictureCreditsView isDark={isDark} onNavigateHome={() => handleNavigate('/')} />
         ) : isArchives ? (
           <ArchivesView
             onNavigate={handleNavigate}
@@ -913,34 +887,34 @@ export default function App() {
           <div className="min-h-[65vh] flex items-center justify-center p-6">
             <div
               className={`max-w-md w-full rounded-2xl border p-8 text-center shadow-lg space-y-4 ${
-                isDark ? 'bg-night-card border-night-line text-moon' : 'bg-mist border-line text-ink'
+                isDark ? 'bg-[#181614] border-[#2C2621] text-[#EDE5D8]' : 'bg-[#F4EFE5] border-[#E0D7C7] text-[#181513]'
               }`}
             >
-              <span className="text-[13px] font-bold opacity-75 block">
-                Admin
+              <span className="text-[11px] font-bold uppercase tracking-widest opacity-60 block">
+                KalāKathā Curator Sanctum
               </span>
-              <h1 className="font-serif text-2xl font-normal">Admins only</h1>
+              <h1 className="font-serif text-2xl font-normal">Curator Authorization Required</h1>
               <p className="text-sm opacity-75 leading-relaxed">
-                Sign in with an admin account to open this page.
+                Sign in with an authorized Curator Admin account to view live Firestore telemetry and controls.
               </p>
               <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
                 <button
                   type="button"
                   onClick={() => setIsAdminModalOpen(true)}
-                  className={`px-5 py-2.5 rounded-lg text-sm font-bold transition-colors cursor-pointer ${
+                  className={`px-5 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${
                     isDark
-                      ? 'bg-marigold text-night hover:bg-sun'
-                      : 'bg-ink text-paper hover:bg-ink-soft'
+                      ? 'bg-[#EBB146] text-[#0D0C0B] hover:bg-[#F2BE5E]'
+                      : 'bg-[#B33925] text-[#FAF6EE] hover:bg-[#C9422D]'
                   }`}
                 >
-                  Sign in as admin
+                  Sign In as Curator
                 </button>
                 <button
                   type="button"
                   onClick={() => handleNavigate('/')}
-                  className="px-5 py-2.5 rounded-lg border border-current/20 text-sm font-semibold hover:bg-current/5 transition-colors cursor-pointer"
+                  className="px-5 py-2.5 rounded-lg border border-current/20 text-xs font-semibold uppercase tracking-wider hover:bg-current/5 transition-colors cursor-pointer"
                 >
-                  Go home
+                  Return Home
                 </button>
               </div>
             </div>
@@ -961,15 +935,8 @@ export default function App() {
         currentPath={currentPath}
       />
 
-      <Footer
-        isDark={isDark}
-        onNavigate={handleNavigate}
-        onOpenAbout={() => setIsAboutOpen(true)}
-        onOpenFeedback={() => {
-          setActiveFeedbackDraft(null);
-          setIsFeedbackOpen(true);
-        }}
-      />
+      {/* Footer with official logo lockup and archival links */}
+      <Footer isDark={isDark} onNavigate={handleNavigate} />
         </div>
       )}
 
@@ -993,7 +960,7 @@ export default function App() {
 
       {/* Curatorial Time-Dilated Portal Transition Veil */}
       <div
-        className={`fixed inset-0 z-100 pointer-events-none bg-night transition-opacity ${
+        className={`fixed inset-0 z-100 pointer-events-none bg-[#0D0C0B] transition-opacity ${
           portalTransitionStage === 'dimming' || portalTransitionStage === 'holding'
             ? 'duration-500 ease-in-out opacity-100'
             : portalTransitionStage === 'brightening'
