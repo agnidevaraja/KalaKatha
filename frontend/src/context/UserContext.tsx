@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
+import React, { createContext, useContext, useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import {
   doc,
   onSnapshot,
@@ -1089,32 +1089,57 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     []
   );
 
+  const contextValue = useMemo(
+    () => ({
+      user,
+      currentUser: user,
+      firebaseUser,
+      needsProfileCompletion,
+      setCurrentUser: setUser,
+      isLoading,
+      authError,
+      clearAuthError,
+      resolvedRedirectSource,
+      consumeResolvedRedirectSource,
+      toastMessage,
+      setToastMessage,
+      exploreMotif,
+      completeQuiz,
+      recordCertificate,
+      recordRasayanaExperiment,
+      recordParallelComparison,
+      loginUser,
+      completeUserRegistration,
+      enterGuestMode,
+      logoutUser,
+      refreshUser,
+    }),
+    [
+      user,
+      firebaseUser,
+      needsProfileCompletion,
+      isLoading,
+      authError,
+      clearAuthError,
+      resolvedRedirectSource,
+      consumeResolvedRedirectSource,
+      toastMessage,
+      exploreMotif,
+      completeQuiz,
+      recordCertificate,
+      recordRasayanaExperiment,
+      recordParallelComparison,
+      loginUser,
+      completeUserRegistration,
+      enterGuestMode,
+      logoutUser,
+      refreshUser,
+    ]
+  );
+
   return (
     <UserContext.Provider
-      value={{
-        user,
-        currentUser: user,
-        firebaseUser,
-        needsProfileCompletion,
-        setCurrentUser: setUser,
-        isLoading,
-        authError,
-        clearAuthError,
-        resolvedRedirectSource,
-        consumeResolvedRedirectSource,
-        toastMessage,
-        setToastMessage,
-        exploreMotif,
-        completeQuiz,
-        recordCertificate,
-        recordRasayanaExperiment,
-        recordParallelComparison,
-        loginUser,
-        completeUserRegistration,
-        enterGuestMode,
-        logoutUser,
-        refreshUser,
-      }}
+      value={contextValue}
     >
       {children}
     </UserContext.Provider>
