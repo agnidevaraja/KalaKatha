@@ -275,18 +275,18 @@ const PICTURE_CREDITS: PictureCredit[] = [
     commonsFile: 'Pabuji_ki_phad.jpg',
   },
   {
-    image: '/images/phad/durbar.jpg',
-    title: 'Phad painting of Pabuji. The painter and the photographer are not known',
-    photographer: null,
-    licence: null,
-    commonsFile: null,
+    image: '/images/phad/pabuji-court.jpg',
+    title: 'Pabuji scroll, National Museum, New Delhi (detail, brightened)',
+    photographer: 'Nomu420',
+    licence: 'CC BY-SA 3.0',
+    commonsFile: 'Pabuji_ka_phad_03.JPG',
   },
   {
-    image: '/images/phad/elephant_sawari.jpg',
-    title: 'Phad painting of a procession. The painter and the photographer are not known',
-    photographer: null,
-    licence: null,
-    commonsFile: null,
+    image: '/images/phad/elephant-horse.jpg',
+    title: 'Pabuji scroll by Jaravcand Josi, 1938, Tropenmuseum, Amsterdam (detail, brightened)',
+    photographer: 'Niels from Amsterdam, NL',
+    licence: 'CC BY-SA 2.0',
+    commonsFile: 'WLANL_-_Pachango_-_Tropenmuseum_-_Pabuji-verteldoek_(panorama).jpg',
   },
 ];
 

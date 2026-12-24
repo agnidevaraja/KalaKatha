@@ -38,7 +38,7 @@ export const MOCK_TRIBUTES: CommunityTribute[] = [
       'A Warli village. In the middle, the Tarpa dancers move in a spiral. A sacred tree with many branches and thatched huts with triangular roofs stand around them.',
     statement:
       'This painting shows the circle of a Warli village. The Tarpa player stands at the heart of the spiral. The sacred tree gives shelter at the edge of the forest, and the thatched homes show where daily life takes place. Every figure is made only from circles, triangles and straight lines, as the tradition asks.',
-    mediumUsed: 'Ground rice paste with babool gum on a red geru background',
+    mediumUsed: 'Acrylic paint and cow dung on canvas',
     imageUrl: '/images/warli/decoder.jpg',
     motifs: [
       { id: 1, title: 'Central Tarpa Musician', x: 50.5, y: 51.5 },
@@ -46,8 +46,8 @@ export const MOCK_TRIBUTES: CommunityTribute[] = [
       { id: 3, title: 'Thatched Village Hut', x: 70.5, y: 93 },
     ],
     swatches: [
-      { hex: '#8B4513', label: 'Geru Ochre' },
-      { hex: '#FFFFFF', label: 'Rice Paste White' },
+      { hex: '#4F382F', label: 'Cow Dung Brown' },
+      { hex: '#F0EFEF', label: 'White' },
     ],
     status: 'approved',
     createdAt: '2026-10-18',
@@ -69,8 +69,11 @@ export const MOCK_TRIBUTES: CommunityTribute[] = [
       { id: 3, title: 'Pushkarini (Lotus Pond at Base)', x: 50, y: 88 },
     ],
     swatches: [
-      { hex: '#8B0000', label: 'Chay Root Madder Red' },
-      { hex: '#000000', label: 'Kasimi Black' },
+      { hex: '#E8D4BC', label: 'Cotton' },
+      { hex: '#934139', label: 'Chay Root Madder Red' },
+      { hex: '#4A5C65', label: 'Indigo Blue' },
+      { hex: '#696B54', label: 'Leaf Green' },
+      { hex: '#1B140E', label: 'Kasimi Black' },
     ],
     status: 'approved',
     createdAt: '2026-10-18',

@@ -88,7 +88,7 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
         medium: 'Alum, iron and natural madder dyes on cotton treated with myrobalan',
         description: 'A palampore, or painted bed and wall cloth, that shows the Kalpavriksha, the tree that grants wishes. Its wide branches carry many kinds of flowers, pomegranates and lotuses, and pairs of heavenly birds shelter in them.',
         imageUrl: '/images/kalamkari/kalpavriksha.jpg',
-        palette: ['#8B0000', '#000080', '#B8860B', '#000000'],
+        palette: ['#E9D5BA', '#A03B31', '#495F6C', '#6B6B51', '#9C745B', '#1B140E'],
         motifs: ['Kalpavriksha', 'Paired Celestial Birds', 'Pomegranate', 'Lotus Rosettes', 'Floral Scrollwork']
       },
       {
@@ -98,7 +98,7 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
         medium: 'Drawn by hand with a bamboo kalam and Kasimi ink, in natural colours on undyed kora cotton',
         description: 'A wide ceremonial cloth with royal gatherings, chariot drivers and divine guardians inside flower borders. The panels follow one another and tell parts of the Ramayana in the classic Srikalahasti style.',
         imageUrl: '/images/kalamkari/ramayana.jpg',
-        palette: ['#8B0000', '#000080', '#B8860B', '#F5DEB3'],
+        palette: ['#DDB88C', '#8D3C29', '#D98F24', '#586F75', '#53583A', '#221D17'],
         motifs: ['Ramayana Narrative Panels', 'Chariot Procession', 'Deities', 'Bel Border Friezes']
       },
       {
@@ -108,7 +108,7 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
         medium: 'Fermented black Kasimi ink, harda (myrobalan) and natural indigo on cotton',
         description: 'A devotional cloth painted in the way the workshops of Srikalahasti still use today. During the dyeing it is washed in the flowing Swarnamukhi River.',
         imageUrl: '/images/kalamkari/srikalahasti.jpg',
-        palette: ['#8B0000', '#000080', '#DAA520', '#000000'],
+        palette: ['#E6C497', '#9A4026', '#69888D', '#434831', '#D58A2D', '#221B13'],
         motifs: ['Sacred Birds (Hamsa, Peacock)', 'Temple Deities', 'Floral Canopy', 'Running Vine Borders']
       },
       {
@@ -118,7 +118,7 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
         medium: 'Carved teak blocks and natural dyes: chay root red, indigo blue and pomegranate yellow',
         description: 'A repeating pattern of the well-known paisley, called manga or ambi, woven together with pomegranate flowers, carnations and chains of lotus. Persian and Indian styles meet in it.',
         imageUrl: '/images/kalamkari/floral.jpg',
-        palette: ['#8B0000', '#000080', '#228B22', '#F5DEB3'],
+        palette: ['#EBDCBD', '#6B2523', '#272A2F', '#36404A', '#7A6145'],
         motifs: ['Paisley (Manga/Ambi)', 'Pomegranate Blossom', 'Carnation', 'Lotus Chains']
       },
       {
@@ -128,7 +128,7 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
         medium: 'Bamboo kalam with Kasimi ink, and chay root red fixed with alum, on organic cotton',
         description: 'Two pairs of sacred birds, the hamsa (divine goose) and the mayura (peacock), sit among flowering branches. The hamsa stands for telling right from wrong, and the peacock for the majesty of the heavens.',
         imageUrl: '/images/kalamkari/birds.jpg',
-        palette: ['#8B0000', '#DAA520', '#000080', '#000000'],
+        palette: ['#DEB887', '#752420', '#232D37', '#9C7238', '#91372C'],
         motifs: ['Hamsa', 'Peacock (Mayur)', 'Parrot', 'Flowering Branches', 'Vine Borders']
       },
       {
@@ -138,7 +138,7 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
         medium: 'Drawn by hand on cotton with natural dyes and black Kasimi outlines',
         description: 'A long procession around a temple chariot (ratha), with horses, elephants, musicians and gods moving in their sacred order.',
         imageUrl: '/images/kalamkari/chariot.jpg',
-        palette: ['#8B0000', '#B8860B', '#000080', '#000000'],
+        palette: ['#DEC29D', '#924227', '#C98B5A', '#4C5037', '#4E6266', '#251E16'],
         motifs: ['Temple Chariots (Ratha)', 'Processional Elephants', 'War Horses', 'Musicians', 'Deities']
       }
     ],
@@ -299,17 +299,17 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
         medium: 'Ground white rice paste with acacia gum on a red mud background',
         description: 'The sacred wedding square, painted inside the wedding hut. The mother goddess Palghat sits in the middle. Around her are saw-tooth borders (harni) that protect her, with the sun and the moon.',
         imageUrl: '/images/warli/lagnachawk.jpg',
-        palette: ['#8B4513', '#FFFFFF'],
+        palette: ['#7D4125', '#EEEDE9'],
         motifs: ['Lagna Chawk', 'Palghat (Mother Goddess)', 'Harni Saw-Tooth Borders', 'Celestial Markers']
       },
       {
         id: 'w2',
         title: 'Tarpa Dance: The Community Spiral of Life',
-        periodOrStyle: 'Traditional Warli wall painting',
-        medium: 'White rice paste on a red earth (geru) wall',
+        periodOrStyle: 'Painting by Jivya Soma Mashe, 2003',
+        medium: 'Acrylic paint and cow dung on canvas',
         description: 'Dozens of dancers hold hands in one long chain around the Tarpa player. The chain winds in a spiral, like a shell or a growing plant, and shows time coming round again and again.',
         imageUrl: '/images/warli/tarpa.jpg',
-        palette: ['#8B4513', '#FFFFFF'],
+        palette: ['#593F32', '#3E2B25', '#F9F9F9'],
         motifs: ['Tarpa Dance Spiral', 'Tarpa Musician', 'Interlocking Human Chain', 'Dual-Triangle Figures']
       },
       {
@@ -319,7 +319,7 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
         medium: 'White on red-brown paper, 64 x 86 cm',
         description: 'A square with borders, the chauk, stands in the middle with people inside it. Around it are rows of people holding hands, a tall tree, plants, birds and animals of the forest.',
         imageUrl: '/images/warli/forest.jpg',
-        palette: ['#8B4513', '#FFFFFF'],
+        palette: ['#9B2D1C', '#DBE8EE'],
         motifs: ['Chauk (Square)', 'Trees and Plants', 'People Holding Hands', 'Birds and Animals']
       },
       {
@@ -329,7 +329,7 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
         medium: 'Rice flour and water on a wall washed with clay',
         description: 'The whole farming year in one picture. Farmers cut the golden paddy, women winnow the grain on bamboo trays, and bullock carts carry the good harvest home.',
         imageUrl: '/images/warli/harvest.jpg',
-        palette: ['#8B4513', '#FFFFFF'],
+        palette: ['#8D3004', '#FCFBF9', '#ECB260'],
         motifs: ['Farming Cycle', 'Sowing & Reaping', 'Winnowing Platters', 'Bullock Carts', 'Paddy Sheaves']
       },
       {
@@ -339,7 +339,7 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
         medium: 'Rice flour paste on cow dung and red ochre (geru)',
         description: 'Daily life in a Warli home: thatched huts, women pounding grain in wooden mortars, cooking on clay stoves (chulhas), chickens, and a wide sacred banyan tree.',
         imageUrl: '/images/warli/homestead.jpg',
-        palette: ['#8B4513', '#FFFFFF'],
+        palette: ['#893511', '#F9F8F6'],
         motifs: ['Thatched Huts', 'Grain Mortar & Pestle', 'Clay Chulha', 'Cattle Pen', 'Sacred Banyan Tree']
       },
       {
@@ -349,7 +349,7 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
         medium: 'White rice paste on a red mud wall',
         description: 'A round picture with a ring of dancers holding hands around the Tarpa player, closed in by circular borders. The circle recalls the sun and the moon, which mark the seasons, the farming year and the time for each ritual in the village.',
         imageUrl: '/images/warli/celestial.jpg',
-        palette: ['#8B4513', '#FFFFFF'],
+        palette: ['#665845', '#E5EDF0'],
         motifs: ['Ring of Dancers', 'Tarpa Musician', 'Circular Borders']
       }
     ],
@@ -510,7 +510,7 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
         medium: 'Lamp soot, vermilion, turmeric, indigo and rice powder on a mud-plastered wall',
         description: 'The sacred picture of the wedding room. It has the lotus stem (Kamaldah), pairs of fish (Matsya), a bamboo grove (Bans), seven lucky signs and gods who protect the couple.',
         imageUrl: '/images/madhubani/kohbar.jpg',
-        palette: ['#CC3333', '#223366', '#FFD700', '#111111'],
+        palette: ['#E6CBA0', '#B44228', '#C58426', '#323D5B', '#767549', '#D16C60', '#231C12'],
         motifs: ['Kamal (Lotus)', 'Bans (Bamboo)', 'Matsya (Paired Fish)', 'Surya (Sun)', 'Divine Protectors']
       },
       {
@@ -520,7 +520,7 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
         medium: 'Bamboo pen and lamp soot ink on handmade paper',
         description: 'Two swimming fish, drawn in only one or two colours with fine Kachni lines. They stand for children, good fortune and the waters of life.',
         imageUrl: '/images/madhubani/matsya.jpg',
-        palette: ['#111111', '#DD3333', '#F5F5DC'],
+        palette: ['#E7E1C9', '#211C18', '#582126'],
         motifs: ['Matsya (Paired Fish)', 'Lotus Borders', 'Geometric Kachni Hatching', 'Prana Waters']
       },
       {
@@ -530,7 +530,7 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
         medium: 'Lamp soot, bilva leaf, natural madder and vermilion on handmade paper',
         description: 'The sun god, who is worshipped at the Chhath festival. He is a shining round face with petals of flame, a moustache and a vermilion mark, and sacred peacocks stand beside him.',
         imageUrl: '/images/madhubani/surya.jpg',
-        palette: ['#D94A38', '#F2A900', '#FFD700', '#111111'],
+        palette: ['#EFE3CB', '#B42F30', '#CE6B34', '#F2BC38', '#405777', '#181510'],
         motifs: ['Surya Devta', 'Flame Petals', 'Peacocks', 'Lotus Blossoms']
       },
       {
@@ -540,7 +540,7 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
         medium: 'Mineral colours and plant gum on hand-pressed paper',
         description: 'A great sacred tree that shelters parakeets, songbirds and garlands of flowers. The bold outlines and warm earth colours show that all living things belong together.',
         imageUrl: '/images/madhubani/kalpavriksha.jpg',
-        palette: ['#2E8B57', '#B22222', '#FFD700', '#111111'],
+        palette: ['#DCBC93', '#85221D', '#515B40', '#C4741F', '#130F0E'],
         motifs: ['Kalpavriksha (Tree of Life)', 'Parakeets', 'Songbirds', 'Floral Garlands', 'Leafy Borders']
       },
       {
@@ -550,7 +550,7 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
         medium: 'Natural indigo, soot and marigold dye on coarse tussar cloth',
         description: 'A large peacock with its tail open stands among flowering vines, and smaller peacocks sit in the tree beside it. The double outlines and dotted feathers welcome the rain, and the peacock is also a sign of love.',
         imageUrl: '/images/madhubani/mayur.jpg',
-        palette: ['#191970', '#228B22', '#FFD700', '#111111'],
+        palette: ['#E6CEA8', '#1B3663', '#4E755A', '#E3A840', '#6B3334', '#1F1A14'],
         motifs: ['Mayur (Peacock)', 'Flowering Creepers', 'Sun and Moon', 'Border Friezes']
       },
       {
@@ -560,7 +560,7 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
         medium: 'Soot lines drawn with a pen and filled with natural colours',
         description: 'Radha and Krishna stand under a flowering kadamba tree, and singing gopis surround them. A border of shapes and leaves frames their love, which never ends.',
         imageUrl: '/images/madhubani/krishna.jpg',
-        palette: ['#223366', '#CC3333', '#FFD700', '#111111'],
+        palette: ['#EEDEC4', '#C4372D', '#ED7818', '#EDB740', '#4C7249', '#4D90BD', '#161513'],
         motifs: ['Radha & Krishna', 'Gopis', 'Kadamba Tree', 'Lotus Grove', 'Floral Ribbons']
       }
     ],
@@ -722,7 +722,7 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
         medium: 'Acrylic and natural earth colours on canvas, with fine seed-like marks',
         description: 'An elephant stands under the sacred Mahua tree and reaches up to it with its trunk. Its blue and red body and the tree are filled with fine lines and seed-like marks. For the Gond people the Mahua is a tree of life that shelters forest spirits, birds and the ancestors.',
         imageUrl: '/images/gond/mahua.jpg',
-        palette: ['#228B22', '#FF4500', '#000000', '#FFFFFF'],
+        palette: ['#D0D0D0', '#147C3F', '#C2452F', '#3B7DD1', '#23294D', '#A22B3E'],
         motifs: ['Mahua Tree', 'Elephant', 'Seed-Stipple Hatching']
       },
       {
@@ -732,7 +732,7 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
         medium: 'Natural clays, soot and gum on textured handmade paper',
         description: 'Bara Dev, the god of the forest, in the form of a tiger. He stands under a green tree where a small bird is resting. Fine, wavy Gond lines fill his whole body.',
         imageUrl: '/images/gond/baradev.jpg',
-        palette: ['#FF8C00', '#000000', '#FFFFFF', '#8B0000'],
+        palette: ['#D1CFD0', '#107F3D', '#CE4D38', '#D56D38', '#2C222A', '#5B8DD4', '#E1D255'],
         motifs: ['Tiger (Bara Dev)', 'Songbird', 'Trees', 'Seed-Stipple Hatching']
       },
       {
@@ -742,7 +742,7 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
         medium: 'Squirrel-hair brush and natural earth colours on prepared khadi',
         description: 'Peacocks stand under a tree with fruit on its branches. Dots, dashes and lines fill their long tails and bodies. In Gond stories the dance of the peacock announces the monsoon.',
         imageUrl: '/images/gond/mayur.jpg',
-        palette: ['#4169E1', '#32CD32', '#000000', '#FFFFFF'],
+        palette: ['#D0CECF', '#1F7649', '#D24E3F', '#354233', '#4B84C7', '#D5A20B', '#CA4CA6'],
         motifs: ['Peacock (Mayur)', 'Tail Feathers with Seed-Stipple', 'Tree With Fruit']
       },
       {
@@ -752,7 +752,7 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
         medium: 'Acrylic and natural earth colours on canvas',
         description: 'One large, bright bird stands below an old tree, and four small birds sit among its leaves and orange flowers. Each bird has its own pattern. For the Gond people birds are messengers of the dawn and stand for the ancestors.',
         imageUrl: '/images/gond/banyan.jpg',
-        palette: ['#8B4513', '#228B22', '#000000', '#FFFFFF'],
+        palette: ['#CDCED0', '#CA684D', '#6F4A3A', '#599938', '#CCB54D', '#1F71C5', '#892E42'],
         motifs: ['Banyan Tree', 'Large Bird', 'Four Small Birds', 'Seed-Stipple Hatching']
       },
       {
@@ -762,7 +762,7 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
         medium: 'Acrylic and natural mineral colours on paper, with fine lines and dots',
         description: 'A well-known work by Durgabai Vyam, who received the Padma Shri. A sacred tree with a green trunk and small orange flowers spreads its branches, and six black songbirds sit on them. Below, two people gather red berries into baskets.',
         imageUrl: '/images/gond/songbirds.jpg',
-        palette: ['#806020', '#206020', '#E08020', '#111111'],
+        palette: ['#DAD8CC', '#E59C2D', '#4B8B7B', '#59725D', '#7C6C4B', '#E45334', '#2E2F2A'],
         motifs: ['Sacred Flowering Tree', 'Six Songbirds', 'Two People Gathering Berries', 'Line-and-Dot Hatching']
       },
       {
@@ -772,7 +772,7 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
         medium: 'Bright colours with black outlines and fine lines',
         description: 'A green bird rises beside blue water, and leafy branches grow around it. The title comes from a well-loved book by Bhajju Shyam, Durga Bai Vyam and Ram Singh Urveti. In its stories the trees come alive after dark: owls come out, snakes curl up and fireflies light the leaves.',
         imageUrl: '/images/gond/night.jpg',
-        palette: ['#191970', '#FFFFFF', '#FFFF00'],
+        palette: ['#E1E1E1', '#52B9DA', '#1A4114', '#336F07', '#B20811', '#CDB910', '#0B0D0A'],
         motifs: ['Green Bird', 'Leafy Branches', 'Blue Water', 'Line-and-Dot Hatching']
       }
     ],
@@ -930,12 +930,12 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
       {
         id: 'p1',
         title: 'The Epic Saga of Pabuji: Narrative Registers & Royal Durbar',
-        periodOrStyle: 'Phad painting with rows of scenes',
+        periodOrStyle: 'Detail from an old Pabuji scroll, National Museum, New Delhi',
         medium: 'Natural stone colours (kesariya, peori, geru, ramraj, kajal) on starched cotton',
-        description: 'The story of Pabuji in rows, one above the other: palaces with arches, Pabuji under a royal umbrella (chhatri), Deval Charani on a camel, swings, and borders of flowering vines.',
-        imageUrl: '/images/phad/durbar.jpg',
-        palette: ['#E02000', '#A08020', '#606040', '#111111'],
-        motifs: ['Pabuji under Royal Chhatri', 'Jharokha Pavilions', 'Deval Charani on Camel', 'Shehnai Musicians', 'Floral Vine Border']
+        description: 'Pabuji sits in the middle of his court, larger than everyone else. He holds a flower, with his sword, his bow and his round shield beside him and a tall spear in front of him. Peacocks and winged women look down from the arch above.',
+        imageUrl: '/images/phad/pabuji-court.jpg',
+        palette: ['#E4764D', '#F2D19E', '#C78F42', '#84503A', '#63684F'],
+        motifs: ['Pabuji at His Court', 'Shield, Sword and Bow', 'Spear', 'Flower in the Hand', 'Paired Peacocks', 'Arch with Winged Women']
       },
       {
         id: 'p2',
@@ -944,7 +944,7 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
         medium: 'Natural stone colours on handwoven khaddar',
         description: 'Pabuji charges on his black mare with his lance raised against Jindrav Khinchi. Camel riders and fighting warriors are all around them, and the gods look on from above.',
         imageUrl: '/images/phad/battle.jpg',
-        palette: ['#404020', '#604020', '#804020', '#111111'],
+        palette: ['#E4C597', '#79201A', '#AE3922', '#DD9123', '#6B6936', '#4D6B73', '#13120E'],
         motifs: ['Pabuji with Lance', 'Jindrav Khinchi with Shield', 'Camel Cavalry', 'Battle Standards', 'Celestial Deities']
       },
       {
@@ -954,18 +954,18 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
         medium: 'Mineral colours on khaddar',
         description: 'The famous black mare Kesar Kalmi gallops with a flying mane. Pabuji rides her with two flags and a lance, and his loyal riders and musicians surround him.',
         imageUrl: '/images/phad/mare.jpg',
-        palette: ['#804020', '#A02020', '#806020', '#111111'],
+        palette: ['#B23C22', '#E9CA9C', '#0C0C0C', '#DD9A2F', '#656235', '#595951'],
         motifs: ['Kesar Kalmi (Black Mare)', 'Pabuji with Lance', 'Royal Pennants', 'Dhol Musicians', 'Scalloped Arches']
       },
       {
         id: 'p4',
         title: 'Royal Procession: The Ceremonial Elephant & Red Stallion (Sawari)',
-        periodOrStyle: 'Small Phad painting with one scene',
+        periodOrStyle: 'Detail from a Pabuji scroll of 1938, painted by Jaravcand Josi of Bhilwara',
         medium: 'Natural stone colours with gum arabic on starched cotton',
-        description: 'A grand procession (sawari). A decorated elephant carries nobles in a golden seat (howdah), and a warrior rides beside it on a red horse.',
-        imageUrl: '/images/phad/elephant_sawari.jpg',
-        palette: ['#800000', '#600000', '#E0E0E0', '#C0C0C0', '#111111'],
-        motifs: ['Royal Elephant with Howdah', 'Equestrian Warrior on Red Stallion', 'Flywhisk Attendant', 'Floral Border']
+        description: 'A procession (sawari). A black elephant with a richly patterned cloth carries two riders. One holds the goad, and the other holds a flower and a spear. A red horse stands before them.',
+        imageUrl: '/images/phad/elephant-horse.jpg',
+        palette: ['#130C02', '#B3410F', '#E8D299', '#3A1F02', '#68680B', '#C0880D'],
+        motifs: ['Decorated Elephant', 'Red Horse', 'Rider with a Goad', 'Rider with Flower and Spear', 'Border of Coloured Squares']
       },
       {
         id: 'p5',
@@ -974,7 +974,7 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
         medium: 'Mineral colours on handwoven khaddar',
         description: 'Devnarayan is honoured as a form of Lord Vishnu and as the guardian god of the Gurjar people. He sits on a large lotus under a snake with many heads, and his warrior brothers stand on both sides of him.',
         imageUrl: '/images/phad/devnarayan.jpg',
-        palette: ['#804020', '#806020', '#604020', '#111111'],
+        palette: ['#7C1E1C', '#A13022', '#E29D1B', '#6A6B2F', '#ECD5B5', '#E6AE97', '#221411'],
         motifs: ['Devnarayan', 'Lotus Throne', 'Serpent Canopy', 'Warrior Brothers', 'Kamadhenu Cows']
       },
       {
@@ -984,7 +984,7 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
         medium: 'Stone-ground colours (kesariya, ramraj, geru, peori) with gum arabic on starched, handwoven khaddar',
         description: 'A Pabuji scroll, opened out after dark and hung up for a performance. Such a scroll is usually about 15 feet long. It tells the whole journey of the folk god Pabuji, in heaven and in battle.',
         imageUrl: '/images/phad/bhopa.jpg',
-        palette: ['#A0A080', '#A08060', '#808060', '#C0A080'],
+        palette: ['#F4F4EC', '#ED4A45', '#FAB365', '#F0D04D', '#84914B', '#1854C1'],
         motifs: ['Full Narrative Panorama', 'Cosmic Registers', 'Royal Durbar', 'Equestrian Retinues', 'Battlefields']
       }
     ],

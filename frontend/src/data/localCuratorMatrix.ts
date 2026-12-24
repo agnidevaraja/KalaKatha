@@ -1382,7 +1382,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
           `what colors are in ${lowerTitle}`,
           `palette of ${lowerTitle}`,
         ],
-        answer: `In **${item.title}** you can see ${(item.motifs || []).join(', ')}.`,
+        answer: `In **${item.title}** you can see ${(item.motifs || []).join(', ')}. Its main colours are ${item.palette.join(', ')}.`,
         route: t.route,
         actionLabel: meta.actionLabel,
       });
@@ -4457,7 +4457,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
           `colors in ${g.title.toLowerCase()}`,
           `hex palette for ${g.title.split(':')[0].toLowerCase()}`,
         ],
-        answer: `**${g.title}** (${meta.short}). Materials of this style: ${g.medium}.`,
+        answer: `**${g.title}** (${meta.short}). Main colours in the picture: ${g.palette.join(', ')}. Materials of this style: ${g.medium}.`,
         route: t.route,
         actionLabel: meta.actionLabel,
       });

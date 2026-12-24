@@ -46,6 +46,9 @@ const compare = (before, after, where) => {
   }
   compared += 1;
   if (before === after) return;
+  // The colours were measured in the pictures, and two Phad pictures without a known source were replaced
+  if (/\.gallery\.\d\.palette\.\d+$/.test(where) && /^#[0-9A-F]{6}$/.test(after ?? '#000000')) return;
+  if (/^TRADITIONS\.phad\.gallery\.[03]\.imageUrl$/.test(where)) return;
   if ((MAY_CHANGE.test(where) || where === 'TRADITIONS.warli.quiz.0.explanation') && typeof after === 'string' && after.trim()) {
     reworded += 1;
     return;
