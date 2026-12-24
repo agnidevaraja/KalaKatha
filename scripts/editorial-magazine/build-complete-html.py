@@ -208,7 +208,7 @@ def draw_own() -> str:
 
 def archives() -> str:
     groups = "".join(
-        f'<div><h3 style="font-size:15.5pt;margin-bottom:.8mm" class="accent">{esc(n)}</h3><b class="small" style="display:block">{esc(p)} · {esc(f)}</b><p class="small">{esc(t)}</p><p class="small"><b>{links(l)}</b></p></div>'
+        f'<div><h3 style="font-size:15.5pt;margin-bottom:.8mm" class="accent">{esc(n)}</h3><b class="small" style="display:block">{esc(p)} · {esc(f)}</b><p class="small">{esc(t)}</p>' + (f'<p class="small"><b>{links(l)}</b></p>' if l else '') + '</div>'
         for n, p, f, t, l in C.ARCHIVES
     )
     used = ["images/warli/tarpa.jpg", "images/warli/celestial.jpg", "images/gond/baradev.jpg", "images/gond/mahua.jpg", "images/gond/mayur.jpg", "images/gond/songbirds.jpg", "map"]

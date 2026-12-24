@@ -19,8 +19,17 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 PUBLIC = SCRIPT_DIR.parents[1] / "frontend" / "public"
 CHROME = Path(r"C:\Program Files\Google\Chrome\Application\chrome.exe")
 EDITIONS = [
-    ("build-complete-html.py", "complete-edition", "KalāKathā: Complete Edition, print copy", "KalaKatha_Complete_Edition.pdf", "complete", 20),
-    ("build-compact-html.py", "compact-version", "KalāKathā: Compact Version, print copy", "KalaKatha_Compact_Version.pdf", "compact", 8),
+    ("build-complete-html.py", "complete-edition", "KalaKatha_Complete_Edition.pdf", "complete", 20),
+    ("build-compact-html.py", "compact-version", "KalaKatha_Compact_Version.pdf", "compact", 8),
+]
+# Files for the print shop: name, title, normal PDF, page numbers (None: all).
+# The same names are in frontend/src/data/printSettings.ts
+COVER = [1, 2, 19, 20]
+PRINT_COPIES = [
+    ("KalaKatha_20_Pages_Low_Cost_PRINT.pdf", "KalāKathā, 20 pages, low cost", "KalaKatha_Complete_Edition.pdf", None),
+    ("KalaKatha_20_Pages_Better_Cover_COVER_PRINT.pdf", "KalāKathā, 20 pages, cover (pages 1, 2, 19, 20)", "KalaKatha_Complete_Edition.pdf", COVER),
+    ("KalaKatha_20_Pages_Better_Cover_INSIDE_PRINT.pdf", "KalāKathā, 20 pages, inside (pages 3 to 18)", "KalaKatha_Complete_Edition.pdf", list(range(3, 19))),
+    ("KalaKatha_8_Pages_Glossy_PRINT.pdf", "KalāKathā, 8 pages, glossy", "KalaKatha_Compact_Version.pdf", None),
 ]
 
 
@@ -28,7 +37,7 @@ def main() -> None:
     check = "--check" in sys.argv
     if not check:
         subprocess.run([sys.executable, str(SCRIPT_DIR / "export_text.py")], check=True)
-    for script, name, print_title, pdf_name, folder, count in EDITIONS:
+    for script, name, pdf_name, folder, count in EDITIONS:
         subprocess.run([sys.executable, str(SCRIPT_DIR / script)], check=True)
         html = SCRIPT_DIR / "dist" / f"{name}.html"
         pdf = (SCRIPT_DIR / "dist" if check else PUBLIC / "magazines") / pdf_name
@@ -50,10 +59,13 @@ def main() -> None:
                     pix = page.get_pixmap(matrix=pymupdf.Matrix(1240 / page.rect.width, 1754 / page.rect.height), alpha=False)
                     picture = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
                     picture.save(PUBLIC / "magazine-pages" / folder / f"page-{i:02d}.webp", quality=84, method=5)
-        print_pdf = pdf.with_name(pdf.stem + "_Print.pdf")
-        make_print_copy(pdf, print_pdf, print_title)
-        print(f"{print_pdf.name}: {print_pdf.stat().st_size // 1024} KB")
         print(f"{pdf_name}: {count} pages, {pdf.stat().st_size // 1024} KB")
+
+    if not check:
+        folder = PUBLIC / "magazines"
+        for file, title, source, pages in PRINT_COPIES:
+            make_print_copy(folder / source, folder / file, title, pages)
+            print(f"{file}: {(folder / file).stat().st_size // 1024} KB")
 
 
 if __name__ == "__main__":

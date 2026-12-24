@@ -315,7 +315,7 @@ STORY_PROMPTS = [
 
 ARCHIVES = [
     ("Paramparik Karigar", "All over India", "Kalamkari, Gond, pottery and other crafts",
-     "A group of craftspeople, started in 1996. It helps them directly: it sells their work, holds workshops, and organises exhibitions across India.", ["paramparikkarigar.com"]),
+     "A group of craftspeople, started in 1996. It helps them directly: it sells their work, holds workshops, and organises exhibitions across India.", []),
     ("Dwaraka", "Srikalahasti, Andhra Pradesh", "Hand-painted Srikalahasti Kalamkari (GI registered)",
      "Development of Weavers and Rural Artisans in Kalamkari Art. A non-profit group that supports women who draw by hand with natural dyes, so that screen-printed copies do not push the art aside.", ["dwarakacommunity.org"]),
     ("Chitrashala by Kalyan Joshi", "Bhilwara, Rajasthan", "Phad painting and storytelling with scrolls",
@@ -354,7 +354,7 @@ SHORT_COMPARE = [
     ("Khadi stiffened with wheat paste (Kalp), rubbed smooth", "Squirrel hair brushes in feather quills", "Ground stones: hinglu, hartal, ramraj", "Babool gum; polishing with a stone (mohra) stops cracks"),
 ]
 SHORT_ARCHIVES = [
-    ("Paramparik Karigar", "Craftspeople from all over India", "paramparikkarigar.com"),
+    ("Paramparik Karigar", "Craftspeople from all over India", ""),
     ("Dwaraka", "Kalamkari, Srikalahasti", "dwarakacommunity.org"),
     ("Chitrashala", "Phad, Bhilwara in Rajasthan", "www.phadchitra.com"),
     ("NIMA", "Mithila painting, Madhubani in Bihar", "mithila-art.com"),

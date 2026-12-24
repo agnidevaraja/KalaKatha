@@ -23,9 +23,12 @@ def _jpeg(picture: Image.Image) -> bytes:
     return data.getvalue()
 
 
-def make_print_copy(source: Path, target: Path, title: str) -> None:
+def make_print_copy(source: Path, target: Path, title: str, pages: list[int] | None = None) -> None:
+    """pages: page numbers to use, counted from 1. Without it, all pages."""
     with pymupdf.open(source) as doc, pymupdf.open() as out:
         for number, page in enumerate(doc):
+            if pages and number + 1 not in pages:
+                continue
             w, h = page.rect.width, page.rect.height
             pix = page.get_pixmap(dpi=DPI, alpha=False)
             inner = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)

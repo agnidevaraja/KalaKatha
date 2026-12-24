@@ -80,7 +80,7 @@ def art_page(art: dict, page: int) -> str:
 
 
 def back(qr_web: str, qr_apk: str) -> str:
-    groups = "".join(f'<div><b style="display:block">{esc(n)}</b>{esc(p)}<br><b style="color:#E9B872">{links([s])}</b></div>' for n, p, s in C.SHORT_ARCHIVES)
+    groups = "".join(f'<div><b style="display:block">{esc(n)}</b>{esc(p)}<br><b style="color:#E9B872">{links([s]) if s else ''}</b></div>' for n, p, s in C.SHORT_ARCHIVES)
     used = ["images/warli/tarpa.jpg", "images/gond/baradev.jpg", "images/gond/songbirds.jpg", "images/gond/mahua.jpg", "images/gond/mayur.jpg"]
     credits = ". ".join(C.CREDITS[u] for u in used)
     return f"""<section class="page left" id="p8" style="--ground:#17130F;--ink:#FBF0DC">
