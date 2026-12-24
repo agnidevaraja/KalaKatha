@@ -214,7 +214,7 @@ const RASAYANA_RAW_LIST: RasayanaRawRecord[] = [
     classification: 'Paste from rice',
     hexCode: '#F5F2EB',
     traditionKeys: ['warli'],
-    description: 'Unpolished winter rice from the area is soaked overnight and ground with water on a stone mill. It becomes a smooth white paste.',
+    description: 'Rice from the area is soaked in water and ground with water on a stone mill. It becomes a smooth white paste.',
     prepDetail: 'Babool gum (dink) is added, so the dry rice paste does not harden and flake off the mud wall.',
   },
   {
@@ -235,7 +235,7 @@ const RASAYANA_RAW_LIST: RasayanaRawRecord[] = [
     hexCode: '#26425A',
     traditionKeys: ['kalamkari', 'madhubani'],
     description: 'The leaves of the wild indigo plant (Indigofera) are left to ferment. They give a deep, cool blue that stays in natural cloth and paper.',
-    prepDetail: 'In Kalamkari it is a dye for cloth. In Madhubani it is mixed with neem gum, and the blue petals of the aparajita flower are used as well.',
+    prepDetail: 'In Kalamkari it is a dye for cloth. In Madhubani it is mixed with tree gum, and the blue petals of the aparajita flower are used as well.',
   },
   {
     id: 'raw-haldi',
@@ -245,7 +245,7 @@ const RASAYANA_RAW_LIST: RasayanaRawRecord[] = [
     hexCode: '#DDA022',
     traditionKeys: ['madhubani'],
     description: 'Fresh turmeric (Curcuma longa) is peeled, boiled and ground into a fragrant paste. It gives a bright, warm yellow that is a sign of good luck.',
-    prepDetail: 'Madhubani painters mix it with neem gum or milk. It turns from golden yellow to deep red when slaked lime (chuna) is added.',
+    prepDetail: 'Madhubani painters mix it with tree gum or goat milk. It turns from golden yellow to deep red when slaked lime (chuna) is added.',
   },
   {
     id: 'raw-manjistha',
@@ -265,7 +265,7 @@ const RASAYANA_RAW_LIST: RasayanaRawRecord[] = [
     hexCode: '#EBE7DE',
     traditionKeys: ['gond'],
     description: 'Soft white clay from dry riverbeds in the Satpura forests, washed and strained through muslin.',
-    prepDetail: 'Gond families use it on mud walls and around the hearth. It is mixed with boiled tamarind seed paste or with gum of the dhaora tree, and it covers with a clean white.',
+    prepDetail: 'Gond families use it on mud walls and around the hearth. It is mixed with water and tree gum, and it covers with a clean white.',
   },
 ];
 
@@ -285,8 +285,8 @@ const RASAYANA_BINDER_LIST: RasayanaBinderRecord[] = [
     shortName: 'Babool Gum / Dink',
     title: 'Babool Gum / Dink (Acacia nilotica)',
     mechanism: 'Tree gum that melts in water',
-    chemistryDetail: 'Its large, branched molecules (about 925 kDa) are made of sugars and protein. They keep the starch of rice paste from hardening, and they surround heavy grains of stone colour.',
-    traditionKeys: ['warli', 'madhubani', 'phad'],
+    chemistryDetail: 'Its large, branched molecules (about 2,300 kDa, though measurements differ) are made of sugars with a little protein. They keep the starch of rice paste from hardening, and they surround heavy grains of stone colour.',
+    traditionKeys: ['warli', 'madhubani', 'gond', 'phad'],
     description: 'A gentle gum from the babool tree (Acacia nilotica). It holds the colour together and keeps the dry paint flexible, so it does not flake off.',
   },
   {
@@ -294,9 +294,9 @@ const RASAYANA_BINDER_LIST: RasayanaBinderRecord[] = [
     shortName: 'Tamarind Seed Paste',
     title: 'Tamarind Seed Paste (Tamarindus indica)',
     mechanism: 'Paste from seeds',
-    chemistryDetail: 'Its very large molecules (1,735 kDa) are chains of sugar. They tie the grains of clay together, swell by 87% in water, and stay firm up to 350 degrees C.',
+    chemistryDetail: 'Its very large molecules (1,735 kDa) are chains of sugar. They tie the grains of clay together. In a laboratory the gum had a swelling index of 87%.',
     traditionKeys: ['gond'],
-    description: 'Tamarind seeds are roasted, boiled and ground into a strong paste. It holds heavy clay and earth colours firmly on walls and paper.',
+    description: 'Tamarind seeds are roasted, boiled and ground into a strong paste. It holds heavy clay and earth colours firmly. The scroll painters of Cheriyal in Telangana use it. In the studio you can try it with Gond colours.',
   },
   {
     id: 'binder-milk',
@@ -311,10 +311,10 @@ const RASAYANA_BINDER_LIST: RasayanaBinderRecord[] = [
     id: 'binder-neem',
     shortName: 'Neem Bark Gum',
     title: 'Neem Bark Gum (Azadirachta indica)',
-    mechanism: 'Tree gum that protects the ink',
-    chemistryDetail: 'It is made of sugars and some protein, and melts in water. It settles around each tiny grain of lamp soot, so the grains push each other away and do not form lumps.',
+    mechanism: 'Tree gum that melts in water',
+    chemistryDetail: 'It is made of sugars and some protein, and melts in water. Folk painters mix gum and water with lamp soot or powdered colour.',
     traditionKeys: ['madhubani'],
-    description: 'A natural gum from the bark of the neem tree. It keeps the fine grains of ink apart, so the thin Kachni lines flow smoothly without lumps.',
+    description: 'A natural gum from the neem tree. Indian folk painters use it, like babool gum, to hold powdered colour and to make it stay on.',
   },
   {
     id: 'binder-kalp',
@@ -470,7 +470,7 @@ const RASAYANA_SUBSTRATES: Array<{
     label: 'Mud Wall (Clay and Straw)',
     porosity: 'takes in a lot',
     traditions: 'Warli (walls of karvi reeds), Gond (walls with Digna) and the wall paintings of Mithila (Bhittichitra)',
-    description: 'A wall of river clay, straw and cow dung that drinks in paint quickly. It needs a gentle gum from a tree, such as babool, or tamarind paste, so the dry colour stays on.',
+    description: 'A wall of river clay, straw and cow dung that drinks in paint quickly. It needs a gentle gum from a tree, such as babool, so the dry colour stays on.',
   },
   {
     id: 'sub-cloth',
@@ -535,17 +535,19 @@ function getRasayanaPairStatus(rawId: string, binderId: string): {
     return {
       kind: 'This is a traditional Madhubani mix',
       detail:
-        'On vasli paper with a cow dung wash, or on mud walls, neem gum and babool gum keep the plant colours even, so the double outlines stay sharp.',
+        'On vasli paper with a cow dung wash, or on mud walls, gum from trees such as babool and neem holds the plant colours.',
     };
   }
   if (
     (rawId === 'raw-chui' || rawId === 'raw-geru' || rawId === 'raw-haldi') &&
-    binderId === 'binder-tamarind'
+    (binderId === 'binder-babool' || binderId === 'binder-tamarind')
   ) {
     return {
-      kind: 'This is a traditional Pardhan Gond mix',
+      kind: 'These are the colours of Pardhan Gond walls',
       detail:
-        'Boiled tamarind seed paste holds the heavy white clay and the earth colours firmly on village walls or paper, ready for the small dots.',
+        binderId === 'binder-babool'
+          ? 'Tree gum holds the white clay and the earth colours on village walls or paper, ready for the small dots.'
+          : 'The tamarind paste comes from other folk paintings of India, such as Cheriyal scrolls, so with Gond colours it is an experiment.',
     };
   }
   if (
@@ -1043,7 +1045,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
     { id: 'warli', label: 'What Warli painters use', extra: 'warli palette rasayana geru rice paste babool' },
     { id: 'kalamkari', label: 'What Kalamkari artists use', extra: 'kalamkari palette rasayana kasim madder indigo milk alum' },
     { id: 'madhubani', label: 'What Madhubani painters use', extra: 'madhubani palette rasayana haldi indigo madder neem' },
-    { id: 'gond', label: 'What Gond painters use', extra: 'gond palette rasayana chui mitti geru tamarind' },
+    { id: 'gond', label: 'What Gond painters use', extra: 'gond palette rasayana chui mitti geru gum' },
     { id: 'phad', label: 'What Phad painters use', extra: 'phad palette rasayana hinglu hartal kalp starch' },
   ];
   for (const rc of rasayanaContexts) {
@@ -1366,7 +1368,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
           `how was ${lowerTitle} painted`,
           `style of ${lowerTitle}`,
         ],
-        answer: `**${item.title}**: ${item.periodOrStyle}. ${item.medium}.`,
+        answer: `**${item.title}**: ${item.periodOrStyle}. Materials of this style: ${item.medium}.`,
         route: t.route,
         actionLabel: meta.actionLabel,
       });
@@ -1545,7 +1547,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       id: 'lore-entity-digna',
       triggers: ['what is digna', 'digna mud reliefs', 'bhittichitra gond precursor'],
       answer:
-        '**Digna** are patterns that Gond families paint on the mud walls and floors of their homes with red and white clay. They welcome good luck. Gond painting on paper grew out of them.',
+        '**Digna** are patterns that Gond families paint on the mud walls and floors of their homes with red and white clay. They call Bara Dev and the ancestors to protect the home. Gond painting on paper grew out of them.',
       route: '/tradition/gond',
       actionLabel: 'Gond',
     },
@@ -1814,9 +1816,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       id: 'moral-eyelines-phad',
       name: 'Who looks at whom',
       tradition: 'phad',
-      form: 'Heroes and enemies drawn from the side, in palaces with curved arches.',
+      form: 'People drawn from the side, in palaces with curved arches.',
       meaning:
-        'People who are on the same side look at each other. Enemies look away.',
+        'The figures face each other. They do not look at the people who watch the scroll.',
     },
     {
       id: 'devnarayan-serpent-canopy',
@@ -1936,7 +1938,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'double ruled contour mithila',
       ],
       answer:
-        'Madhubani painters leave no empty space. Every gap is filled with flowers, leaves, birds or small lines.',
+        'Madhubani painters leave no empty space. Every gap is filled with flowers, leaves, birds or small lines, as signs of love, plenty and well-being.',
       route: '/tradition/madhubani',
       actionLabel: 'Madhubani',
     },
@@ -2003,7 +2005,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'phad narrative geography',
       ],
       answer:
-        'In a phad the painter fills in one colour over the whole cloth before starting the next, from yellow to the black outline at the end. Faces are drawn from the side, and important people are bigger.',
+        'In a phad the painter fills in one colour over the whole cloth before starting the next, from the light yellow sketch (kacha) to the black outline at the end. Faces are drawn from the side, and important people are bigger.',
       route: '/tradition/phad',
       actionLabel: 'Phad',
     },
@@ -2373,7 +2375,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         '21 dye cycles kalamkari',
       ],
       answer:
-        'In Srikalahasti the cloth is washed in the **Swarnamukhi river** again and again. The running water carries away the dye that has not stuck, so the white parts stay clean.',
+        'In Srikalahasti the cloth is washed in the **Swarnamukhi river** after each colour, up to about twenty times. The running water carries away the dye that has not stuck, so the white parts stay clean.',
       route: '/tradition/kalamkari',
       actionLabel: 'Kalamkari',
     },
@@ -2921,11 +2923,11 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       const subShort = sub.id.replace('sub-', '');
       const compatibleNote =
         sub.id === 'sub-mud' && raw.traditionKeys.some((k) => k === 'warli' || k === 'gond' || k === 'madhubani')
-          ? 'Yes, this is traditional. Use babool gum or tamarind seed paste, because the wall soaks up the paint quickly.'
+          ? 'Yes, this is traditional. Use tree gum such as babool, because the wall soaks up the paint quickly.'
           : sub.id === 'sub-cloth' && raw.traditionKeys.some((k) => k === 'kalamkari' || k === 'phad')
           ? 'Yes, this is traditional. The cloth is treated first, with milk for Kalamkari or flour paste for Phad.'
           : sub.id === 'sub-paper' && raw.traditionKeys.some((k) => k === 'madhubani' || k === 'gond')
-          ? 'Yes, this works well with neem gum or babool gum.'
+          ? 'Yes, this works well with babool gum or neem gum.'
           : 'None of the five arts does this, but you can try it in the Rasāyana Studio.';
 
       push({
@@ -2988,14 +2990,6 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       aliases: ['rice paste aripana'],
       tradition: 'madhubani',
       def: 'Rice paste. Women in Mithila draw floor patterns with it, using their fingertips.',
-      route: '/tradition/madhubani',
-      actionLabel: 'Madhubani',
-    },
-    {
-      term: 'Kanta',
-      aliases: ['porcupine quill pen'],
-      tradition: 'madhubani',
-      def: 'A porcupine quill, used in Mithila for very thin lines.',
       route: '/tradition/madhubani',
       actionLabel: 'Madhubani',
     },
@@ -3121,9 +3115,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
     },
     {
       term: 'Koochi',
-      aliases: ['chewed neem twig gond'],
+      aliases: ['bark fibre brush gond'],
       tradition: 'gond',
-      def: 'A twig chewed soft at one end, used as a brush on Gond walls.',
+      def: 'A brush made of fibre from tree bark, used on Gond walls. Sharpened twigs draw the thinnest lines.',
       route: '/tradition/gond',
       actionLabel: 'Gond',
     },
@@ -3131,7 +3125,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       term: 'Dhaora gum',
       aliases: ['anogeissus latifolia binder'],
       tradition: 'gond',
-      def: 'Gum from a forest tree, used to hold colours on Gond walls.',
+      def: 'Gum from the forest tree Anogeissus latifolia, also called gum ghatti. It melts in water like babool gum.',
       route: '/prayoga/rasayana',
       actionLabel: 'Rasāyana Studio',
     },
@@ -3176,31 +3170,31 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
   const schoolSpecDetails: Array<{ key: TraditionKey; lens: string; topic: string; detail: string }> = [
     { key: 'warli', lens: 'Surface', topic: 'fungal protection on mud wall', detail: 'Mud mixed with cow dung keeps the wall smooth and helps keep insects and mould away. The red earth goes on top.' },
     { key: 'warli', lens: 'Tools', topic: 'why chew bamboo kamthi', detail: 'Chewing the bamboo splits it into soft threads that soak up paint like a brush.' },
-    { key: 'warli', lens: 'Colour', topic: '925 kda arabinogalactan', detail: 'Rice paste cracks when it dries. Babool gum keeps it on the wall.' },
+    { key: 'warli', lens: 'Colour', topic: 'babool gum molecule size kda', detail: 'Rice paste cracks when it dries. Babool gum keeps it on the wall.' },
     { key: 'warli', lens: 'Purpose', topic: 'why dancers never turn backs', detail: 'The dancers hold hands and face the tarpa player. They never turn their backs to the music.' },
     { key: 'warli', lens: 'Drawing', topic: 'lagnachauk enclosure meaning', detail: 'The square around the goddess Palghat marks a sacred place made by people.' },
 
     { key: 'kalamkari', lens: 'Surface', topic: 'how milk fat stops bleeding', detail: 'The fat in buffalo milk fills the gaps between the threads, so the black line stays thin.' },
     { key: 'kalamkari', lens: 'Tools', topic: 'sheep wool reservoir kalam', detail: 'A ball of wool is tied above the tip of the pen. When the artist squeezes it, the ink runs down.' },
-    { key: 'kalamkari', lens: 'Colour', topic: '45 percent myrobalan tannin', detail: 'The myrobalan nut is full of tannin. It turns black when it meets iron.' },
+    { key: 'kalamkari', lens: 'Colour', topic: 'percent tannin in myrobalan', detail: 'The myrobalan nut holds 30 to 55% tannin. It turns black when it meets iron.' },
     { key: 'kalamkari', lens: 'Purpose', topic: 'balija and chitrakar scribes', detail: 'Families of artists painted these cloths for temples, with stories from the epics.' },
     { key: 'kalamkari', lens: 'Drawing', topic: 'three realms tree of life', detail: 'The tree of life joins three worlds: water below, earth in the middle and sky above.' },
 
     { key: 'phad', lens: 'Surface', topic: 'why boil wheat kalp starch', detail: 'Boiled flour paste goes into the cotton and makes it stiff. Then it is rubbed smooth with a stone.' },
-    { key: 'phad', lens: 'Tools', topic: 'no harm squirrel hair gathering', detail: 'The finest brushes are made of squirrel hair.' },
+    { key: 'phad', lens: 'Tools', topic: 'squirrel hair brush', detail: 'The finest brushes are made of squirrel hair.' },
     { key: 'phad', lens: 'Colour', topic: 'desert uv resistance minerals', detail: 'Crushed stones give strong colours that last for many years. Orpiment slowly fades in bright light, though, and cinnabar can darken. Both are poisonous.' },
     { key: 'phad', lens: 'Purpose', topic: 'self referential bhopa in scroll', detail: 'Many phads show the Bhopa with his fiddle and the Bhopi with her lamp inside the painting itself.' },
-    { key: 'phad', lens: 'Drawing', topic: 'inward vs outward eyelines', detail: 'People on the same side look at each other. Enemies look away.' },
+    { key: 'phad', lens: 'Drawing', topic: 'why figures face each other', detail: 'The figures are flat and face each other, not the people who watch.' },
 
     { key: 'gond', lens: 'Surface', topic: 'matte infill tooth on gesso', detail: 'On the wall the paint sits on clay. On canvas many artists put on a white ground first.' },
     { key: 'gond', lens: 'Tools', topic: 'rigger brush size 000', detail: 'Today many artists use very thin brushes or drawing pens for the small dots and dashes.' },
-    { key: 'gond', lens: 'Colour', topic: '1735 kda tamarind stability', detail: 'Paste from boiled tamarind seeds holds heavy clay on the wall.' },
+    { key: 'gond', lens: 'Colour', topic: 'what holds gond colours', detail: 'Tree gum and water hold the clay and earth colours on the wall.' },
     { key: 'gond', lens: 'Purpose', topic: 'bana summons ancestral spirits', detail: 'The Pardhans played the bana to call the god Bara Dev, and their songs live on in the paintings.' },
     { key: 'gond', lens: 'Drawing', topic: 'no fixed horizon gond', detail: 'There is no ground line or horizon. Animals and trees seem to float.' },
 
     { key: 'madhubani', lens: 'Surface', topic: 'why use cow dung wash on paper', detail: 'A thin wash of cow dung makes the paper a soft brown and stops the ink from spreading.' },
     { key: 'madhubani', lens: 'Tools', topic: 'matchstick and cotton bamboo nib', detail: 'Cotton on a bamboo stick fills in large areas. A matchstick draws the finest lines.' },
-    { key: 'madhubani', lens: 'Colour', topic: 'electrosteric soot barrier', detail: 'Neem gum keeps lamp soot from forming lumps in water.' },
+    { key: 'madhubani', lens: 'Colour', topic: 'soot with gum and water', detail: 'Lamp soot is mixed with gum and water, so it can be painted and stays on.' },
     { key: 'madhubani', lens: 'Purpose', topic: 'cross caste mithila lineages', detail: 'Women from different communities paint, and each has a style of its own.' },
     { key: 'madhubani', lens: 'Drawing', topic: 'purain lotus and bamboo center', detail: 'In a wedding painting the bamboo grows straight through the middle of the round lotus.' },
   ];
@@ -3507,7 +3501,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'how clay platelets bind in gond art',
       ],
       answer:
-        'Boiled **tamarind seeds** make a strong, stretchy paste. It holds heavy clay on a mud wall.',
+        'Boiled **tamarind seeds** make a strong, stretchy paste. Cheriyal scroll painters in Telangana use it. Gond painters use tree gum, so with Gond colours the paste is an experiment.',
       route: '/prayoga/rasayana',
       actionLabel: 'Rasāyana Studio',
     },
@@ -3541,7 +3535,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'why kajal does not clump in madhubani',
       ],
       answer:
-        'Soot does not mix well with water and forms lumps. **Neem gum** keeps it smooth, so the painter can draw very thin lines.',
+        'Lamp soot (**kajal**) is mixed with **gum and water**. The gum, from trees such as babool or neem, makes it stick to the wall or the paper.',
       route: '/prayoga/rasayana',
       actionLabel: 'Rasāyana Studio',
     },
@@ -3549,7 +3543,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       id: 'chem-goat-milk-madhubani',
       triggers: ['goat milk casein madhubani', 'milk binder in mithila art'],
       answer:
-        'Some painters in Mithila mix their colours with **goat milk** instead of gum. It helps the colour stick.',
+        'Painters in Mithila mixed their colours with **goat milk** and gum from babool trees, so that they stick to the wall and last.',
       route: '/tradition/madhubani',
       actionLabel: 'Madhubani',
     },
@@ -3787,7 +3781,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       category: 'platform',
       triggers: ['ignca national crafts museum bharat bhavan', 'research sources kalakatha'],
       answer:
-        'The texts use the **GI registry of India**, **IGNCA**, the **National Crafts Museum** in New Delhi, **Bharat Bhavan** in Bhopal and articles about natural colours. These are sources, not partners.',
+        'Every art has a list of its sources at the end of its page. Among them are the **GI registry of India**, the school books of **NCERT** and **NIOS**, **IGNCA**, **Sahapedia**, the **Impart Encyclopedia of Art**, museums and research papers. These are sources, not partners.',
       route: '/archives',
       actionLabel: 'Verified Archives',
     },
@@ -3796,7 +3790,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       category: 'platform',
       triggers: ['who founded dastkari haat samiti', 'jaya jaitly 1986'],
       answer:
-        '**Dastkari Haat Samiti** was started in **1986** by **Jaya Jaitly**. More than 1,500 craftspeople are members, and they sell their work at bazaars called haats.',
+        '**Dastkari Haat Samiti** was started in **1986** by **Jaya Jaitly**. It has about 1,500 members, and they sell their work at bazaars called haats.',
       route: '/archives',
       actionLabel: 'Verified Archives',
     },
@@ -3814,7 +3808,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       category: 'platform',
       triggers: ['what does dwaraka stand for', 'dwaraka srikalahasti kalamkari'],
       answer:
-        '**DWARAKA** stands for *Development of Weavers and Rural Artisans in Kalamkari Art*. It is a non-profit in **Srikalahasti** that works with women who paint Kalamkari by hand.',
+        '**DWARAKA** stands for *Development of Women and Rural Artisans for Knowledge and Action*. Since 1998 this non-profit in **Srikalahasti** works with women who paint Kalamkari by hand.',
       route: '/archives',
       actionLabel: 'Verified Archives',
     },
@@ -3883,7 +3877,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       category: 'style',
       triggers: ['which traditions use bamboo or neem twigs', 'chewed twig brush traditions'],
       answer:
-        '**Warli** painters chew the end of a bamboo stick until it is soft like a brush. **Gond** wall painters did the same with neem twigs. **Kalamkari** uses a bamboo pen instead, and **Madhubani** a split bamboo stick with cotton.',
+        '**Warli** painters chew the end of a bamboo stick until it is soft like a brush. **Gond** wall painters use the koochi, a brush of tree-bark fibre, and sharpened twigs. **Kalamkari** uses a bamboo pen instead, and **Madhubani** a split bamboo stick with cotton.',
       route: '/parallel-canvases',
       actionLabel: 'Parallel Canvases',
     },
@@ -4463,7 +4457,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
           `colors in ${g.title.toLowerCase()}`,
           `hex palette for ${g.title.split(':')[0].toLowerCase()}`,
         ],
-        answer: `**${g.title}** (${meta.short}): ${g.medium}.`,
+        answer: `**${g.title}** (${meta.short}). Materials of this style: ${g.medium}.`,
         route: t.route,
         actionLabel: meta.actionLabel,
       });
@@ -4753,7 +4747,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       category: 'style',
       triggers: ['why is background filled in madhubani canvas', 'avoid empty space mithila studio'],
       answer:
-        'In Madhubani every gap is filled with flowers, leaves, birds or lines. An empty space looks unfinished.',
+        'In Madhubani every gap is filled with flowers, leaves, birds or lines. Mithila artists do not like empty spaces.',
       route: '/tradition/madhubani',
       actionLabel: 'Madhubani',
     },
@@ -4771,7 +4765,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       category: 'pigments',
       triggers: ['which rice makes tandulache peeth', 'oryza sativa indica warli paste'],
       answer:
-        '**Tandulache peeth** is Warli white. Rice is soaked overnight, ground on a stone, and mixed with water and babool gum.',
+        '**Tandulache peeth** is Warli white. Rice is soaked in water, ground on a stone, and mixed with water and babool gum.',
       route: '/prayoga/rasayana',
       actionLabel: 'Rasāyana Studio',
     },
@@ -4790,7 +4784,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'what is the white in warli',
       ],
       answer:
-        'Warli is white because it is painted with **rice paste**. Rice is soaked overnight, ground, and mixed with water and gum from the babool tree. The wall behind it is washed with **geru**, a red earth, so the white stands out.',
+        'Warli is white because it is painted with **rice paste**. Rice is soaked in water, ground, and mixed with water and gum from the babool tree. The wall behind it is washed with **geru**, a red earth, so the white stands out.',
       route: '/tradition/warli',
       actionLabel: 'Warli',
     },
