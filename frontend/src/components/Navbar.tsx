@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Sun, Moon, ChevronDown, User, Menu, CloseX, DeepamAI } from './ArchivalIcons';
-import { ART_ORDER, ART_THEME } from '../data/artTheme';
+import { ART_ORDER } from '../data/artTheme';
+import { TraditionKey } from '../types';
 
 interface NavbarProps {
   currentPath: string;
@@ -29,13 +30,21 @@ interface MenuGroup {
   links: MenuLink[];
 }
 
+const ART_NAMES: Record<TraditionKey, { name: string; zone: string }> = {
+  warli: { name: 'Warli Tribal Painting', zone: 'West' },
+  madhubani: { name: 'Madhubani (Mithila)', zone: 'East' },
+  gond: { name: 'Gond Pardhan Art', zone: 'Central' },
+  kalamkari: { name: 'Srikalahasti Kalamkari', zone: 'South' },
+  phad: { name: 'Phad Scroll Painting', zone: 'North' },
+};
+
 const MENU_GROUPS: MenuGroup[] = [
   {
     id: 'arts',
     label: 'The five arts',
     links: ART_ORDER.map((key) => ({
-      label: ART_THEME[key].shortName,
-      hint: ART_THEME[key].homeState,
+      label: ART_NAMES[key].name,
+      hint: ART_NAMES[key].zone,
       path: `/tradition/${key}`,
       isActive: (p) => p.toLowerCase() === `/tradition/${key}`,
     })),

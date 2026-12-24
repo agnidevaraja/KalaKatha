@@ -9,13 +9,62 @@ interface IndiaMapProps {
   isDark: boolean;
 }
 
-/** Where the pin for each art sits on the map, and the places it is best known from. */
-const ZONE_METAS: Record<TraditionKey, { places: string; pin: { x: number; y: number } }> = {
-  phad: { places: 'Bhilwara and Shahpura', pin: { x: 135, y: 245 } },
-  warli: { places: 'The north Sahyadri hills', pin: { x: 165, y: 430 } },
-  gond: { places: 'Dindori and Patangarh', pin: { x: 220, y: 330 } },
-  madhubani: { places: 'Jitwarpur and Madhubani', pin: { x: 370, y: 275 } },
-  kalamkari: { places: 'Srikalahasti', pin: { x: 260, y: 510 } },
+interface ZoneMeta {
+  key: TraditionKey;
+  label: string;
+  tradition: string;
+  state: string;
+  epicenter: string;
+  pin: { x: number; y: number };
+  description: string;
+}
+
+const ZONE_METAS: Record<TraditionKey, ZoneMeta> = {
+  phad: {
+    key: 'phad',
+    label: 'North Zone',
+    tradition: 'Phad Scroll Painting',
+    state: 'Rajasthan & Northern Plains',
+    epicenter: 'Bhilwara / Shahpura',
+    pin: { x: 135, y: 245 },
+    description: 'All-night scroll recitations on handwoven khadi using mineral cinnabar and raw gum.'
+  },
+  warli: {
+    key: 'warli',
+    label: 'West Zone',
+    tradition: 'Warli Tribal Painting',
+    state: 'Maharashtra & Western Coast',
+    epicenter: 'Dahanu / Sahyadri',
+    pin: { x: 165, y: 430 },
+    description: 'Ancestral ritual murals painted with soaked rice emulsion and bamboo chewing sticks.'
+  },
+  gond: {
+    key: 'gond',
+    label: 'Central Zone',
+    tradition: 'Gond Pardhan Art',
+    state: 'Madhya Pradesh & Chhattisgarh',
+    epicenter: 'Patangarh / Dindori',
+    pin: { x: 220, y: 330 },
+    description: 'Sacred Bana bardic songs translated into intricate stippled dot-and-line cosmologies.'
+  },
+  madhubani: {
+    key: 'madhubani',
+    label: 'East Zone',
+    tradition: 'Madhubani (Mithila) Painting',
+    state: 'Bihar, Bengal & Eastern Realm',
+    epicenter: 'Jitwarpur / Madhubani',
+    pin: { x: 370, y: 275 },
+    description: 'Kachni fine-line double hatching and Bharni ochres on handmade paper and kohbar walls.'
+  },
+  kalamkari: {
+    key: 'kalamkari',
+    label: 'South Zone',
+    tradition: 'Srikalahasti Kalamkari',
+    state: 'Andhra Pradesh & Peninsular South',
+    epicenter: 'Srikalahasti / Swarnamukhi',
+    pin: { x: 260, y: 510 },
+    description: 'Sacred temple hangings drawn freehand with bamboo kalam and myrobalan iron mordant.'
+  }
 };
 
 // Map all 36 Indian states and union territories into the 5 cultural zones
@@ -88,6 +137,7 @@ export const IndiaMap: React.FC<IndiaMapProps> = ({ onSelectTradition, isDark })
   });
 
   const activeArt = hoveredZone ? ART_THEME[hoveredZone] : null;
+  const activeZone = hoveredZone ? ZONE_METAS[hoveredZone] : null;
 
   // Zone specific base styles (Stitch Parchment Light and Sanctum Dark palettes)
   const getZoneStyle = (key: TraditionKey, isHovered: boolean) => {
@@ -364,7 +414,7 @@ export const IndiaMap: React.FC<IndiaMapProps> = ({ onSelectTradition, isDark })
                 filter={isHovered ? 'url(#zone-glow)' : undefined}
                 role="button"
                 tabIndex={0}
-                aria-label={`${ART_THEME[key].shortName}, ${ART_THEME[key].homeState}`}
+                aria-label={`${ZONE_METAS[key].label}: ${ZONE_METAS[key].tradition}`}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
@@ -468,9 +518,9 @@ export const IndiaMap: React.FC<IndiaMapProps> = ({ onSelectTradition, isDark })
           })}
         </svg>
 
-        {hoveredZone && activeArt && (
+        {activeZone && activeArt && (
           <div
-            className={`pointer-events-none absolute right-0 bottom-0 w-40 sm:w-52 rounded-xl overflow-hidden shadow-xl ${
+            className={`pointer-events-none absolute right-0 bottom-0 w-52 sm:w-64 rounded-xl overflow-hidden shadow-xl ${
               isDark ? 'bg-[#181614] text-[#EDE5D8]' : 'bg-[#FDFAF4] text-[#181513]'
             }`}
           >
@@ -483,10 +533,12 @@ export const IndiaMap: React.FC<IndiaMapProps> = ({ onSelectTradition, isDark })
               }}
             />
             <div className="px-3.5 py-2.5">
-              <p className="font-serif text-lg leading-tight">{activeArt.shortName}</p>
-              <p className="text-sm leading-snug">
-                {ZONE_METAS[hoveredZone].places}, {activeArt.homeState}
+              <p className="font-serif text-lg leading-tight">{activeZone.tradition}</p>
+              <p className="mt-1 text-sm leading-snug font-semibold">
+                {activeZone.label}: {activeZone.state}
               </p>
+              <p className="text-sm leading-snug">{activeZone.epicenter}</p>
+              <p className="mt-1 text-sm leading-snug">{activeZone.description}</p>
             </div>
           </div>
         )}

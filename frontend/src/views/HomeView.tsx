@@ -2,7 +2,7 @@ import React from 'react';
 import { IndiaMap } from '../components/IndiaMap';
 import { TRADITIONS } from '../data/traditionsData';
 import { ART_ORDER, ART_THEME } from '../data/artTheme';
-import { ArrowRight, KharalMortar, Layers, ParchmentFolio } from '../components/ArchivalIcons';
+import { ArrowRight, KalamNib, KharalMortar, Layers, ParchmentFolio, TalapatraScroll } from '../components/ArchivalIcons';
 import { useSettings } from '../context/SettingsContext';
 import { CommunityTribute } from '../types/communityTribute';
 import { LivingPerspective } from '../types/livingPerspective';
@@ -21,21 +21,33 @@ interface HomeViewProps {
 const PLACES_TO_GO = [
   {
     title: 'Rasāyana Studio',
-    text: 'Pick a plant or a stone, add a binder and see if the colour holds.',
+    text: 'Formulate traditional paints by pairing raw botanical extracts, weathered mineral ores, and forest biopolymer binders to test substrate adhesion.',
     path: '/prayoga/rasayana',
     Icon: KharalMortar,
   },
   {
     title: 'Parallel Canvases',
-    text: 'Put two arts next to each other and look at what changes.',
+    text: 'Inspect two indigenous traditions side-by-side across substrates, organic implements, natural chemistry, sacred liturgies, and geometric visual semiotics.',
     path: '/parallel-canvases',
     Icon: Layers,
   },
   {
-    title: 'KalāKathā magazine',
-    text: 'All five arts in one issue. Read it here or print it.',
+    title: 'KalāKathā Magazines',
+    text: 'Read, print, or download our Complete and Compact editions in Parchment & Terracotta or Kohl & Mustard.',
     path: '/magazines',
     Icon: ParchmentFolio,
+  },
+  {
+    title: 'Hall of Living Lineage',
+    text: 'Community tributes, student creations, and living interpretations across our five sacred traditions.',
+    path: '/lineage',
+    Icon: KalamNib,
+  },
+  {
+    title: 'Hall of Living Perspectives',
+    text: 'Personal encounters, living practices, and evolving perspectives on indigenous traditions from around the world.',
+    path: '/prayoga/perspectives',
+    Icon: TalapatraScroll,
   },
 ];
 
@@ -94,7 +106,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   <span className="block font-serif text-3xl lg:text-2xl xl:text-3xl leading-tight">{art.shortName}</span>
                   <span className="block mt-2 text-[15px] leading-snug">{art.line}</span>
                   {isFeatured && (
-                    <span className="block mt-2 text-[15px] font-semibold">Featured now</span>
+                    <span className="block mt-2 text-[15px] font-semibold">Featured Tradition</span>
                   )}
                 </span>
               </button>
@@ -105,11 +117,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
       <section className={`${gutter} pt-14 md:pt-20`}>
         <h2 className={`text-3xl sm:text-4xl tracking-tight ${headingText(isDark)}`}>
-          Where they come from
+          Geographic Map of Living Traditions
         </h2>
-        <p className="mt-2 text-base max-w-[38em] leading-relaxed">
-          Each pin marks the home of one art. Point at a part of the map to see its pattern, or
-          click to open the art.
+        <p className="mt-2 text-base max-w-[52em] leading-relaxed">
+          Hover over any regional zone to inspect indigenous art lineages, or click directly to open that tradition’s dedicated full archival page.
+        </p>
+        <p className="mt-2 text-base max-w-[52em] leading-relaxed">
+          Each territorial tradition features a dedicated full-page monograph including visual galleries, material substrates, clickable motif decoders, and a cultural mastery quiz.
         </p>
 
         <div className="mt-7 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
@@ -146,9 +160,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   <span
                     className={`block font-serif text-xl leading-tight ${headingText(isDark)}`}
                   >
-                    {ART_THEME[key].shortName}
+                    {TRADITIONS[key].name}
                   </span>
-                  <span className="block mt-1 text-[15px] leading-snug">{TRADITIONS[key].state}</span>
+                  <span className="block mt-1 text-[15px] leading-snug">{TRADITIONS[key].zone}</span>
+                  <span className="mt-1 text-[15px] leading-snug line-clamp-2">{TRADITIONS[key].summary}</span>
                 </span>
                 <ArrowRight
                   size={18}

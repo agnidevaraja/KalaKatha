@@ -133,7 +133,7 @@ export const LandingCoverView: React.FC<LandingCoverViewProps> = ({
 
         {/* Description */}
         <p className="text-base sm:text-lg leading-relaxed text-[#EDE5D8] max-w-xl font-sans mb-7 sm:mb-10 text-center drop-shadow">
-          Warli, Madhubani, Gond, Kalamkari and Phad: five Indian arts, and the stories people paint with them.
+          An interactive living archival atlas exploring five unbroken indigenous Indian art lineages: Phad, Warli, Madhubani, Gond, and Srikalahasti Kalamkari. Centering ancestral community custody, empirical pigment science, ritual geometries, and living oral traditions.
         </p>
 
         {/* Button: "Open KalāKathā" */}
@@ -147,7 +147,7 @@ export const LandingCoverView: React.FC<LandingCoverViewProps> = ({
               : 'hover:bg-[#C9422D] shadow-[0_4px_24px_rgba(179,57,37,0.5)] hover:shadow-[0_8px_32px_rgba(179,57,37,0.7)] hover:scale-105 cursor-pointer'
           }`}
         >
-          <span>{isOpening ? 'Opening…' : 'Open KalāKathā'}</span>
+          <span>{isOpening ? 'Entering KalāKathā...' : 'Open KalāKathā'}</span>
           <ArrowRight
             size={16}
             className={`transition-transform duration-500 ${
@@ -168,7 +168,7 @@ export const LandingCoverView: React.FC<LandingCoverViewProps> = ({
             className="inline-flex min-h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-[#EBB146]/50 bg-[#0D0C0B]/85 px-4 py-2.5 text-[15px] font-semibold text-[#EBB146] shadow-lg backdrop-blur-sm transition-colors hover:bg-[#1E1B18] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EBB146] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D0C0B] cursor-pointer"
           >
             <ParchmentFolio size={16} aria-hidden="true" monochrome />
-            <span>Read the magazine</span>
+            <span>View Magazines</span>
           </button>
         ) : (
           <span className="hidden sm:block" />
@@ -191,7 +191,7 @@ export const LandingCoverView: React.FC<LandingCoverViewProps> = ({
           className="inline-flex min-h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-[#EBB146]/50 bg-[#0D0C0B]/85 px-4 py-2.5 text-[15px] font-semibold text-[#EBB146] shadow-lg backdrop-blur-sm transition-colors hover:bg-[#1E1B18] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EBB146] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D0C0B]"
         >
           <Download size={16} aria-hidden="true" monochrome />
-          <span>Get the Android app</span>
+          <span>Download Android App</span>
         </a>
       </div>
     </div>

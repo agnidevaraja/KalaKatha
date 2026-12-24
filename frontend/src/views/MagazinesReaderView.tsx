@@ -42,37 +42,37 @@ interface MagazineEditionMeta {
 }
 
 const COMPLETE_PAGE_TITLES: string[] = [
-  'Cover',
-  'Opening page',
-  'Contents',
-  'Warli',
-  'Studio: Warli tarpa dance',
-  'Kalamkari',
-  'Studio: Kalamkari tree of life',
-  'Madhubani',
-  'Studio: Madhubani fish',
-  'Gond',
-  'Studio: Gond forest',
-  'Phad',
-  'Studio: Phad scroll',
-  'Parallel Canvases, part 1',
-  'Parallel Canvases, part 2',
+  'Cover: KalāKathā Complete Edition',
+  'Opening Spread: Living Art Heritage',
+  'Contents & Regional Index',
+  'Warli: Cultural & Historical Lineage',
+  'Studio I: Warli Tarpa Dance Spiral',
+  'Kalamkari: Cultural & Historical Lineage',
+  'Studio II: Coromandel Kalpavriksha Palampore',
+  'Madhubani: Cultural & Historical Lineage',
+  'Studio III: Matsya in Kachni & Bharni',
+  'Pardhan Gond: Cultural & Historical Lineage',
+  'Studio IV: Gond Forest Metamorphosis',
+  'Phad: Cultural & Historical Lineage',
+  'Studio V: Phad Heroic Scroll Panel',
+  'Parallel Canvases: Part I',
+  'Parallel Canvases: Part II',
   'Hall of Living Perspectives',
   'Hall of Living Lineage',
-  'Verified Archives',
-  'Quiz',
-  'Last page',
+  'Verified Archives & GI Registry',
+  'Knowledge Check: Five Living Lineages',
+  'Closing Spread: Reader Dialogue',
 ];
 
 const COMPACT_PAGE_TITLES: string[] = [
-  'Cover',
-  'The five arts and where they come from',
-  'Warli',
-  'Kalamkari',
-  'Madhubani',
-  'Gond',
-  'Phad, and all five compared',
-  'Last page',
+  'Cover: KalāKathā Compact Version',
+  'Orientation & Regional Overview',
+  'Chapter 01: Warli Tribal Art',
+  'Chapter 02: Srikalahasti & Machilipatnam Kalamkari',
+  'Chapter 03: Madhubani (Mithila) Painting',
+  'Chapter 04: Pardhan Gond Tribal Art',
+  'Chapter 05: Phad & Material Comparison',
+  'Closing Spread: Reader Dialogue',
 ];
 
 function buildPageList(folder: 'complete' | 'compact', titles: string[]): MagazinePageMeta[] {
@@ -93,7 +93,7 @@ const EDITIONS: MagazineEditionMeta[] = [
     title: 'Complete Edition',
     pageCount: 20,
     variant: 'complete',
-    summary: 'All five arts, a drawing page for each, the comparisons and a quiz.',
+    summary: 'Twenty-page archival edition covering all five living lineages, hands-on studio canvases, Parallel Canvases, community studios, and verified archives.',
     pdfUrl: '/magazines/KalaKatha_Complete_Edition.pdf',
     pdfFileName: 'KalaKatha_Complete_Edition.pdf',
     pages: buildPageList('complete', COMPLETE_PAGE_TITLES),
@@ -103,7 +103,7 @@ const EDITIONS: MagazineEditionMeta[] = [
     title: 'Compact Version',
     pageCount: 8,
     variant: 'compact',
-    summary: 'The five arts, one page each. Quick to read and to print.',
+    summary: 'Concise eight-page overview of India\'s five living art lineages, regional roots, material traditions, and studio highlights.',
     pdfUrl: '/magazines/KalaKatha_Compact_Version.pdf',
     pdfFileName: 'KalaKatha_Compact_Version.pdf',
     pages: buildPageList('compact', COMPACT_PAGE_TITLES),
@@ -279,7 +279,7 @@ export const MagazinesReaderView: React.FC<MagazinesReaderViewProps> = ({
               </button>
             </div>
 
-            <h1 className="mt-2 text-4xl sm:text-5xl tracking-tight">The magazine</h1>
+            <h1 className="mt-2 text-4xl sm:text-5xl tracking-tight">KalāKathā Magazines</h1>
 
             <div className="mt-5 grid sm:grid-cols-2 gap-3 max-w-4xl">
               {EDITIONS.map((ed) => {
@@ -307,7 +307,7 @@ export const MagazinesReaderView: React.FC<MagazinesReaderViewProps> = ({
                     />
                     <span>
                       <span className="block font-serif text-xl leading-snug">
-                        {ed.title}, {ed.pageCount} pages
+                        {ed.title} · {ed.pageCount} Pages
                       </span>
                       <span className="block mt-0.5 text-base leading-snug">{ed.summary}</span>
                     </span>
@@ -362,7 +362,7 @@ export const MagazinesReaderView: React.FC<MagazinesReaderViewProps> = ({
                 onClick={() => handleToggleViewMode(viewMode === 'single' ? 'spread' : 'single')}
                 className={`${choice(isDark, false)} max-md:hidden`}
               >
-                {viewMode === 'single' ? 'Show two pages' : 'Show one page'}
+                {viewMode === 'single' ? 'Two-Page Spread' : 'Single Page'}
               </button>
               <button
                 type="button"
@@ -388,7 +388,7 @@ export const MagazinesReaderView: React.FC<MagazinesReaderViewProps> = ({
                 className={`${choice(isDark, true)} inline-flex items-center gap-2`}
               >
                 <Download size={18} monochrome />
-                <span>PDF</span>
+                <span>Download PDF</span>
               </a>
             </div>
           </div>

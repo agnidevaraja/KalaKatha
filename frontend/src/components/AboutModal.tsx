@@ -57,7 +57,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose, isDark 
           }`}
         >
           <h2 id="about-curator-title" className="text-4xl">
-            About KalāKathā
+            About KalāKathā: Curator's Note
           </h2>
           <button
             type="button"
