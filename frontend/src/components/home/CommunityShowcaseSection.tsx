@@ -5,7 +5,8 @@ import { LivingPerspective } from '../../types/livingPerspective';
 import { TRIBUTE_TRADITION_LABELS } from '../../data/mockTributes';
 import { SPARK_PROMPTS } from '../../data/mockPerspectives';
 import { TRADITIONS } from '../../data/traditionsData';
-import { ART_ORDER, ART_THEME } from '../../data/artTheme';
+import { ART_ORDER } from '../../data/artTheme';
+import { findPictureCredit } from '../../data/pictureCredits';
 import { TributeDossierModal } from '../lineage/TributeDossierModal';
 import { PerspectiveReaderModal } from '../perspectives/PerspectiveReaderModal';
 import { sanitizeImageSrc } from '../../utils/urlSafety';
@@ -19,7 +20,7 @@ interface CommunityShowcaseSectionProps {
   onNavigate: (path: string) => void;
 }
 
-/** One card in a moving row. The row draws every card three times to loop without a gap. */
+/** One card in a moving row. The row repeats all cards often enough to loop without a gap. */
 interface ShelfCard {
   id: string;
   render: (isCopy: boolean) => React.ReactNode;
@@ -35,17 +36,27 @@ interface AutoScrollShelfProps {
   speedPxPerSecond: number;
 }
 
-/** Fewer cards than this would let the same card show twice on a wide screen. */
-const MIN_CARDS = 10;
+/** Rows with fewer posts than this are filled up with studio artworks or prompts. */
+const MIN_CARDS = 6;
 
-/** Questions about one art, shown beside its picture until enough people have written. */
-const ART_QUESTIONS: Record<(typeof ART_ORDER)[number], string> = {
-  warli: 'Have you seen Warli figures on a wall, a bag or a train station?',
-  madhubani: 'Does anyone in your family draw on the walls or the floor for a festival?',
-  gond: 'Which animal or tree would you fill with your own pattern?',
-  kalamkari: 'Is there an old cloth at home that somebody has kept for years?',
-  phad: 'Who told you stories when you were small, and how?',
+const STUDIO_ARTIST = 'KalaKatha Studio Artist';
+
+/** The gallery artwork of each art that is shown while there are few posts. */
+const STUDIO_ARTWORKS: Record<(typeof ART_ORDER)[number], string> = {
+  warli: 'w4',
+  madhubani: 'm6',
+  gond: 'g5',
+  kalamkari: 'k6',
+  phad: 'p5',
 };
+
+const PROMPT_PICTURES = [
+  '/images/warli/lagnachawk.jpg',
+  '/images/madhubani/matsya.jpg',
+  '/images/kalamkari/floral.jpg',
+  '/images/phad/battle.jpg',
+  '/images/warli/homestead.jpg',
+];
 
 const AutoScrollShelf: React.FC<AutoScrollShelfProps> = ({
   title,
@@ -61,6 +72,9 @@ const AutoScrollShelf: React.FC<AutoScrollShelfProps> = ({
   const isHoveredRef = useRef(false);
   const manualPauseUntilRef = useRef<number>(0);
   const accumScrollRef = useRef<number>(0);
+  const [copies, setCopies] = useState(3);
+  const copiesRef = useRef(copies);
+  copiesRef.current = copies;
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
 
   useEffect(() => {
@@ -71,13 +85,27 @@ const AutoScrollShelf: React.FC<AutoScrollShelfProps> = ({
     return () => mediaQuery.removeEventListener('change', syncMotionPreference);
   }, []);
 
+  // A wide screen needs more copies of a short row, or the loop would run out of cards
+  useEffect(() => {
+    const el = trackRef.current;
+    if (!el || itemCount === 0) return;
+    const countCopies = () => {
+      const singleSetWidth = el.scrollWidth / copiesRef.current;
+      if (singleSetWidth > 0) setCopies(2 + Math.ceil(el.clientWidth / singleSetWidth));
+    };
+    countCopies();
+    const observer = new ResizeObserver(countCopies);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [itemCount]);
+
   // Initialize scroll position to the start of the middle duplicated set
   useEffect(() => {
     const el = trackRef.current;
     if (!el || itemCount === 0) return;
     const initTimer = window.setTimeout(() => {
       if (!trackRef.current) return;
-      const singleSetWidth = trackRef.current.scrollWidth / 3;
+      const singleSetWidth = trackRef.current.scrollWidth / copiesRef.current;
       if (singleSetWidth > 0 && trackRef.current.scrollLeft < 10) {
         trackRef.current.scrollLeft = singleSetWidth;
       }
@@ -97,7 +125,7 @@ const AutoScrollShelf: React.FC<AutoScrollShelfProps> = ({
       lastTimestamp = timestamp;
       const el = trackRef.current;
       if (el && !isHoveredRef.current && Date.now() > manualPauseUntilRef.current) {
-        const singleSetWidth = el.scrollWidth / 3;
+        const singleSetWidth = el.scrollWidth / copiesRef.current;
         if (singleSetWidth > 0) {
           accumScrollRef.current += speedPxPerSecond * elapsedSeconds;
           if (accumScrollRef.current >= 1) {
@@ -125,7 +153,7 @@ const AutoScrollShelf: React.FC<AutoScrollShelfProps> = ({
     if (!el) return;
 
     manualPauseUntilRef.current = Date.now() + 4000;
-    const singleSetWidth = el.scrollWidth / 3;
+    const singleSetWidth = el.scrollWidth / copiesRef.current;
 
     // Ensure scrollLeft stays within the middle buffer before smooth scrolling
     if (singleSetWidth > 0) {
@@ -212,7 +240,7 @@ const AutoScrollShelf: React.FC<AutoScrollShelfProps> = ({
         style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
         className="mt-4 flex items-stretch overflow-x-auto py-3 [&::-webkit-scrollbar]:hidden"
       >
-        {[0, 1, 2].map((copy) =>
+        {Array.from({ length: copies }, (_, copy) =>
           cards.map((item) => (
             <div
               key={`${item.id}-${copy}`}
@@ -316,24 +344,26 @@ export const CommunityShowcaseSection: React.FC<CommunityShowcaseSectionProps> =
     });
   }, [perspectives]);
 
-  const cardLook = `overflow-hidden text-left cursor-pointer group ${card(isDark)} ${cardHover(isDark)}`;
+  // Every card in both rows has the same size
+  const cardLook = `w-[270px] sm:w-[320px] h-[390px] sm:h-[420px] flex flex-col overflow-hidden text-left cursor-pointer group ${card(
+    isDark
+  )} ${cardHover(isDark)}`;
+  const seeMore =
+    'absolute inset-0 flex items-center justify-center bg-[#0D0C0B]/60 text-[#FAF6EE] text-base font-semibold opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100';
 
-  const pictureCard = (
+  const artworkCard = (
     image: string | undefined,
     title: string,
-    caption: string,
+    artist: string,
     onOpen: () => void,
     isCopy: boolean
   ) => (
-    <button
-      type="button"
-      tabIndex={isCopy ? -1 : undefined}
-      onClick={onOpen}
-      className={`w-[270px] sm:w-[320px] flex flex-col ${cardLook}`}
-    >
-      <span className={`block w-full h-64 sm:h-72 overflow-hidden ${isDark ? 'bg-[#12100E]' : 'bg-[#F4EFE5]'}`}>
+    <button type="button" tabIndex={isCopy ? -1 : undefined} onClick={onOpen} className={cardLook}>
+      <span
+        className={`relative block w-full grow min-h-0 overflow-hidden ${isDark ? 'bg-[#12100E]' : 'bg-[#F4EFE5]'}`}
+      >
         <img
-          src={image && smallArt(image)}
+          src={image}
           alt=""
           loading="lazy"
           referrerPolicy="no-referrer"
@@ -342,130 +372,102 @@ export const CommunityShowcaseSection: React.FC<CommunityShowcaseSectionProps> =
           }}
           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
+        <span className={seeMore}>Click to see more</span>
       </span>
-      <span className="block px-5 py-4">
-        <span className={`font-serif text-xl leading-snug line-clamp-2 ${headingText(isDark)}`}>
-          {title}
-        </span>
-        <span className="block mt-1 text-[15px] leading-snug">{caption}</span>
+      <span className="block shrink-0 px-5 py-4">
+        <span className={`font-serif text-xl leading-snug line-clamp-2 ${headingText(isDark)}`}>{title}</span>
+        <span className="block mt-1 text-[15px] leading-snug truncate">{artist}</span>
       </span>
     </button>
   );
 
-  // Shared artworks come first. Photos from the art pages fill the row until there are enough.
+  // What people shared comes first. Studio artworks fill the row until there is enough.
   const artworkCards: ShelfCard[] = prioritizedTributes.map((tribute) => ({
     id: tribute.id,
     render: (isCopy) =>
-      pictureCard(
+      artworkCard(
         sanitizeImageSrc(tribute.imageUrl) || undefined,
         tribute.title,
-        `${TRIBUTE_TRADITION_LABELS[tribute.traditionId]} by ${tribute.artistName}`,
+        tribute.artistName,
         () => setSelectedTribute(tribute),
         isCopy
       ),
   }));
-  const galleryCards: ShelfCard[] = [1, 2, 3].flatMap((picture) =>
-    ART_ORDER.map((key) => {
-      const item = TRADITIONS[key].gallery[picture];
-      return {
-        id: item.id,
-        render: (isCopy: boolean) =>
-          pictureCard(
-            item.imageUrl,
-            item.title,
-            `From our ${ART_THEME[key].shortName} page`,
-            () => onNavigate(`/tradition/${key}`),
-            isCopy
-          ),
-      };
-    })
-  );
+  const studioCards: ShelfCard[] = ART_ORDER.flatMap((key) => {
+    const item = TRADITIONS[key].gallery.find((artwork) => artwork.id === STUDIO_ARTWORKS[key]);
+    if (!item) return [];
+    // A painting by a known artist keeps the name of that artist
+    const artist = findPictureCredit(item.imageUrl)?.photographer ?? STUDIO_ARTIST;
+    return {
+      id: item.id,
+      render: (isCopy: boolean) =>
+        artworkCard(smallArt(item.imageUrl), item.title, artist, () => onNavigate(`/tradition/${key}`), isCopy),
+    };
+  });
   const lineageCards = [
     ...artworkCards,
-    ...galleryCards.slice(0, Math.max(0, MIN_CARDS - artworkCards.length)),
+    ...studioCards.slice(0, Math.max(0, MIN_CARDS - artworkCards.length)),
   ];
 
-  const storyLook = `w-[290px] sm:w-[400px] min-h-56 ${cardLook}`;
+  const askToWrite = () => onNavigate('/prayoga/perspectives/submit');
 
-  const storyCards: ShelfCard[] = prioritizedPerspectives.map((story) => ({
+  const reflectionCard = (story: LivingPerspective): ShelfCard => ({
     id: story.id,
     render: (isCopy) => (
       <button
         type="button"
         tabIndex={isCopy ? -1 : undefined}
         onClick={() => setSelectedPerspective(story)}
-        className={`p-6 flex flex-col justify-between gap-4 ${storyLook}`}
+        className={`p-6 ${cardLook}`}
       >
-        <span className="text-lg leading-relaxed line-clamp-5 break-words">{story.story}</span>
-        <span className={`font-serif text-lg leading-snug ${accentText(isDark)}`}>
+        <span className={`font-serif text-xl leading-snug line-clamp-2 break-words ${headingText(isDark)}`}>
           {story.contributorName}
-          {story.location ? `, ${story.location}` : ''}
+        </span>
+        <span className={`mt-1 text-[15px] font-semibold truncate max-w-full ${accentText(isDark)}`}>
+          {story.tradition}
+        </span>
+        <span className="mt-4 text-base leading-relaxed line-clamp-9 sm:line-clamp-10 break-words">{story.story}</span>
+      </button>
+    ),
+  });
+
+  const promptCard = (index: number): ShelfCard => ({
+    id: `prompt-${index}`,
+    render: (isCopy) => (
+      <button type="button" tabIndex={isCopy ? -1 : undefined} onClick={askToWrite} className={cardLook}>
+        <span className="block w-full h-[38%] shrink-0 overflow-hidden">
+          <img
+            src={smallArt(PROMPT_PICTURES[index % PROMPT_PICTURES.length])}
+            alt=""
+            loading="lazy"
+            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+        </span>
+        <span className="grow p-5 flex flex-col justify-between gap-3">
+          <span className={`font-serif text-lg sm:text-xl leading-snug ${headingText(isDark)}`}>
+            {SPARK_PROMPTS[index % SPARK_PROMPTS.length]}
+          </span>
+          <span className={`text-base font-semibold ${accentText(isDark)}`}>Share Your Story</span>
         </span>
       </button>
     ),
-  }));
-
-  const askToWrite = () => onNavigate('/prayoga/perspectives/submit');
-  const questionCards: ShelfCard[] = ART_ORDER.flatMap((key, index) => {
-    const art = ART_THEME[key];
-    const cardsForArt: ShelfCard[] = [
-      {
-        id: `question-${key}`,
-        render: (isCopy) => (
-          <button
-            type="button"
-            tabIndex={isCopy ? -1 : undefined}
-            onClick={askToWrite}
-            className={`grid grid-cols-[38%_62%] ${storyLook}`}
-          >
-            <span
-              aria-hidden="true"
-              className="block h-full bg-cover"
-              style={{
-                backgroundImage: `url(${smallArt(TRADITIONS[key].gallery[4].imageUrl)})`,
-                backgroundPosition: 'center',
-              }}
-            />
-            <span className="p-5 flex flex-col justify-between gap-4">
-              <span className={`font-serif text-lg sm:text-xl leading-snug ${headingText(isDark)}`}>
-                {ART_QUESTIONS[key]}
-              </span>
-              <span className={`text-[15px] font-semibold ${accentText(isDark)}`}>Tell us</span>
-            </span>
-          </button>
-        ),
-      },
-    ];
-    const prompt = SPARK_PROMPTS[index];
-    if (prompt) {
-      cardsForArt.push({
-        id: `prompt-${index}`,
-        render: (isCopy) => (
-          <button
-            type="button"
-            tabIndex={isCopy ? -1 : undefined}
-            onClick={askToWrite}
-            style={{ backgroundColor: art.wall, color: art.text }}
-            className="art-wall w-[290px] sm:w-[400px] min-h-56 rounded-2xl p-6 text-left cursor-pointer flex flex-col justify-between gap-4 transition-transform duration-300 hover:-translate-y-1"
-          >
-            <span className="font-serif text-xl sm:text-2xl leading-snug">{prompt}</span>
-            <span className="text-[15px] font-semibold">Tell us</span>
-          </button>
-        ),
-      });
-    }
-    return cardsForArt;
   });
+
+  // One reflection, then one prompt, and so on. Without reflections every card is a prompt.
+  const alternating = prioritizedPerspectives.flatMap((story, index) => [reflectionCard(story), promptCard(index)]);
+  const promptsUsed = prioritizedPerspectives.length;
+  const promptsToAdd =
+    promptsUsed === 0 ? SPARK_PROMPTS.length : Math.max(0, MIN_CARDS - alternating.length);
   const perspectiveCards = [
-    ...storyCards,
-    ...questionCards.slice(0, Math.max(0, MIN_CARDS - storyCards.length)),
+    ...alternating,
+    ...Array.from({ length: promptsToAdd }, (_, index) => promptCard(promptsUsed + index)),
   ];
 
   return (
     <div className="py-14 md:py-20 space-y-14 md:space-y-20">
       <AutoScrollShelf
         title="Hall of Living Lineage"
-        text="Artworks that visitors have made and shared, next to photos from our five art pages."
+        text="Interpretations and decoded motifs from our community."
         linkLabel="Open the hall"
         onOpenLink={() => onNavigate('/lineage')}
         isDark={isDark}
@@ -475,7 +477,7 @@ export const CommunityShowcaseSection: React.FC<CommunityShowcaseSectionProps> =
 
       <AutoScrollShelf
         title="Hall of Living Perspectives"
-        text="Stories and memories from visitors. Pick a question and tell us yours."
+        text="Personal encounters and evolving perspectives on living traditions."
         linkLabel="Read the stories"
         onOpenLink={() => onNavigate('/prayoga/perspectives')}
         isDark={isDark}
