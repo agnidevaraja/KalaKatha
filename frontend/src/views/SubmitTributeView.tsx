@@ -1013,7 +1013,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
 
         <section aria-labelledby={`${formId}-pins`} className={section}>
           <h2 id={`${formId}-pins`} className={heading}>
-            Mark Your Motifs
+            Motif Pin Studio
           </h2>
           <p className="mt-2 text-base">
             Click on your artwork to put a numbered pin on a motif, then give the motif a name. You can add up to {MAX_TRIBUTE_MOTIFS} pins.
@@ -1095,7 +1095,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
 
         <section aria-labelledby={`${formId}-pigments`} className={section}>
           <h2 id={`${formId}-pigments`} className={heading}>
-            Your Colours
+            Pigment Swatch Builder
           </h2>
           <p className="mt-2 text-base">Add the colours in your work, whether they come from stones, earth or plants.</p>
           <div className="mt-5 flex flex-wrap items-end gap-4">

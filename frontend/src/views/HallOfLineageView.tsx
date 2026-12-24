@@ -555,7 +555,7 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
           }`}
         >
           <div>
-            <h2 className={`text-2xl ${headingText(isDark)}`}>Carry the Art Forward</h2>
+            <h2 className={`text-2xl ${headingText(isDark)}`}>Continue the Lineage</h2>
             <p className="mt-1 text-[15px] leading-relaxed max-w-xl">
               Make something of your own in the spirit of Warli, Kalamkari, Phad, Gond or Madhubani. Then share it here, and point out the motifs and colours you used.
             </p>

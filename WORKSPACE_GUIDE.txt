@@ -9,7 +9,6 @@ Purpose:
 What is in here:
   - api: Vercel ESM serverless proxy handling server-side Gemini AI requests for chat, refinement, semantic search, and artwork verification.
   - src/views: The main pages of the website, including HomeView, LandingCoverView, LoginView, MobileGoogleAuthBridgeView, TraditionDetailView (5 heritage art pages), RasayanaStudioView, ParallelCanvasesView, HallOfLineageView, SubmitTributeView, HallOfPerspectivesView, SubmitPerspectiveView, ArchivesView, MagazinesReaderView (/magazines reader), AdminDashboardView, TelemetryPortal, and NotFoundView.
-  - src/magazine-complete and src/magazine-compact: Complete and compact A4 print and preview magazine layouts in Parchment Terracotta and Kohl Mustard themes.
   - src/components: Reusable interface pieces including the navbar, announcement ribbon, footer, India map, archival icons, dropdowns, Rasayana module, lineage/perspective views, AI guide widget, and admin/curator modals.
   - src/data: Core cultural data, tradition details, quiz questions, form options, and baseline showcase entries.
   - src/services, src/lib, and src/utils: Connections to Firebase Auth and Cloud Firestore, Chrome-to-APK Google sign-in bridge, server-side AI proxy calls, telemetry, image compression, URL validation, and admin exporters.

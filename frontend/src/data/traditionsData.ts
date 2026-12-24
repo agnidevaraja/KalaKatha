@@ -872,7 +872,7 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
     },
     materialCraft: {
       title: 'Handspun Khaddar, Wheat Paste and Stone Colours',
-      canvasSubstrate: 'Rough handspun khadi cotton, soaked in boiled wheat paste (kalp) and rubbed smooth with a Mohra, a polishing stone of agate or cowrie shell.',
+      canvasSubstrate: 'Rough handspun khadi cotton, soaked in boiled wheat paste (kalp) and rubbed smooth with a Mohra, a heavy polishing stone.',
       tools: 'Fine brushes of squirrel and camel hair with bamboo handles. The outlines, called "panna", are drawn in stages: first yellow, then red-brown, then black.',
       pigmentsAndBinders: 'Colours from stones and earth: red cinnabar (hinglu), yellow orpiment (hartal), green earth (ramraj green), red ochre (geru) and lamp soot (kajal), mixed with babool gum.'
     },

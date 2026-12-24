@@ -292,7 +292,7 @@ export const SubmitPerspectiveView: React.FC<SubmitPerspectiveViewProps> = ({
         className="max-w-5xl mx-auto px-4 sm:px-6 pt-8 pb-16 md:pb-20 space-y-6"
       >
         <section className={`p-5 sm:p-8 rounded-2xl ${isDark ? 'bg-night-well' : 'bg-mist'}`}>
-          <h2 className="text-2xl sm:text-3xl">Questions to Start With</h2>
+          <h2 className="text-2xl sm:text-3xl">Spark Prompts</h2>
           <p className="mt-2 text-base">
             You can write about a memory, something similar in another culture, or something you have made yourself. If you like, start with one of these questions:
           </p>

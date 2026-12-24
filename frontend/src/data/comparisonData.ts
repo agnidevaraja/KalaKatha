@@ -71,7 +71,7 @@ export const COMPARISON_SCHOOLS: ComparisonSchool[] = [
   {
     id: 'school-4',
     art: 'gond',
-    name: 'Pardhan Gond Painting',
+    name: 'Pardhan Gond Visual Cosmology',
     zone: 'Central India • Narmada Basin, Madhya Pradesh',
     pictures: [
       '/art/gond-durgabai.jpg',

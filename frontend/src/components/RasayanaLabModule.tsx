@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useUser } from '../context/UserContext';
 import { CustomSelect } from './CustomSelect';
 import { FieldLabel } from './FormParts';
-import { card, choice, headingText, quietButton } from '../lib/ui';
+import { accentText, card, choice, headingText, quietButton } from '../lib/ui';
 
 interface RasayanaLabModuleProps {
   isDark: boolean;
@@ -263,22 +263,22 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
     }
 
     const combinations: Record<string, { name: string; hex: string }> = {
-      'raw-geru_binder-babool': { name: 'Geru Red With Babool Gum', hex: '#A33D26' },
+      'raw-geru_binder-babool': { name: 'Geru Red Ochre Tempera', hex: '#A33D26' },
       'raw-geru_binder-tamarind': { name: 'Gond Red Ochre Paste', hex: '#94351F' },
-      'raw-hartal_binder-kalp': { name: 'Phad Golden Yellow', hex: '#E5B82C' },
-      'raw-hartal_binder-babool': { name: 'Phad Yellow With Babool Gum', hex: '#E5B82C' },
-      'raw-kasim_binder-milk': { name: 'Kalamkari Iron Black', hex: '#1C1917' },
+      'raw-hartal_binder-kalp': { name: 'Phad Orpiment Gold Tempera', hex: '#E5B82C' },
+      'raw-hartal_binder-babool': { name: 'Phad Orpiment Gum Paint', hex: '#E5B82C' },
+      'raw-kasim_binder-milk': { name: 'Kalamkari Ferric-Tannate Black', hex: '#1C1917' },
       'raw-peeth_binder-babool': { name: 'Warli Sacred Rice Paste', hex: '#FAF6EE' },
-      'raw-hinglu_binder-kalp': { name: 'Phad Vermilion Red', hex: '#C4281C' },
-      'raw-hinglu_binder-babool': { name: 'Phad Red With Babool Gum', hex: '#C4281C' },
+      'raw-hinglu_binder-kalp': { name: 'Phad Cinnabar Vermilion Glaze', hex: '#C4281C' },
+      'raw-hinglu_binder-babool': { name: 'Phad Cinnabar Gum Paint', hex: '#C4281C' },
       'raw-neel_binder-milk': { name: 'Kalamkari Wild Indigo Wash', hex: '#233B54' },
-      'raw-neel_binder-alum': { name: 'Srikalahasti Indigo With Alum', hex: '#233B54' },
+      'raw-neel_binder-alum': { name: 'Srikalahasti Indigo Lake', hex: '#233B54' },
       'raw-neel_binder-neem': { name: 'Mithila Indigo Ink', hex: '#233B54' },
-      'raw-haldi_binder-neem': { name: 'Mithila Turmeric Ink', hex: '#D99B1D' },
-      'raw-haldi_binder-babool': { name: 'Mithila Turmeric Paint', hex: '#D99B1D' },
-      'raw-manjistha_binder-alum': { name: 'Srikalahasti Madder Red With Alum', hex: '#872020' },
+      'raw-haldi_binder-neem': { name: 'Mithila Curcumin Yellow Ink', hex: '#D99B1D' },
+      'raw-haldi_binder-babool': { name: 'Mithila Turmeric Tempera', hex: '#D99B1D' },
+      'raw-manjistha_binder-alum': { name: 'Srikalahasti Madder Red Lake', hex: '#872020' },
       'raw-manjistha_binder-milk': { name: 'Kalamkari Madder Wash', hex: '#872020' },
-      'raw-chui_binder-tamarind': { name: 'Pardhan White Clay Wall Paint', hex: '#F0EBE1' },
+      'raw-chui_binder-tamarind': { name: 'Pardhan Kaolinite White Mural Tempera', hex: '#F0EBE1' },
     };
 
     const pairKey = `${selectedRaw.id}_${selectedBinder.id}`;
@@ -613,6 +613,7 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
 
       <section className={`${card(isDark)} p-5 sm:p-7`}>
         <h2 className={`text-2xl sm:text-3xl ${headingText(isDark)}`}>How the Paint Works</h2>
+        <p className={`mt-1 text-base italic font-serif ${accentText(isDark)}`}>Rasāyana · Material Chemistry</p>
         <div className="mt-5 grid lg:grid-cols-3 gap-x-8 gap-y-7 text-[15px] leading-relaxed">
           <div>
             <h3 className={`text-xl mb-2 ${headingText(isDark)}`}>How the Two Work Together</h3>

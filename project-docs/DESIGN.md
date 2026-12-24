@@ -8,6 +8,7 @@ Keep every piece of information. The wording may become simpler, but no fact, st
 ## Language
 - Simple, calm and cultural. Short sentences that a school student or a grandparent can follow. No difficult scientific or museum words when a plain word says the same.
 - Do not make texts shorter by leaving things out.
+- Titles that work as a name stay, such as "Rasāyana · Material Chemistry", Motif Pin Studio, Continue the Lineage and the names of the paints. Only headings that explain something become simpler. The plain heading can be the big one, with the name smaller below it.
 - Words of the arts stay (geru, kohbar, kalam, kalp), with a short explanation next to them.
 - These never change: "Indigenous Indian Art as Living Identity", the names of the pages, the arts, the artworks and the motifs in the motif decoder.
 - The quiz stays as it is. The right answers are spread over A to D and all options have a similar length.
@@ -47,6 +48,14 @@ Keep every piece of information. The wording may become simpler, but no fact, st
 ## Forms
 - Dropdowns are always `CustomSelect.tsx`, never a plain browser `<select>`.
 - Labels are in normal letters and plain words. Values saved in the database keep their old wording; only the label changes.
+
+## Magazines
+- The texts are in `scripts/editorial-magazine/magazine_content.py`, the look is in `magazine.css`. `python render.py` in that folder makes the PDFs, the page pictures for the reader and the texts for Ask AI. Never change those by hand.
+- Colour and pictures run to every edge of the page. No borders around a page.
+- Backgrounds are earth colours: warm cream and sandstone, and the deep colour of each art. No pink or peach.
+- Main text at least 9.5 points, small text at least 7.6.
+- No issue number or date. Credits only for pictures that need one.
+- The magazines from before the new layout are in `earlier-version/magazines/`.
 
 ## Keep out
 - Pill labels, small capital labels above headings, borders inside borders, and buttons that repeat each other.

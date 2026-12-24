@@ -328,7 +328,8 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
               <div className={`${iconCircle(isDark)} mb-4`}>
                 <KalamNib size={22} />
               </div>
-              <h3 className="font-serif text-2xl mb-3">{tradition.materialCraft.title}</h3>
+              <h3 className="font-serif text-2xl">{tradition.materialCraft.title}</h3>
+              <p className={`mt-1 mb-3 font-serif italic ${accentText(isDark)}`}>Rasāyana · Material Chemistry</p>
               <div className="space-y-3 text-[15px] leading-relaxed">
                 <p>
                   <strong>What it is painted on:</strong> {tradition.materialCraft.canvasSubstrate}
@@ -699,7 +700,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                 <KalamNib size={22} />
               </div>
               <div>
-                <h2 className={`font-serif text-2xl leading-snug ${headingText(isDark)}`}>Carry the Art Forward</h2>
+                <h2 className={`font-serif text-2xl leading-snug ${headingText(isDark)}`}>Continue the Lineage</h2>
                 <p className="mt-1 text-[15px] leading-relaxed">
                   Have you made something of your own? Show it in the Hall of Living Lineage.
                 </p>
