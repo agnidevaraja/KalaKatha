@@ -20,8 +20,8 @@ export const AnonymousChoice: React.FC<AnonymousChoiceProps> = ({ id, checked, o
     <span>
       <span className="block text-base font-semibold">Post anonymously</span>
       <span className="block text-[15px] leading-relaxed">
-        Visitors will see “Anonymous” and not your name. The people who run the site can still see
-        which account posted it.
+        Your name is replaced with “Anonymous” and your account is hidden from visitors. Curators can
+        still see which account posted it.
       </span>
     </span>
   </label>

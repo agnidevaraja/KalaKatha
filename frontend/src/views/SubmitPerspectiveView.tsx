@@ -1,6 +1,7 @@
 import React, { useEffect, useId, useState } from 'react';
 import { AnonymousChoice } from '../components/AnonymousChoice';
-import { FieldError, FieldLabel, Notice, SelectField } from '../components/FormParts';
+import { CustomSelect } from '../components/CustomSelect';
+import { FieldError, FieldLabel, Notice } from '../components/FormParts';
 import { PageHeader } from '../components/PageHeader';
 import { card, field, primaryButton, quietButton } from '../lib/ui';
 import {
@@ -11,7 +12,6 @@ import {
   PERSPECTIVE_CATEGORIES,
   PERSPECTIVE_FORM_TRADITIONS,
   SPARK_PROMPTS,
-  perspectiveTraditionLabel,
 } from '../data/mockPerspectives';
 import { saveLivingPerspective } from '../services/perspectiveService';
 import { ANONYMOUS_NAME } from '../services/privatePostService';
@@ -108,11 +108,11 @@ export const SubmitPerspectiveView: React.FC<SubmitPerspectiveViewProps> = ({
       const refined = await refineTextWithAI(story, 'reflection');
       if (refined) {
         setStory(refined);
-        setToastMessage('The AI changed the wording. Read it again to check that it still sounds like you.');
+        setToastMessage('Story refined with KalāKathā AI while preserving your personal voice.');
       }
     } catch (err) {
       console.warn('[SubmitPerspectiveView] AI refinement error:', err);
-      setToastMessage('The AI is not available right now. Your text has not changed.');
+      setToastMessage('Could not refine text right now. Your original draft is intact.');
     } finally {
       setIsRefiningStory(false);
     }
@@ -144,10 +144,10 @@ export const SubmitPerspectiveView: React.FC<SubmitPerspectiveViewProps> = ({
 
       setActiveDraftId(saved.id);
       onSaveDraft?.(saved);
-      setToastMessage('Draft saved. You can find it in the Hall under Mine.');
+      setToastMessage('Draft saved! You can resume editing anytime under My Submissions.');
     } catch (err) {
       console.error('[SubmitPerspectiveView] Failed to save draft:', err);
-      setErrors({ form: 'The draft could not be saved. Check your connection and try again.' });
+      setErrors({ form: 'Could not save draft. Please try again.' });
     } finally {
       setIsSavingDraft(false);
     }
@@ -159,21 +159,21 @@ export const SubmitPerspectiveView: React.FC<SubmitPerspectiveViewProps> = ({
 
     const nextErrors: Record<string, string> = {};
     if (!isAnonymous && !contributorName.trim()) {
-      nextErrors.contributorName = 'Enter your name, or post anonymously.';
+      nextErrors.contributorName = 'Please enter your contributor name.';
     }
     if (!location.trim()) {
-      nextErrors.location = 'Tell us where you are from.';
+      nextErrors.location = 'Please enter your location or region.';
     }
     if (!category.trim()) {
-      nextErrors.category = 'Choose what kind of story it is.';
+      nextErrors.category = 'Please choose a story category / lens.';
     }
     if (!traditionSelect.trim()) {
-      nextErrors.tradition = 'Choose which art it is about.';
+      nextErrors.tradition = 'Please select a tradition or subject.';
     } else if (traditionSelect === 'Other Tradition' && !customTradition.trim()) {
-      nextErrors.customTradition = 'Write the name of the art or craft.';
+      nextErrors.customTradition = 'Please specify the tradition or craft name.';
     }
     if (!story.trim()) {
-      nextErrors.story = 'Write your story first.';
+      nextErrors.story = 'Please share your story and cultural reflection.';
     }
 
     setErrors(nextErrors);
@@ -211,7 +211,7 @@ export const SubmitPerspectiveView: React.FC<SubmitPerspectiveViewProps> = ({
       }
     } catch (err) {
       console.error('[SubmitPerspectiveView] Failed to publish story:', err);
-      setErrors({ form: 'Your story could not be shared. Check your connection and try again.' });
+      setErrors({ form: 'Could not publish your story right now. Please try again.' });
       setIsSubmitting(false);
     }
   };
@@ -220,6 +220,11 @@ export const SubmitPerspectiveView: React.FC<SubmitPerspectiveViewProps> = ({
   const invalidBorder = isDark ? 'border-coral!' : 'border-madder!';
   const linkButton =
     'min-h-11 font-semibold underline underline-offset-4 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed';
+  const required = (
+    <span aria-hidden="true" className={isDark ? 'text-coral' : 'text-madder'}>
+      *
+    </span>
+  );
   const clearError = (key: string) => {
     if (!errors[key]) return;
     setErrors((prev) => {
@@ -254,11 +259,11 @@ export const SubmitPerspectiveView: React.FC<SubmitPerspectiveViewProps> = ({
             }`}
           >
             <h2 id={`${formId}-pending-title`} className="text-3xl">
-              Sent. Now it waits for approval
+              Waiting for approval
             </h2>
             <p className="mt-3">
-              Someone reads every new story first. Yours will show up in the Hall of Living
-              Perspectives as soon as it is approved. Until then you can find it there under Mine.
+              Your story has been sent to a curator. It will appear in the Hall of Living Perspectives once approved.
+              You can find it under My Submissions on this device.
             </p>
             <button
               type="button"
@@ -266,7 +271,7 @@ export const SubmitPerspectiveView: React.FC<SubmitPerspectiveViewProps> = ({
               onClick={() => onPublish(pendingStory)}
               className={`mt-6 ${primaryButton(isDark)}`}
             >
-              Go to the Hall
+              Continue to Hall of Living Perspectives
             </button>
           </div>
         </div>
@@ -274,10 +279,10 @@ export const SubmitPerspectiveView: React.FC<SubmitPerspectiveViewProps> = ({
 
       <PageHeader
         isDark={isDark}
-        title={initialDraft?.id ? 'Edit your story' : 'Tell a story'}
-        intro="Three lines or three pages, both are fine. Write it the way you would tell it to a friend."
+        title={initialDraft?.id ? 'Edit Your Story' : 'Share Your Story'}
+        intro="Contribute your personal encounter, living practice, or global reflection to the Hall of Living Perspectives."
         onBack={onCancel}
-        backLabel="Hall of Living Perspectives"
+        backLabel="Back to Hall of Living Perspectives"
         narrow
       />
 
@@ -286,20 +291,138 @@ export const SubmitPerspectiveView: React.FC<SubmitPerspectiveViewProps> = ({
         noValidate
         className="max-w-5xl mx-auto px-4 sm:px-6 pt-8 pb-16 md:pb-20 space-y-6"
       >
+        <section className={`p-5 sm:p-8 rounded-2xl ${isDark ? 'bg-night-well' : 'bg-mist'}`}>
+          <h2 className="text-2xl sm:text-3xl">Spark Prompts &bull; Thought-Starters</h2>
+          <p className="mt-2 text-base">
+            Reflect on a personal memory, cross-cultural parallel, or hands-on practice. Feel free to use any of these questions as an opening spark:
+          </p>
+          <ul className="mt-3 list-disc pl-5 space-y-1.5 text-base">
+            {SPARK_PROMPTS.map((prompt) => (
+              <li key={prompt}>“{prompt}”</li>
+            ))}
+          </ul>
+        </section>
+
+        <section className={`${card(isDark)} p-5 sm:p-8 space-y-6`}>
+          <h2 className="text-2xl sm:text-3xl">Contributor &amp; Cultural Details</h2>
+          <AnonymousChoice
+            id={`${formId}-anonymous`}
+            checked={isAnonymous}
+            onChange={setIsAnonymous}
+            isDark={isDark}
+          />
+          <div className="grid sm:grid-cols-2 gap-x-6 gap-y-6">
+            {!isAnonymous && (
+              <div>
+              <FieldLabel htmlFor={`${formId}-contributor`}>
+                Contributor Name {required}
+              </FieldLabel>
+              <input
+                id={`${formId}-contributor`}
+                type="text"
+                value={contributorName}
+                onChange={(e) => {
+                  setContributorName(e.target.value);
+                  clearError('contributorName');
+                }}
+                maxLength={80}
+                placeholder="Your full name (e.g., Aarav Sharma)"
+                className={`${field(isDark)} ${errors.contributorName ? invalidBorder : ''}`}
+              />
+              <FieldError isDark={isDark} message={errors.contributorName} />
+              </div>
+            )}
+            <div>
+              <FieldLabel htmlFor={`${formId}-location`}>
+                Location / Region {required}
+              </FieldLabel>
+              <input
+                id={`${formId}-location`}
+                type="text"
+                value={location}
+                onChange={(e) => {
+                  setLocation(e.target.value);
+                  clearError('location');
+                }}
+                maxLength={100}
+                placeholder="City, State, Country (e.g., Pune, Maharashtra)"
+                className={`${field(isDark)} ${errors.location ? invalidBorder : ''}`}
+              />
+              <FieldError isDark={isDark} message={errors.location} />
+            </div>
+            <div>
+              <FieldLabel htmlFor={`${formId}-category`}>
+                Story Category / Lens {required}
+              </FieldLabel>
+              <CustomSelect
+                id={`${formId}-category`}
+                value={category}
+                onChange={(val) => {
+                  setCategory(val);
+                  clearError('category');
+                }}
+                options={PERSPECTIVE_CATEGORIES.map((c) => c.key)}
+                placeholder="Select a category lens..."
+                isDark={isDark}
+                invalid={!!errors.category}
+              />
+              <FieldError isDark={isDark} message={errors.category} />
+            </div>
+            <div>
+              <FieldLabel htmlFor={`${formId}-tradition`}>
+                Tradition / Subject {required}
+              </FieldLabel>
+              <CustomSelect
+                id={`${formId}-tradition`}
+                value={traditionSelect}
+                onChange={(val) => {
+                  setTraditionSelect(val);
+                  clearError('tradition');
+                }}
+                options={PERSPECTIVE_FORM_TRADITIONS}
+                placeholder="Select a tradition..."
+                isDark={isDark}
+                invalid={!!errors.tradition}
+              />
+              <FieldError isDark={isDark} message={errors.tradition} />
+            </div>
+          </div>
+          {traditionSelect === 'Other Tradition' && (
+            <div>
+              <FieldLabel htmlFor={`${formId}-custom-tradition`}>
+                Specify Tradition or Cultural Practice {required}
+              </FieldLabel>
+              <input
+                id={`${formId}-custom-tradition`}
+                type="text"
+                value={customTradition}
+                onChange={(e) => {
+                  setCustomTradition(e.target.value);
+                  clearError('customTradition');
+                }}
+                maxLength={100}
+                placeholder="e.g., Pithora, Cheriyal Scrolls, Celtic Knots, Indigenous Bark Painting"
+                className={`${field(isDark)} ${errors.customTradition ? invalidBorder : ''}`}
+              />
+              <FieldError isDark={isDark} message={errors.customTradition} />
+            </div>
+          )}
+        </section>
+
         <section className={`${card(isDark)} p-5 sm:p-8`}>
-          <FieldLabel htmlFor={`${formId}-story`}>
-            <span className="font-serif text-2xl sm:text-3xl font-normal">Your story</span>
-          </FieldLabel>
+          <h2 className="text-2xl sm:text-3xl mb-5">Your Story &amp; Cultural Reflection</h2>
+          <FieldLabel htmlFor={`${formId}-story`}>Written Reflection {required}</FieldLabel>
           <textarea
             id={`${formId}-story`}
-            rows={11}
+            rows={10}
             value={story}
             aria-invalid={!!errors.story || undefined}
             onChange={(e) => {
               setStory(e.target.value);
               clearError('story');
             }}
-            className={`${field(isDark)} text-lg! leading-relaxed resize-y min-h-56 mt-2 ${
+            placeholder="Share your personal reflection, family memory, or cross-cultural encounter here in your own words..."
+            className={`${field(isDark)} text-lg! leading-relaxed resize-y min-h-56 ${
               errors.story ? invalidBorder : ''
             }`}
           />
@@ -310,126 +433,16 @@ export const SubmitPerspectiveView: React.FC<SubmitPerspectiveViewProps> = ({
               disabled={!story.trim() || isRefiningStory || isBusy}
               className={linkButton}
             >
-              {isRefiningStory ? 'The AI is reading it' : 'Help me with the wording (AI)'}
+              {isRefiningStory ? 'Refining...' : 'Refine with KalāKathā AI'}
             </button>
             <span>
               {wordCount} {wordCount === 1 ? 'word' : 'words'}
             </span>
           </div>
+          <p className="text-[15px]">
+            No character limit &bull; Take as much room as needed to tell your story.
+          </p>
           <FieldError isDark={isDark} message={errors.story} />
-
-          <div className={`mt-6 p-5 sm:p-6 rounded-2xl overflow-hidden ${isDark ? 'bg-night-well' : 'bg-mist'}`}>
-            <h2 className="text-xl">Not sure where to start?</h2>
-            <ul className="mt-3 list-disc pl-5 space-y-1.5 text-base">
-              {SPARK_PROMPTS.map((prompt) => (
-                <li key={prompt}>{prompt}</li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        <section className={`${card(isDark)} p-5 sm:p-8 space-y-6`}>
-          <h2 className="text-2xl sm:text-3xl">About the story</h2>
-          <div className="grid sm:grid-cols-2 gap-x-6 gap-y-6">
-            <div>
-              <FieldLabel htmlFor={`${formId}-tradition`}>Which art is it about?</FieldLabel>
-              <SelectField
-                id={`${formId}-tradition`}
-                value={traditionSelect}
-                onChange={(val) => {
-                  setTraditionSelect(val);
-                  clearError('tradition');
-                }}
-                options={PERSPECTIVE_FORM_TRADITIONS.map((t) => ({
-                  value: t,
-                  label: perspectiveTraditionLabel(t),
-                }))}
-                placeholder="Choose one"
-                isDark={isDark}
-                invalid={!!errors.tradition}
-              />
-              <FieldError isDark={isDark} message={errors.tradition} />
-            </div>
-            <div>
-              <FieldLabel htmlFor={`${formId}-category`}>What kind of story is it?</FieldLabel>
-              <SelectField
-                id={`${formId}-category`}
-                value={category}
-                onChange={(val) => {
-                  setCategory(val);
-                  clearError('category');
-                }}
-                options={PERSPECTIVE_CATEGORIES.map((c) => ({ value: c.key, label: c.pillLabel }))}
-                placeholder="Choose one"
-                isDark={isDark}
-                invalid={!!errors.category}
-              />
-              <FieldError isDark={isDark} message={errors.category} />
-            </div>
-            {traditionSelect === 'Other Tradition' && (
-              <div className="sm:col-span-2">
-                <FieldLabel htmlFor={`${formId}-custom-tradition`}>
-                  What is that art or craft called?
-                </FieldLabel>
-                <input
-                  id={`${formId}-custom-tradition`}
-                  type="text"
-                  value={customTradition}
-                  onChange={(e) => {
-                    setCustomTradition(e.target.value);
-                    clearError('customTradition');
-                  }}
-                  maxLength={100}
-                  placeholder="For example, Pithora or rangoli"
-                  className={`${field(isDark)} ${errors.customTradition ? invalidBorder : ''}`}
-                />
-                <FieldError isDark={isDark} message={errors.customTradition} />
-              </div>
-            )}
-            <div>
-              <FieldLabel htmlFor={`${formId}-location`}>Where are you from?</FieldLabel>
-              <input
-                id={`${formId}-location`}
-                type="text"
-                value={location}
-                onChange={(e) => {
-                  setLocation(e.target.value);
-                  clearError('location');
-                }}
-                maxLength={100}
-                placeholder="For example, Pune"
-                className={`${field(isDark)} ${errors.location ? invalidBorder : ''}`}
-              />
-              <FieldError isDark={isDark} message={errors.location} />
-            </div>
-          </div>
-        </section>
-
-        <section className={`${card(isDark)} p-5 sm:p-8 space-y-6`}>
-          <h2 className="text-2xl sm:text-3xl">Your name</h2>
-          <AnonymousChoice
-            id={`${formId}-anonymous`}
-            checked={isAnonymous}
-            onChange={setIsAnonymous}
-            isDark={isDark}
-          />
-          {!isAnonymous && (
-            <div className="max-w-md">
-              <FieldLabel htmlFor={`${formId}-contributor`}>Name to show</FieldLabel>
-              <input
-                id={`${formId}-contributor`}
-                type="text"
-                value={contributorName}
-                onChange={(e) => {
-                  setContributorName(e.target.value);
-                  clearError('contributorName');
-                }}
-                maxLength={80}
-                className={`${field(isDark)} ${errors.contributorName ? invalidBorder : ''}`}
-              />
-              <FieldError isDark={isDark} message={errors.contributorName} />
-            </div>
-          )}
         </section>
 
         <section className="space-y-5">
@@ -445,7 +458,7 @@ export const SubmitPerspectiveView: React.FC<SubmitPerspectiveViewProps> = ({
           )}
           <div className="flex flex-wrap items-center gap-3">
             <button type="submit" disabled={isBusy} className={primaryButton(isDark)}>
-              {isSubmitting ? 'Sharing' : isEditingPosted ? 'Save the changes' : 'Share the story'}
+              {isSubmitting ? 'Publishing...' : initialDraft?.id ? 'Update Story' : 'Submit Story'}
             </button>
             {!isEditingPosted && (
               <button
@@ -454,7 +467,7 @@ export const SubmitPerspectiveView: React.FC<SubmitPerspectiveViewProps> = ({
                 disabled={isBusy}
                 className={quietButton(isDark)}
               >
-                {isSavingDraft ? 'Saving' : 'Save as a draft'}
+                {isSavingDraft ? 'Saving Draft...' : 'Save as Draft'}
               </button>
             )}
             <button

@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { CloseX } from '../ArchivalIcons';
 import { CommunityTribute } from '../../types/communityTribute';
-import { FieldLabel, Notice, SelectField } from '../FormParts';
+import { CustomSelect } from '../CustomSelect';
+import { FieldLabel, Notice } from '../FormParts';
 import { field, iconButton, primaryButton, quietButton } from '../../lib/ui';
 import {
   TRIBUTE_TRADITION_LABELS,
@@ -131,8 +132,8 @@ export const EditTributeModal: React.FC<EditTributeModalProps> = ({
             />
           </div>
           <div>
-            <FieldLabel htmlFor="edit-tradition">Which art is it?</FieldLabel>
-            <SelectField
+            <FieldLabel htmlFor="edit-tradition">Tradition</FieldLabel>
+            <CustomSelect
               id="edit-tradition"
               value={traditionId}
               onChange={(value) => setTraditionId(value as TributeTraditionId)}
@@ -144,7 +145,7 @@ export const EditTributeModal: React.FC<EditTributeModalProps> = ({
             />
           </div>
           <div>
-            <FieldLabel htmlFor="edit-description">What is in the picture?</FieldLabel>
+            <FieldLabel htmlFor="edit-description">Description</FieldLabel>
             <textarea
               id="edit-description"
               value={description}
@@ -158,7 +159,7 @@ export const EditTributeModal: React.FC<EditTributeModalProps> = ({
             <p className="text-right">{description.length} of 600</p>
           </div>
           <div>
-            <FieldLabel htmlFor="edit-statement">Why did you make it?</FieldLabel>
+            <FieldLabel htmlFor="edit-statement">Curatorial Reflection</FieldLabel>
             <textarea
               id="edit-statement"
               value={statement}

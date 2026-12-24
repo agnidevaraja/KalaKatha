@@ -54,7 +54,7 @@ export const TributeDossierModal: React.FC<TributeDossierModalProps> = ({
 
   const traditionLabel = TRIBUTE_TRADITION_LABELS[tribute.traditionId];
   const dateLabel = formatTributeDate(tribute.createdAt);
-  const hasMotifs = tribute.motifs.length > 0 && !imageFailed;
+  const hasMotifs = tribute.motifs.length > 0;
 
   return (
     <div
@@ -135,23 +135,26 @@ export const TributeDossierModal: React.FC<TributeDossierModalProps> = ({
             </p>
             <p className="break-words">
               {traditionLabel}
-              {tribute.mediumUsed && `. ${tribute.mediumUsed}`}
+              {tribute.mediumUsed && `. Medium: ${tribute.mediumUsed}`}
             </p>
           </div>
 
           {tribute.description && (
-            <p className="whitespace-pre-line break-words">{tribute.description}</p>
+            <div>
+              <h3 className="text-xl mb-1">Description</h3>
+              <p className="whitespace-pre-line break-words">{tribute.description}</p>
+            </div>
           )}
           {tribute.statement && (
             <div>
-              <h3 className="text-xl mb-1">Why they made it</h3>
+              <h3 className="text-xl mb-1">Curatorial Reflection</h3>
               <p className="whitespace-pre-line break-words">{tribute.statement}</p>
             </div>
           )}
 
           {hasMotifs && (
             <div>
-              <h3 className="text-xl mb-2">Look for</h3>
+              <h3 className="text-xl mb-2">Canonical Motifs Identified</h3>
               <ol className="list-none p-0 m-0">
                 {tribute.motifs.map((m) => (
                   <li key={m.id}>
@@ -175,20 +178,22 @@ export const TributeDossierModal: React.FC<TributeDossierModalProps> = ({
                   </li>
                 ))}
               </ol>
-              <button
-                type="button"
-                aria-pressed={!showMotifs}
-                onClick={() => setShowMotifs((shown) => !shown)}
-                className="min-h-11 font-semibold underline underline-offset-4 cursor-pointer"
-              >
-                {showMotifs ? 'Hide the numbers on the picture' : 'Show the numbers on the picture'}
-              </button>
+              {!imageFailed && (
+                <button
+                  type="button"
+                  aria-pressed={!showMotifs}
+                  onClick={() => setShowMotifs((shown) => !shown)}
+                  className="min-h-11 font-semibold underline underline-offset-4 cursor-pointer"
+                >
+                  {showMotifs ? 'Hide the numbers on the picture' : 'Show the numbers on the picture'}
+                </button>
+              )}
             </div>
           )}
 
           {tribute.swatches.length > 0 && (
             <div>
-              <h3 className="text-xl mb-3">Colours used</h3>
+              <h3 className="text-xl mb-3">Extracted Mineral &amp; Botanical Swatches</h3>
               <ul className="list-none p-0 m-0 space-y-2">
                 {tribute.swatches.map((s, i) => (
                   <li key={`${s.hex}-${i}`} className="flex items-center gap-3">
@@ -196,7 +201,9 @@ export const TributeDossierModal: React.FC<TributeDossierModalProps> = ({
                       className={`w-10 h-10 rounded-full shrink-0 border ${isDark ? 'border-night-line' : 'border-line'}`}
                       style={{ backgroundColor: s.hex }}
                     />
-                    <span className="break-words min-w-0">{s.label}</span>
+                    <span className="break-words min-w-0">
+                      {s.label}, {s.hex.toUpperCase()}
+                    </span>
                   </li>
                 ))}
               </ul>

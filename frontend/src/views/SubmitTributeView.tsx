@@ -1,14 +1,8 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { Plus, Trash } from '../components/ArchivalIcons';
+import { CloseX, Plus, Trash } from '../components/ArchivalIcons';
 import { AnonymousChoice } from '../components/AnonymousChoice';
-import {
-  AiSuggestion,
-  FieldError,
-  FieldLabel,
-  Notice,
-  SelectField,
-  errorText,
-} from '../components/FormParts';
+import { CustomSelect } from '../components/CustomSelect';
+import { AiSuggestion, FieldError, FieldLabel, Notice, errorText } from '../components/FormParts';
 import { PageHeader } from '../components/PageHeader';
 import { card, choice, field, iconButton, primaryButton, quietButton } from '../lib/ui';
 import { ANONYMOUS_NAME } from '../services/privatePostService';
@@ -132,6 +126,7 @@ const SPAM_PATTERNS = [
 interface WritingFieldProps {
   id: string;
   label: string;
+  placeholder: string;
   value: string;
   max: number;
   rows: number;
@@ -152,6 +147,7 @@ interface WritingFieldProps {
 const WritingField: React.FC<WritingFieldProps> = ({
   id,
   label,
+  placeholder,
   value,
   max,
   rows,
@@ -178,6 +174,7 @@ const WritingField: React.FC<WritingFieldProps> = ({
       onPaste={onPaste}
       rows={rows}
       maxLength={max}
+      placeholder={placeholder}
       className={`${field(isDark)} resize-y ${
         error ? (isDark ? 'border-coral!' : 'border-madder!') : ''
       }`}
@@ -189,10 +186,10 @@ const WritingField: React.FC<WritingFieldProps> = ({
         disabled={isRefining || isAiDisabled}
         className="min-h-11 font-semibold underline underline-offset-4 cursor-pointer disabled:opacity-60"
       >
-        {isRefining ? 'The AI is reading it' : 'Help me with the wording (AI)'}
+        {isRefining ? 'Refining...' : 'Refine with KalāKathā AI'}
       </button>
       <span className={value.length >= max * 0.85 ? 'font-bold' : ''}>
-        {value.length} of {max}
+        {value.length} / {max}
       </span>
     </div>
     <FieldError isDark={isDark} message={error} />
@@ -275,7 +272,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
   });
   const [originalFile, setOriginalFile] = useState<File | null>(null);
   const [imageName, setImageName] = useState<string>(() =>
-    initialDraft?.imageUrl ? 'Picture from your draft' : ''
+    initialDraft?.imageUrl ? 'Saved Draft Artwork' : ''
   );
   const [imageError, setImageError] = useState<string>('');
   const [isDragging, setIsDragging] = useState<boolean>(false);
@@ -326,7 +323,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
   }, []);
 
   const triggerPasteNotice = () => {
-    setPasteNotice('That was too long, so the end was cut off.');
+    setPasteNotice('Character limit reached; excess text trimmed.');
     if (pasteToastTimerRef.current) {
       window.clearTimeout(pasteToastTimerRef.current);
     }
@@ -357,11 +354,11 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
     if (!file) return;
     const normalizedType = (file.type || '').toLowerCase();
     if (!ALLOWED_RASTER_IMAGE_MIMES.has(normalizedType)) {
-      setImageError('Choose a JPG, PNG, WebP or GIF picture.');
+      setImageError('Please choose a raster image file (JPG, PNG, WebP, or GIF). SVG and non-image files are not permitted.');
       return;
     }
     if (file.size > MAX_RAW_IMAGE_UPLOAD_BYTES) {
-      setImageError('That picture is larger than 15 MB. Choose a smaller one.');
+      setImageError('Image file exceeds the 15 MB upload limit. Please select a smaller image.');
       return;
     }
     setOriginalFile(file);
@@ -374,7 +371,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
       setPins([]);
     } catch (err) {
       console.error('Failed to compress image:', err);
-      setImageError('This picture could not be opened. Try another one.');
+      setImageError('Could not process this image file. Please try another file.');
     } finally {
       setIsCompressing(false);
     }
@@ -383,11 +380,11 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
   const handleApplyImageUrl = async () => {
     const rawUrl = imageUrlInput.trim();
     if (!rawUrl) {
-      setImageError('Paste the link to a picture.');
+      setImageError('Enter an image URL.');
       return;
     }
     if (!isSafeExternalImageUrl(rawUrl)) {
-      setImageError('The link has to start with https:// and lead straight to a picture.');
+      setImageError('Enter a valid public https:// image URL.');
       return;
     }
 
@@ -401,7 +398,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
         testImg.crossOrigin = 'anonymous';
         testImg.onload = () => resolve();
         testImg.onerror = () =>
-          reject(new Error('The picture behind this link could not be opened. Check the link, or choose a file instead.'));
+          reject(new Error('Unable to access this image link. Please verify the URL or upload a local file.'));
         testImg.src = rawUrl;
       });
 
@@ -409,7 +406,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
       const compressedBase64 = await compressImage(rawUrl, 1600, 0.8);
       setImageUrl(compressedBase64);
       setOriginalFile(null);
-      setImageName('Picture from a link');
+      setImageName('Web Artwork Link');
       setPins([]);
       setImageUrlInput('');
     } catch (err: unknown) {
@@ -417,7 +414,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
       setImageError(
         err instanceof Error
           ? err.message
-          : 'The picture behind this link could not be opened. Check the link, or choose a file instead.'
+          : 'Unable to load or process image from this URL. Please verify the link or upload a file.'
       );
     } finally {
       setIsVerifyingUrl(false);
@@ -452,11 +449,11 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
     const hex = swatchHex.trim();
     const label = swatchLabel.trim();
     if (!HEX_PATTERN.test(hex)) {
-      setSwatchError('Pick a colour first, or type a code like #8B4513.');
+      setSwatchError('Enter a 6-digit hex code, e.g. #8B4513.');
       return;
     }
     if (!label) {
-      setSwatchError('Give this colour a name.');
+      setSwatchError('Give this pigment a name.');
       return;
     }
     setSwatches((prev) => [...prev, { hex: hex.toUpperCase(), label }]);
@@ -475,7 +472,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
     if (isRefiningDescription || isSubmissionsPaused) return;
     const raw = description.trim();
     if (!raw) {
-      setRefineDescriptionError('Write something first, and then the AI can help with the wording.');
+      setRefineDescriptionError('Please enter some text in the description before refining.');
       return;
     }
     setRefineDescriptionError('');
@@ -489,7 +486,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
       console.warn('Description refinement error:', err);
       setRefinedDescriptionDraft(null);
       setRefineDescriptionError(
-        err instanceof Error ? err.message : 'The AI is not available right now. Try again in a moment.'
+        err instanceof Error ? err.message : 'Refinement service is currently unavailable. Please try again.'
       );
     } finally {
       setIsRefiningDescription(false);
@@ -500,7 +497,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
     if (isRefiningStatement || isSubmissionsPaused) return;
     const raw = statement.trim();
     if (!raw) {
-      setRefineStatementError('Write something first, and then the AI can help with the wording.');
+      setRefineStatementError('Please enter some text in your curatorial reflection before refining.');
       return;
     }
     setRefineStatementError('');
@@ -514,7 +511,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
       console.warn('Statement refinement error:', err);
       setRefinedStatementDraft(null);
       setRefineStatementError(
-        err instanceof Error ? err.message : 'The AI is not available right now. Try again in a moment.'
+        err instanceof Error ? err.message : 'Refinement service is currently unavailable. Please try again.'
       );
     } finally {
       setIsRefiningStatement(false);
@@ -523,14 +520,14 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
 
   // Validation
   const errors = {
-    tradition: !traditionId ? 'Choose which art it is.' : '',
-    artistName: !isAnonymous && !artistName.trim() && !currentUser?.isGuest ? 'Enter your name, or post anonymously.' : '',
-    title: !title.trim() ? 'Give your artwork a title.' : '',
-    medium: !medium.trim() ? 'Say what you made it with.' : '',
-    description: !description.trim() ? 'Describe what is in the picture.' : '',
-    statement: !statement.trim() ? 'Write why you made it.' : '',
-    image: !imageUrl ? 'Add a picture of your artwork.' : '',
-    pins: pins.some((p) => !p.title.trim()) ? 'Name every point you marked, or remove it.' : '',
+    tradition: !traditionId ? 'Choose a tradition.' : '',
+    artistName: !isAnonymous && !artistName.trim() && !currentUser?.isGuest ? 'Enter the artist’s name.' : '',
+    title: !title.trim() ? 'Enter a title for the work.' : '',
+    medium: !medium.trim() ? 'Describe the medium used.' : '',
+    description: !description.trim() ? 'Provide a description of what you have created.' : '',
+    statement: !statement.trim() ? 'Write a short curatorial reflection.' : '',
+    image: !imageUrl ? 'Upload an image of your artwork.' : '',
+    pins: pins.some((p) => !p.title.trim()) ? 'Name every motif pin, or remove unnamed pins.' : '',
   };
   const errorList = Object.values(errors).filter(Boolean);
 
@@ -572,7 +569,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
         createdAt,
       };
       onSaveDraft?.(savedTribute);
-      setDraftSavedNotice('Draft saved. You can find it in the Hall of Living Lineage, under Mine.');
+      setDraftSavedNotice('Draft saved to your archive. You can resume it anytime from Hall of Living Lineage → My Submissions.');
     } catch (err: unknown) {
       console.warn('Could not save draft:', err);
       const isQuotaExceeded =
@@ -581,10 +578,10 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
 
       if (isQuotaExceeded) {
         setStorageWarningBanner(
-          'There is no space left on this device for drafts. You can still share the artwork straight away.'
+          'Storage quota reached. Artwork was compressed to preserve space, but local draft storage is limited. Consider submitting your tribute directly.'
         );
       } else {
-        setPublishError('The draft could not be saved. Your work is still on this page. Check your connection and try again.');
+        setPublishError('Could not save your draft. Your work is still on this page. Please check your connection and try again.');
       }
     } finally {
       setIsSavingDraft(false);
@@ -646,7 +643,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
     } catch (err) {
       console.error('Failed to publish tribute to Firestore:', err);
       setVerifyModalState('idle');
-      setPublishError('Your artwork could not be shared. Check your connection and try again.');
+      setPublishError('Unable to publish your tribute right now. Please check your connection and try again.');
     } finally {
       setIsPublishing(false);
     }
@@ -688,7 +685,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
       if (!verification.isAppropriate || verification.detectedTradition === 'NOT_FOLK_ART') {
         setSpamAlertMessage(
           verification.flagReason ||
-            'This doesn’t look like an artwork in one of the five styles. If it is one, try a clearer photo.'
+            'This upload does not meet canonical folk art standards (detected non-artwork, worksheet, meme, or ineligible media). Submission is locked.'
         );
         setVerifyModalState('spam_blocked');
         return;
@@ -712,7 +709,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
       setPublishError(
         err instanceof Error
           ? err.message
-          : 'The check before posting did not work. Check your connection and try again.'
+          : 'Curatorial verification encountered a network error. Please check your connection and try again.'
       );
     }
   };
@@ -729,14 +726,25 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
   const heading = 'text-2xl sm:text-3xl';
   const section = `${card(isDark)} p-5 sm:p-8`;
 
+  const closeDialog = (
+    <button
+      type="button"
+      onClick={() => setVerifyModalState('idle')}
+      aria-label="Close modal"
+      className={`${iconButton(isDark)} shrink-0 -mt-1 -mr-2`}
+    >
+      <CloseX size={22} monochrome />
+    </button>
+  );
+
   return (
     <div className="w-full">
       <PageHeader
         isDark={isDark}
-        title="Share your artwork"
-        intro="Paint, draw or print something in one of the five styles, take a photo and hang it in the Hall of Living Lineage."
+        title="Submit Your Tribute"
+        intro="Exhibit your work in the Hall of Living Lineage. Describe it, mark the motifs you painted, and record the pigments you used."
         onBack={onCancel}
-        backLabel="Hall of Living Lineage"
+        backLabel="Back to Lineage Hall"
         narrow
       />
 
@@ -752,22 +760,138 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
           <div className="space-y-4">
             {isSubmissionsPaused && (
               <Notice isDark={isDark}>
-                New artworks can’t be shared at the moment. You can look around, and come back later.
+                <p className="font-bold">Submissions Temporarily Paused</p>
+                <p>
+                  Public tribute uploads are temporarily paused while our curatorial team completes archival review. You can browse and prepare drafts, but publishing is currently disabled.
+                </p>
               </Notice>
             )}
             {storageWarningBanner && (
               <Notice isDark={isDark} onDismiss={() => setStorageWarningBanner('')}>
-                {storageWarningBanner}
+                <p className="font-bold">Storage Safety Notice</p>
+                <p>{storageWarningBanner}</p>
               </Notice>
             )}
           </div>
         )}
 
-        {/* Picture */}
-        <section aria-labelledby={`${formId}-picture`} className={section}>
-          <h2 id={`${formId}-picture`} className={heading}>
-            Your picture
+        <section aria-labelledby={`${formId}-details`} className={`${section} space-y-6`}>
+          <h2 id={`${formId}-details`} className={heading}>
+            Artwork Details
           </h2>
+          <AnonymousChoice
+            id={`${formId}-anonymous`}
+            checked={isAnonymous}
+            onChange={setIsAnonymous}
+            isDark={isDark}
+          />
+          <div className="grid sm:grid-cols-2 gap-x-6 gap-y-6">
+            <div>
+              <FieldLabel htmlFor={`${formId}-tradition`}>Tradition</FieldLabel>
+              <CustomSelect
+                id={`${formId}-tradition`}
+                value={traditionLabel}
+                onChange={setTraditionLabel}
+                options={TRIBUTE_TRADITION_ORDER.map((k) => TRIBUTE_TRADITION_LABELS[k])}
+                placeholder="Select a tradition"
+                isDark={isDark}
+                invalid={attempted && !!errors.tradition}
+              />
+              <FieldError isDark={isDark} message={attempted && errors.tradition} />
+            </div>
+            {!isAnonymous && (
+              <div>
+                <FieldLabel htmlFor={`${formId}-artist`}>Artist Name</FieldLabel>
+                <input
+                  id={`${formId}-artist`}
+                  type="text"
+                  value={artistName}
+                  onChange={(e) => setArtistName(e.target.value)}
+                  maxLength={80}
+                  className={`${input} ${attempted && errors.artistName ? invalidBorder : ''}`}
+                />
+                <FieldError isDark={isDark} message={attempted && errors.artistName} />
+              </div>
+            )}
+            <div>
+              <div className="flex items-baseline justify-between gap-4">
+                <FieldLabel htmlFor={`${formId}-title`}>Title</FieldLabel>
+                <span className={title.length >= 102 ? 'font-bold' : ''}>{title.length} / 120</span>
+              </div>
+              <input
+                id={`${formId}-title`}
+                type="text"
+                value={title}
+                onChange={(e) => {
+                  if (e.target.value.length <= 120) setTitle(e.target.value);
+                }}
+                onPaste={(e) => handleSafePaste(e, title, setTitle, 120)}
+                maxLength={120}
+                className={`${input} ${attempted && errors.title ? invalidBorder : ''}`}
+              />
+              <FieldError isDark={isDark} message={attempted && errors.title} />
+            </div>
+            <div>
+              <FieldLabel htmlFor={`${formId}-medium`}>Medium</FieldLabel>
+              <input
+                id={`${formId}-medium`}
+                type="text"
+                value={medium}
+                onChange={(e) => setMedium(e.target.value)}
+                maxLength={160}
+                placeholder="e.g. Rice paste on geru-washed paper"
+                className={`${input} ${attempted && errors.medium ? invalidBorder : ''}`}
+              />
+              <FieldError isDark={isDark} message={attempted && errors.medium} />
+            </div>
+          </div>
+
+          <WritingField
+            id={`${formId}-description`}
+            label="Description"
+            placeholder="Describe what you have created (the scene, figures, composition, and motifs)."
+            value={description}
+            max={600}
+            rows={4}
+            isDark={isDark}
+            isAiDisabled={isSubmissionsPaused}
+            isRefining={isRefiningDescription}
+            error={attempted && errors.description}
+            aiError={refineDescriptionError}
+            original={originalDescriptionDraft}
+            suggestion={refinedDescriptionDraft}
+            onChange={setDescription}
+            onPaste={(e) => handleSafePaste(e, description, setDescription, 600)}
+            onRefine={handleRefineDescription}
+            onSuggestionDone={() => setRefinedDescriptionDraft(null)}
+          />
+
+          <WritingField
+            id={`${formId}-statement`}
+            label="Curatorial Reflection"
+            placeholder="What inspired this work, and how does it honour the tradition?"
+            value={statement}
+            max={1200}
+            rows={5}
+            isDark={isDark}
+            isAiDisabled={isSubmissionsPaused}
+            isRefining={isRefiningStatement}
+            error={attempted && errors.statement}
+            aiError={refineStatementError}
+            original={originalStatementDraft}
+            suggestion={refinedStatementDraft}
+            onChange={setStatement}
+            onPaste={(e) => handleSafePaste(e, statement, setStatement, 1200)}
+            onRefine={handleRefineStatement}
+            onSuggestionDone={() => setRefinedStatementDraft(null)}
+          />
+        </section>
+
+        <section aria-labelledby={`${formId}-image`} className={section}>
+          <h2 id={`${formId}-image`} className={heading}>
+            Artwork Image
+          </h2>
+          <p className="mt-2 text-base">Upload a photo from your device or paste a web image link.</p>
           <input
             ref={fileInputRef}
             type="file"
@@ -779,7 +903,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
 
           {!imageUrl ? (
             <div className="mt-5">
-              <div role="group" aria-label="How to add the picture" className="flex flex-wrap gap-2 mb-4">
+              <div role="group" aria-label="Artwork Image" className="flex flex-wrap gap-2 mb-4">
                 <button
                   type="button"
                   aria-pressed={uploadMode === 'file'}
@@ -789,7 +913,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                   }}
                   className={choice(isDark, uploadMode === 'file')}
                 >
-                  From this device
+                  Upload Local File
                 </button>
                 <button
                   type="button"
@@ -800,7 +924,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                   }}
                   className={choice(isDark, uploadMode === 'url')}
                 >
-                  From a link
+                  Image URL Link
                 </button>
               </div>
 
@@ -828,17 +952,19 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                   }`}
                 >
                   <span className="font-serif text-2xl">
-                    {isCompressing ? 'Getting your picture ready' : 'Choose a photo'}
+                    {isCompressing ? 'Compressing artwork for gallery archive…' : 'Drag and drop your artwork here'}
                   </span>
-                  {!isCompressing && <span className="text-base">or drop one here</span>}
+                  {!isCompressing && (
+                    <span className="text-base">or click to choose a file from your device</span>
+                  )}
                 </label>
               ) : (
                 <div className={`p-5 sm:p-6 ${panel}`}>
                   <FieldLabel
                     htmlFor={`${formId}-image-link`}
-                    hint="The link has to lead straight to the picture, not to a page with the picture on it."
+                    hint="Provide a direct link to an image (e.g. JPG, PNG, WebP) hosted online. It will be preloaded, verified, and saved as an archival asset."
                   >
-                    Link to the picture
+                    Paste Public Image Link
                   </FieldLabel>
                   <div className="flex flex-col sm:flex-row gap-3">
                     <input
@@ -855,7 +981,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                           handleApplyImageUrl();
                         }
                       }}
-                      placeholder="https://"
+                      placeholder="https://example.com/artwork.jpg"
                       className={input}
                     />
                     <button
@@ -864,15 +990,39 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                       disabled={isVerifyingUrl || !imageUrlInput.trim()}
                       className={`${primaryButton(isDark)} shrink-0`}
                     >
-                      {isVerifyingUrl ? 'Opening' : 'Use this picture'}
+                      {isVerifyingUrl ? 'Verifying & Loading…' : 'Apply Link'}
                     </button>
                   </div>
                 </div>
               )}
             </div>
           ) : (
-            <div className={`mt-5 ${panel}`}>
-              <div className="flex justify-center p-3 sm:p-5">
+            <div className={`mt-5 p-3 flex flex-wrap items-center gap-x-5 gap-y-2 ${panel}`}>
+              <img src={imageUrl} alt="" className="w-14 h-14 rounded-lg object-cover shrink-0" />
+              <span className="min-w-0 grow basis-32 truncate font-semibold">{imageName}</span>
+              <button type="button" onClick={() => fileInputRef.current?.click()} className={linkButton}>
+                Replace
+              </button>
+              <button type="button" onClick={handleRemoveImage} className={linkButton}>
+                Remove
+              </button>
+            </div>
+          )}
+          <FieldError isDark={isDark} message={imageError || (attempted && errors.image)} />
+        </section>
+
+        <section aria-labelledby={`${formId}-pins`} className={section}>
+          <h2 id={`${formId}-pins`} className={heading}>
+            Motif Pin Studio
+          </h2>
+          <p className="mt-2 text-base">
+            Click anywhere on your artwork to drop a numbered pin, then name the motif. Up to {MAX_TRIBUTE_MOTIFS} pins.
+          </p>
+          {!imageUrl ? (
+            <p className={`mt-5 p-8 text-center ${panel}`}>Upload an image above to start marking motifs.</p>
+          ) : (
+            <div className="mt-5 grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-6 items-start">
+              <div className={`flex justify-center p-3 ${panel}`}>
                 <div
                   onClick={handleImageClick}
                   className={`relative inline-block max-w-full select-none ${
@@ -881,174 +1031,73 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                 >
                   <img
                     src={imageUrl}
-                    alt={title || 'Your artwork'}
+                    alt={title || 'Uploaded artwork preview'}
                     draggable={false}
-                    className="block w-auto max-w-full h-auto max-h-[65vh] rounded-lg"
+                    className="block w-auto max-w-full h-auto max-h-[60vh] rounded-lg"
                   />
                   {pins.map((p, i) => (
-                    <span key={p.key} className={pin} style={{ left: `${p.x}%`, top: `${p.y}%` }}>
+                    <span
+                      key={p.key}
+                      title={p.title || `Motif ${i + 1}`}
+                      className={pin}
+                      style={{ left: `${p.x}%`, top: `${p.y}%` }}
+                    >
                       {i + 1}
                     </span>
                   ))}
                 </div>
               </div>
-              <div className="px-5 pb-4 flex flex-wrap items-center gap-x-6">
-                <span className="min-w-0 truncate max-w-full">{imageName}</span>
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className={linkButton}
-                >
-                  Choose another
-                </button>
-                <button type="button" onClick={handleRemoveImage} className={linkButton}>
-                  Remove
-                </button>
+              <div>
+                <div className="flex items-baseline justify-between gap-4">
+                  <h3 className="text-xl">Dropped Pins</h3>
+                  <span>
+                    {pins.length} / {MAX_TRIBUTE_MOTIFS}
+                  </span>
+                </div>
+                {pins.length === 0 ? (
+                  <p className="mt-2 text-base">No pins yet. Click on the artwork to add one.</p>
+                ) : (
+                  <ul className="list-none p-0 mt-3 space-y-3">
+                    {pins.map((p, i) => (
+                      <li key={p.key} className="flex items-center gap-3">
+                        <span className="w-6 shrink-0 font-serif text-xl text-right">{i + 1}</span>
+                        <input
+                          type="text"
+                          value={p.title}
+                          onChange={(e) => updatePinTitle(p.key, e.target.value)}
+                          maxLength={60}
+                          placeholder="Name this motif"
+                          aria-label={`Name for motif ${i + 1}`}
+                          className={`${input} ${attempted && !p.title.trim() ? invalidBorder : ''}`}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => removePin(p.key)}
+                          aria-label={`Remove motif ${i + 1}`}
+                          className={`${iconButton(isDark)} shrink-0`}
+                        >
+                          <Trash size={18} monochrome />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {pins.length >= MAX_TRIBUTE_MOTIFS && (
+                  <p className="mt-3 text-base">
+                    You have reached the {MAX_TRIBUTE_MOTIFS}-pin limit. Remove a pin to add another.
+                  </p>
+                )}
+                <FieldError isDark={isDark} message={attempted && errors.pins} />
               </div>
             </div>
           )}
-          <FieldError isDark={isDark} message={imageError || (attempted && errors.image)} />
-
-          {/* Marked points */}
-          {imageUrl && (
-            <div className="mt-8">
-              <h3 className="text-2xl">Point things out</h3>
-              <p className="mt-1 text-base">
-                Tap your picture to mark a detail, then write what it is. You can mark up to{' '}
-                {MAX_TRIBUTE_MOTIFS}, or none.
-              </p>
-              {pins.length > 0 && (
-                <ul className="list-none p-0 mt-4 space-y-3 max-w-xl">
-                  {pins.map((p, i) => (
-                    <li key={p.key} className="flex items-center gap-3">
-                      <span className="w-6 shrink-0 font-serif text-xl text-right">{i + 1}</span>
-                      <input
-                        type="text"
-                        value={p.title}
-                        onChange={(e) => updatePinTitle(p.key, e.target.value)}
-                        maxLength={60}
-                        placeholder="For example, the tarpa player"
-                        aria-label={`What is point ${i + 1}?`}
-                        className={`${input} ${attempted && !p.title.trim() ? invalidBorder : ''}`}
-                      />
-                      <button
-                        type="button"
-                        onClick={() => removePin(p.key)}
-                        aria-label={`Remove point ${i + 1}`}
-                        className={`${iconButton(isDark)} shrink-0`}
-                      >
-                        <Trash size={18} monochrome />
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <FieldError isDark={isDark} message={attempted && errors.pins} />
-            </div>
-          )}
         </section>
 
-        {/* About the artwork */}
-        <section aria-labelledby={`${formId}-about`} className={`${section} space-y-6`}>
-          <h2 id={`${formId}-about`} className={heading}>
-            About it
+        <section aria-labelledby={`${formId}-pigments`} className={section}>
+          <h2 id={`${formId}-pigments`} className={heading}>
+            Pigment Swatch Builder
           </h2>
-
-          <div className="grid sm:grid-cols-2 gap-x-6 gap-y-6">
-            <div>
-              <FieldLabel htmlFor={`${formId}-title`}>Title</FieldLabel>
-              <input
-                id={`${formId}-title`}
-                type="text"
-                value={title}
-                onChange={(e) => {
-                  if (e.target.value.length <= 120) setTitle(e.target.value);
-                }}
-                onPaste={(e) => handleSafePaste(e, title, setTitle, 120)}
-                maxLength={120}
-                className={`${input} ${attempted && errors.title ? invalidBorder : ''}`}
-              />
-              <FieldError isDark={isDark} message={attempted && errors.title} />
-            </div>
-            <div>
-              <FieldLabel htmlFor={`${formId}-tradition`}>Which art is it?</FieldLabel>
-              <SelectField
-                id={`${formId}-tradition`}
-                value={traditionLabel}
-                onChange={setTraditionLabel}
-                options={TRIBUTE_TRADITION_ORDER.map((k) => ({
-                  value: TRIBUTE_TRADITION_LABELS[k],
-                  label: TRIBUTE_TRADITION_LABELS[k],
-                }))}
-                placeholder="Choose one"
-                isDark={isDark}
-                invalid={attempted && !!errors.tradition}
-              />
-              <FieldError isDark={isDark} message={attempted && errors.tradition} />
-            </div>
-          </div>
-
-          <div>
-            <FieldLabel htmlFor={`${formId}-medium`}>What did you make it with?</FieldLabel>
-            <input
-              id={`${formId}-medium`}
-              type="text"
-              value={medium}
-              onChange={(e) => setMedium(e.target.value)}
-              maxLength={160}
-              placeholder="For example, white poster paint on brown paper"
-              className={`${input} ${attempted && errors.medium ? invalidBorder : ''}`}
-            />
-            <FieldError isDark={isDark} message={attempted && errors.medium} />
-          </div>
-
-          <WritingField
-            id={`${formId}-description`}
-            label="What is in the picture?"
-            value={description}
-            max={600}
-            rows={4}
-            isDark={isDark}
-            isAiDisabled={isSubmissionsPaused}
-            isRefining={isRefiningDescription}
-            error={attempted && errors.description}
-            aiError={refineDescriptionError}
-            original={originalDescriptionDraft}
-            suggestion={refinedDescriptionDraft}
-            onChange={setDescription}
-            onPaste={(e) => handleSafePaste(e, description, setDescription, 600)}
-            onRefine={handleRefineDescription}
-            onSuggestionDone={() => setRefinedDescriptionDraft(null)}
-          />
-
-          <WritingField
-            id={`${formId}-statement`}
-            label="Why did you make it?"
-            value={statement}
-            max={1200}
-            rows={5}
-            isDark={isDark}
-            isAiDisabled={isSubmissionsPaused}
-            isRefining={isRefiningStatement}
-            error={attempted && errors.statement}
-            aiError={refineStatementError}
-            original={originalStatementDraft}
-            suggestion={refinedStatementDraft}
-            onChange={setStatement}
-            onPaste={(e) => handleSafePaste(e, statement, setStatement, 1200)}
-            onRefine={handleRefineStatement}
-            onSuggestionDone={() => setRefinedStatementDraft(null)}
-          />
-        </section>
-
-        {/* Colours */}
-        <section aria-labelledby={`${formId}-colours`} className={section}>
-          <h2 id={`${formId}-colours`} className={heading}>
-            Your colours
-          </h2>
-          <p className="mt-2 text-base">
-            Add the colours you used and what they are. You can skip this.
-          </p>
+          <p className="mt-2 text-base">Record the mineral and botanical colours in your work.</p>
           <div className="mt-5 flex flex-wrap items-end gap-4">
             <div>
               <FieldLabel htmlFor={`${formId}-hex-picker`}>Colour</FieldLabel>
@@ -1057,13 +1106,27 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                 type="color"
                 value={HEX_PATTERN.test(swatchHex) ? swatchHex : '#000000'}
                 onChange={(e) => setSwatchHex(e.target.value.toUpperCase())}
-                className={`h-11 w-20 p-1 rounded-lg border cursor-pointer ${
+                className={`h-11.5 w-20 p-1 rounded-lg border cursor-pointer ${
                   isDark ? 'bg-night border-night-line' : 'bg-paper border-line-strong'
                 }`}
               />
             </div>
+            <div className="w-32">
+              <FieldLabel htmlFor={`${formId}-hex`}>Hex Code</FieldLabel>
+              <input
+                id={`${formId}-hex`}
+                type="text"
+                value={swatchHex}
+                onChange={(e) => {
+                  const v = e.target.value.trim();
+                  setSwatchHex(v.startsWith('#') ? v : `#${v}`);
+                }}
+                maxLength={7}
+                className={`${input} uppercase`}
+              />
+            </div>
             <div className="grow min-w-48">
-              <FieldLabel htmlFor={`${formId}-pigment`}>What is it?</FieldLabel>
+              <FieldLabel htmlFor={`${formId}-pigment`}>Pigment Name</FieldLabel>
               <input
                 id={`${formId}-pigment`}
                 type="text"
@@ -1076,27 +1139,30 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                   }
                 }}
                 maxLength={40}
-                placeholder="For example, turmeric"
+                placeholder="e.g. Geru Clay"
                 className={input}
               />
             </div>
             <button type="button" onClick={handleAddSwatch} className={quietButton(isDark)}>
               <Plus size={18} monochrome />
-              Add
+              Add Swatch
             </button>
           </div>
           <FieldError isDark={isDark} message={swatchError} />
 
-          {swatches.length > 0 && (
+          {swatches.length === 0 ? (
+            <p className="mt-5 text-base">No swatches added yet.</p>
+          ) : (
             <ul className="list-none p-0 mt-5 flex flex-wrap gap-3">
               {swatches.map((s, i) => (
                 <li key={`${s.hex}-${i}`} className={`flex items-center gap-3 ${panel}`}>
                   <span className="w-11 h-11 rounded-l-xl shrink-0" style={{ backgroundColor: s.hex }} />
                   <span className="font-semibold">{s.label}</span>
+                  <span>{s.hex}</span>
                   <button
                     type="button"
                     onClick={() => removeSwatch(i)}
-                    aria-label={`Remove ${s.label}`}
+                    aria-label={`Remove swatch ${s.label}`}
                     className={iconButton(isDark)}
                   >
                     <Trash size={18} monochrome />
@@ -1107,38 +1173,11 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
           )}
         </section>
 
-        {/* Name */}
-        <section aria-labelledby={`${formId}-name`} className={`${section} space-y-6`}>
-          <h2 id={`${formId}-name`} className={heading}>
-            Your name
-          </h2>
-          <AnonymousChoice
-            id={`${formId}-anonymous`}
-            checked={isAnonymous}
-            onChange={setIsAnonymous}
-            isDark={isDark}
-          />
-          {!isAnonymous && (
-            <div className="max-w-md">
-              <FieldLabel htmlFor={`${formId}-artist`}>Name to show</FieldLabel>
-              <input
-                id={`${formId}-artist`}
-                type="text"
-                value={artistName}
-                onChange={(e) => setArtistName(e.target.value)}
-                maxLength={80}
-                className={`${input} ${attempted && errors.artistName ? invalidBorder : ''}`}
-              />
-              <FieldError isDark={isDark} message={attempted && errors.artistName} />
-            </div>
-          )}
-        </section>
-
         {/* Send */}
         <section className="space-y-5">
           {attempted && errorList.length > 0 && (
             <Notice isDark={isDark} tone="problem">
-              <p className="font-bold">A few things are missing:</p>
+              <p className="font-bold">Please complete the following before publishing:</p>
               <ul className="list-disc pl-5 mt-1">
                 {errorList.map((err) => (
                   <li key={err}>{err}</li>
@@ -1168,7 +1207,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
               }
               className={primaryButton(isDark)}
             >
-              {isPublishing ? 'Sharing' : 'Share the artwork'}
+              {isSubmissionsPaused ? 'Submissions Locked' : isPublishing ? 'Publishing Tribute…' : 'Submit Tribute'}
             </button>
             <button
               type="button"
@@ -1176,15 +1215,10 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
               disabled={isBusy || isCompressing || isVerifyingUrl || isSubmissionsPaused}
               className={quietButton(isDark)}
             >
-              {isSavingDraft ? 'Saving' : 'Save as a draft'}
+              {isSavingDraft ? 'Saving Draft…' : 'Save as Draft'}
             </button>
-            <button
-              type="button"
-              onClick={onCancel}
-              disabled={isBusy}
-              className={`${linkButton} px-3`}
-            >
-              Cancel
+            <button type="button" onClick={onCancel} disabled={isBusy} className={`${linkButton} px-3`}>
+              Cancel / Return to Lineage Hall
             </button>
           </div>
         </section>
@@ -1206,30 +1240,33 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
             {verifyModalState === 'evaluating' && (
               <>
                 <h2 id={`${formId}-verify-title`} className="text-3xl" role="status">
-                  Having a look at your picture
+                  Reviewing tribute against archive standards with KalāKathā AI...
                 </h2>
                 <p className="mt-3">
-                  An AI checks that it is an artwork and which of the five arts it looks like. This
-                  takes a few seconds.
+                  Verifying metadata, motif documentation, and tradition alignment before archival publication.
                 </p>
               </>
             )}
 
             {verifyModalState === 'spam_blocked' && (
               <>
-                <h2 id={`${formId}-verify-title`} className="text-3xl">
-                  This one can’t go up
-                </h2>
-                <p className="mt-3" role="alert">
-                  {spamAlertMessage}
-                </p>
+                <div className="flex items-start justify-between gap-4">
+                  <h2 id={`${formId}-verify-title`} className="text-3xl">
+                    Unable to Accept Tribute Submission
+                  </h2>
+                  {closeDialog}
+                </div>
+                <div className="mt-3" role="alert">
+                  <p className="font-semibold">Why this content cannot be submitted:</p>
+                  <p>{spamAlertMessage}</p>
+                </div>
                 <button
                   type="button"
                   autoFocus
                   onClick={() => setVerifyModalState('idle')}
                   className={`mt-6 ${primaryButton(isDark)}`}
                 >
-                  Go back and change it
+                  Return to Form &amp; Edit
                 </button>
               </>
             )}
@@ -1237,11 +1274,10 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
             {verifyModalState === 'pending_submitted' && (
               <>
                 <h2 id={`${formId}-verify-title`} className="text-3xl">
-                  Sent. Now it waits for approval
+                  Archival Review Ingress
                 </h2>
                 <p className="mt-3">
-                  Someone looks at every new artwork first. Yours will show up in the Hall of Living
-                  Lineage as soon as it is approved. Until then you can find it there under Mine.
+                  Your tribute has been submitted to the archival queue and will appear in the Hall of Living Lineage once approved by a curator.
                 </p>
                 <button
                   type="button"
@@ -1252,19 +1288,23 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                   }}
                   className={`mt-6 ${primaryButton(isDark)}`}
                 >
-                  Go to the Hall
+                  Continue to Hall of Living Lineage
                 </button>
               </>
             )}
 
             {verifyModalState === 'tradition_mismatch' && detectedTraditionId && traditionId && (
               <>
-                <h2 id={`${formId}-verify-title`} className="text-3xl">
-                  Is this {TRIBUTE_TRADITION_LABELS[detectedTraditionId]}?
-                </h2>
+                <div className="flex items-start justify-between gap-4">
+                  <h2 id={`${formId}-verify-title`} className="text-3xl">
+                    Tradition Alignment Check
+                  </h2>
+                  {closeDialog}
+                </div>
                 <p className="mt-3">
-                  You chose {TRIBUTE_TRADITION_LABELS[traditionId]}, but to the AI it looks more like{' '}
-                  {TRIBUTE_TRADITION_LABELS[detectedTraditionId]}. You know better, so you decide.
+                  KalāKathā AI Advisory: This visual style closely resembles{' '}
+                  <strong>{TRIBUTE_TRADITION_LABELS[detectedTraditionId]}</strong>. Did you intend to select{' '}
+                  <strong>{TRIBUTE_TRADITION_LABELS[detectedTraditionId]}</strong>?
                 </p>
                 <div className="mt-6 flex flex-wrap gap-3">
                   <button
@@ -1275,21 +1315,14 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                     }}
                     className={primaryButton(isDark)}
                   >
-                    Change to {TRIBUTE_TRADITION_LABELS[detectedTraditionId]}
+                    Update Tradition to {TRIBUTE_TRADITION_LABELS[detectedTraditionId]}
                   </button>
                   <button
                     type="button"
                     onClick={() => executePublish(traditionId)}
                     className={quietButton(isDark)}
                   >
-                    Keep {TRIBUTE_TRADITION_LABELS[traditionId]}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setVerifyModalState('idle')}
-                    className={`${linkButton} px-3`}
-                  >
-                    Go back
+                    Proceed with {TRIBUTE_TRADITION_LABELS[traditionId]}
                   </button>
                 </div>
               </>

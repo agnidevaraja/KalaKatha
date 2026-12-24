@@ -13,7 +13,8 @@ import {
   quietButton,
   tag,
 } from '../lib/ui';
-import { SelectField } from '../components/FormParts';
+import { pageArt } from '../lib/smallArt';
+import { CustomSelect } from '../components/CustomSelect';
 import {
   LivingPerspective,
   LivingPerspectiveCategory,
@@ -22,8 +23,6 @@ import {
   PERSPECTIVE_CATEGORIES,
   PERSPECTIVE_TRADITION_FILTERS,
   PerspectiveTraditionFilter,
-  perspectiveCategoryLabel,
-  perspectiveTraditionLabel,
 } from '../data/mockPerspectives';
 import { PerspectiveReaderModal } from '../components/perspectives/PerspectiveReaderModal';
 import { deleteLivingPerspective } from '../services/perspectiveService';
@@ -156,10 +155,10 @@ export const HallOfPerspectivesView: React.FC<HallOfPerspectivesViewProps> = ({
     { key: 'all', label: 'All', count: traditionFilteredPublished.length },
     ...PERSPECTIVE_CATEGORIES.map((cat) => ({
       key: cat.key as PrimaryFilterKey,
-      label: cat.pillLabel,
+      label: cat.key,
       count: traditionFilteredPublished.filter((p) => p.category === cat.key).length,
     })),
-    { key: 'my', label: 'Mine', count: traditionFilteredMySubmissions.length },
+    { key: 'my', label: 'My Submissions', count: traditionFilteredMySubmissions.length },
   ];
 
   // Filtered stories based on primary pill, secondary tradition filter, and search query
@@ -289,7 +288,7 @@ export const HallOfPerspectivesView: React.FC<HallOfPerspectivesViewProps> = ({
             {p.location ? `, ${p.location}` : ''}
           </span>
           <span className="block mt-1 text-[15px]">
-            {perspectiveTraditionLabel(p.tradition)}. {perspectiveCategoryLabel(p.category)}.
+            {p.tradition}. {p.category}.
           </span>
         </button>
 
@@ -395,15 +394,12 @@ export const HallOfPerspectivesView: React.FC<HallOfPerspectivesViewProps> = ({
               <Search size={20} monochrome />
             </button>
           </form>
-          <SelectField
+          <CustomSelect
             id="story-tradition-filter"
             ariaLabel="Show stories about"
             value={traditionFilter}
             onChange={(value) => setTraditionFilter(value as PerspectiveTraditionFilter)}
-            options={PERSPECTIVE_TRADITION_FILTERS.map((tf) => ({
-              value: tf,
-              label: perspectiveTraditionLabel(tf),
-            }))}
+            options={PERSPECTIVE_TRADITION_FILTERS}
             isDark={isDark}
           />
         </div>
@@ -462,8 +458,8 @@ export const HallOfPerspectivesView: React.FC<HallOfPerspectivesViewProps> = ({
                 )}
               </div>
               <img
-                src="/art/warli-circle.jpg"
-                alt="Warli painting of dancers holding hands in a circle"
+                src={pageArt('/images/warli/homestead.jpg')}
+                alt="Warli painting of daily life in a village"
                 loading="lazy"
                 className="w-full h-72 md:h-full md:max-h-[520px] object-cover"
               />

@@ -3,7 +3,6 @@ import { CloseX } from '../ArchivalIcons';
 import { LivingPerspective } from '../../types/livingPerspective';
 import { formatTributeDate } from '../lineage/TributeDossierModal';
 import { useModalBackdropLock } from '../../utils/adminSettings';
-import { perspectiveCategoryLabel, perspectiveTraditionLabel } from '../../data/mockPerspectives';
 import { iconButton, quietButton, tag } from '../../lib/ui';
 
 interface PerspectiveReaderModalProps {
@@ -93,8 +92,7 @@ export const PerspectiveReaderModal: React.FC<PerspectiveReaderModalProps> = ({
           </p>
           <p className="mt-8 flex flex-wrap items-center gap-3 text-[15px]">
             <span>
-              {perspectiveTraditionLabel(perspective.tradition)}.{' '}
-              {perspectiveCategoryLabel(perspective.category)}.
+              {perspective.tradition}. {perspective.category}.
             </span>
             {perspective.status === 'draft' && <span className={tag(isDark)}>Draft</span>}
           </p>

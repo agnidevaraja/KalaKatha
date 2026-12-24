@@ -12,6 +12,7 @@ import {
   quietButton,
   tag,
 } from '../lib/ui';
+import { pageArt } from '../lib/smallArt';
 import { CommunityTribute } from '../types/communityTribute';
 import { searchGalleryWithAI } from '../services/curatorialAiService';
 import {
@@ -262,7 +263,7 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
       label: TRIBUTE_TRADITION_LABELS[key],
       count: approvedTributes.filter((t) => t.traditionId === key).length,
     })),
-    { key: 'my', label: 'Mine', count: myTributesCount },
+    { key: 'my', label: 'My Submissions', count: myTributesCount },
   ];
 
   const publishedAndStagedTributes = useMemo(
@@ -509,8 +510,8 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
                 )}
               </div>
               <img
-                src="/art/madhubani-peacock.jpg"
-                alt="Madhubani painting of a peacock and a fish"
+                src={pageArt('/images/kalamkari/birds.jpg')}
+                alt="Kalamkari with peacocks on flowering branches"
                 loading="lazy"
                 className="w-full h-72 md:h-full md:max-h-[520px] object-cover"
               />
