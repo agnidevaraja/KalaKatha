@@ -10,12 +10,12 @@ import {
   OralChant,
   KalamNib,
   RitualFlame,
-  CloseX,
 } from '../components/ArchivalIcons';
+import { ArtworkViewer } from '../components/ArtworkViewer';
+import { PictureCreditLine } from '../components/PictureCreditLine';
 import { CertificateModal } from '../components/CertificateModal';
 import { getScoreTier } from '../data/certificateData';
 import { ART_THEME } from '../data/artTheme';
-import { commonsUrl, findPictureCredit } from '../data/pictureCredits';
 import {
   accentText,
   card,
@@ -25,7 +25,7 @@ import {
   primaryButton,
   quietButton,
 } from '../lib/ui';
-import { smallArt } from '../lib/smallArt';
+import { pageArt, smallArt } from '../lib/smallArt';
 
 interface TraditionDetailViewProps {
   tradition: TraditionData;
@@ -42,7 +42,16 @@ const HERO_POSITION: Record<TraditionKey, string> = {
   madhubani: 'object-[50%_68%]',
   gond: 'object-[50%_77%]',
   kalamkari: 'object-[50%_42%]',
-  phad: 'object-[46%_50%]',
+  phad: 'object-[46%_22%]',
+};
+
+/** The shape of the motif decoder pictures, so that the numbers sit on the right details. */
+const DECODER_ASPECT: Record<TraditionKey, string> = {
+  warli: '1280 / 960',
+  madhubani: '1200 / 896',
+  gond: '1280 / 1707',
+  kalamkari: '1200 / 896',
+  phad: '1200 / 896',
 };
 
 export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
@@ -54,7 +63,6 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
   onNavigateToPaintLab,
 }) => {
   const theme = ART_THEME[tradition.key];
-  const heroCredit = findPictureCredit(tradition.heroImage);
   const gutter = 'max-w-340 mx-auto px-4 sm:px-6 md:px-8 lg:px-12';
   const sectionTitle = `font-serif text-3xl sm:text-4xl md:text-5xl scroll-mt-24 ${headingText(isDark)}`;
   const sectionIntro = 'mt-2 text-base leading-relaxed max-w-2xl';
@@ -131,23 +139,6 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
     discoveredMotifs.includes(h.id)
   ).length;
 
-  const artworkCredit = selectedArtwork ? findPictureCredit(selectedArtwork.imageUrl) : undefined;
-
-  // The picture viewer closes with Escape and keeps the page behind it still
-  useEffect(() => {
-    if (!selectedArtwork) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setSelectedArtwork(null);
-    };
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [selectedArtwork]);
-
   // Inspect artwork
   const handleSelectArtwork = (artwork: GalleryItem) => {
     setSelectedArtwork(artwork);
@@ -222,13 +213,13 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
             <span>Back to Home</span>
           </button>
           <img
-            src={tradition.heroImage}
-            alt={heroCredit?.title ?? tradition.name}
+            src={pageArt(tradition.heroImage)}
+            alt={tradition.name}
             className={`mt-2 w-full h-[42dvh] md:h-[56dvh] min-h-64 max-h-[560px] object-cover rounded-2xl md:rounded-[2rem] shadow-xl ${
               HERO_POSITION[tradition.key]
             }`}
           />
-          <div className="mt-6 md:mt-8 grid lg:grid-cols-[auto_1fr] gap-x-14 gap-y-4 lg:items-end">
+          <div className="mt-6 md:mt-8 grid lg:grid-cols-[auto_1fr] gap-x-14 gap-y-4 lg:items-start">
             <div className="min-w-0">
               <p lang={theme.lang} className="font-serif text-2xl md:text-3xl leading-snug opacity-90">
                 {theme.nativeName}
@@ -237,36 +228,31 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                 {theme.shortName}
               </h1>
             </div>
-            <div className="lg:max-w-2xl lg:justify-self-end lg:pb-1.5">
-              <p className="text-lg md:text-xl leading-relaxed">{tradition.summary}</p>
-              <p className="mt-2 flex items-start gap-2 text-[15px]">
+            <div className="lg:max-w-2xl lg:justify-self-end lg:pt-1.5">
+              <p className="font-serif text-2xl md:text-3xl leading-snug">{tradition.name}</p>
+              {tradition.key === 'kalamkari' && (
+                <p className="mt-1 text-[15px] leading-relaxed">
+                  Srikalahasti (Freehand Bamboo Kalam) and Machilipatnam (Carved Teak Block-Printing)
+                </p>
+              )}
+              <p className="mt-3 text-lg md:text-xl leading-relaxed">{tradition.summary}</p>
+              <p className="mt-3 flex items-start gap-2 text-[15px]">
                 <TerritorialPin size={18} monochrome className="shrink-0 mt-0.5" />
                 <span>{tradition.state}</span>
               </p>
+              <p className="mt-1 text-[15px]">{tradition.zone}</p>
+              <p className="mt-1 text-[15px]">{tradition.giStatus}</p>
             </div>
           </div>
-          {heroCredit && (
-            <p className="mt-6 text-sm opacity-90">
-              {heroCredit.title}. Photo: {heroCredit.photographer},{' '}
-              <a
-                href={commonsUrl(heroCredit)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline underline-offset-4"
-              >
-                Wikimedia Commons
-              </a>
-              {heroCredit.licence ? `, ${heroCredit.licence}` : ''}
-            </p>
-          )}
+          <PictureCreditLine image={tradition.heroImage} className="mt-6 opacity-90" />
         </div>
       </section>
 
       <div className={`${gutter} pt-14 md:pt-20 space-y-16 md:space-y-24`}>
-        {/* Gallery */}
+        {/* Visual Gallery */}
         <section>
-          <h2 className={sectionTitle}>Gallery</h2>
-          <p className={sectionIntro}>Open a picture to see it larger, with its colours and who took the photo.</p>
+          <h2 className={sectionTitle}>Visual Gallery</h2>
+          <p className={sectionIntro}>Open a picture to zoom in and look closely at the patterns.</p>
           <div className="mt-7 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {tradition.gallery.map((artwork) => (
               <button
@@ -283,11 +269,24 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                 </span>
-                <span className={`block font-serif text-2xl leading-snug mt-4 ${headingText(isDark)}`}>
+                <span className={`block mt-4 text-[15px] leading-snug font-semibold ${accentText(isDark)}`}>
+                  {artwork.periodOrStyle}
+                </span>
+                <span className={`block font-serif text-2xl leading-snug mt-1 ${headingText(isDark)}`}>
                   {artwork.title}
                 </span>
-                <span className="block mt-1 text-[15px] leading-relaxed text-current/80">
-                  {artwork.periodOrStyle}
+                <span className="block mt-2 text-[15px] leading-relaxed">{artwork.description}</span>
+                <span className="mt-auto pt-4 flex items-end justify-between gap-4 text-sm leading-snug">
+                  <span>{artwork.medium}</span>
+                  <span className="flex shrink-0 gap-1">
+                    {artwork.palette.map((hex, i) => (
+                      <span
+                        key={i}
+                        className="w-4 h-4 rounded-full border border-current/25"
+                        style={{ backgroundColor: hex }}
+                      />
+                    ))}
+                  </span>
                 </span>
               </button>
             ))}
@@ -315,10 +314,12 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
               </div>
               <h3 className="font-serif text-2xl mb-3">{tradition.oralHeritage.title}</h3>
               <div className="space-y-3 text-[15px] leading-relaxed">
-                <p>{tradition.oralHeritage.description}</p>
-                <p>{tradition.oralHeritage.recitationTradition}</p>
                 <p>
-                  <strong>Instruments:</strong> {tradition.oralHeritage.instrument}.
+                  <strong>Instruments:</strong> {tradition.oralHeritage.instrument}
+                </p>
+                <p>{tradition.oralHeritage.description}</p>
+                <p>
+                  <strong>Performance Liturgy:</strong> {tradition.oralHeritage.recitationTradition}
                 </p>
               </div>
             </article>
@@ -330,13 +331,13 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
               <h3 className="font-serif text-2xl mb-3">{tradition.materialCraft.title}</h3>
               <div className="space-y-3 text-[15px] leading-relaxed">
                 <p>
-                  <strong>Painted on:</strong> {tradition.materialCraft.canvasSubstrate}
+                  <strong>Canvas Substrate:</strong> {tradition.materialCraft.canvasSubstrate}
                 </p>
                 <p>
-                  <strong>Tools:</strong> {tradition.materialCraft.tools}
+                  <strong>Indigenous Stylus &amp; Tools:</strong> {tradition.materialCraft.tools}
                 </p>
                 <p>
-                  <strong>Colours:</strong> {tradition.materialCraft.pigmentsAndBinders}
+                  <strong>Binder &amp; Organic Alchemy:</strong> {tradition.materialCraft.pigmentsAndBinders}
                 </p>
               </div>
               {onNavigateToPaintLab && (
@@ -359,10 +360,10 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
           <div className="mt-7 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
             <div
               className="lg:col-span-7 relative w-full rounded-2xl overflow-hidden shadow-md select-none"
-              style={{ aspectRatio: tradition.hotspotArtworkAspect }}
+              style={{ aspectRatio: DECODER_ASPECT[tradition.key] }}
             >
               <img
-                src={tradition.hotspotArtworkImage}
+                src={pageArt(tradition.hotspotArtworkImage)}
                 alt={`${theme.shortName} artwork with numbered points`}
                 className="w-full h-full object-cover block"
                 loading="eager"
@@ -402,8 +403,12 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                 </p>
                 <h3 className="font-serif text-3xl leading-tight mt-1 mb-4">{selectedHotspot.title}</h3>
                 <div className="space-y-4 text-base leading-relaxed lg:min-h-48">
-                  <p>{selectedHotspot.symbolism}</p>
-                  <p>{selectedHotspot.cosmology}</p>
+                  <p>
+                    <strong>Visual Symbolism &amp; Structure:</strong> {selectedHotspot.symbolism}
+                  </p>
+                  <p>
+                    <strong>Cultural Cosmology:</strong> {selectedHotspot.cosmology}
+                  </p>
                 </div>
               </div>
               <div className="flex gap-3 mt-6">
@@ -601,7 +606,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                   {currentQ.motifCrop && (
                     <div className="relative w-full aspect-[4/3] rounded-xl overflow-hidden order-first lg:order-none">
                       <img
-                        src={currentQ.motifCrop.imageSrc}
+                        src={pageArt(currentQ.motifCrop.imageSrc)}
                         alt={`Close-up of a ${theme.shortName} artwork`}
                         className="absolute top-1/2 left-1/2 max-w-none pointer-events-none select-none"
                         style={{
@@ -696,68 +701,8 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
         )}
       </div>
 
-      {/* Artwork viewer */}
       {selectedArtwork && (
-        <div
-          className="fixed inset-0 z-[60] overflow-y-auto bg-black/85 p-3 sm:p-6 flex animate-fade-in"
-          onClick={() => setSelectedArtwork(null)}
-          role="dialog"
-          aria-modal="true"
-          aria-label={selectedArtwork.title}
-        >
-          <div
-            className={`relative m-auto w-full max-w-5xl rounded-2xl overflow-hidden shadow-2xl grid lg:grid-cols-[3fr_2fr] ${
-              isDark ? 'bg-[#181614] text-[#EDE5D8]' : 'bg-[#FAF6EE] text-[#181513]'
-            }`}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              onClick={() => setSelectedArtwork(null)}
-              type="button"
-              autoFocus
-              className={`absolute top-3 right-3 z-10 w-11 h-11 rounded-full flex items-center justify-center shadow-lg cursor-pointer ${
-                isDark ? 'bg-[#2C2621] hover:bg-[#3A332C]' : 'bg-white hover:bg-[#EAE2D4]'
-              }`}
-              aria-label="Close"
-            >
-              <CloseX size={20} />
-            </button>
-            <img
-              src={selectedArtwork.imageUrl}
-              alt={selectedArtwork.title}
-              className="w-full h-full max-h-[56dvh] lg:max-h-[84dvh] object-contain bg-[#0D0C0B]"
-            />
-            <div className="p-6 sm:p-8 lg:pt-16">
-              <h3 className="font-serif text-3xl leading-tight">{selectedArtwork.title}</h3>
-              <p className={`mt-1.5 text-[15px] font-semibold ${accentText(isDark)}`}>{selectedArtwork.periodOrStyle}</p>
-              <p className="mt-4 text-base leading-relaxed">{selectedArtwork.description}</p>
-              <p className="mt-3 text-[15px]">{selectedArtwork.medium}</p>
-              <div className="flex gap-2.5 mt-5" role="img" aria-label="The main colours in this picture">
-                {selectedArtwork.palette.map((hex, i) => (
-                  <span
-                    key={i}
-                    className="w-9 h-9 rounded-full border border-current/15"
-                    style={{ backgroundColor: hex }}
-                  />
-                ))}
-              </div>
-              {artworkCredit && (
-                <p className="mt-6 text-sm">
-                  Photo: {artworkCredit.photographer},{' '}
-                  <a
-                    href={commonsUrl(artworkCredit)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="underline underline-offset-4"
-                  >
-                    Wikimedia Commons
-                  </a>
-                  {artworkCredit.licence ? `, ${artworkCredit.licence}` : ''}
-                </p>
-              )}
-            </div>
-          </div>
-        </div>
+        <ArtworkViewer artwork={selectedArtwork} isDark={isDark} onClose={() => setSelectedArtwork(null)} />
       )}
 
       <CertificateModal

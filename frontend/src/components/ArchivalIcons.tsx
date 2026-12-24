@@ -790,6 +790,32 @@ export const Plus: React.FC<ArchivalIconProps> = ({
   </svg>
 );
 
+export const Minus: React.FC<ArchivalIconProps> = ({
+  size = 20,
+  monochrome: _monochrome,
+  className = '',
+  strokeWidth = 1.25,
+  strokeLinecap = 'square',
+  strokeLinejoin = 'miter',
+  fill = 'none',
+  ...props
+}) => (
+  <svg
+    viewBox="0 0 24 24"
+    width={size}
+    height={size}
+    fill={fill}
+    stroke="currentColor"
+    strokeWidth={strokeWidth}
+    strokeLinecap={strokeLinecap}
+    strokeLinejoin={strokeLinejoin}
+    className={className}
+    {...props}
+  >
+    <line x1="5" x2="19" y1="12" y2="12" />
+  </svg>
+);
+
 export const Menu: React.FC<ArchivalIconProps> = ({
   size = 20,
   monochrome: _monochrome,

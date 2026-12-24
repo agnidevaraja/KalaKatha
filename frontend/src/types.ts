@@ -110,8 +110,6 @@ export interface TraditionData {
 
   // Hotspots for Motif Explorer
   hotspotArtworkImage: string;
-  /** CSS aspect-ratio of the hotspot image, for example "1600 / 1200". */
-  hotspotArtworkAspect: string;
   hotspots: MotifHotspot[];
 
   // Gallery Artworks (6-8 items)
