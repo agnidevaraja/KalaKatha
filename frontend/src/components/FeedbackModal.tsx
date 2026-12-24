@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { CloseX, Plus } from './ArchivalIcons';
-import { FieldError, FieldLabel, Notice, SelectField } from './FormParts';
+import { CustomSelect } from './CustomSelect';
+import { FieldError, FieldLabel, Notice } from './FormParts';
 import { field, iconButton, primaryButton, quietButton } from '../lib/ui';
 import { submitFeedbackEntry } from '../lib/telemetry';
 import { UserProfile } from '../types';
@@ -417,7 +418,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
 
             <div>
               <FieldLabel htmlFor="fb-tradition">Which art did you look at most?</FieldLabel>
-              <SelectField
+              <CustomSelect
                 id="fb-tradition"
                 value={tradition}
                 onChange={setTradition}
@@ -437,7 +438,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
                       <FieldLabel htmlFor={`fb-obs-area-${idx}`}>
                         {idx === 0 ? 'What is your comment about?' : 'What is this one about?'}
                       </FieldLabel>
-                      <SelectField
+                      <CustomSelect
                         id={`fb-obs-area-${idx}`}
                         value={obs.category}
                         onChange={(val) => updateObservation(idx, 'category', val)}

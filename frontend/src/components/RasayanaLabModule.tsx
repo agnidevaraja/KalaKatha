@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useUser } from '../context/UserContext';
-import { FieldLabel, SelectField } from './FormParts';
+import { CustomSelect } from './CustomSelect';
+import { FieldLabel } from './FormParts';
 import { card, choice, headingText, quietButton } from '../lib/ui';
 
 interface RasayanaLabModuleProps {
@@ -399,7 +400,7 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
     <div className="max-w-340 mx-auto px-4 sm:px-6 lg:px-12 pt-8 pb-16 md:pb-20 space-y-6">
       <div className="max-w-md">
         <FieldLabel htmlFor="rasayana-context-select">Show me</FieldLabel>
-        <SelectField
+        <CustomSelect
           id="rasayana-context-select"
           value={selectedContext}
           onChange={(value) => {

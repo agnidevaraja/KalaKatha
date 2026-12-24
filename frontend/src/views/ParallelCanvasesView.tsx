@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useUser } from '../context/UserContext';
 import { ArrowLeftRight, SpotlightRosette } from '../components/ArchivalIcons';
-import { FieldLabel, SelectField } from '../components/FormParts';
+import { CustomSelect } from '../components/CustomSelect';
+import { FieldLabel } from '../components/FormParts';
+import { PictureCreditLine } from '../components/PictureCreditLine';
 import { PageHeader } from '../components/PageHeader';
 import { ART_THEME } from '../data/artTheme';
 import {
@@ -53,11 +55,7 @@ const ArtSide: React.FC<{ school: ComparisonSchool; topicIndex: number; isDark: 
           {entry.headline}
         </h2>
         <p className="mt-3 text-base sm:text-lg leading-relaxed">{entry.text}</p>
-        {credit && (
-          <p className="mt-auto pt-6 text-sm">
-            Photo: {credit.title}, by {credit.photographer}
-          </p>
-        )}
+        <PictureCreditLine image={picture} className="mt-auto pt-6" />
       </div>
     </article>
   );
@@ -102,7 +100,7 @@ export const ParallelCanvasesView: React.FC<ParallelCanvasesViewProps> = ({
         >
           <div className="min-w-0">
             <FieldLabel htmlFor="tradition-a-select">First art</FieldLabel>
-            <SelectField
+            <CustomSelect
               id="tradition-a-select"
               value={selectedSchoolA}
               options={ART_OPTIONS}
@@ -121,7 +119,7 @@ export const ParallelCanvasesView: React.FC<ParallelCanvasesViewProps> = ({
           </button>
           <div className="min-w-0">
             <FieldLabel htmlFor="tradition-b-select">Second art</FieldLabel>
-            <SelectField
+            <CustomSelect
               id="tradition-b-select"
               value={selectedSchoolB}
               options={ART_OPTIONS}

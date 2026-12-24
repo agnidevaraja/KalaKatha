@@ -1,6 +1,5 @@
 import React from 'react';
-import { ChevronDown } from './ArchivalIcons';
-import { field, primaryButton, quietButton } from '../lib/ui';
+import { primaryButton, quietButton } from '../lib/ui';
 
 /** Colour of an error message under a field. */
 export const errorText = (isDark: boolean): string =>
@@ -27,58 +26,6 @@ export const FieldError: React.FC<{ isDark: boolean; id?: string; message?: stri
       {message}
     </p>
   ) : null;
-
-interface SelectFieldProps {
-  id: string;
-  value: string;
-  onChange: (value: string) => void;
-  options: { value: string; label: string }[];
-  placeholder?: string;
-  isDark: boolean;
-  invalid?: boolean;
-  /** Only for a select without a visible label. */
-  ariaLabel?: string;
-}
-
-export const SelectField: React.FC<SelectFieldProps> = ({
-  id,
-  value,
-  onChange,
-  options,
-  placeholder,
-  isDark,
-  invalid,
-  ariaLabel,
-}) => (
-  <div className="relative">
-    <select
-      id={id}
-      value={value}
-      aria-label={ariaLabel}
-      aria-invalid={invalid || undefined}
-      onChange={(e) => onChange(e.target.value)}
-      className={`${field(isDark)} appearance-none pr-11 cursor-pointer ${
-        invalid ? (isDark ? 'border-coral!' : 'border-madder!') : ''
-      }`}
-    >
-      {placeholder && (
-        <option value="" disabled>
-          {placeholder}
-        </option>
-      )}
-      {options.map((option) => (
-        <option key={option.value} value={option.value}>
-          {option.label}
-        </option>
-      ))}
-    </select>
-    <ChevronDown
-      size={18}
-      monochrome
-      className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none"
-    />
-  </div>
-);
 
 /** A message box above or below a form. */
 export const Notice: React.FC<{
@@ -133,20 +80,20 @@ export const AiSuggestion: React.FC<AiSuggestionProps> = ({
   <div className={`mt-4 p-5 rounded-2xl overflow-hidden ${isDark ? 'bg-night-raised' : 'bg-mist-deep'}`}>
     <div className="grid md:grid-cols-2 gap-6">
       <div className="min-w-0">
-        <h3 className="text-base font-semibold mb-1">What you wrote</h3>
+        <h3 className="text-base font-semibold mb-1">Original Draft</h3>
         <p className="whitespace-pre-wrap break-words">{original}</p>
       </div>
       <div className="min-w-0">
-        <h3 className="text-base font-semibold mb-1">What the AI suggests</h3>
+        <h3 className="text-base font-semibold mb-1">KalāKathā AI Suggestion</h3>
         <p className="whitespace-pre-wrap break-words">{suggestion}</p>
       </div>
     </div>
     <div className="mt-5 flex flex-wrap gap-3">
       <button type="button" onClick={onKeep} className={quietButton(isDark)}>
-        Keep mine
+        Keep Original
       </button>
       <button type="button" onClick={onUse} className={primaryButton(isDark)}>
-        Use the suggestion
+        Accept Changes
       </button>
     </div>
   </div>

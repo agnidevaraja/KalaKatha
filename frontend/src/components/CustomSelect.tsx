@@ -1,52 +1,99 @@
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ChevronDown, Check } from './ArchivalIcons';
+
+export interface SelectOption {
+  value: string;
+  label: string;
+}
 
 interface CustomSelectProps {
   id?: string;
   value: string;
   onChange: (value: string) => void;
-  options: string[];
+  /** Plain words, or a saved value with the words that people see. */
+  options: readonly (string | SelectOption)[];
   placeholder?: string;
   isDark?: boolean;
   invalid?: boolean;
   ariaLabelledBy?: string;
+  /** Only for a dropdown without a visible label. */
+  ariaLabel?: string;
 }
+
+const GAP = 8;
+const MAX_LIST_HEIGHT = 288;
 
 /**
  * KalāKathā-styled dropdown: replaces the raw browser <select> with a
  * parchment-friendly trigger, custom chevron, and a fully styled option panel.
  * Supports mouse, keyboard (Arrow keys, Home/End, Enter/Space, Escape, Tab)
- * and click-outside dismissal.
+ * and click-outside dismissal. The list is drawn on top of the page, next to the
+ * trigger, so no card or modal can cut it off.
  */
 export const CustomSelect: React.FC<CustomSelectProps> = ({
   id,
   value,
   onChange,
-  options,
+  options: givenOptions,
   placeholder = 'Select an option',
   isDark = false,
   invalid = false,
   ariaLabelledBy,
+  ariaLabel,
 }) => {
+  const options = givenOptions.map((opt) => (typeof opt === 'string' ? { value: opt, label: opt } : opt));
+  const selectedIndex = options.findIndex((opt) => opt.value === value);
   const autoId = useId();
   const baseId = id ?? `select-${autoId}`;
   const listboxId = `${baseId}-listbox`;
 
   const [isOpen, setIsOpen] = useState(false);
-  const [activeIndex, setActiveIndex] = useState<number>(() => Math.max(0, options.indexOf(value)));
+  const [activeIndex, setActiveIndex] = useState<number>(() => Math.max(0, selectedIndex));
   const rootRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
+  const typedRef = useRef({ text: '', at: 0 });
+  const [listStyle, setListStyle] = useState<React.CSSProperties>({});
+
+  /** Puts the list under the trigger, or above it when there is more room there. */
+  const placeList = useCallback(() => {
+    const box = rootRef.current?.getBoundingClientRect();
+    if (!box) return;
+    if (box.bottom < 0 || box.top > window.innerHeight) {
+      setIsOpen(false);
+      return;
+    }
+    const below = window.innerHeight - box.bottom - GAP * 2;
+    const above = box.top - GAP * 2;
+    const opensUp = below < Math.min(MAX_LIST_HEIGHT, listRef.current?.scrollHeight ?? MAX_LIST_HEIGHT) && above > below;
+    setListStyle({
+      left: box.left,
+      width: box.width,
+      maxHeight: Math.min(MAX_LIST_HEIGHT, opensUp ? above : below),
+      ...(opensUp ? { bottom: window.innerHeight - box.top + GAP } : { top: box.bottom + GAP }),
+    });
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!isOpen) return;
+    placeList();
+    window.addEventListener('resize', placeList);
+    window.addEventListener('scroll', placeList, true);
+    return () => {
+      window.removeEventListener('resize', placeList);
+      window.removeEventListener('scroll', placeList, true);
+    };
+  }, [isOpen, placeList]);
 
   // Close on outside click
   useEffect(() => {
     if (!isOpen) return;
-    const handler = (e: MouseEvent) => {
-      if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
-        setIsOpen(false);
-      }
+    const handler = (e: PointerEvent) => {
+      const target = e.target as Node;
+      if (!rootRef.current?.contains(target) && !listRef.current?.contains(target)) setIsOpen(false);
     };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
+    document.addEventListener('pointerdown', handler);
+    return () => document.removeEventListener('pointerdown', handler);
   }, [isOpen]);
 
   // Keep the highlighted option scrolled into view
@@ -57,17 +104,31 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
   }, [isOpen, activeIndex]);
 
   const openMenu = () => {
-    setActiveIndex(Math.max(0, options.indexOf(value)));
+    setActiveIndex(Math.max(0, selectedIndex));
+    typedRef.current = { text: '', at: 0 };
     setIsOpen(true);
   };
 
   const selectIndex = (index: number) => {
     const opt = options[index];
-    if (opt !== undefined) onChange(opt);
+    if (opt !== undefined) onChange(opt.value);
     setIsOpen(false);
   };
 
+  /** Typing letters jumps to the first option that starts with them. */
+  const jumpToTyped = (letter: string) => {
+    const isNew = Date.now() - typedRef.current.at > 700;
+    const text = (isNew ? '' : typedRef.current.text) + letter.toLowerCase();
+    typedRef.current = { text, at: Date.now() };
+    const match = options.findIndex((opt) => opt.label.toLowerCase().startsWith(text));
+    if (match >= 0) setActiveIndex(match);
+  };
+
   const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
+    if (isOpen && e.key.length === 1 && e.key !== ' ' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      jumpToTyped(e.key);
+      return;
+    }
     switch (e.key) {
       case 'ArrowDown':
         e.preventDefault();
@@ -110,7 +171,7 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
     }
   };
 
-  const hasValue = value !== '' && options.includes(value);
+  const hasValue = selectedIndex >= 0;
 
   const triggerClass = isDark
     ? `bg-[#1E1B18] text-[#EDE5D8] ${
@@ -134,15 +195,18 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
         aria-expanded={isOpen}
         aria-controls={listboxId}
         aria-labelledby={ariaLabelledBy}
+        aria-label={ariaLabel}
         aria-invalid={invalid || undefined}
         aria-activedescendant={isOpen ? `${baseId}-opt-${activeIndex}` : undefined}
         onClick={() => (isOpen ? setIsOpen(false) : openMenu())}
         onKeyDown={handleKeyDown}
-        className={`w-full flex items-center justify-between gap-3 pl-4 pr-3 py-3 rounded-lg border text-sm text-left transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 ${triggerClass} ${
+        className={`w-full flex items-center justify-between gap-3 min-h-11 pl-3.5 pr-3 py-2.5 rounded-lg border text-base leading-normal text-left transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 ${triggerClass} ${
           isOpen ? (isDark ? 'ring-2 ring-[#EBB146]/20' : 'ring-2 ring-[#B33925]/15') : ''
         }`}
       >
-        <span className={`truncate ${hasValue ? '' : 'opacity-45'}`}>{hasValue ? value : placeholder}</span>
+        <span className={`truncate ${hasValue ? '' : 'opacity-70'}`}>
+          {hasValue ? options[selectedIndex].label : placeholder}
+        </span>
         <ChevronDown
           size={16}
           className={`shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''} ${
@@ -151,20 +215,22 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
         />
       </button>
 
-      {isOpen && (
+      {isOpen && createPortal(
         <ul
           ref={listRef}
           id={listboxId}
           role="listbox"
-          aria-labelledby={ariaLabelledBy}
-          className={`absolute left-0 right-0 z-30 mt-2 max-h-64 overflow-y-auto rounded-xl border p-1.5 animate-fade-in ${panelClass}`}
+          aria-label={ariaLabel ?? 'Options'}
+          onClick={(e) => e.stopPropagation()}
+          style={listStyle}
+          className={`font-sans fixed z-[110] m-0 list-none overflow-y-auto overscroll-contain rounded-xl border p-1.5 animate-fade-in ${panelClass}`}
         >
           {options.map((opt, index) => {
-            const isSelected = opt === value;
+            const isSelected = index === selectedIndex;
             const isActive = index === activeIndex;
             return (
               <li
-                key={opt}
+                key={opt.value}
                 id={`${baseId}-opt-${index}`}
                 data-index={index}
                 role="option"
@@ -172,24 +238,25 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
                 onMouseEnter={() => setActiveIndex(index)}
                 onMouseDown={(e) => e.preventDefault()} // keep focus on trigger
                 onClick={() => selectIndex(index)}
-                className={`flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg text-sm leading-relaxed cursor-pointer transition-colors ${
+                className={`flex items-center justify-between gap-3 min-h-11 px-3 py-2 rounded-lg text-base leading-snug cursor-pointer transition-colors ${
                   isActive
                     ? isDark
                       ? 'bg-[#EBB146]/12 text-[#FAF6EE]'
                       : 'bg-[#B33925]/8 text-[#181513]'
                     : isDark
-                    ? 'text-[#EDE5D8]/85'
-                    : 'text-[#181513]/85'
+                    ? 'text-[#EDE5D8]'
+                    : 'text-[#181513]'
                 } ${isSelected ? 'font-semibold' : ''}`}
               >
-                <span>{opt}</span>
+                <span>{opt.label}</span>
                 {isSelected && (
                   <Check size={14} className={isDark ? 'text-[#EBB146]' : 'text-[#B33925]'} />
                 )}
               </li>
             );
           })}
-        </ul>
+        </ul>,
+        document.body
       )}
     </div>
   );

@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft } from '../components/ArchivalIcons';
-import { FieldLabel, Notice, SelectField } from '../components/FormParts';
+import { CustomSelect } from '../components/CustomSelect';
+import { FieldLabel, Notice } from '../components/FormParts';
 import { field, primaryButton, quietButton } from '../lib/ui';
+import { pageArt } from '../lib/smallArt';
 import {
   signInWithPopup,
   signInWithEmailAndPassword,
@@ -642,7 +644,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
               </div>
               <div>
                 <FieldLabel htmlFor="google-grade">Grade or role</FieldLabel>
-                <SelectField
+                <CustomSelect
                   id="google-grade"
                   value={googleGrade}
                   onChange={setGoogleGrade}
@@ -697,7 +699,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
               </div>
               <div>
                 <FieldLabel htmlFor="reg-grade">Grade or role</FieldLabel>
-                <SelectField
+                <CustomSelect
                   id="reg-grade"
                   value={grade}
                   onChange={setGrade}
@@ -782,9 +784,9 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
       </div>
 
       <img
-        src="/art/madhubani-peacock.jpg"
-        alt="Madhubani painting of a peacock and a fish inside a lotus"
-        className="hidden lg:block w-[calc(100%-1.5rem)] h-[calc(100dvh-3rem)] my-6 mr-6 rounded-[2rem] sticky top-6 object-cover"
+        src={pageArt('/images/madhubani/mayur.jpg')}
+        alt="Madhubani painting of a peacock with its tail open"
+        className="hidden lg:block w-[calc(100%-1.5rem)] h-[calc(100dvh-3rem)] my-6 mr-6 rounded-[2rem] sticky top-6 object-cover object-[30%_50%]"
       />
     </div>
   );
