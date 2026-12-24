@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight } from '../ArchivalIcons';
 import { CommunityTribute } from '../../types/communityTribute';
 import { LivingPerspective } from '../../types/livingPerspective';
-import { TRIBUTE_TRADITION_LABELS } from '../../data/mockTributes';
+import { isExampleTribute } from '../../data/mockTributes';
 import { SPARK_PROMPTS } from '../../data/mockPerspectives';
 import { TRADITIONS } from '../../data/traditionsData';
 import { ART_ORDER } from '../../data/artTheme';
@@ -268,7 +268,7 @@ export const CommunityShowcaseSection: React.FC<CommunityShowcaseSectionProps> =
   // 1. Prioritize and rank Hall of Living Lineage tributes
   const prioritizedTributes = useMemo(() => {
     const list = tributes.filter(
-      (t) => t.status !== 'draft' && t.status !== 'pending' && t.status !== 'archived'
+      (t) => t.status !== 'draft' && t.status !== 'pending' && t.status !== 'archived' && !isExampleTribute(t.id)
     );
 
     // Count how many published artworks each contributor has submitted

@@ -26,7 +26,7 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({ onNavigate, isDark }
       <PageHeader
         isDark={isDark}
         title="Verified Archives"
-        intro="Six real schools, groups and shops that keep these arts going. Visit their websites to learn more, take a class or buy from the people who make the work."
+        intro="Direct artisan-governed cooperatives, academies, and national guilds safeguarding authenticated Geographical Indication (GI) registries, lineage transmission, and fair-yield sovereign protections."
         onBack={() => onNavigate('/')}
       />
 
@@ -49,10 +49,12 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({ onNavigate, isDark }
 
             <div className="px-1.5 pt-5 pb-1.5 flex flex-col grow">
               <h2 className={`text-2xl leading-snug ${headingText(isDark)}`}>{col.name}</h2>
-              <p className="mt-1 text-[15px]">
+              <p className={`mt-1 text-[15px] font-semibold ${accentText(isDark)}`}>
                 {col.subtext}
-                {col.location ? `, ${col.location}` : ''}
               </p>
+              {col.location && <p className="mt-1 text-[15px]">{col.location}</p>}
+              {col.focus && <p className="mt-1 text-[15px]">{col.focus}</p>}
+              {col.giReg && <p className="mt-1 text-[15px]">{col.giReg}</p>}
               <p className="mt-3 text-[15px] leading-relaxed">{col.description}</p>
               {col.contact && (
                 <a
@@ -70,7 +72,7 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({ onNavigate, isDark }
                   rel="noopener noreferrer"
                   className={primaryButton(isDark)}
                 >
-                  Visit their website
+                  Official Website
                 </a>
                 {col.secondaryUrl && (
                   <a
@@ -79,18 +81,16 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({ onNavigate, isDark }
                     rel="noopener noreferrer"
                     className={backLink(isDark)}
                   >
-                    TRIFED website
+                    TRIFED
                   </a>
                 )}
-                {col.traditionKey && (
-                  <button
-                    type="button"
-                    onClick={() => onNavigate(`/tradition/${col.traditionKey}`)}
-                    className={backLink(isDark)}
-                  >
-                    About the art
-                  </button>
-                )}
+                <button
+                  type="button"
+                  onClick={() => onNavigate(col.traditionKey ? `/tradition/${col.traditionKey}` : '/')}
+                  className={backLink(isDark)}
+                >
+                  {col.traditionKey ? 'View Tradition Page' : 'Explore Traditions'}
+                </button>
               </div>
             </div>
           </article>

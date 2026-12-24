@@ -12,13 +12,14 @@ import {
   quietButton,
   tag,
 } from '../lib/ui';
-import { pageArt } from '../lib/smallArt';
+import { pageArt, smallArt } from '../lib/smallArt';
 import { CommunityTribute } from '../types/communityTribute';
 import { searchGalleryWithAI } from '../services/curatorialAiService';
 import {
   TRIBUTE_TRADITION_LABELS,
   TRIBUTE_TRADITION_ORDER,
   TributeTraditionId,
+  isExampleTribute,
 } from '../data/mockTributes';
 import {
   TributeDossierModal,
@@ -257,7 +258,7 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
   };
 
   const filterOptions: { key: FilterKey; label: string; count: number }[] = [
-    { key: 'all', label: 'All', count: approvedTributes.length },
+    { key: 'all', label: 'All Traditions', count: approvedTributes.length },
     ...TRIBUTE_TRADITION_ORDER.map((key) => ({
       key: key as FilterKey,
       label: TRIBUTE_TRADITION_LABELS[key],
@@ -304,11 +305,11 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
       if (onDeleteTribute) {
         onDeleteTribute(deletingTribute.id);
       }
-      showToast(`"${deletingTribute.title}" was deleted.`);
+      showToast(`"${deletingTribute.title}" was successfully deleted.`);
       setDeletingTribute(null);
     } catch (err) {
       console.error('Failed to delete tribute:', err);
-      showToast('The artwork could not be deleted. Check your connection and try again.');
+      showToast('Could not delete artwork. Please try again.');
     } finally {
       setIsDeleting(false);
     }
@@ -324,9 +325,9 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
     const isDraft = t.status === 'draft';
     const labels = [
       isDraft && 'Draft',
-      t.status === 'pending' && 'Waiting for approval',
-      t.status === 'archived' && 'Not approved',
-      t.id.startsWith('guest-') && 'Only on this device',
+      t.status === 'pending' && 'Under Review',
+      t.status === 'archived' && 'Not Approved',
+      t.id.startsWith('guest-') && 'Only on This Device',
     ].filter((label): label is string => Boolean(label));
 
     return (
@@ -337,15 +338,31 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
           aria-label={isDraft ? `Continue your draft, ${t.title}` : `Open ${t.title}`}
           className="group block w-full text-left cursor-pointer"
         >
-          <TributeThumb src={t.imageUrl} alt="" isDark={isDark} />
+          <TributeThumb src={smallArt(t.imageUrl)} alt="" isDark={isDark} />
           <span className={`block mt-4 px-1 font-serif text-lg sm:text-xl leading-snug break-words ${headingText(isDark)}`}>
             {t.title}
           </span>
           <span className="block mt-1 px-1 text-[15px] leading-snug break-words">
-            {owned ? 'You' : t.artistName}, {TRIBUTE_TRADITION_LABELS[t.traditionId]},{' '}
-            {formatTributeDate(t.createdAt)}
+            {t.artistName}
+            {owned ? ' (You)' : ''}, {TRIBUTE_TRADITION_LABELS[t.traditionId]}, {formatTributeDate(t.createdAt)}
           </span>
+          {t.description && (
+            <span className="block mt-3 px-1 text-[15px] leading-snug">
+              <span className="block font-semibold">Description</span>
+              <span className="line-clamp-2 break-words">{t.description}</span>
+            </span>
+          )}
+          {t.statement && (
+            <span className="block mt-3 px-1 text-[15px] leading-snug">
+              <span className="block font-semibold">Curatorial Reflection</span>
+              <span className="line-clamp-2 break-words">{t.statement}</span>
+            </span>
+          )}
         </button>
+
+        {isExampleTribute(t.id) && (
+          <p className="mt-3 px-1 text-sm">Example artwork, not a community submission</p>
+        )}
 
         {labels.length > 0 && (
           <p className="mt-3 px-1 flex flex-wrap gap-2">
@@ -385,7 +402,7 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
     );
   };
 
-  const cardGrid = 'list-none p-0 m-0 grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6';
+  const cardGrid = 'list-none p-0 m-0 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6';
   const activeArt = filter === 'all' || filter === 'my' ? null : TRIBUTE_TRADITION_LABELS[filter];
 
   return (
@@ -403,7 +420,7 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
       <PageHeader
         isDark={isDark}
         title="Hall of Living Lineage"
-        intro="Artworks made by people who visit this site. If one of the five arts made you want to paint, hang yours here."
+        intro="Community tributes, student creations, and living interpretations across our five sacred traditions."
         onBack={onNavigateHome}
       >
         <div className="mt-6 flex flex-wrap items-center gap-4">
@@ -413,9 +430,9 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
             className={primaryButton(isDark)}
           >
             <Plus size={18} monochrome />
-            <span>Share an artwork</span>
+            <span>Add Your Tribute</span>
           </button>
-          {isAdmin && <span className={tag(isDark)}>You are signed in as a curator</span>}
+          {isAdmin && <span className={tag(isDark)}>Curator Privileges Active</span>}
         </div>
       </PageHeader>
 
@@ -442,8 +459,8 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
                 type="text"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
-                placeholder="Search, for example peacock"
-                aria-label="Search the artworks"
+                placeholder="Curatorial search (e.g., 'indigo natural dye', 'circular tarpa dance')..."
+                aria-label="Curatorial search"
                 className={`${field(isDark)} pr-12`}
               />
               {(searchInput || activeSearchQuery) && (
@@ -463,7 +480,7 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
               aria-label="Search"
               className={`${primaryButton(isDark)} shrink-0`}
             >
-              {isSearchingWithAI ? 'Searching' : <Search size={20} monochrome />}
+              {isSearchingWithAI ? 'Curating...' : <Search size={20} monochrome />}
             </button>
           </form>
         </div>
@@ -486,26 +503,22 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
             <div className={`grid md:grid-cols-2 rounded-2xl overflow-hidden ${isDark ? 'bg-night-card' : 'bg-mist'}`}>
               <div className="p-6 sm:p-10 lg:p-14 flex flex-col items-start justify-center gap-5">
                 <h2 className="text-3xl md:text-4xl">
-                  {activeSearchQuery
-                    ? `Nothing found for “${activeSearchQuery}”`
-                    : filter === 'my'
-                      ? 'You haven’t shared anything yet'
-                      : activeArt
-                        ? `No ${activeArt} artworks yet`
-                        : 'The walls are still empty'}
+                  {filter === 'my' ? 'Published & Staged Tributes' : activeArt ?? 'Community Artwork Gallery'}
                 </h2>
                 <p className="text-base sm:text-lg max-w-[32em]">
                   {activeSearchQuery
-                    ? 'Try a shorter word, or the name of one of the five arts.'
-                    : 'A drawing in a notebook is enough. Take a photo, tell us what you drew and it goes up here.'}
+                    ? `No tributes matched "${activeSearchQuery}". Try another curatorial search term or clear the search filter.`
+                    : filter === 'my'
+                      ? 'No published or staged tributes yet. Submit a completed tribute to exhibit in the Hall of Living Lineage.'
+                      : 'No tributes recorded for this tradition yet. Be the first to continue the lineage.'}
                 </p>
                 {activeSearchQuery ? (
                   <button type="button" onClick={handleClearSearch} className={quietButton(isDark)}>
-                    Clear the search
+                    Clear Search
                   </button>
                 ) : (
                   <button type="button" onClick={onAddTribute} className={primaryButton(isDark)}>
-                    {filter === 'my' ? 'Share an artwork' : 'Be the first'}
+                    Add Your Tribute
                   </button>
                 )}
               </div>
@@ -520,13 +533,13 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
             <div className="space-y-14">
               {publishedAndStagedTributes.length > 0 && (
                 <section>
-                  <h2 className={`text-3xl mb-6 ${headingText(isDark)}`}>Shared by you</h2>
+                  <h2 className={`text-3xl mb-6 ${headingText(isDark)}`}>Published &amp; Staged Tributes</h2>
                   <ul className={cardGrid}>{publishedAndStagedTributes.map(renderTributeCard)}</ul>
                 </section>
               )}
               {archivedDraftTributes.length > 0 && (
                 <section>
-                  <h2 className={`text-3xl mb-6 ${headingText(isDark)}`}>Your drafts</h2>
+                  <h2 className={`text-3xl mb-6 ${headingText(isDark)}`}>Archived Drafts</h2>
                   <ul className={cardGrid}>{archivedDraftTributes.map(renderTributeCard)}</ul>
                 </section>
               )}
@@ -535,6 +548,23 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
             <ul className={cardGrid}>{visibleTributes.map(renderTributeCard)}</ul>
           )}
         </div>
+
+        <section
+          className={`mt-14 rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5 ${
+            isDark ? 'bg-night-card' : 'bg-mist'
+          }`}
+        >
+          <div>
+            <h2 className={`text-2xl ${headingText(isDark)}`}>Continue the Lineage</h2>
+            <p className="mt-1 text-[15px] leading-relaxed max-w-xl">
+              Share your own interpretation of Warli, Kalamkari, Phad, Gond or Madhubani, and mark the motifs and pigments you used.
+            </p>
+          </div>
+          <button type="button" onClick={onAddTribute} className={`shrink-0 ${primaryButton(isDark)}`}>
+            <Plus size={18} monochrome />
+            <span>Add Your Tribute</span>
+          </button>
+        </section>
       </div>
 
       {/* Dossier Modal */}

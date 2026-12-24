@@ -12,6 +12,7 @@ import {
   primaryButton,
   quietButton,
   tag,
+  headingText,
 } from '../lib/ui';
 import { pageArt } from '../lib/smallArt';
 import { CustomSelect } from '../components/CustomSelect';
@@ -24,6 +25,7 @@ import {
   PERSPECTIVE_TRADITION_FILTERS,
   PerspectiveTraditionFilter,
 } from '../data/mockPerspectives';
+import { formatTributeDate } from '../components/lineage/TributeDossierModal';
 import { PerspectiveReaderModal } from '../components/perspectives/PerspectiveReaderModal';
 import { deleteLivingPerspective } from '../services/perspectiveService';
 import { logPerspectiveModeratorDeleted } from '../lib/telemetry';
@@ -152,7 +154,7 @@ export const HallOfPerspectivesView: React.FC<HallOfPerspectivesViewProps> = ({
   );
 
   const primaryFilterPills: { key: PrimaryFilterKey; label: string; count: number }[] = [
-    { key: 'all', label: 'All', count: traditionFilteredPublished.length },
+    { key: 'all', label: 'All Stories', count: traditionFilteredPublished.length },
     ...PERSPECTIVE_CATEGORIES.map((cat) => ({
       key: cat.key as PrimaryFilterKey,
       label: cat.key,
@@ -246,7 +248,7 @@ export const HallOfPerspectivesView: React.FC<HallOfPerspectivesViewProps> = ({
       setDeletingStory(null);
     } catch (err) {
       console.error('Failed to delete story:', err);
-      showToast('The story could not be deleted. Check your connection and try again.');
+      showToast('Could not delete story. Please try again.');
     } finally {
       setIsDeleting(false);
     }
@@ -262,9 +264,9 @@ export const HallOfPerspectivesView: React.FC<HallOfPerspectivesViewProps> = ({
     const isDraft = p.status === 'draft';
     const labels = [
       owned && isDraft && 'Draft',
-      p.status === 'pending' && 'Waiting for approval',
-      p.status === 'archived' && 'Not approved',
-      (p.id.startsWith('guest-') || p.id.startsWith('local-')) && 'Only on this device',
+      p.status === 'pending' && 'Under Review',
+      p.status === 'archived' && 'Not Approved',
+      (p.id.startsWith('guest-') || p.id.startsWith('local-')) && 'Only on This Device',
     ].filter((label): label is string => Boolean(label));
 
     return (
@@ -281,14 +283,15 @@ export const HallOfPerspectivesView: React.FC<HallOfPerspectivesViewProps> = ({
           className="group grow flex flex-col items-start text-left cursor-pointer"
         >
           <span className="text-base sm:text-lg leading-relaxed line-clamp-7 break-words whitespace-pre-line">
-            {p.story.trim() || 'You haven’t written anything here yet.'}
+            {p.story.trim() || 'Draft in progress. Click to inspect or continue writing.'}
           </span>
           <span className={`block mt-auto pt-5 font-serif text-xl leading-snug break-words ${accentText(isDark)}`}>
-            {owned ? 'You' : p.contributorName}
+            {p.contributorName}
+            {owned ? ' (You)' : ''}
             {p.location ? `, ${p.location}` : ''}
           </span>
           <span className="block mt-1 text-[15px]">
-            {p.tradition}. {p.category}.
+            {p.tradition}. {p.category}. {formatTributeDate(p.createdAt)}
           </span>
         </button>
 
@@ -347,7 +350,7 @@ export const HallOfPerspectivesView: React.FC<HallOfPerspectivesViewProps> = ({
       <PageHeader
         isDark={isDark}
         title="Hall of Living Perspectives"
-        intro="Stories from anyone, anywhere. What you grew up with, what you made, or what one of these arts reminded you of."
+        intro="Personal encounters, living practices, and evolving perspectives on indigenous traditions from around the world."
         onBack={onNavigateHome}
       >
         <div className="mt-6 flex flex-wrap items-center gap-4">
@@ -357,9 +360,9 @@ export const HallOfPerspectivesView: React.FC<HallOfPerspectivesViewProps> = ({
             className={primaryButton(isDark)}
           >
             <Plus size={18} monochrome />
-            <span>Tell a story</span>
+            <span>Share Your Story</span>
           </button>
-          {isAdmin && <span className={tag(isDark)}>You are signed in as a curator</span>}
+          {isAdmin && <span className={tag(isDark)}>Curator Privileges Active</span>}
         </div>
       </PageHeader>
 
@@ -371,8 +374,8 @@ export const HallOfPerspectivesView: React.FC<HallOfPerspectivesViewProps> = ({
                 type="text"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
-                placeholder="Search, for example festival"
-                aria-label="Search the stories"
+                placeholder="Search reflections (e.g., 'everyday rituals', 'natural dyes', 'perspective shift')..."
+                aria-label="Search reflections"
                 className={`${field(isDark)} pr-12`}
               />
               {(searchInput || activeSearchQuery) && (
@@ -436,24 +439,22 @@ export const HallOfPerspectivesView: React.FC<HallOfPerspectivesViewProps> = ({
             <div className={`grid md:grid-cols-2 rounded-2xl overflow-hidden ${isDark ? 'bg-night-card' : 'bg-mist'}`}>
               <div className="p-6 sm:p-10 lg:p-14 flex flex-col items-start justify-center gap-5">
                 <h2 className="text-3xl md:text-4xl">
-                  {activeSearchQuery
-                    ? `Nothing found for “${activeSearchQuery}”`
-                    : primaryFilter === 'my'
-                      ? 'You haven’t told a story yet'
-                      : 'No stories here yet'}
+                  {primaryFilter === 'my' ? 'My Submissions' : 'Share Your Story'}
                 </h2>
                 <p className="text-base sm:text-lg max-w-[32em]">
                   {activeSearchQuery
-                    ? 'Try a shorter word, or the name of a place.'
-                    : 'It can be three lines long. A rangoli outside the door, a grandparent who embroiders, a festival you remember.'}
+                    ? `No reflections matched "${activeSearchQuery}". Try another search term or clear the search filter.`
+                    : primaryFilter === 'my'
+                      ? 'You have not submitted or saved any story drafts yet. Share your first cultural reflection!'
+                      : 'No stories recorded for this filter yet. Be the first to share your perspective.'}
                 </p>
                 {activeSearchQuery ? (
                   <button type="button" onClick={handleClearSearch} className={quietButton(isDark)}>
-                    Clear the search
+                    Clear Search
                   </button>
                 ) : (
                   <button type="button" onClick={onShareStory} className={primaryButton(isDark)}>
-                    Tell a story
+                    Share Your Story
                   </button>
                 )}
               </div>
@@ -468,6 +469,23 @@ export const HallOfPerspectivesView: React.FC<HallOfPerspectivesViewProps> = ({
             <ul className={cardGrid}>{visibleStories.map(renderStoryCard)}</ul>
           )}
         </div>
+
+        <section
+          className={`mt-14 rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5 ${
+            isDark ? 'bg-night-card' : 'bg-mist'
+          }`}
+        >
+          <div>
+            <h2 className={`text-2xl ${headingText(isDark)}`}>Add Your Voice to the Exchange</h2>
+            <p className="mt-1 text-[15px] leading-relaxed max-w-xl">
+              Reflect on how indigenous techniques, oral epics, or natural pigments connect with your own home, region, or cultural memory.
+            </p>
+          </div>
+          <button type="button" onClick={onShareStory} className={`shrink-0 ${primaryButton(isDark)}`}>
+            <Plus size={18} monochrome />
+            <span>Share Your Story</span>
+          </button>
+        </section>
       </div>
 
       {/* Full Story Reader Modal */}
@@ -505,11 +523,11 @@ export const HallOfPerspectivesView: React.FC<HallOfPerspectivesViewProps> = ({
             }`}
           >
             <h2 id="delete-perspective-title" className="text-3xl">
-              Delete this story?
+              Delete Story Reflection?
             </h2>
             <p className="mt-3 text-base">
-              The story by {deletingStory.contributorName} will be gone for good. You can’t bring it
-              back.
+              Are you sure you want to delete the reflection by <strong>{deletingStory.contributorName}</strong> (
+              {deletingStory.category}) from the Hall of Living Perspectives? This action cannot be undone.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <button
@@ -518,7 +536,7 @@ export const HallOfPerspectivesView: React.FC<HallOfPerspectivesViewProps> = ({
                 disabled={isDeleting}
                 className={dangerButton}
               >
-                {isDeleting ? 'Deleting' : 'Delete the story'}
+                {isDeleting ? 'Deleting' : 'Delete Story'}
               </button>
               <button
                 type="button"
@@ -526,7 +544,7 @@ export const HallOfPerspectivesView: React.FC<HallOfPerspectivesViewProps> = ({
                 disabled={isDeleting}
                 className={quietButton(isDark)}
               >
-                Keep it
+                Cancel
               </button>
             </div>
           </div>

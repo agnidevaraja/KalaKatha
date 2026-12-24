@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { CloseX, ImageOff } from '../ArchivalIcons';
 import { CommunityTribute } from '../../types/communityTribute';
-import { TRIBUTE_TRADITION_LABELS } from '../../data/mockTributes';
+import { TRIBUTE_TRADITION_LABELS, isExampleTribute } from '../../data/mockTributes';
+import { PictureCreditLine } from '../PictureCreditLine';
 import { useModalBackdropLock } from '../../utils/adminSettings';
 import { sanitizeImageSrc } from '../../utils/urlSafety';
 import { accentText, iconButton, quietButton } from '../../lib/ui';
@@ -138,6 +139,15 @@ export const TributeDossierModal: React.FC<TributeDossierModalProps> = ({
               {tribute.mediumUsed && `. Medium: ${tribute.mediumUsed}`}
             </p>
           </div>
+
+          {isExampleTribute(tribute.id) && (
+            <div className="text-[15px]">
+              <p>
+                This artwork is an illustrative example provided by KalāKathā. It is not a community submission.
+              </p>
+              <PictureCreditLine image={tribute.imageUrl} className="mt-2" />
+            </div>
+          )}
 
           {tribute.description && (
             <div>

@@ -1064,74 +1064,74 @@ export const VERIFIED_COLLECTIONS: VerifiedCollection[] = [
   {
     id: 'paramparik-karigar',
     name: 'Paramparik Karigar',
-    subtext: 'A group of craftspeople, started in 1996',
+    subtext: 'Artisan Collective (Est. 1996)',
+    giReg: 'Craft Preservation Guild',
     portalUrl: 'https://paramparikkarigar.com/',
     contact: 'paramparik@gmail.com',
-    focus: 'Kalamkari, Gond, pottery and other crafts',
-    location: 'All over India',
+    focus: 'Kalamkari, Gond, Pottery & Traditional Crafts',
+    location: 'Pan-India',
     bannerImage: '/images/archives/paramparik_karigar.jpg',
-    description:
-      'They help craftspeople sell their own work, and they run workshops and exhibitions across India. Kalamkari, Gond and pottery are some of the crafts you can find there.',
+    description: "An artistic collective founded in 1996 to preserve and promote India's traditional arts and crafts. They support artisans directly, helping them sell their work, conducting workshops, and organizing exhibitions across India. They cover a wide array of authentic crafts including Kalamkari, Gond, and pottery."
   },
   {
     id: 'dwaraka-kalamkari',
     traditionKey: 'kalamkari',
     name: 'Dwaraka',
     subtext: 'Development of Weavers and Rural Artisans in Kalamkari Art',
+    giReg: 'GI Reg. Srikalahasti Kalamkari',
     portalUrl: 'https://dwarakacommunity.org/',
     contact: 'anita.drrt@gmail.com',
-    focus: 'Hand-painted Srikalahasti Kalamkari',
+    focus: 'Hand-Painted Srikalahasti Kalamkari',
     location: 'Srikalahasti, Andhra Pradesh',
     bannerImage: '/images/archives/dwaraka_kalamkari.jpg',
-    description:
-      'A non-profit that works with women in and around Srikalahasti who draw and paint Kalamkari by hand with natural dyes. Cheap screen prints copy the look, so work like this needs support.',
+    description: 'A non-profit social enterprise focused on reviving the traditional art of hand-painted Kalamkari. Originating in the Srikalahasti region of Andhra Pradesh, they empower women artisans and ensure the lineage of natural-dye, hand-drawn Kalamkari is protected from cheap screen-printed imitations.'
   },
   {
     id: 'chitrashala-phad',
     traditionKey: 'phad',
     name: 'Chitrashala by Kalyan Joshi',
-    subtext: 'A Phad painting school, started in 1960 by Shree Lal Joshi',
+    subtext: 'Joshi Kala Kendra (Founded 1960 by Padma Shri Shree Lal Joshi)',
+    giReg: 'GI Reg. Rajasthan Phad',
     portalUrl: 'https://www.phadchitra.com/',
-    focus: 'Phad painting and scroll stories',
+    focus: 'Phad Painting & Scroll Storytelling',
     location: 'Bhilwara, Rajasthan',
     bannerImage: '/images/archives/chitrashala_phad.jpg',
-    description:
-      'Shree Lal Joshi, who received the Padma Shri, opened this school in Bhilwara as Joshi Kala Kunj. The painter Kalyan Joshi runs it today and teaches people how to paint a Phad.',
+    description: 'Originally founded as Joshi Kala Kunj in 1960 by Padma Shri Shree Lal Joshi, it was later rebranded as Chitrashala. Located in Bhilwara, Rajasthan, it is the premier institution dedicated to preserving Phad painting. Today, master artist Kalyan Joshi leads the effort to teach and preserve this ancient storytelling scroll art.'
   },
   {
     id: 'nima-mithila',
     traditionKey: 'madhubani',
     name: 'National Institute of Mithila Art (NIMA)',
-    subtext: 'A school for Madhubani painting',
+    subtext: 'Mithila / Madhubani Academic Institution',
+    giReg: 'GI Reg. Madhubani Art',
     portalUrl: 'https://mithila-art.com/',
-    focus: 'Madhubani, also called Mithila painting',
+    focus: 'Mithila / Madhubani Art',
     location: 'Madhubani, Bihar',
     bannerImage: '/images/archives/mithila_art.jpg',
-    description:
-      'Students learn the styles, motifs and methods of Mithila painting here, in courses that end with a certificate.',
+    description: 'An organization dedicated to teaching and preserving the authentic styles of Madhubani (Mithila) art. They offer structured certificate courses to ensure the stylistic integrity, motifs, and traditional methods of Mithila painting are passed down to new generations without dilution.'
   },
   {
     id: 'tribes-india',
     traditionKey: 'gond',
     name: 'Tribes India (TRIFED)',
-    subtext: 'Run by the Ministry of Tribal Affairs, Government of India',
+    subtext: 'Ministry of Tribal Affairs, Government of India',
+    giReg: 'Tribal Sovereign Registry',
     portalUrl: 'https://tribesindia.com/',
     secondaryUrl: 'https://trifed.tribal.gov.in/',
-    focus: 'Tribal arts, including Gond, Warli, Saura and Pithora',
-    location: 'New Delhi and all over India',
+    focus: 'All Tribal Arts (Gond, Warli, Saura, Pithora, etc.)',
+    location: 'New Delhi & Pan-India',
     bannerImage: '/images/archives/tribes_india.jpg',
-    description:
-      'TRIFED is the government body that helps tribal makers sell what they make at a fair price. Tribes India is the name of its shops, and Gond and Warli painters sell there too.',
+    description: 'The Tribal Cooperative Marketing Development Federation of India (TRIFED) is a government agency under the Ministry of Tribal Affairs. Tribes India is their flagship initiative that markets authentic tribal products, ensuring fair prices and sovereign protection for tribal artisans, including Gond and Warli painters.'
   },
   {
     id: 'dastkari-haat-samiti',
     name: 'Dastkari Haat Samiti',
-    subtext: 'A national crafts association, started in 1986 by Jaya Jaitly',
+    subtext: 'National Crafts Association (Founded by Jaya Jaitly, 1986)',
+    giReg: '1500+ Artisan Collective',
     portalUrl: 'https://dastkarihaat.com/',
-    focus: 'Handicrafts and handlooms from all over India',
-    location: 'New Delhi and all over India',
+    focus: 'Pan-Indian Handicrafts and Handlooms',
+    location: 'New Delhi & Pan-India',
     bannerImage: '/images/archives/dastkari_haat.jpg',
-    description:
-      'More than 1,500 craftspeople are members. The Samiti holds bazaars, called haats, where they sell straight to visitors with nobody in between.',
-  },
+    description: 'A national association of Indian crafts-people founded by Jaya Jaitly in 1986. The Samiti has over 1500 artisan members and focuses on providing them dignity, fair wages, and direct access to markets through haats (bazaars) and exhibitions without the interference of middlemen.'
+  }
 ];
