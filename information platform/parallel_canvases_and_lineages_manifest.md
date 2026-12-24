@@ -1,6 +1,19 @@
 # KalāKathā • Parallel Canvases & Living Lineages Research Manifest
 ## Comprehensive Data Extraction, Curation & Portal Placeholder Mapping
 
+> ⚠️ **Read this first (December 2026).** This is a planning document from September and October 2026. It is kept to show how the project developed. It is **not** the current text of the website. These points in it are wrong or not confirmed:
+>
+> - **GI number of Machilipatnam Kalamkari:** it is No. 90 (Certificate No. 71, 10 July 2008), not No. 19.
+> - **Purusha and Prakriti in the Warli figure:** no source on Warli uses these words. The triangles are the chest and the hips.
+> - **The headless figure:** it is the guardian Panch Sirya, not the goddess Palghat.
+> - **Enemies looking outwards in a Phad:** not confirmed. The figures face each other, not the people who watch.
+> - **Cowrie shell, pigeon and eagle quills, porcupine quills, chewed neem twigs, 20-foot Ther Seelai, bad spirits in empty spaces, good luck from looking at a Gond painting:** no source was found.
+> - **925 kDa and 350 °C:** see the Rasāyana manifest.
+> - **Names of DWARAKA:** its own website says Development of Women and Rural Artisans for Knowledge and Action.
+> - Numbers of members and trained artists of the cooperatives were not checked again.
+>
+> The current facts and their sources are in [the fact register](07_Sources_and_Corrections/fact_register.md).
+
 > **Source Research**:  
 > 1. *KalaKatha Research Compendium — Part 2: Cross-Regional Technical Parameters (Contrast Matrix) & Part 3: Living Lineages, Official GI Registries & Cooperatives* (8 Pages, IP India GI Registry, IGNCA, Bharat Bhavan).  
 > 2. *Ethno-Aesthetic, Chemical, Semiotic & Institutional Compendium: Indigenous Indian Folk & Tribal Art Traditions v2* (9 Pages).  
@@ -154,7 +167,7 @@ To guarantee maximum pedagogical clarity, cultural authenticity, and UI responsi
 - **Detailed Narrative**: Warli uses a stark bichromatic system dominated by white rice paste (*Tandulache peeth*). To prevent the retrogradation and flaking of drying starch, artisans dissolve gum tapped from the Babool tree (*Acacia nilotica*), introducing branched arabinogalactan polymers that sterically plasticize the starch film and bond with wall silicates.
 - **Key Specifications**:
   1. *Primary Pigments*: Wet-milled Indica rice starch (white), red ochre (*geru* base), and palas flower (orange accent).
-  2. *Fixative Vehicle*: Babool gum (*Dink*), an arabinogalactan-protein biopolymer complex (~925 kDa).
+  2. *Fixative Vehicle*: Babool gum (*Dink*), an arabinogalactan-protein biopolymer complex (about 2,300 kDa, corrected).
   3. *Chemical Reaction*: Branched galactose-arabinose side chains halt amylose double-helix crystallization and flake-off.
 
 ##### School 2: Kalamkari
@@ -332,8 +345,8 @@ export const GI_REGISTRY_DOSSIERS = [
   {
     traditionKey: 'kalamkari',
     title: 'Srikalahasti & Machilipatnam Kalamkari',
-    giApplicationNumber: 'GI App. No. 28 (Srikalahasti) & No. 19 (Machilipatnam)',
-    giCertificateNumber: 'Certificate No. 29',
+    giApplicationNumber: 'GI App. No. 28 (Srikalahasti) & No. 90 (Machilipatnam)',
+    giCertificateNumber: 'Certificate No. 29 (Srikalahasti) & No. 71 (Machilipatnam)',
     registrationDate: '12 January 2006',
     validityDate: '15 March 2035',
     classes: 'Class 24, 25 & 27',

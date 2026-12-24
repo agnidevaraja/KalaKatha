@@ -1,8 +1,11 @@
 # Phad (Scroll Painting) — Research & Artwork Documentation
 
 > **Zone:** West India · **Region:** Bhilwara district, Rajasthan (Shahpura)
-> **Tradition:** Scroll-narrative tradition for Bhopa priest-singers, 400+ year lineage
+> **Tradition:** Scroll-narrative tradition for Bhopa priest-singers. Believed to have begun in Shahpura in the 14th century (Impart); the oldest scrolls that survive are much younger (corrected)
 > **Custodian Family:** Joshi family of Shahpura (Chhipa caste)
+> **GI Status:** Applied for only. No. 1265, filed 11 June 2024 by Chitran Kala Seva Sansthan, still being examined
+
+> **Checked against sources in December 2026.** Lines marked “corrected” were changed then. The reason and the source for each change are in [the correction log](../07_Sources_and_Corrections/correction_log.md). The source of every fact is in [the fact register](../07_Sources_and_Corrections/fact_register.md), and the real origin of every picture is in [the picture credits](../07_Sources_and_Corrections/picture_credits.md). Where a card below suggests a Wikimedia search, the picture credits are right.
 
 ---
 
@@ -11,7 +14,8 @@
 Phad painting is a scroll-narrative tradition from the **Bhilwara district of Rajasthan**, practised by the **Joshi family of Shahpura**. The painted cloth scroll (phad) serves as a **portable temple** for itinerant priest-singers called **Bhopas**, who unfurl the scroll at night and perform the epic of the local deity — most commonly **Pabuji** or **Devnarayan** — with song, dance, and lamp illumination.
 
 ### Key Facts
-- **Dating:** At least the 17th century, with stylistic roots in Rajput miniature conventions and Mewar mural traditions
+- **Dating (corrected):** The Impart Encyclopedia of Art says the 14th century. A scroll in LACMA is dated about 1700–1750. Rajvanshi and Srivastava (2013) call the oldest available ones late 19th or early 20th century. So the 14th century is a belief, not a proven date
+- **The Bhopas (added):** they come from the Nayak community and serve the Rebari and other herders (Smith 1991)
 - **Authorization:** Only a Joshi-caste painter is traditionally authorised to paint a phad
 - **Retirement Ritual:** When a scroll becomes old and faded, a ritual called **"thandi karna"** ("cooling") retires it by immersing it in the Pushkar lake or a sacred river, releasing the deity from the cloth
 - **Size:** Pabuji phad ~15 feet; Devnarayan phad up to ~30 feet
@@ -29,17 +33,22 @@ Phad painting is a scroll-narrative tradition from the **Bhilwara district of Ra
 | # | Motif | Symbolism & Context |
 |---|-------|---------------------|
 | 1 | **Pabuji Narrative** | Martial episodes of the Rajput folk-hero Pabuji — battles, cattle rescue, miracles; the dominant phad subject. |
-| 2 | **Devnarayan Narrative** | Life-cycle of the deity Devnarayan; the five Bagrawat brothers; less common but equally canonical. |
+| 2 | **Devnarayan Narrative** | First the story of the twenty-four Bagrawat brothers, then the life of Devnarayan and his four surviving cousins (corrected, Rajvanshi and Srivastava 2013); less common but equally canonical. |
 | 3 | **Kesar Kalmi (Black Mare)** | Pabuji's legendary black mare; always shown galloping with flaring mane. Symbol of loyalty, speed, warrior spirit, and sacred covenant. Gifted to Pabuji by Deval Charani. |
 | 4 | **Royal Court (Durbar)** | Durbar assembly of kings, courtiers, musicians; hierarchical composition with the hero enthroned at centre. |
 | 5 | **Battle Scene** | Armies clashing; horses, camels, swords, shields; dynamic diagonal compositions. Represents the hero's struggle against adharma (unrighteousness). |
 | 6 | **Architectural Borders** | Forts, palaces, temples marking geographic and narrative transitions between episodes. |
-| 7 | **Deval Charani** | Holy woman who gifted the she-camels to Pabuji; pivotal moral figure. Represents wisdom, power of choice, and moral obligation. |
+| 7 | **Deval Charani** | The woman from whom Pabuji received the black mare Kesar Kalmi, and whose cattle he died defending (corrected); pivotal moral figure. Represents wisdom, power of choice, and moral obligation. |
 | 8 | **Flora & Fauna Border** | Stylised trees, peacocks, camels, horses framing the narrative registers. |
 | 9 | **Cattle** | Community's livelihood and spiritual well-being; protection of cattle is the primary theme of the Pabuji phad. |
 | 10 | **Lamp (Diya)** | Divine presence; light of knowledge and devotion illuminating the scroll during night performances. |
 
+### How each colour is used (added, Impart Encyclopedia of Art)
+Yellow for the first outline, ornaments and clothes; orange for limbs and bodies; green for plants; brown for buildings; blue for water and curtains; red for royal clothes, flags and the thick border.
+
 ### Colour Symbolism in Phad
+> **Not confirmed:** no reliable source was found for the meanings in this table, so the website and the magazines no longer use them.
+
 | Colour | Meaning |
 |--------|---------|
 | **Saffron/Orange** | Courage, sacrifice |
@@ -53,10 +62,13 @@ Phad painting is a scroll-narrative tradition from the **Bhilwara district of Ra
 
 ## 3. Material Culture
 
-### Painting Process (The "Panna" Method)
+### Painting Process (corrected)
 1. **Substrate:** Hand-woven cotton cloth (*khaddar*) treated with starch from boiled wheat flour
-2. **Outline sequence:** First in yellow → then red-brown → finally black (this process is called "panna")
-3. **All composition outlined first** before any colour filling begins
+2. **First sketch:** free hand in light yellow (orpiment). It is called *kacha*. No source was found for the word “panna”
+3. **Colours:** one at a time over the whole cloth: saffron for faces and bodies, then green, brown, vermilion and blue
+4. **Black outline** last (*syahi*)
+5. **The eyes** of the god only when the scroll is handed to the Bhopa. The painter also adds the name of the Bhopa and the date (Rajvanshi and Srivastava 2013)
+6. The cloth is polished with a **stone** before painting. Older documents say cowrie shell, which is wrong for the mohra
 
 ### Natural Mineral Pigments
 | Colour | Source | Local Name |
@@ -64,11 +76,13 @@ Phad painting is a scroll-narrative tradition from the **Bhilwara district of Ra
 | **Orange** | Saffron-stone | Kesariya |
 | **Green** | Terre verte | Ramraj |
 | **Brown** | Red ochre | Geru |
-| **Yellow** | Organic yellow pigment | Peori |
-| **Black** | Lampblack mixed with gum arabic | Kajal |
+| **Yellow** | Orpiment, which fades with time and is poisonous | Hartal (also Peori) |
+| **Red** | Cinnabar, poisonous, sometimes mixed with sindur | Hinglu |
+| **Green** | Verdigris | Jangal |
+| **Black** | Soot, for example of burnt coconut, or indigo | Syahi, Kajal |
 
 ### Tools
-- **Brushes:** Made from squirrel tail hair set in bamboo handles
+- **Brushes:** Squirrel hair (NIOS). No source was found for pigeon or eagle quills, or for hair “collected without hurting”
 - **Substrate:** Hand-woven khaddar (cotton cloth), starch-stiffened
 
 ---
@@ -77,9 +91,9 @@ Phad painting is a scroll-narrative tradition from the **Bhilwara district of Ra
 
 | Artist | Period | Lineage | Notable Achievements |
 |--------|--------|---------|---------------------|
-| **Shree Lal Joshi** | 1928–2009 | Founder of revival | Padma Shri; single-handedly revived Phad painting from near-extinction; founded Chitrashala school; major works in National Museum, New Delhi |
+| **Shree Lal Joshi** | 5 March 1931 – 2018 (corrected) | Founder of revival | Padma Shri 2006, Shilp Guru 2007; a stamp with his Devnarayan phad came out on 2 September 1992; helped to revive Phad painting from near-extinction; founded Chitrashala school; major works in National Museum, New Delhi |
 | **Prakash Joshi** | Contemporary | Son of Shree Lal | Continues the tradition with contemporary themes |
-| **Kalyan Joshi** | b. 1976 | Grandson of Shree Lal | National Award winner; introduced smaller-format and framed phad art for modern collectors |
+| **Kalyan Joshi** | b. 1969 (corrected, QAGOMA) | Son of Shree Lal (corrected) | National Award winner; introduced smaller-format and framed phad art for modern collectors |
 
 ### The Chitrashala
 Founded by Shree Lal Joshi in Bhilwara — the primary school for teaching Phad painting beyond the immediate family. Currently headed by Kalyan Joshi. The most direct source for authentic Phad paintings.
@@ -96,7 +110,7 @@ Founded by Shree Lal Joshi in Bhilwara — the primary school for teaching Phad 
 - **Motifs Present:** Pabuji on horseback with royal umbrella (chhatri), arched pavilions (jharokhas), royal musicians (shehnai & drums), Deval Charani on camel, tree swings, hookah, floral vine border
 - **Local Image:** `../05_Phad/images/durbar.jpg`
 - **Color Palette:** Colors: #E02000 (Vermillion Red), #A08020 (Mustard Ochre), #606040 (Olive Green), #111111 (Kajal Black)
-- **Image Source:** Authentic Traditional Rajasthani Phad Painting (User-Contributed Masterwork)
+- **Image Source:** Not known. The picture was added by hand in September 2026. Painter and photographer still have to be found (see the picture credits)
 
 ### Card 2: The Battle of Pabuji
 - **Title:** The Great Battle — Pabuji vs. Jindrav Khinchi
@@ -126,7 +140,7 @@ Founded by Shree Lal Joshi in Bhilwara — the primary school for teaching Phad 
 - **Motifs Present:** Royal elephant with howdah, equestrian warrior on red stallion, attendant with flywhisk, ceremonial textiles, black-and-white floral border
 - **Local Image:** `../05_Phad/images/elephant_sawari.jpg`
 - **Color Palette:** Colors: #800000 (Crimson Red), #600000 (Dark Maroon), #E0E0E0 (Chalk White), #C0C0C0 (Silver Grey), #111111 (Lampblack)
-- **Image Source:** Authentic Traditional Rajasthani Phad Painting (User-Contributed Masterwork)
+- **Image Source:** Not known. The picture was added by hand in September 2026. It looks close to works by Kalyan Joshi, but that is not proven (see the picture credits)
 
 ### Card 5: Devnarayan Ki Phad — The Sacred Lotus Throne
 - **Title:** Devnarayan Ki Phad — Enthroned on Cosmic Lotus
@@ -140,13 +154,13 @@ Founded by Shree Lal Joshi in Bhilwara — the primary school for teaching Phad 
 
 ### Card 6: The Living Portable Temple — Unfurled Pabuji Scroll
 - **Title:** The Living Portable Temple — Unfurled Pabuji Scroll
-- **Description:** Complete panoramic view of the 15-foot sacred painted cloth scroll (*phad*), unfurled in its ritual entirety. Serving as a consecrated portable temple for itinerant Bhopa priest-singers, the scroll maps the complete cosmic and martial journey of folk-hero deity Pabuji, from sacred origins at Pushkar to royal durbars, camel herds, and the ultimate battle to protect the community's cattle.
+- **Description:** A Pabuji scroll (*phad*) of today, hung up between poles after dark. Such a scroll is usually about 15 feet long. Serving as a consecrated portable temple for itinerant Bhopa priest-singers, the scroll maps the complete cosmic and martial journey of folk-hero deity Pabuji, from sacred origins at Pushkar to royal durbars, camel herds, and the ultimate battle to protect the community's cattle.
 - **Style:** Traditional Phad scroll masterwork
 - **Medium:** Stone-ground mineral pigments (kesariya, ramraj, geru, peori) with gum arabic on starch-treated hand-woven khaddar cloth
 - **Motifs Present:** Full narrative panorama, cosmic registers, royal durbar, equestrian retinues, battlefields, sacred borders
 - **Local Image:** `../05_Phad/images/bhopa.jpg`
 - **Color Palette:** Colors: #A0A080 (Khaddar Cloth Base), #A08060 (Geru Red), #808060 (Ramraj Green), #C0A080 (Peori Ochre)
-- **Image Source:** Tropenmuseum Collection (Amsterdam) — Historical 19th Century Pabuji Scroll (Full 7832px Panorama)
+- **Image Source (corrected):** Wikimedia Commons — [File:Pabuji ki phad.jpg](https://commons.wikimedia.org/wiki/File:Pabuji_ki_phad.jpg), photo by Ashoksaranbmr, 9 February 2023, CC BY-SA 4.0. The scroll of the Tropenmuseum (No. 4669-1, painted by Jaravcand Josi of Bhilwara in 1938) is a different one; it is used in Parallel Canvases
 
 ---
 
@@ -198,4 +212,4 @@ Founded by Shree Lal Joshi in Bhilwara — the primary school for teaching Phad 
 
 ---
 
-*Document compiled for KalāKathā Information Platform · September 2026*
+*Document compiled for KalāKathā Information Platform · September 2026 · Checked and corrected December 2026*

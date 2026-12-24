@@ -1,13 +1,16 @@
 # Madhubani (Mithila Painting) — Research & Artwork Documentation
 
 > **Zone:** East India · **Region:** Mithila (Bihar — Madhubani, Darbhanga, Sitamarhi, Supaul districts)
-> **Tradition:** Women-led domestic ritual art, 2500+ year lineage
+> **Tradition:** Women-led domestic ritual art, centuries old. Its exact age is not known (corrected)
+> **GI Status:** Registered 16 May 2007 (Application No. 37, Certificate No. 31)
+
+> **Checked against sources in December 2026.** Lines marked “corrected” were changed then. The reason and the source for each change are in [the correction log](../07_Sources_and_Corrections/correction_log.md). The source of every fact is in [the fact register](../07_Sources_and_Corrections/fact_register.md), and the real origin of every picture is in [the picture credits](../07_Sources_and_Corrections/picture_credits.md). Where a card below suggests a Wikimedia search, the picture credits are right.
 
 ---
 
 ## 1. Historical & Geographic Context
 
-Madhubani painting originates in the ancient kingdom of Mithila across northern Bihar and the adjoining Terai of Nepal. Popular memory attributes its origin to King Janaka commissioning local women to paint royal quarters for the marriage of Sita to Rama. The tradition remained hidden until the catastrophic **1934 Bihar earthquake**, when British colonial officer **William G. Archer** uncovered intricate interior bedroom murals exposed by collapsed walls. From the 1960s onward, the All India Handicrafts Board promoted paper-based Madhubani art for commercial sale.
+Madhubani painting originates in the ancient kingdom of Mithila across northern Bihar and the adjoining Terai of Nepal. Popular memory attributes its origin to King Janaka commissioning local women to paint royal quarters for the marriage of Sita to Rama. The tradition remained hidden until the catastrophic **1934 Bihar earthquake**, when British colonial officer **William G. Archer** uncovered intricate interior bedroom murals exposed by collapsed walls. In the severe drought of the mid-1960s women began to paint on paper to earn money; Sita Devi was among the first, in 1966 (Szanton 2017; Asian Art Museum 2018). From the 1960s onward, the All India Handicrafts Board promoted paper-based Madhubani art for commercial sale.
 
 ### Stylistic Sub-Schools
 | Style | Practitioners | Characteristics |
@@ -53,6 +56,9 @@ Madhubani painting originates in the ancient kingdom of Mithila across northern 
 ### Tools & Substrate
 - **Brushes:** Cotton wrapped around bamboo sticks; matchsticks for fine Kachni lines
 - **Traditional substrate:** Plastered mud wall (aripan ground)
+- **What holds the colours (added):** goat milk and gum from babul trees (Deccan Herald). NIOS names neem and babul gum as binders of folk painters; Wikipedia names gum arabic for paper and goat milk for walls
+- **Not confirmed:** porcupine quills (*kanta*). No source was found, so they were taken out of the website and the magazines
+- **Why no space stays empty (corrected):** Mithila artists “do not like empty spaces” and fill them with signs of love, plenty and well-being (NCERT). No source was found for bad luck or bad spirits
 - **Modern substrate:** Handmade paper, cloth, canvas
 - **Sacred floor diagrams:** Aripan — ritual floor diagrams drawn with ground rice paste during fasts (Madhushravani, Kojagari Purnima)
 
@@ -62,9 +68,9 @@ Madhubani painting originates in the ancient kingdom of Mithila across northern 
 
 | Artist | Period | Style | Notable Achievements |
 |--------|--------|-------|---------------------|
-| **Sita Devi** | 1914–2005 | Bharni | Padma Shri; among first Mithila artists to gain national recognition; large-scale Bharni panels |
-| **Jagdamba Devi** | 1922–2001 | Bharni | Padma Shri; narrative Ramayana and Krishna Lila cycles |
-| **Ganga Devi** | 1928–1991 | Kachni | Internationally exhibited; documented social themes and her own cancer journey in paint |
+| **Sita Devi** | 1914–2005 | Bharni | Padma Shri 1981; among first Mithila artists to gain national recognition; large-scale Bharni panels |
+| **Jagdamba Devi** | 1922–2001 | Bharni | Padma Shri 1975, the first for Mithila art; narrative Ramayana and Krishna Lila cycles |
+| **Ganga Devi** | 1928–1991 | Kachni | Padma Shri 1984; internationally exhibited; documented social themes and her own cancer journey in paint |
 | **Baua Devi** | b. 1942 | Tantrik | Padma Shri 2017; Tantrik sub-school specialist |
 | **Dulari Devi** | b. 1968 | Kachni | Fisherwoman turned painter; Kachni line-work innovator |
 | **Chano Devi** | — | Godna | Pioneer of Dalit women's Godna style on paper |
@@ -91,7 +97,7 @@ Madhubani painting originates in the ancient kingdom of Mithila across northern 
 - **Title:** Matsya — Twin Fish of Marital Prosperity
 - **Description:** Intricate monochrome or duo-tone composition depicting dual swimming fish representing fertility, prosperity, and cosmic life waters. The fish are always shown in pairs, symbolising marital harmony and the flow of Prana (life force). Rendered in fine Kachni crosshatching technique.
 - **Style:** Kachni (line-work)
-- **Medium:** Bamboo stylus and iron gall ink on aged sun-dried handmade paper
+- **Medium (corrected):** Bamboo pen and lamp soot ink on handmade paper
 - **Motifs Present:** Matsya (paired fish), lotus borders, geometric Kachni hatching
 - **Local Image:** `../01_Madhubani/images/matsya.jpg`
 - **Color Palette:** Colors: #111111 (Lampblack), #DD3333 (Vermillion highlight), #F5F5DC (Handmade Paper)
@@ -183,4 +189,4 @@ Madhubani painting originates in the ancient kingdom of Mithila across northern 
 
 ---
 
-*Document compiled for KalāKathā Information Platform · September 2026*
+*Document compiled for KalāKathā Information Platform · September 2026 · Checked and corrected December 2026*

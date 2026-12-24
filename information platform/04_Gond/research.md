@@ -2,7 +2,10 @@
 
 > **Zone:** Central India · **Region:** Madhya Pradesh (Dindori, Mandla, Patalkot), Chhattisgarh, Odisha, Andhra Pradesh
 > **Tradition:** Pardhan Gond bard-painter tradition, "Jangarh Kalam" school (modern form from 1981)
-> **Community:** Pardhan Gond — hereditary bards and musicians of the Gond tribe (~12 million people)
+> **Community:** Pardhan Gond — hereditary bards and musicians of the Gond tribe
+> **GI Status:** Registered 22 February 2023 (Application No. 701, Certificate No. 439)
+
+> **Checked against sources in December 2026.** Lines marked “corrected” were changed then. The reason and the source for each change are in [the correction log](../07_Sources_and_Corrections/correction_log.md). The source of every fact is in [the fact register](../07_Sources_and_Corrections/fact_register.md), and the real origin of every picture is in [the picture credits](../07_Sources_and_Corrections/picture_credits.md). Where a card below suggests a Wikimedia search, the picture credits are right.
 
 ---
 
@@ -43,13 +46,16 @@ The modern painting tradition was catalysed by **Jangarh Singh Shyam (1962–200
 | **Black** | Charcoal | Burned wood |
 | **Brown/Red** | Laterite soil | Iron-rich earth |
 | **Green** | Leaf extracts | Various forest plants |
-| **White** | Cow dung ash | Mixed with water |
-| **Yellow** | Plant sap | Seasonal availability |
+| **White** | Chui mitti (chhui), a white clay (corrected) | Impart Encyclopedia of Art |
+| **Yellow** | Ramraj or pili mitti, an ochre clay (corrected) | Impart Encyclopedia of Art |
+| **Red/orange** | Geru soil | Impart Encyclopedia of Art |
+| **Green** | Cow dung, also leaves | Impart; Folk Canvas |
 
 ### Modern Materials
 - **Paints:** Acrylic, poster paint, ink
 - **Substrate:** Paper, canvas, handmade sheets
-- **Brushes:** Manufactured fine-point brushes (modern); neem-twig sticks (traditional)
+- **Brushes:** Manufactured fine-point brushes (modern); the *koochi*, a brush of tree-bark fibre, and sharpened twigs (traditional, corrected)
+- **What holds the colours (corrected):** water and tree gum. Tamarind seed paste is known from Cheriyal scrolls in Telangana; no source names it, mahua gum or dhaora gum for Gond painting. The numbers 1,735 kDa and 87% belong to tamarind gum in general (Malviya and others 2021)
 
 ### Signature Technique
 The hallmark texture is the **"seed-stipple" or "fish-scale" hatching** — every form is filled with rhythmic internal patterns of fine dots, dashes, and curved lines. This creates a sense of movement and life within each figure.
@@ -61,10 +67,10 @@ The hallmark texture is the **"seed-stipple" or "fish-scale" hatching** — ever
 | Artist | Period | Relation | Notable Works & Achievements |
 |--------|--------|----------|------------------------------|
 | **Jangarh Singh Shyam** | 1962–2001 | Founder | Pioneer of modern Pardhan Gond school; exhibited at Pompidou Centre (Paris); tragically died in Japan |
-| **Durga Bai Vyam** | b. 1973 | Jangarh's niece-in-law | Padma Shri; ink-on-paper narratives of myth and ecology; multiple national awards |
-| **Bhajju Shyam** | b. 1971 | Jangarh's nephew | Author-illustrator of *The London Jungle Book*, *That's How I See Things*, *The Night Life of Trees* |
+| **Durga Bai Vyam** | b. 1973 | Cousin of Jangarh (Wikipedia; corrected) | Padma Shri 2022; ink-on-paper narratives of myth and ecology; multiple national awards |
+| **Bhajju Shyam** | b. 1971 | Jangarh's nephew | Padma Shri 2018; author-illustrator of *The London Jungle Book*, *That's How I See Things*, *The Night Life of Trees* |
 | **Ram Singh Urveti** | b. 1970 | School associate | Fine-stipple specialist; exhibited internationally |
-| **Venkat Raman Singh Shyam** | b. 1970 | Jangarh's son | Large-format mythological canvases; animation and mixed media |
+| **Venkat Raman Singh Shyam** | b. 1970 | Jangarh's nephew (corrected; the children of Jangarh are Mayank and Japani Shyam) | Large-format mythological canvases; animation and mixed media |
 
 ---
 
@@ -122,13 +128,14 @@ The hallmark texture is the **"seed-stipple" or "fish-scale" hatching** — ever
 
 ### Card 6: The Night Life of Trees (Collaborative Panel)
 - **Title:** The Night Life of Trees — Forest After Dark
-- **Description:** Inspired by the celebrated book by Bhajju Shyam, Durga Bai Vyam, and Ram Singh Urveti. Trees come alive after nightfall — owls emerge, serpents coil around trunks, fireflies illuminate the seed-stippled canopy. A meditation on the Gond belief that trees are alive with spirits at night.
+- **What the picture shows (corrected):** a green bird beside blue water, with leafy branches around it. It is not a page of the book.
+- **Description:** The title is inspired by the celebrated book by Bhajju Shyam, Durga Bai Vyam, and Ram Singh Urveti. Trees come alive after nightfall — owls emerge, serpents coil around trunks, fireflies illuminate the seed-stippled canopy. A meditation on the Gond belief that trees are alive with spirits at night.
 - **Style:** Contemporary Pardhan Gond / Book illustration tradition
 - **Medium:** Silk-screened or hand-painted ink on handmade paper
 - **Motifs Present:** Night trees, owls, serpents, fireflies, seed-stipple
 - **Local Image:** `../04_Gond/images/night.jpg`
 - **Color Palette:** Colors: #191970 (Midnight Blue), #FFFFFF (White Outlines), #FFFF00 (Yellow Highlights)
-- **Image Source:** Publisher archives (Tara Books); Google Arts & Culture
+- **Image Source (corrected):** Wikimedia Commons — [File:Gond Art IMG 8700.jpg](https://commons.wikimedia.org/wiki/File:Gond_Art_IMG_8700.jpg), photo by Sumita Roy Dutta, 14 February 2021, CC BY-SA 4.0
 
 ---
 
@@ -176,4 +183,4 @@ The hallmark texture is the **"seed-stipple" or "fish-scale" hatching** — ever
 
 ---
 
-*Document compiled for KalāKathā Information Platform · September 2026*
+*Document compiled for KalāKathā Information Platform · September 2026 · Checked and corrected December 2026*

@@ -1,14 +1,16 @@
 # Warli (Varli) Tribal Art — Research & Artwork Documentation
 
 > **Zone:** West India · **Region:** North Sahyadri hills (Thane, Palghar, Nashik districts, Maharashtra; adjoining Gujarat & Dadra-Nagar Haveli)
-> **Tradition:** Tribal ritual mural art, Neolithic-Mesolithic aesthetic lineage (c. 2500–3000 BCE)
-> **GI Status:** Registered 2014 (Application No. 239)
+> **Tradition:** Tribal ritual mural art. Its age is not known: many sources say about the 10th century CE; Yashodhara Dalmia links it to 2500–3000 BCE, but there are no records of this (corrected)
+> **GI Status:** Registered 31 March 2014 (Application No. 239, Certificate No. 208)
+
+> **Checked against sources in December 2026.** Lines marked “corrected” were changed then. The reason and the source for each change are in [the correction log](../07_Sources_and_Corrections/correction_log.md). The source of every fact is in [the fact register](../07_Sources_and_Corrections/fact_register.md), and the real origin of every picture is in [the picture credits](../07_Sources_and_Corrections/picture_credits.md). Where a card below suggests a Wikimedia search, the picture credits are right.
 
 ---
 
 ## 1. Historical & Geographic Context
 
-Warli painting is the tribal art of the **Warli (Varli) Adivasi** community of the northern Sahyadri hills. The visual language — geometric stick figures composed of **triangles, circles, and lines** on mud-ochre walls — is often compared to prehistoric cave art. The earliest rock engravings in the **Bhimbetka shelters (c. 10,000 BCE)** display related schematic forms.
+Warli painting is the tribal art of the **Warli (Varli) Adivasi** community of the northern Sahyadri hills. The visual language — geometric stick figures composed of **triangles, circles, and lines** on mud-ochre walls — is often compared to prehistoric cave art. People compare it with the rock **paintings** (not engravings) of the **Bhimbetka shelters**. A direct link is not proven (corrected).
 
 ### Key Cultural Context
 - **Animist Worldview:** The Warli maintain a strictly non-theocentric, animist worldview. They do not worship anthropomorphic temple idols. Divinity is immanent within natural forces: **Hirva** (green vegetation spirit), **Naran Dev** (guardian of fields), **Waghya** (sacred tiger spirit), and **Dhartari Mata** (Mother Earth).
@@ -29,8 +31,8 @@ Warli painting is the tribal art of the **Warli (Varli) Adivasi** community of t
 | 5 | **Hunting Scene** | Deer, boar, fowl hunted with bows; forest-dependence and food sovereignty. |
 | 6 | **Sun & Moon** | Celestial markers of time, seasons, and ritual calendars. |
 | 7 | **Human Chain / Procession** | Rows of dancers, often gender-differentiated (triangles for torso), depicting festive gatherings. |
-| 8 | **Palghat (Mother Goddess)** | Central deity of fertility and protection enshrined in the Lagna Chawk. Depicted as an exuberant, sprouted vegetative form, devoid of a human head. |
-| 9 | **Dual-Triangle Human Form** | Human bodies constructed from two inverted equilateral triangles touching at the apex. Upper = torso/chest (heavenly breath). Lower = pelvis (earthly stability). Intersection = universal equilibrium. |
+| 8 | **Palghat (Mother Goddess)** | Central deity of fertility and protection enshrined in the Lagna Chawk. She stands in a small square with pointed borders. The figure with no head, or with five heads, is her guardian **Panch Sirya**, with five shoots of corn growing from his neck (corrected, NCERT). |
+| 9 | **Dual-Triangle Human Form** | Human bodies constructed from two inverted equilateral triangles touching at the apex. Upper = chest. Lower = hips. The balance stands for the balance of the universe, and of the couple. The words Purusha and Prakriti in our older documents come from Indian philosophy; no source on Warli uses them (corrected). |
 
 ---
 
@@ -44,8 +46,8 @@ Warli painting is the tribal art of the **Warli (Varli) Adivasi** community of t
 ### The Single White Pigment
 | Element | Material | Local Name |
 |---------|----------|------------|
-| **White paint** | Freshly harvested rice grains soaked overnight, crushed to ultra-fine slurry on stone mill | Tandulache peeth |
-| **Binder** | Water-soluble gum from Babool tree (*Acacia nilotica*) | Dink |
+| **White paint** | Rice soaked in water, crushed to ultra-fine slurry on stone mill | Tandulache peeth |
+| **Binder** | Tree gum. Warli sources say only “gum”; NIOS names babool (*Acacia nilotica*) for folk painters in general | Dink |
 
 ### Indigenous Tools (No manufactured brushes)
 - **Bamboo twigs** (*kamthi*) or dry wild grass stalks, one end masticated with teeth until fibrous plant cellulose splays into a soft, broom-like capillary nib
@@ -87,13 +89,13 @@ Warli painting is the tribal art of the **Warli (Varli) Adivasi** community of t
 
 ### Card 3: Sahyadri Forest Fauna & Village Life
 - **Title:** Forest Life of the Sahyadri Hills
-- **Description:** Expansive panorama celebrating the biodiversity of the Western Ghats, featuring hunting parties, fishing in river streams, and festive celebration. Animals, birds, and trees rendered in the characteristic dual-triangle geometric vocabulary.
-- **Style:** Contemporary canvas adaptation
-- **Medium:** Natural white earth pigments and plant resin on rust-red ground
-- **Motifs Present:** Trees, deer, birds, hunters, fishers, festive processions, human chains
+- **Description (corrected to what the picture shows):** A square with borders, the chauk, stands in the middle with people inside it. Around it are rows of people holding hands, a tall tree, plants, birds and animals of the forest.
+- **Style:** Warli painting by an artist whose name is not known
+- **Medium:** White on red-brown paper, 64 x 86 cm
+- **Motifs Present:** Chauk, trees and plants, people holding hands, birds and animals
 - **Local Image:** `../03_Warli/images/forest.jpg`
 - **Color Palette:** Colors: #8B4513 (Geru/Ochre Mud), #FFFFFF (Rice Paste White)
-- **Image Source:** Wikimedia Commons — [File:Warli_art.jpg](https://commons.wikimedia.org/wiki/File:Warli_art.jpg)
+- **Image Source (corrected):** Wikimedia Commons — [File:Anonymous Warli painting on paper, 64 x 86 cm.jpg](https://commons.wikimedia.org/wiki/File:Anonymous_Warli_painting_on_paper,_64_x_86_cm.jpg), public domain. Not Warli_art.jpg, as this file said before
 
 ### Card 4: The Great Grain Harvest & Winnowing
 - **Title:** The Harvest Cycle — Sowing to Winnowing
@@ -138,7 +140,7 @@ Warli painting is the tribal art of the **Warli (Varli) Adivasi** community of t
 | 2 | Tarpa Dance Spiral | The Eternal Community Dance | Archimedean spiral; cyclical time; dancers never face away from musician |
 | 3 | Dual-Triangle Human Figure | The Cosmic Balance | Upper triangle = breath/spirit; lower = earth/stability; intersection = universal equilibrium |
 | 4 | Tree of Life | The Forest Axis Mundi | Cosmic shelter connecting earth to sky; source of food, shade, spirit |
-| 5 | Palghat (Mother Goddess) | The Corn Mother | Central vegetative deity of fertility; sprouting form without human head |
+| 5 | Palghat (Mother Goddess) | The Corn Mother | Goddess of fertility in the middle of the square; her headless guardian stands beside her (corrected) |
 
 ---
 
@@ -164,4 +166,4 @@ Warli painting is the tribal art of the **Warli (Varli) Adivasi** community of t
 
 ---
 
-*Document compiled for KalāKathā Information Platform · September 2026*
+*Document compiled for KalāKathā Information Platform · September 2026 · Checked and corrected December 2026*

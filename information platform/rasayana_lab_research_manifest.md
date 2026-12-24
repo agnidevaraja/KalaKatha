@@ -1,6 +1,18 @@
 # KalāKathā • Rasāyana Material Chemistry Studio Research Manifest
 ## Comprehensive Data Extraction, Curation & Portal Placeholder Mapping
 
+> ⚠️ **Read this first (December 2026).** This is a planning document from September and October 2026. It is kept to show how the project developed. It is **not** the current text of the website. These points in it are wrong or not confirmed:
+>
+> - **925 kDa for babool gum:** the paper (Ashour and others 2022) gives 924,900 Da for a part of the gum of *Acacia seyal*, another tree. For babool gum the research institute in Ranchi gives about 2.3 million Da (2,300 kDa).
+> - **“350 °C thermal stability” of tamarind gum:** the paper (Malviya and others 2021) reports a peak at 350 °C in a heat test. It does not say that the paste stays firm up to 350 °C.
+> - **Tamarind paste as the traditional Gond binder:** no source was found. It is known from Cheriyal scrolls.
+> - **Neem gum keeping soot apart:** the paper (Shobana and others 2022) does not test soot. The 70% water figure comes from soil.
+> - **Cowrie shell for the mohra:** the mohra is a polishing stone.
+> - **“Non-fading” cinnabar and orpiment:** orpiment fades and cinnabar can darken. Both are poisonous.
+> - **“40-year ritual life” of a Phad and dissolving “harmlessly”:** not confirmed. A painted Phad can hold mercury and arsenic.
+>
+> The current facts and their sources are in [the fact register](07_Sources_and_Corrections/fact_register.md).
+
 > **Source Research**: *KalaKatha Research Compendium — Part 1: Material Chemistry, Natural Pigments & Substrate Science* (9 Pages, 21 Verified Open-Access Academic Sources, NCBI PMCID / GI Registries).  
 > **Target Module**: `src/components/RasayanaLabModule.tsx` & `/prayoga/rasayana` (`RasayanaStudioView.tsx`).
 
@@ -152,7 +164,7 @@ export const NATURAL_BINDERS = [
   {
     id: 'binder-babool',
     title: 'Babool Gum / Dink (Acacia nilotica)',
-    mechanism: 'Arabinogalactan Hydrocolloid • Steric Plasticizer (~925 kDa)',
+    mechanism: 'Arabinogalactan Hydrocolloid • Steric Plasticizer (about 2,300 kDa, corrected)',
     tradition: 'Warli / Madhubani / Phad',
     biopolymerClass: '1,3-linked β-D-galactopyranosyl core substituted with L-arabinofuranosyl side chains',
     stabilizationAction: 'Intercalates between linear starch and mineral particles, preventing retrogradation crystallization and flaking.'
@@ -243,7 +255,7 @@ When the user activates `simulateMistake`, the studio renders an authentic, scie
 #### Panel 1 • Natural Science: Chemical & Physical Reaction
 - **Warli (Rice + Babool Gum)**:
   $$\text{Linear Amylose } \alpha-(1\to 4) + \text{Arabinogalactan } \beta-(1\to 3)\text{-Galactan} \xrightarrow{\text{Ca}^{2+}/\text{Mg}^{2+}} \text{Sterically Stabilized Non-Crystalline Gel}$$
-  *Mechanism*: Bulky arabinogalactan macromolecules (925 kDa) physically obstruct amylose chains from aligning into crystalline retrograded lattices, preserving an elastic, amorphous film.
+  *Mechanism*: Bulky arabinogalactan macromolecules (about 2,300 kDa, corrected) physically obstruct amylose chains from aligning into crystalline retrograded lattices, preserving an elastic, amorphous film.
 - **Kalamkari (Ferrous Acetate + Myrobalan Tannins)**:
   $$4\,\text{Fe}^{2+}_{(\text{aq})} + 4\,\text{Tannin-(OH)}_2 + \text{O}_{2\,(\text{g})} + 2\,\text{H}_2\text{O} \longrightarrow 4\,[\text{Fe}^{3+}(\text{Tannin-O}_2)]^+_{(\text{s})} + 4\,\text{H}^+$$
   *Mechanism*: Pale green soluble Fe²⁺ diffuses into the cotton lumen and chelates with galloyl/catechol rings of ellagitannins. Exposure to air oxidizes iron to Fe³⁺, precipitating an insoluble, octahedral jet-black ferric tannate coordination polymer.

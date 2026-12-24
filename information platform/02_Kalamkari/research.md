@@ -1,7 +1,9 @@
 # Kalamkari (Srikalahasti & Machilipatnam) — Research & Artwork Documentation
 
 > **Zone:** South India · **Region:** Coromandel Coast, Andhra Pradesh (Srikalahasti, Machilipatnam)
-> **Tradition:** Hand-drawn pen-work and block-printed textile art, 600+ year lineage
+> **Tradition:** Hand-drawn pen-work and block-printed textile art, centuries old; supported by the Vijayanagara rulers from the 14th to the 17th century (corrected)
+
+> **Checked against sources in December 2026.** Lines marked “corrected” were changed then. The reason and the source for each change are in [the correction log](../07_Sources_and_Corrections/correction_log.md). The source of every fact is in [the fact register](../07_Sources_and_Corrections/fact_register.md), and the real origin of every picture is in [the picture credits](../07_Sources_and_Corrections/picture_credits.md). Where a card below suggests a Wikimedia search, the picture credits are right.
 
 ---
 
@@ -14,12 +16,14 @@ Kalamkari (lit. "pen-work", from Persian *kalam* = pen, *kari* = craftsmanship) 
 - **Purpose:** Temple hangings, processional banners, devotional scrolls
 - **History:** Traces back to the Vijayanagara Empire (14th–17th century)
 - **Themes:** Hindu mythology — Ramayana, Mahabharata, Puranic episodes
-- **GI Status:** Registered as Geographical Indication craft
+- **GI Status:** Application No. 28, Certificate No. 29, 12 January 2006
+- **Who made it:** first practised by the Balija community (National Virtual Library of India)
 
 ### Machilipatnam Style
 - **Technique:** Block-printed trade textiles using carved teak blocks alongside hand-painting
 - **Purpose:** Export textiles for Persian, European, and Southeast Asian markets (17th century onward)
 - **Themes:** Persian-influenced floral and geometric patterns
+- **GI Status:** Application No. **90**, Certificate No. 71, 10 July 2008 (older documents say No. 19, which is wrong)
 
 ### The Coromandel Palampore
 The Palampore (from *palangposh* = bedcover) — a large, richly patterned cotton bed-cover or wall-hanging — became a **global luxury trade item**, influencing European chintz fashion from the 17th century. These featured the iconic **Tree of Life** design with a grand, flowering, serpentine tree emerging from a rocky hillock.
@@ -40,16 +44,20 @@ The Palampore (from *palangposh* = bedcover) — a large, richly patterned cotto
 
 ---
 
-## 3. Material Culture — The 17-Step Process
+## 3. Material Culture — The 23-Step Process
 
-Kalamkari uses a complex multi-step process:
+The workshop Sri Kalamkari lists 23 steps for Srikalahasti (corrected; 17 steps are named for the block-printed kind). In short:
 
 1. **Washing** and treating the cloth with myrobalan (*kadukkai*) and buffalo milk
 2. **Outline drawing** with a bamboo or date-palm *kalam* dipped in fermented jaggery-iron (*kasimi*) ink
 3. **Mordanting** with alum for reds and iron acetate for blacks
 4. **Dyeing** with alizarin (from chay root / madder), indigo (vat dye), and myrobalan yellow
-5. **Repeated wax-resist** steps for multi-colour layering
-6. **Final wash** and sun-drying on riverbanks
+5. **Repeated painting, boiling and washing**, one colour after another. Wax resist belongs to some of the old trade cloths, not to the pen Kalamkari of Srikalahasti (corrected)
+6. **Final wash** and sun-drying on riverbanks. The cloth is washed after each colour, up to 20 times (SilverKris). “21 washes” was not found in any source
+
+**Kasimi, in numbers (added, Sahapedia):** 500 g sugarcane jaggery, 100 g palm jaggery and 1 kg rusted iron in 10 litres of water, kept for about 21 days.
+
+**Tannin (added, Benli 2024):** myrobalan nuts hold 30 to 55% tannin.
 
 ### Key Natural Dyes
 | Colour | Source | Notes |
@@ -82,7 +90,7 @@ Kalamkari uses a complex multi-step process:
 ### Card 1: Kalpavriksha — Tree of Life Palampore
 - **Title:** Tree of Life with Kalpavriksha Vines
 - **Description:** Masterwork Palampore portraying the sacred Kalpavriksha (wish-fulfilling tree) with sprawling branches bearing multi-species blossoms, pomegranate fruits, and lotus rosettes. Paired celestial birds shelter in its canopy. Represents the cosmic axis mundi rooted in the sacred riverbed and blossoming into the infinite celestial realm.
-- **Style:** Coromandel Antique Palampore (18th–19th century trade textile tradition)
+- **Style (corrected):** In the style of the Coromandel palampores of the 18th and 19th century. The picture itself is not an old cloth
 - **Medium:** Alum mordant, iron acetate, and natural madder dyes on myrobalan-treated cotton
 - **Motifs Present:** Kalpavriksha, paired birds, pomegranate, lotus rosettes, floral scrollwork
 - **Local Image:** `../02_Kalamkari/images/kalpavriksha.jpg`
@@ -185,4 +193,4 @@ Kalamkari uses a complex multi-step process:
 
 ---
 
-*Document compiled for KalāKathā Information Platform · September 2026*
+*Document compiled for KalāKathā Information Platform · September 2026 · Checked and corrected December 2026*
