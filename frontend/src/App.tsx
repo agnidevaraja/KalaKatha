@@ -25,6 +25,7 @@ import { MagazinePrintView } from './views/MagazinePrintView';
 import { NotFoundView } from './views/NotFoundView';
 import { readDarkMode, saveDarkMode } from './lib/themeChoice';
 import { getPageTitle } from './lib/pageTitle';
+import { PRINT_SETTINGS, PrintSetting, printSettingForPath } from './data/printSettings';
 import { TRADITIONS } from './data/traditionsData';
 import { MOCK_TRIBUTES } from './data/mockTributes';
 import { MOCK_PERSPECTIVES } from './data/mockPerspectives';
@@ -405,12 +406,7 @@ export default function App() {
   const isMagazineCompactParchment =
     currentPath === '/magazine-compact-parchment-terracotta';
   const isMagazineCompactKohl = currentPath === '/magazine-compact-kohl-mustard';
-  const printEdition: EditionId | null =
-    currentPath === '/magazine-print-complete'
-      ? 'Complete_Edition'
-      : currentPath === '/magazine-print-compact'
-        ? 'Compact_Version'
-        : null;
+  const printSetting = printSettingForPath(currentPath);
   const isHome = currentPath === '/' || currentPath === '' || currentPath === '/cover';
   const isAdminRoute = currentPath === '/admin';
   const isAdminPending = isAdminRoute && isAuthLoading;
@@ -570,8 +566,16 @@ export default function App() {
     handleNavigate('/');
   };
 
-  const openMagazinePrint = (edition: EditionId) =>
-    handleNavigate(edition === 'Complete_Edition' ? '/magazine-print-complete' : '/magazine-print-compact');
+  const openMagazinePrint = (edition: EditionId) => {
+    const setting = PRINT_SETTINGS.find((option) => option.edition === edition);
+    if (setting) handleNavigate(setting.path);
+  };
+
+  // Another setting on the same page, so the page does not jump to the top
+  const choosePrintSetting = (setting: PrintSetting) => {
+    window.history.replaceState({}, '', setting.path);
+    setCurrentPath(setting.path);
+  };
 
   const handleBackFromMagazines = () => {
     if (hasActiveExplorerAccess) {
@@ -609,15 +613,15 @@ export default function App() {
           onEnter={(user) => handleEnterFromLogin(user, '/')}
           onBack={handleBackToCover}
         />
-      ) : printEdition ? (
+      ) : printSetting ? (
         <MagazinePrintView
           isDark={isDark}
           onToggleTheme={toggleTheme}
-          edition={printEdition}
-          onChooseEdition={openMagazinePrint}
+          setting={printSetting}
+          onChooseSetting={choosePrintSetting}
           onBack={() =>
             handleNavigate(
-              printEdition === 'Complete_Edition'
+              printSetting.edition === 'Complete_Edition'
                 ? '/magazine-complete-parchment-terracotta'
                 : '/magazine-compact-parchment-terracotta'
             )

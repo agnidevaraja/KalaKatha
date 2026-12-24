@@ -4,6 +4,7 @@ import { TRADITION_SEALS } from './certificateData';
 import { MOCK_TRIBUTES } from './mockTributes';
 import { MOCK_PERSPECTIVES, PERSPECTIVE_CATEGORIES, SPARK_PROMPTS } from './mockPerspectives';
 import { COMPACT_PAGES, COMPLETE_PAGES, MAGAZINE } from './magazineText';
+import { PRINT_SETTINGS } from './printSettings';
 import { TraditionKey } from '../types';
 
 export type LocalCuratorCategory =
@@ -1112,7 +1113,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `visit ${col.name.toLowerCase()}`,
         `${col.name.toLowerCase()} official link`,
       ],
-      answer: `**${col.name}** (${col.location || 'India'}) is on the **Verified Archives** page. Their website is ${col.portalUrl}.`,
+      answer: `**${col.name}** (${col.location || 'India'}) is on the **Verified Archives** page.${col.portalUrl ? ` Their website is ${col.portalUrl}.` : col.contact ? ` You can write to them at ${col.contact}.` : ''}`,
       route: '/archives',
       actionLabel: 'Verified Archives',
     });
@@ -2816,7 +2817,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `${lowName} focus crafts`,
         `${lowName} location gi protection`,
       ],
-      answer: `**${col.name}** (${col.location || 'India'}): ${col.focus || col.subtext}. Website: ${col.portalUrl}${col.contact ? `, email: ${col.contact}` : ''}`,
+      answer: `**${col.name}** (${col.location || 'India'}): ${col.focus || col.subtext}. ${[col.portalUrl && `Website: ${col.portalUrl}`, col.contact && `Email: ${col.contact}`].filter(Boolean).join(', ')}`,
       route: '/archives',
       actionLabel: 'Verified Archives',
     });
@@ -4313,6 +4314,18 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       answer: `**${TRADITIONS.madhubani.name}** (${TRADITIONS.madhubani.zone}): ${TRADITIONS.madhubani.summary}`,
       route: '/tradition/madhubani',
       actionLabel: 'Madhubani',
+    },
+    {
+      id: 'plat-print-settings',
+      category: 'magazines',
+      triggers: [
+        'what paper should i print the magazine on',
+        'how much does it cost to print the magazine',
+        'print shop settings for the magazine',
+      ],
+      answer: `Press **Print** in the magazine and choose a setting: ${PRINT_SETTINGS.map((setting) => `**${setting.name}** (about ₹${setting.costs[setting.costs.length - 1].perCopy} to ₹${setting.costs[0].perCopy} each)`).join(', ')}. The page shows the paper, the file for the print shop and an estimate of the cost.`,
+      route: '/magazine-print-complete',
+      actionLabel: 'Print the magazine',
     },
     {
       id: 'plat-offline-printing',

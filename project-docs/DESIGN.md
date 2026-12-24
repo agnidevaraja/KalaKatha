@@ -55,8 +55,9 @@ Keep every piece of information. The wording may become simpler, but no fact, st
 - Backgrounds are earth colours: warm cream and sandstone, and the deep colour of each art. No pink or peach.
 - Main text at least 9.5 points, small text at least 7.6.
 - No issue number or date. Credits only for pictures that need one.
-- There are two copies of each magazine. The normal one is A4, for reading and for home printers. The `_Print` one is for a print shop: 3 mm more on every side, with the cutting line stored in the PDF. `render.py` makes both. Keep words at least 5 mm away from the edge.
-- Download gives the normal copy. Print opens the page Print the Magazine (`MagazinePrintView.tsx`) with both copies and their settings.
+- The normal PDFs are A4, for reading and for home printers. The files that end in `_PRINT` are for a print shop: 3 mm more on every side, with the cutting line stored in the PDF. `render.py` makes all of them. Keep words at least 5 mm away from the edge.
+- Download gives the normal copy. Print opens the page Print the Magazine (`MagazinePrintView.tsx`), where visitors switch between 20 Pages, Low Cost; 20 Pages, Better Cover; and 8 Pages, Glossy. Paper, files and costs are in `frontend/src/data/printSettings.ts`.
+- People draw and write in the 20 pages, so its paper must be uncoated. The costs are estimates from December 2026.
 - The magazines from before the new layout are in `earlier-version/magazines/`.
 
 ## Keep out

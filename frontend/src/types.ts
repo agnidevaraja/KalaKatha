@@ -125,7 +125,8 @@ export interface VerifiedCollection {
   name: string;
   subtext: string;
   giReg?: string;
-  portalUrl: string;
+  /** Left out when a group has no safe website. */
+  portalUrl?: string;
   secondaryUrl?: string;
   location?: string;
   contact?: string;

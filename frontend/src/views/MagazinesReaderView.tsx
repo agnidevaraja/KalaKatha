@@ -38,9 +38,6 @@ interface MagazineEditionMeta {
   summary: string;
   pdfUrl: string;
   pdfFileName: string;
-  /** The copy for a print shop, with 3 mm more on every side. */
-  printUrl: string;
-  printFileName: string;
   pages: MagazinePageMeta[];
 }
 
@@ -65,8 +62,6 @@ export const EDITIONS: MagazineEditionMeta[] = [
     summary: 'All five arts in twenty pages, with drawings to finish, Parallel Canvases, riddles, a quiz, the two Halls and the Verified Archives.',
     pdfUrl: '/magazines/KalaKatha_Complete_Edition.pdf',
     pdfFileName: 'KalaKatha_Complete_Edition.pdf',
-    printUrl: '/magazines/KalaKatha_Complete_Edition_Print.pdf',
-    printFileName: 'KalaKatha_Complete_Edition_Print.pdf',
     pages: buildPageList('complete', COMPLETE_PAGES),
   },
   {
@@ -77,8 +72,6 @@ export const EDITIONS: MagazineEditionMeta[] = [
     summary: 'A short look at the five arts in eight pages: where they come from, what the pictures mean, and how the colours are made.',
     pdfUrl: '/magazines/KalaKatha_Compact_Version.pdf',
     pdfFileName: 'KalaKatha_Compact_Version.pdf',
-    printUrl: '/magazines/KalaKatha_Compact_Version_Print.pdf',
-    printFileName: 'KalaKatha_Compact_Version_Print.pdf',
     pages: buildPageList('compact', COMPACT_PAGES),
   },
 ];

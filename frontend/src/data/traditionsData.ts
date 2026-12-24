@@ -1066,7 +1066,6 @@ export const VERIFIED_COLLECTIONS: VerifiedCollection[] = [
     name: 'Paramparik Karigar',
     subtext: 'A group of craftspeople, started in 1996',
     giReg: 'A group that works to keep crafts alive',
-    portalUrl: 'https://paramparikkarigar.com/',
     contact: 'paramparik@gmail.com',
     focus: 'Kalamkari, Gond, pottery and other traditional crafts',
     location: 'All over India',

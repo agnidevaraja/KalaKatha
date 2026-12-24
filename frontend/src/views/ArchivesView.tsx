@@ -66,14 +66,16 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({ onNavigate, isDark }
               )}
 
               <div className="mt-auto pt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
-                <a
-                  href={col.portalUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={primaryButton(isDark)}
-                >
-                  Visit their website
-                </a>
+                {col.portalUrl && (
+                  <a
+                    href={col.portalUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={primaryButton(isDark)}
+                  >
+                    Visit their website
+                  </a>
+                )}
                 {col.secondaryUrl && (
                   <a
                     href={col.secondaryUrl}
