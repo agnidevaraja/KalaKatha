@@ -22,7 +22,6 @@ import { ParallelCanvasesView } from './views/ParallelCanvasesView';
 import { RasayanaStudioView } from './views/RasayanaStudioView';
 import { MagazinesReaderView } from './views/MagazinesReaderView';
 import { NotFoundView } from './views/NotFoundView';
-import { PictureCreditsView } from './views/PictureCreditsView';
 import { readDarkMode, saveDarkMode } from './lib/themeChoice';
 import { TRADITIONS } from './data/traditionsData';
 import { MOCK_TRIBUTES } from './data/mockTributes';
@@ -398,7 +397,6 @@ export default function App() {
   const isMagazineCompactParchment =
     currentPath === '/magazine-compact-parchment-terracotta';
   const isMagazineCompactKohl = currentPath === '/magazine-compact-kohl-mustard';
-  const isCredits = currentPath === '/credits';
   const isHome = currentPath === '/' || currentPath === '' || currentPath === '/cover';
   const isAdminRoute = currentPath === '/admin';
   const isAdminPending = isAdminRoute && isAuthLoading;
@@ -891,8 +889,6 @@ export default function App() {
             onNavigate={handleNavigate}
             isDark={isDark}
           />
-        ) : isCredits ? (
-          <PictureCreditsView isDark={isDark} onNavigateHome={() => handleNavigate('/')} />
         ) : isHome ? (
           <HomeView
             onNavigate={handleNavigate}

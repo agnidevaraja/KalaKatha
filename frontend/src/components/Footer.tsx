@@ -31,9 +31,6 @@ export const Footer: React.FC<FooterProps> = ({
           <button type="button" onClick={onOpenAbout} className={link}>
             About
           </button>
-          <button type="button" onClick={() => onNavigate?.('/credits')} className={link}>
-            Picture credits
-          </button>
           <button type="button" onClick={() => onNavigate?.('/archives')} className={link}>
             Verified Archives
           </button>

@@ -1,5 +1,6 @@
 import React from 'react';
 import { card, primaryButton } from '../lib/ui';
+import { pageArt } from '../lib/smallArt';
 
 interface NotFoundViewProps {
   isDark: boolean;
@@ -19,8 +20,8 @@ export const NotFoundView: React.FC<NotFoundViewProps> = ({ isDark, onNavigate }
       </button>
     </div>
     <img
-      src="/art/gond-bird.jpg"
-      alt="Gond painting of a large bird with four small ones"
+      src={pageArt('/images/madhubani/matsya.jpg')}
+      alt="Madhubani painting of two fish in a circle"
       className="w-full h-72 md:h-full object-cover"
     />
     </div>

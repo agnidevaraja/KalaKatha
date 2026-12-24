@@ -26,7 +26,7 @@ export const ART_THEME: Record<TraditionKey, ArtTheme> = {
     line: 'White rice paste on red earth walls',
     wall: '#6E2A17',
     text: '#FAF6EE',
-    doorImage: '/art/warli-spiral.jpg',
+    doorImage: '/images/warli/tarpa.jpg',
     doorPosition: '50% 50%',
   },
   madhubani: {
@@ -37,8 +37,8 @@ export const ART_THEME: Record<TraditionKey, ArtTheme> = {
     line: 'Painted by women on the walls of their homes',
     wall: '#E5A93B',
     text: '#181513',
-    doorImage: '/art/madhubani-decoder.jpg',
-    doorPosition: '48% 46%',
+    doorImage: '/images/madhubani/mayur.jpg',
+    doorPosition: '28% 50%',
   },
   gond: {
     shortName: 'Gond',
@@ -48,7 +48,7 @@ export const ART_THEME: Record<TraditionKey, ArtTheme> = {
     line: 'Animals and trees filled with fine lines and dots',
     wall: '#2F5A3C',
     text: '#FAF6EE',
-    doorImage: '/art/gond-tiger.jpg',
+    doorImage: '/images/gond/baradev.jpg',
     doorPosition: '22% 92%',
   },
   kalamkari: {
@@ -59,8 +59,8 @@ export const ART_THEME: Record<TraditionKey, ArtTheme> = {
     line: 'Cloth drawn with a bamboo pen and plant dyes',
     wall: '#24304D',
     text: '#FAF6EE',
-    doorImage: '/art/kalamkari-peacock.jpg',
-    doorPosition: '47% 50%',
+    doorImage: '/images/kalamkari/birds.jpg',
+    doorPosition: '50% 50%',
   },
   phad: {
     shortName: 'Phad',
@@ -70,7 +70,7 @@ export const ART_THEME: Record<TraditionKey, ArtTheme> = {
     line: 'A long painted scroll, sung aloud through the night',
     wall: '#A12F1E',
     text: '#FAF6EE',
-    doorImage: '/art/phad-court.jpg',
-    doorPosition: '20% 50%',
+    doorImage: '/images/phad/mare.jpg',
+    doorPosition: '56% 50%',
   },
 };

@@ -9,6 +9,7 @@ import { LivingPerspective } from '../types/livingPerspective';
 import { CommunityShowcaseSection } from '../components/home/CommunityShowcaseSection';
 import { accentText, card, headingText, iconCircle } from '../lib/ui';
 import { smallArt } from '../lib/smallArt';
+import { PictureCreditLine } from '../components/PictureCreditLine';
 
 interface HomeViewProps {
   onNavigate: (path: string) => void;
@@ -163,12 +164,17 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
       <section className={`${gutter} pt-14 md:pt-20`}>
         <div className={`overflow-hidden grid lg:grid-cols-2 ${card(isDark)}`}>
-          <img
-            src="/art/gond-artist.jpg"
-            alt="A Gond artist painting birds on a wall"
-            loading="lazy"
-            className="w-full h-64 sm:h-80 lg:h-full object-cover object-[60%_50%]"
-          />
+          <figure className="flex flex-col">
+            <img
+              src="/art/gond-artist.jpg"
+              alt="A Gond artist painting birds on a wall"
+              loading="lazy"
+              className="w-full h-64 sm:h-80 lg:h-0 lg:grow object-cover object-[60%_50%]"
+            />
+            <figcaption>
+              <PictureCreditLine image="/art/gond-artist.jpg" className="px-4 sm:px-6 py-3" />
+            </figcaption>
+          </figure>
           <div className="p-4 sm:p-8 lg:p-10">
             <h2 className={`px-3 text-3xl sm:text-4xl tracking-tight ${headingText(isDark)}`}>
               Try it, compare it, read it
