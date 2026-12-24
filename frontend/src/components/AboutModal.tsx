@@ -72,7 +72,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose, isDark 
 
         <div className="px-6 sm:px-10 py-8 space-y-5 text-lg leading-relaxed">
           <p>
-            Growing up, rituals and festivals felt like things you just followed because family did. Spending a year and a half studying at a traditional{' '}
+            My connection starts from the one and a half years I spent studying at a traditional{' '}
             <a
               href="https://www.youtube.com/watch?v=_sneqtX6TC0&list=PL06ZLT1E8VKIq8ssbGripICuTGqsPN0xc&index=2"
               target="_blank"
@@ -80,11 +80,11 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose, isDark 
               className={link}
             >
               Gurukulam (Anaadi Foundation)
-            </a>{' '}
-            changed that. Learning Ayurveda and Ganita there showed me that Indian traditions have real observation and reasoning behind them.
+            </a>
+            . At home, we always celebrated festivals and did prayers and rituals, but I just followed along without understanding how they were helpful. It felt like a list of things you do because society or family does it. Being at the Gurukulam exposed me to systems like Ayurveda, Ganita, and Nakshatravidya, and this exploration showed me that not all our traditions were just random and superstitious. They had reasoning, daily health benefits, and observational reasoning behind them.
           </p>
           <p>
-            Later, co-hosting the podcast{' '}
+            Later, I worked with a group of my age on a podcast called{' '}
             <a
               href="https://www.youtube.com/watch?v=fzd9AIHoOmA&t=3s"
               target="_blank"
@@ -92,8 +92,8 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose, isDark 
               className={link}
             >
               Stories We Tell
-            </a>{' '}
-            made me see how closely folk art grew together with storytelling. Today, in cities, patterns like Warli or Kalamkari end up on bags and mugs as decoration. People do not know the symbols, the natural dyes or the communities behind them. I made KalāKathā to look deeper than the surface, at the real stories, the motifs and the materials of these living arts.
+            </a>
+            . We talked to scholars and elders about how communities keep their roots alive through spoken stories, and here I realized that traditional folk art grew right alongside oral storytelling. In cities, we usually see patterns like Warli or Kalamkari printed on mugs, bags, and shirts. The art is being passed on, but not many know what the drawing means or who painted it. I want my project to be a way to look past the design and dive into the actual stories, symbols, motifs, and methods behind making these arts.
           </p>
         </div>
       </div>

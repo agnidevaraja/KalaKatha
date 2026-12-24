@@ -33,7 +33,7 @@ const PLACES_TO_GO = [
   },
   {
     title: 'KalāKathā Magazines',
-    text: 'Read, print or download the Complete and the Compact edition.',
+    text: 'Read, print or download the Complete Edition and the Compact Version.',
     path: '/magazines',
     Icon: ParchmentFolio,
   },
