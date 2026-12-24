@@ -13,7 +13,7 @@ def main() -> None:
             "key": a["key"],
             "title": a["title"],
             "page": 4 + 2 * i,
-            "compactPage": 3 + i,
+            "compactPage": C.COMPACT_PAGE[a["key"]],
             "intro": a["intro"],
             "text": a["text"],
             "motifs": [{"name": m[0], "text": m[4]} for m in a["motifs"]],

@@ -29,7 +29,9 @@ PRINT_COPIES = [
     ("KalaKatha_20_Pages_Low_Cost_PRINT.pdf", "KalāKathā, 20 pages, low cost", "KalaKatha_Complete_Edition.pdf", None),
     ("KalaKatha_20_Pages_Better_Cover_COVER_PRINT.pdf", "KalāKathā, 20 pages, cover (pages 1, 2, 19, 20)", "KalaKatha_Complete_Edition.pdf", COVER),
     ("KalaKatha_20_Pages_Better_Cover_INSIDE_PRINT.pdf", "KalāKathā, 20 pages, inside (pages 3 to 18)", "KalaKatha_Complete_Edition.pdf", list(range(3, 19))),
-    ("KalaKatha_8_Pages_Glossy_PRINT.pdf", "KalāKathā, 8 pages, glossy", "KalaKatha_Compact_Version.pdf", None),
+    ("KalaKatha_8_Pages_Low_Cost_PRINT.pdf", "KalāKathā, 8 pages, low cost", "KalaKatha_Compact_Version.pdf", None),
+    ("KalaKatha_8_Pages_Better_Cover_COVER_PRINT.pdf", "KalāKathā, 8 pages, cover (pages 1, 2, 7, 8)", "KalaKatha_Compact_Version.pdf", [1, 2, 7, 8]),
+    ("KalaKatha_8_Pages_Better_Cover_INSIDE_PRINT.pdf", "KalāKathā, 8 pages, inside (pages 3 to 6)", "KalaKatha_Compact_Version.pdf", [3, 4, 5, 6]),
 ]
 
 

@@ -361,3 +361,22 @@ SHORT_ARCHIVES = [
     ("Tribes India (TRIFED)", "Ministry of Tribal Affairs", "tribesindia.com"),
     ("Dastkari Haat Samiti", "Crafts association for all of India", "dastkarihaat.com"),
 ]
+
+# The 8-page version: page of each art. Page 4 is the hands-on page.
+COMPACT_ORDER = ["warli", "madhubani", "gond", "kalamkari", "phad"]
+COMPACT_PAGE = {"warli": 3, "madhubani": 5, "gond": 6, "kalamkari": 7, "phad": 7}
+COMPACT_DRAW_PAGE = 4
+# Kalamkari and Phad share page 7, so their texts are shorter there: text, name of the motif, motif
+CLOTH_TEXTS = {
+    "kalamkari": (
+        "The name means “pen work”: kalam is the pen, and kari is the craft. The art is about 600 years old. The Vijayanagara rulers supported it in Srikalahasti, where artists drew cloths for the temples, up to twenty feet long. Harikatha singers used them to tell the Ramayana, the Mahabharata and the Puranas. In Machilipatnam, artists used carved teak blocks together with painting by hand. Their palampores, cloths with a flowering tree, were sold to Europe. A true Srikalahasti cloth is washed up to twenty-one times in the Swarnamukhi River.",
+        "Kalpavriksha (Tree of Life)",
+        "It grows from a lotus pond and joins three worlds: the waters below, the earth, and the sky.",
+    ),
+    "phad": (
+        "The Joshi (Chhipa) family has painted these scrolls in Bhilwara and Shahpura for about 400 years. They are fifteen to thirty feet long. The eyes of the god are painted last (Aankh Kholna), and then the scroll is a temple that can be carried. The Bhopa and the Bhopi open it in the evening and sing until dawn, with the Rawanhattha fiddle and a brass lamp. Shree Lal Joshi (1931 to 2018), who received the Padma Shri, opened the school Chitrashala in 1960.",
+        "Pabuji and Kesar Kalmi",
+        "The hero is the largest figure, because he is the most important. His black mare was a gift from Deval Charani.",
+    ),
+}
+COMPACT_STORY = ("Tell Your Own Story", "How do people make, celebrate or remember traditional art in your home, your neighbourhood or your family?")
