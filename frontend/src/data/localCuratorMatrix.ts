@@ -662,7 +662,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       route: '/lineage/submit',
       actionLabel: 'Share an artwork',
       answer:
-        'You can share your own artwork here. Add a photo, point out the motifs, pick the colours and write a few lines about it. It then goes into the **Hall of Living Lineage**.',
+        'You can share your own artwork here. Add an image, mark the motifs with pins, record the pigments and write about it. It then goes into the **Hall of Living Lineage**.',
       bareAliases: [
         'creator studio',
         'submit tribute',
@@ -959,7 +959,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `${lowerShort} artworks showcase`,
         `inspect ${lowerShort} gallery artworks`,
       ],
-      answer: `The ${meta.short} page has **${t.gallery.length} pictures**. Press one to see it large and read about it.`,
+      answer: `The **Visual Gallery** on the ${meta.short} page has **${t.gallery.length} artworks**. Open one to zoom in, read about it and see its motifs and colours.`,
       route: t.route,
       actionLabel: meta.short,
     });
@@ -2704,7 +2704,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'can i delete my tribute',
       ],
       answer:
-        'Go to the **Hall of Living Lineage** and choose to share an artwork. Add a photo, choose the art, and give it a title and a description. You can point out up to 10 motifs. You can save a draft, and you can delete your own artwork at any time.',
+        'Go to the **Hall of Living Lineage** and choose to share an artwork. Choose a tradition, add an image, and give it a title, a medium, a description and a reflection. You can mark up to 10 motifs with pins and record your pigments. You can save a draft, and you can delete your own artwork at any time.',
       route: '/lineage/submit',
       actionLabel: 'Share an artwork',
     },
@@ -2718,7 +2718,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'spark prompts perspectives',
       ],
       answer:
-        'The **Hall of Living Perspectives** is for stories, and the Hall of Living Lineage is for artworks. Choose what your story is about, write it, and publish it. If you don\'t know how to start, the form has a few questions that help.',
+        'The **Hall of Living Perspectives** is for stories, and the Hall of Living Lineage is for artworks. Choose a category and a tradition, write your story, and submit it. If you don\'t know how to start, the form has five Spark Prompts that help.',
       route: '/prayoga/perspectives/submit',
       actionLabel: 'Tell a story',
     },
