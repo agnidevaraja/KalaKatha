@@ -70,12 +70,14 @@ h3 { font-size: 14pt; line-height: 1.12; }
 .swatches { display: grid; grid-template-columns: repeat(4, 1fr); }
 .swatches div { height: 100%; padding: 2.4mm 3mm; font-size: 8.2pt; line-height: 10.6pt; }
 .swatches b { display: block; }
+.swatches div:first-child { padding-left: 7mm; }
+.swatches div:last-child { padding-right: 6mm; }
 .step { display: grid; grid-template-columns: 8mm 1fr; margin-top: 1.8mm; }
 .step i { font: 600 17pt/1 "Cormorant Garamond", serif; color: var(--deep); }
 
 /* Comparison across two pages */
 .cmp { display: grid; grid-template-columns: repeat(3, 70mm); grid-template-rows: 48mm repeat(6, 32.4mm); margin: 0 calc(-1 * var(--r)) 0 calc(-1 * var(--l)); }
-.cmp > div { padding: 2.6mm 4mm 0 6mm; border-top: .5pt solid rgba(30,27,24,.35); }
+.cmp > div { padding: 2.6mm 5.5mm 0 6.5mm; border-top: .5pt solid rgba(30,27,24,.35); }
 .cmp > .pic { padding: 0; border: 0; }
 .cmp .pic span { position: absolute; left: 6mm; bottom: 2.5mm; color: #fff; font: 600 23pt/1 "Cormorant Garamond", serif; }
 .cmp .pic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(10,6,3,.82)); }
