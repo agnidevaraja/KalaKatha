@@ -137,7 +137,7 @@ def india_map() -> str:
     data = json.loads(res.stdout)
     home = {"mh": ("#8C3E24", "Warli", 4), "ap": ("#1D3550", "Kalamkari", 6), "br": ("#C98A1B", "Madhubani", 8), "mp": ("#1F4A38", "Gond", 10), "rj": ("#A32A1B", "Phad", 12)}
     shapes = "".join(
-        f'<path d="{d}" fill="{home[i][0] if i in home else "#E3D5BD"}" stroke="#F7F1E5" stroke-width="1"/>' for i, d in data["l"]
+        f'<path d="{d}" fill="{home[i][0] if i in home else "#D9CBA5"}" stroke="#F5EEDB" stroke-width="1"/>' for i, d in data["l"]
     )
     return shapes, data["v"], home
 

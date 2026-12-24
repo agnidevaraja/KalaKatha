@@ -3,14 +3,7 @@ import { COMPARISON_ENTRIES, COMPARISON_SCHOOLS, getPairNote } from './compariso
 import { TRADITION_SEALS } from './certificateData';
 import { MOCK_TRIBUTES } from './mockTributes';
 import { MOCK_PERSPECTIVES, PERSPECTIVE_CATEGORIES, SPARK_PROMPTS } from './mockPerspectives';
-import {
-  PAGE2_INTRO,
-  PAGE3_MAP_DATA,
-  TRADITION_SPREADS,
-  PARALLEL_CANVASES_DATA,
-  BACK_COVER_DATA,
-} from '../magazine-complete/magazineCompleteContent';
-import { BOOKLET_PAGE2 } from '../magazine-compact/magazineCompactContent';
+import { COMPACT_PAGES, COMPLETE_PAGES, MAGAZINE } from './magazineText';
 import { TraditionKey } from '../types';
 
 export type LocalCuratorCategory =
@@ -495,22 +488,22 @@ const RASAYANA_SUBSTRATES: Array<{
 ];
 
 const RASAYANA_COMBINATION_NAMES: Record<string, { name: string; hex: string }> = {
-  'raw-geru_binder-babool': { name: 'Geru Red With Babool Gum', hex: '#A33D26' },
+  'raw-geru_binder-babool': { name: 'Geru Red Ochre Tempera', hex: '#A33D26' },
   'raw-geru_binder-tamarind': { name: 'Gond Red Ochre Paste', hex: '#94351F' },
-  'raw-hartal_binder-kalp': { name: 'Phad Golden Yellow', hex: '#E5B82C' },
-  'raw-hartal_binder-babool': { name: 'Phad Yellow With Babool Gum', hex: '#E5B82C' },
-  'raw-kasim_binder-milk': { name: 'Kalamkari Iron Black', hex: '#1C1917' },
+  'raw-hartal_binder-kalp': { name: 'Phad Orpiment Gold Tempera', hex: '#E5B82C' },
+  'raw-hartal_binder-babool': { name: 'Phad Orpiment Gum Paint', hex: '#E5B82C' },
+  'raw-kasim_binder-milk': { name: 'Kalamkari Ferric-Tannate Black', hex: '#1C1917' },
   'raw-peeth_binder-babool': { name: 'Warli Sacred Rice Paste', hex: '#FAF6EE' },
-  'raw-hinglu_binder-kalp': { name: 'Phad Vermilion Red', hex: '#C4281C' },
-  'raw-hinglu_binder-babool': { name: 'Phad Red With Babool Gum', hex: '#C4281C' },
+  'raw-hinglu_binder-kalp': { name: 'Phad Cinnabar Vermilion Glaze', hex: '#C4281C' },
+  'raw-hinglu_binder-babool': { name: 'Phad Cinnabar Gum Paint', hex: '#C4281C' },
   'raw-neel_binder-milk': { name: 'Kalamkari Wild Indigo Wash', hex: '#233B54' },
-  'raw-neel_binder-alum': { name: 'Srikalahasti Indigo With Alum', hex: '#233B54' },
+  'raw-neel_binder-alum': { name: 'Srikalahasti Indigo Lake', hex: '#233B54' },
   'raw-neel_binder-neem': { name: 'Mithila Indigo Ink', hex: '#233B54' },
-  'raw-haldi_binder-neem': { name: 'Mithila Turmeric Ink', hex: '#D99B1D' },
-  'raw-haldi_binder-babool': { name: 'Mithila Turmeric Paint', hex: '#D99B1D' },
-  'raw-manjistha_binder-alum': { name: 'Srikalahasti Madder Red With Alum', hex: '#872020' },
+  'raw-haldi_binder-neem': { name: 'Mithila Curcumin Yellow Ink', hex: '#D99B1D' },
+  'raw-haldi_binder-babool': { name: 'Mithila Turmeric Tempera', hex: '#D99B1D' },
+  'raw-manjistha_binder-alum': { name: 'Srikalahasti Madder Red Lake', hex: '#872020' },
   'raw-manjistha_binder-milk': { name: 'Kalamkari Madder Wash', hex: '#872020' },
-  'raw-chui_binder-tamarind': { name: 'Pardhan White Clay Wall Paint', hex: '#F0EBE1' },
+  'raw-chui_binder-tamarind': { name: 'Pardhan Kaolinite White Mural Tempera', hex: '#F0EBE1' },
 };
 
 function getRasayanaPairStatus(rawId: string, binderId: string): {
@@ -806,11 +799,11 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
     },
     {
       id: 'nav-mag-complete-parchment',
-      name: 'Complete Magazine · Parchment & Terracotta',
+      name: 'Complete Magazine',
       route: '/magazine-complete-parchment-terracotta',
       actionLabel: 'Read the magazine',
       answer:
-        'This is the light version of the **Complete Edition**. It has 20 pages: all five arts, drawing pages, comparisons and a quiz.',
+        'This is the **Complete Edition**. It has 20 pages: all five arts, drawing pages, comparisons, riddles and a quiz.',
       bareAliases: [
         'complete parchment magazine',
         'complete edition parchment',
@@ -824,21 +817,21 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
     },
     {
       id: 'nav-mag-complete-kohl',
-      name: 'Complete Magazine · Kohl & Mustard',
+      name: 'Complete Magazine',
       route: '/magazine-complete-kohl-mustard',
       actionLabel: 'Read the magazine',
       answer:
-        'This is the dark version of the **Complete Edition**, with the same 20 pages.',
+        'There is one colour version of the **Complete Edition** now. It has 20 pages, and you can read it here.',
       bareAliases: ['complete kohl magazine', 'complete edition kohl', '20 page kohl magazine'],
       targets: ['complete kohl mustard magazine', 'complete edition kohl mustard', '20 page kohl edition'],
     },
     {
       id: 'nav-mag-compact-parchment',
-      name: 'Compact Magazine · Parchment & Terracotta',
+      name: 'Compact Magazine',
       route: '/magazine-compact-parchment-terracotta',
       actionLabel: 'Read the magazine',
       answer:
-        'This is the light version of the **Compact Version**. It has 8 pages and is easy to print as a small booklet.',
+        'This is the **Compact Version**. It has 8 pages, with one page for each art.',
       bareAliases: ['compact parchment magazine', 'compact booklet parchment', '8 page parchment magazine'],
       targets: [
         'compact parchment terracotta booklet',
@@ -848,11 +841,11 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
     },
     {
       id: 'nav-mag-compact-kohl',
-      name: 'Compact Magazine · Kohl & Mustard',
+      name: 'Compact Magazine',
       route: '/magazine-compact-kohl-mustard',
       actionLabel: 'Read the magazine',
       answer:
-        'This is the dark version of the **Compact Version**, with the same 8 pages.',
+        'There is one colour version of the **Compact Version** now. It has 8 pages, and you can read it here.',
       bareAliases: ['compact kohl magazine', 'compact booklet kohl', '8 page kohl magazine'],
       targets: ['compact kohl mustard booklet', 'compact edition kohl mustard', '8 page kohl booklet'],
     },
@@ -1394,7 +1387,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
   }
 
   // Spread narratives
-  for (const sp of TRADITION_SPREADS) {
+  for (const sp of MAGAZINE.arts) {
     push({
       id: `lore-spread-${sp.key}-p1`,
       category: 'lore',
@@ -1402,7 +1395,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `${sp.key} cultural background history`,
         `${sp.title.toLowerCase()} magazine overview`,
       ],
-      answer: `${sp.narrativeParagraphs[0]} (From pages ${sp.leftPageNumber} and ${sp.rightPageNumber} of the magazine.)`,
+      answer: `${sp.text[0]} (From page ${sp.page} of the magazine.)`,
       route: `/tradition/${sp.key}`,
       actionLabel: TRADITION_DISPLAY[sp.key].actionLabel,
     });
@@ -1413,7 +1406,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `${sp.key} historical revival and masters`,
         `${sp.key} lineages and pioneers`,
       ],
-      answer: `${sp.narrativeParagraphs[1]}`,
+      answer: sp.text[1],
       route: `/tradition/${sp.key}`,
       actionLabel: TRADITION_DISPLAY[sp.key].actionLabel,
     });
@@ -1864,30 +1857,30 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
   }
 
   // Draw it in 3 stepss from Complete Magazine (5 drills + 15 individual step entries)
-  for (const sp of TRADITION_SPREADS) {
+  for (const sp of MAGAZINE.arts) {
     const meta = TRADITION_DISPLAY[sp.key];
     push({
       id: `motif-drill-${sp.key}-all`,
       category: 'motifs',
       canonicalTriggers: [
         `how to draw ${sp.key} motif`,
-        sp.motifDrill.heading.toLowerCase(),
+        sp.stepsTitle.toLowerCase(),
         `${sp.key} drawing steps`,
         `practice drawing ${sp.key}`,
       ],
-      answer: `**${sp.motifDrill.heading.replace(/^.*?:\s*/, '')}**:\n1. ${sp.motifDrill.steps[0]}\n2. ${sp.motifDrill.steps[1]}\n3. ${sp.motifDrill.steps[2]}`,
+      answer: `**${sp.stepsTitle}**:\n1. ${sp.steps[0]}\n2. ${sp.steps[1]}\n3. ${sp.steps[2]}`,
       route: `/tradition/${sp.key}`,
       actionLabel: meta.actionLabel,
     });
-    sp.motifDrill.steps.forEach((stepText, idx) => {
+    sp.steps.forEach((stepText, idx) => {
       push({
         id: `motif-drill-${sp.key}-step-${idx + 1}`,
         category: 'motifs',
         canonicalTriggers: [
           `${sp.key} motif drill step ${idx + 1}`,
-          `step ${idx + 1} of ${sp.motifDrill.heading.toLowerCase()}`,
+          `step ${idx + 1} of ${sp.stepsTitle.toLowerCase()}`,
         ],
-        answer: `**${sp.motifDrill.heading.replace(/^.*?:\s*/, '')}, step ${idx + 1}**: ${stepText}`,
+        answer: `**${sp.stepsTitle}, step ${idx + 1}**: ${stepText}`,
         route: `/tradition/${sp.key}`,
         actionLabel: meta.actionLabel,
       });
@@ -2163,7 +2156,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
   }
 
   // 4 Spot the Connection Riddles (Page 15)
-  for (const r of PARALLEL_CANVASES_DATA.riddles) {
+  for (const r of MAGAZINE.riddles.map((riddle, idx) => ({ ...riddle, number: idx + 1 }))) {
     push({
       id: `style-riddle-${r.number}`,
       category: 'style',
@@ -2457,8 +2450,8 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
   }
 
   // Palette Swatch Tests from Magazine Spreads (5 traditions x 4 calibrated swatches = 20 entries)
-  for (const sp of TRADITION_SPREADS) {
-    for (const sw of sp.paletteTest.swatches) {
+  for (const sp of MAGAZINE.arts) {
+    for (const sw of sp.swatches) {
       const slug = sw.label.toLowerCase().replace(/[^a-z0-9]+/g, '-');
       push({
         id: `pigment-swatch-${sp.key}-${slug}`,
@@ -2494,7 +2487,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
   });
 
   // 20 Complete Magazine Table of Contents pages
-  for (const toc of PAGE2_INTRO.tocEntries) {
+  for (const toc of COMPLETE_PAGES.map((title, idx) => ({ title, page: String(idx + 1) }))) {
     push({
       id: `mag-complete-page-${toc.page}`,
       category: 'magazines',
@@ -2511,32 +2504,32 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
   }
 
   // Compact Booklet directory items
-  BOOKLET_PAGE2.directoryItems.forEach((item, idx) => {
+  COMPACT_PAGES.forEach((title, idx) => {
     push({
       id: `mag-compact-dir-${idx + 1}`,
       category: 'magazines',
       canonicalTriggers: [
-        `compact booklet ${item.pages.toLowerCase()}`,
-        `compact magazine ${item.title.toLowerCase()}`,
-        `8 page booklet ${item.title.toLowerCase()}`,
+        `compact booklet page ${idx + 1}`,
+        `compact magazine ${title.toLowerCase()}`,
+        `8 page booklet ${title.toLowerCase()}`,
       ],
-      answer: `**${item.title}** (${item.pages} of the Compact Version): ${item.detail}`,
+      answer: `**${title}** is on page ${idx + 1} of the Compact Version.`,
       route: '/magazine-compact-parchment-terracotta',
       actionLabel: 'Read the magazine',
     });
   });
 
   // Studio Canvases in the Magazines (5 traditions)
-  for (const sp of TRADITION_SPREADS) {
+  for (const sp of MAGAZINE.arts) {
     push({
       id: `mag-studio-canvas-${sp.key}`,
       category: 'magazines',
       canonicalTriggers: [
         `${sp.key} studio canvas magazine`,
-        `${sp.canvas.title.toLowerCase()}`,
+        `${sp.canvasTitle.toLowerCase()}`,
         `what do i draw in the ${sp.key} magazine page`,
       ],
-      answer: `**${sp.canvas.title}** (page ${sp.rightPageNumber} of the magazine): ${sp.canvas.instruction}`,
+      answer: `**${sp.canvasTitle}** (page ${sp.page + 1} of the magazine): ${sp.canvasText}`,
       route: '/magazines',
       actionLabel: 'Read the magazine',
     });
@@ -2554,10 +2547,10 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       id: 'mag-p16-upload',
       triggers: [
         'how to publish magazine reflection',
-        'page 16 reflection journal magazine',
+        'page 17 story magazine',
         'share story from magazine',
       ],
-      answer: `Page 16 of the magazine is about the **Hall of Living Perspectives**, where you can read stories and write your own.`,
+      answer: `On page 17 of the magazine you can write your story. To put it online, open the **Hall of Living Perspectives** and choose **Share Your Story**.`,
       route: '/prayoga/perspectives/submit',
       actionLabel: 'Share Your Story',
     },
@@ -2565,10 +2558,10 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       id: 'mag-p17-upload',
       triggers: [
         'how to upload magazine tribute drawing',
-        'page 17 lineage canvas magazine',
+        'page 18 drawing page magazine',
         'photograph sketch from magazine',
       ],
-      answer: `Page 17 of the magazine is about the **Hall of Living Lineage**, where you can share your own artwork.`,
+      answer: `Page 18 of the magazine is empty, for a drawing of your own. To put it online, take a photo, open the **Hall of Living Lineage** and choose **Share Your Artwork**.`,
       route: '/lineage/submit',
       actionLabel: 'Share Your Artwork',
     },
@@ -2579,7 +2572,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'custodians acknowledged in magazine',
         'back cover qr codes',
       ],
-      answer: `${BACK_COVER_DATA.researchSources} ${BACK_COVER_DATA.custodiansAck}`,
+      answer: `The facts come from: ${MAGAZINE.sources} The magazine thanks: ${MAGAZINE.thanks}`,
       route: '/magazines',
       actionLabel: 'Read the magazine',
     },
@@ -3341,11 +3334,11 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       category: 'magazines',
       triggers: [
         'magazine knowledge check answers',
-        'page 19 quiz magazine',
+        'page 16 quiz magazine',
         'five living lineages quiz answer key magazine',
       ],
       answer:
-        'Page 19 of the Complete Edition tests all five lineages: Q1 (Warli dual triangles: B), Q2 (Kalamkari buffalo milk barrier: C), Q3 (Kachni vs Bharni: A), Q4 (Gond Bana fiddle: D), and Q5 (Phad Aankh Kholna eye-opening: B).',
+        `The quiz is on page 16 and the answers are on page 19: ${MAGAZINE.quizAnswers.map((q) => `${q.art}: ${q.letter}`).join(', ')}.`,
       route: '/magazines',
       actionLabel: 'Read the magazine',
     },
@@ -3982,7 +3975,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
   for (const key of TRADITION_ORDER) {
     const t = TRADITIONS[key];
     const meta = TRADITION_DISPLAY[key];
-    const spread = TRADITION_SPREADS.find((s) => s.key === key)!;
+    const spread = MAGAZINE.arts.find((s) => s.key === key)!;
 
     // 4 sub-Q&As from Complete Spread Rasayana Box
     push({
@@ -3992,7 +3985,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `${key} primary color source magazine`,
         `${meta.short.toLowerCase()} rasayana box primary color`,
       ],
-      answer: `**${meta.short}**: ${spread.rasayana.primaryColorSource}`,
+      answer: `**${meta.short}**: ${spread.colours[0].text}`,
       route: '/prayoga/rasayana',
       actionLabel: 'Rasāyana Studio',
     });
@@ -4003,7 +3996,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `${key} ground secondary material magazine`,
         `${meta.short.toLowerCase()} rasayana box ground`,
       ],
-      answer: `**${meta.short}**: ${spread.rasayana.groundOrSecondary}`,
+      answer: `**${meta.short}**: ${spread.colours[1].text}`,
       route: '/prayoga/rasayana',
       actionLabel: 'Rasāyana Studio',
     });
@@ -4014,7 +4007,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `${key} natural binder chemistry magazine`,
         `${meta.short.toLowerCase()} binder science`,
       ],
-      answer: `**${meta.short}**: ${spread.rasayana.naturalBinderChemistry}`,
+      answer: `**${meta.short}**: ${spread.colours[2].text}`,
       route: '/prayoga/rasayana',
       actionLabel: 'Rasāyana Studio',
     });
@@ -4025,7 +4018,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         `${key} substrate and tools magazine`,
         `${meta.short.toLowerCase()} substrate and brush`,
       ],
-      answer: `**${meta.short}**: ${spread.rasayana.substrateAndTools}`,
+      answer: `**${meta.short}**: ${spread.colours[3].text}`,
       route: t.route,
       actionLabel: meta.actionLabel,
     });
@@ -4107,35 +4100,27 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
 
   // Final systematic expansion to bring dataset cleanly into 1,350 - 1,800+ range:
   // A) Complete Magazine Zone Checklist Cards (5) + Compact Booklet Zone Checklist Cards (5) = 10
-  for (const z of PAGE3_MAP_DATA.zones) {
+  for (const art of MAGAZINE.arts) {
     push({
-      id: `mag-complete-zone-${z.key}`,
+      id: `mag-complete-zone-${art.key}`,
       category: 'magazines',
-      canonicalTriggers: [
-        `complete magazine pages for ${z.key}`,
-        `checklist ${z.zoneLabel.toLowerCase()} magazine`,
-      ],
-      answer: `**${z.title}** is on ${z.pages} of the Complete Edition. ${z.summary}`,
+      canonicalTriggers: [`complete magazine pages for ${art.key}`, `${art.key} in the 20 page magazine`],
+      answer: `**${art.title}** is on pages ${art.page} and ${art.page + 1} of the Complete Edition. ${art.intro}`,
       route: '/magazines',
       actionLabel: 'Read the magazine',
     });
-  }
-  for (const bz of BOOKLET_PAGE2.zones) {
     push({
-      id: `mag-compact-zone-${bz.key}`,
+      id: `mag-compact-zone-${art.key}`,
       category: 'magazines',
-      canonicalTriggers: [
-        `compact booklet page for ${bz.key}`,
-        `8 page magazine ${bz.key}`,
-      ],
-      answer: `**${bz.title}** is on ${bz.pageRef} of the Compact Version. ${bz.summary}`,
+      canonicalTriggers: [`compact booklet page for ${art.key}`, `8 page magazine ${art.key}`],
+      answer: `**${art.title}** is on page ${art.compactPage} of the Compact Version. ${art.intro}`,
       route: '/magazine-compact-parchment-terracotta',
       actionLabel: 'Read the magazine',
     });
   }
 
   // B) Complete Magazine 2-spread Motif Spotlights (10 detailed entries) + Orientation Steps (4)
-  for (const sp of TRADITION_SPREADS) {
+  for (const sp of MAGAZINE.arts) {
     sp.motifs.forEach((mf, idx) => {
       push({
         id: `mag-motif-spotlight-${sp.key}-${idx + 1}`,
@@ -4144,46 +4129,46 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
           `magazine spotlight ${mf.name.toLowerCase()}`,
           `visual and symbolic summary of ${mf.name.toLowerCase()}`,
         ],
-        answer: `**${mf.name}** (*${TRADITION_DISPLAY[sp.key].short}*):\n- What you see: ${mf.visualDescription}\n- What it means: ${mf.symbolicMeaning}`,
+        answer: `**${mf.name}** (*${TRADITION_DISPLAY[sp.key].short}*): ${mf.text}`,
         route: `/tradition/${sp.key}`,
         actionLabel: TRADITION_DISPLAY[sp.key].actionLabel,
       });
     });
   }
 
-  for (const step of PAGE2_INTRO.howSteps) {
+  for (const step of MAGAZINE.howTo.map((item, idx) => ({ ...item, num: idx + 1 }))) {
     push({
       id: `mag-orientation-step-${step.num}`,
       category: 'magazines',
       canonicalTriggers: [
         `how to use kalakatha magazine step ${step.num}`,
-        step.title.toLowerCase(),
+        `${step.title.toLowerCase()} in the magazine`,
       ],
-      answer: `**${step.title}**: ${step.body}`,
+      answer: `**${step.title}** (${step.pages.toLowerCase()} of the Complete Edition): ${step.text}`,
       route: '/magazines',
       actionLabel: 'Read the magazine',
     });
   }
 
   // C) Parallel Canvases Magazine Matrix Rows (6 rows x 5 traditions = 30 entries)
-  for (const row of PARALLEL_CANVASES_DATA.rows) {
-    const dimSlug = row.dimension.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  for (const row of MAGAZINE.compare) {
+    const dimSlug = row.title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     for (const key of TRADITION_ORDER) {
-      const val = row[key];
+      const val = row.texts[key];
       const meta = TRADITION_DISPLAY[key];
       push({
         id: `matrix-cell-${dimSlug}-${key}`,
         category:
-          dimSlug.includes('pigment') || dimSlug.includes('binding')
+          dimSlug.includes('colours')
             ? 'pigments'
-            : dimSlug.includes('ritual')
+            : dimSlug.includes('for')
             ? 'lore'
             : 'style',
         canonicalTriggers: [
-          `${meta.short.toLowerCase()} ${row.dimension.toLowerCase()}`,
-          `${row.dimension.toLowerCase()} of ${meta.short.toLowerCase()}`,
+          `${meta.short.toLowerCase()} ${row.title.toLowerCase()}`,
+          `${row.title.toLowerCase()} of ${meta.short.toLowerCase()}`,
         ],
-        answer: `**${meta.short}**: ${val}`,
+        answer: `**${meta.short}, ${row.title.toLowerCase()}**: ${val}`,
         route: '/parallel-canvases',
         actionLabel: 'Parallel Canvases',
       });
@@ -4218,8 +4203,8 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       const bShort = TRADITION_DISPLAY[bKey].short;
       const al = aShort.toLowerCase();
       const bl = bShort.toLowerCase();
-      const aSpread = TRADITION_SPREADS.find((s) => s.key === aKey)!;
-      const bSpread = TRADITION_SPREADS.find((s) => s.key === bKey)!;
+      const aSpread = MAGAZINE.arts.find((s) => s.key === aKey)!;
+      const bSpread = MAGAZINE.arts.find((s) => s.key === bKey)!;
 
       push({
         id: `style-compare-color-${aKey}-${bKey}`,
@@ -4229,7 +4214,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
           `${al} vs ${bl} palette colors`,
           `${bl} vs ${al} palette colors`,
         ],
-        answer: `Where the colours come from:\n- **${aShort}**: ${aSpread.rasayana.primaryColorSource}\n- **${bShort}**: ${bSpread.rasayana.primaryColorSource}`,
+        answer: `Where the colours come from:\n- **${aShort}**: ${aSpread.colours[0].text}\n- **${bShort}**: ${bSpread.colours[0].text}`,
         route: '/prayoga/rasayana',
         actionLabel: 'Rasāyana Studio',
       });
@@ -4554,31 +4539,27 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
   const magEditionCards = [
     {
       id: 'complete-parchment',
-      title: 'Complete Edition · Parchment & Terracotta (20 Pages)',
-      palette: 'Warm archival parchment (#FAF6EE) with terracotta (#B33925) accents',
+      title: 'Complete Edition (20 Pages)',
       route: '/magazine-complete-parchment-terracotta',
-      summary: PAGE2_INTRO.tocEntries.slice(0, 6).map((e) => `${e.page}: ${e.title}`).join('; '),
+      summary: '20 pages with all five arts, a drawing page for each, comparisons, riddles and a quiz.',
     },
     {
       id: 'complete-kohl',
-      title: 'Complete Edition · Kohl & Mustard (20 Pages)',
-      palette: 'Deep kohl black (#0D0C0B) with mustard gold (#EBB146) and warm parchment studio insets',
+      title: 'Complete Edition (20 Pages)',
       route: '/magazine-complete-kohl-mustard',
-      summary: '20 pages with all five arts, a drawing page for each, comparisons and a quiz.',
+      summary: 'There is one colour version of it now. It has 20 pages with all five arts, a drawing page for each, comparisons, riddles and a quiz.',
     },
     {
       id: 'compact-parchment',
-      title: 'Compact Edition · Parchment & Terracotta (8 Pages)',
-      palette: 'Warm archival parchment (#FAF6EE) with terracotta (#B33925) accents',
+      title: 'Compact Version (8 Pages)',
       route: '/magazine-compact-parchment-terracotta',
       summary: '8 pages with all five arts. Quick to read and to print.',
     },
     {
       id: 'compact-kohl',
-      title: 'Compact Edition · Kohl & Mustard (8 Pages)',
-      palette: 'Deep kohl black (#0D0C0B) with mustard gold (#EBB146) accents',
+      title: 'Compact Version (8 Pages)',
       route: '/magazine-compact-kohl-mustard',
-      summary: 'The same 8 pages in dark colours.',
+      summary: 'There is one colour version of it now. It has 8 pages, with one page for each art.',
     },
   ];
   for (const me of magEditionCards) {

@@ -1,0 +1,484 @@
+{
+  "arts": [
+    {
+      "key": "warli",
+      "title": "Warli Tribal Art",
+      "page": 4,
+      "compactPage": 3,
+      "intro": "With only circles, triangles and straight lines, the Warli people paint weddings, harvests and dances on the red walls of their homes.",
+      "text": [
+        "Warli painting is the ritual wall painting of the Warli, or Varli, an Adivasi community. They live in the forests of the northern Sahyadri hills in Maharashtra and in the neighbouring parts of Gujarat. The shapes are so simple that people often compare them with the prehistoric rock paintings of Bhimbetka.",
+        "For the Warli, the gods live in nature: Hirva is the spirit of plants, Naran Dev guards the fields, Waghya is the sacred tiger, and Dhartari Mata is Mother Earth. The paintings were made by women. Married women (Savasinis), guided by an older priestess (Dhavaleri), painted the Lagna Chawk, the wedding square of the goddess Palghat. Without it, a wedding was not complete. In the 1970s, Jivya Soma Mashe (1934 to 2018), who received the Padma Shri, brought these wall paintings on to paper and canvas."
+      ],
+      "motifs": [
+        {
+          "name": "Tarpa Dance Spiral",
+          "text": "Dancers hold hands around the player of the Tarpa, a horn made of a gourd and bamboo. They move anti-clockwise and never turn their backs on the player. The ring stands for the harvest that comes round every year, and for a village that lives in harmony."
+        },
+        {
+          "name": "Dual-Triangle Human Form",
+          "text": "Two triangles meet at one point and make a body. The upper one is the sky and the breath (Purusha). The lower one is the earth, which holds everything steady (Prakriti). The point where they touch is the balance of the world."
+        }
+      ],
+      "colours": [
+        {
+          "title": "The colour",
+          "text": "Tandulache peeth: unpolished winter rice, soaked overnight and ground on a stone mill (pata-varvanta) into a smooth white paste."
+        },
+        {
+          "title": "The background",
+          "text": "Geru, a red earth rich in iron, mixed with fresh cow dung (shend). Palash flowers give a rare touch of orange."
+        },
+        {
+          "title": "What holds it",
+          "text": "Dink, the gum of the babool tree (Acacia nilotica). It keeps the rice paste flexible, so it does not harden and flake off the wall."
+        },
+        {
+          "title": "Surface and tools",
+          "text": "Walls of woven karvi reeds with clay and cow dung, which keeps mould away. The brush is a kamthi, a green bamboo twig with a chewed tip."
+        }
+      ],
+      "swatches": [
+        {
+          "label": "Tandulache peeth",
+          "colour": "rice white",
+          "hex": "#F7F5EF"
+        },
+        {
+          "label": "Geru",
+          "colour": "red earth",
+          "hex": "#8C3E24"
+        },
+        {
+          "label": "Shend and clay",
+          "colour": "mud wall",
+          "hex": "#4A3728"
+        },
+        {
+          "label": "Palash",
+          "colour": "forest orange",
+          "hex": "#C96A2B"
+        }
+      ],
+      "canvasTitle": "The Eternal Tarpa Dance Spiral",
+      "canvasText": "Finish the outer ring of dancers. Use only triangles, circles and straight lines, and let them hold hands. Then colour the ground around them red-brown and keep the figures white.",
+      "stepsTitle": "A Dancer of Two Triangles",
+      "steps": [
+        "Draw a triangle that points down. Draw a second one that points up, so that their tips touch. This is the body.",
+        "Draw a small filled circle above it for the head, with a short line for the neck. Add a small bun at the side for a woman.",
+        "Add straight arms that reach out to the next dancer, and bent legs that step anti-clockwise."
+      ]
+    },
+    {
+      "key": "kalamkari",
+      "title": "Srikalahasti & Machilipatnam Kalamkari",
+      "page": 6,
+      "compactPage": 4,
+      "intro": "A bamboo pen, a river, buffalo milk and patience: Kalamkari tells the great epics on cotton, in colours that come from plants and iron.",
+      "text": [
+        "The name means “pen work”: kalam is the pen, and kari is the craft. This art of natural dyes from the Coromandel Coast is about 600 years old. The Vijayanagara rulers supported it in Srikalahasti from the 14th to the 17th century. Families of Balija and Chitrakar artists drew large cloths by hand for the temples there. These Ther Seelai were up to twenty feet long. They showed the Ramayana, the Mahabharata and the Puranas, and Harikatha singers used them to tell the stories.",
+        "In Machilipatnam and Pedana, artists used carved teak blocks together with painting by hand. Their palampores, large cloths with a flowering tree, were sold to Europe and shaped European chintz from the 17th century on. A true Srikalahasti cloth is washed up to twenty-one times in the Swarnamukhi River. The flowing water carries the loose dye away and does not stain the cloth."
+      ],
+      "motifs": [
+        {
+          "name": "Kalpavriksha (Tree of Life)",
+          "text": "A winding trunk with a pattern like scales grows from a rocky hill and a lotus pond (Pushkarini) up to branches full of pomegranates. The tree joins three worlds: the waters below, the earth, and the sky."
+        },
+        {
+          "name": "Mayur and Manga Paisley",
+          "text": "Peacocks (mayur) with crests, and mango-shaped paisleys (manga) with flowers, drawn in black made from iron. They stand for the coming of the rain, for the wisdom to tell right from wrong (Viveka), and for the rich plants of the coast."
+        }
+      ],
+      "colours": [
+        {
+          "title": "The colours",
+          "text": "Kasim Kaaram, a black from iron and jaggery left for 21 days. Red from manjistha and chay root, yellow from pomegranate peel, and blue from indigo."
+        },
+        {
+          "title": "What prepares the cloth",
+          "text": "Crushed myrobalan nut (karakkaya, Terminalia chebula) in raw buffalo milk, and potash alum (phitkari), which fixes the dye."
+        },
+        {
+          "title": "How it works",
+          "text": "The fat of the milk fills the gaps between the threads, so the ink does not spread. In the air, iron and myrobalan turn into a black that does not wash out."
+        },
+        {
+          "title": "Surface and tools",
+          "text": "Handspun cotton (kora), washed and bleached in the sun. The kalam is a split bamboo pen with a ball of sheep wool that holds the ink."
+        }
+      ],
+      "swatches": [
+        {
+          "label": "Kasim Kaaram",
+          "colour": "iron black",
+          "hex": "#1F1B18"
+        },
+        {
+          "label": "Manjistha, chay",
+          "colour": "madder red",
+          "hex": "#A93529"
+        },
+        {
+          "label": "Neel",
+          "colour": "indigo blue",
+          "hex": "#315C7E"
+        },
+        {
+          "label": "Pomegranate peel",
+          "colour": "warm yellow",
+          "hex": "#C89B54"
+        }
+      ],
+      "canvasTitle": "The Coromandel Kalpavriksha Palampore",
+      "canvasText": "Colour the wishing tree in madder red, indigo blue and pomegranate yellow. Then finish the empty branches on the right with lotus flowers and pomegranates that match the left side.",
+      "stepsTitle": "Pomegranate and Lotus",
+      "steps": [
+        "Draw a round fruit like a drop, with a small crown of three points at the tip. Hang it on a stem that bends like an S.",
+        "Open a window in the middle of the fruit. Fill it with rows of tiny round seeds and give it a double edge.",
+        "Put two leaves with jagged edges and a lotus with five petals behind the stem. Finish with fine black lines."
+      ]
+    },
+    {
+      "key": "madhubani",
+      "title": "Madhubani (Mithila) Painting",
+      "page": 8,
+      "compactPage": 5,
+      "intro": "Mothers taught it to their daughters. Every wall of the wedding room was filled with fish, lotus and bamboo, until no empty space was left.",
+      "text": [
+        "Madhubani painting comes from old Mithila, in the north of Bihar and the Terai next to it. According to tradition, King Janaka asked for paintings at the wedding of Sita and Rama, and that is how the art began. For centuries, women passed it from mother to daughter, together with Maithili songs and family sketchbooks (kagaj). They painted on mud walls (Bhittichitra) and on courtyard floors (Aripana).",
+        "The wider world saw it after the earthquake of 1934, when William G. Archer photographed the walls. After the drought of 1966, the women also painted on vasli paper washed with cow dung. There are five styles: Bharni, filled with strong colour; Kachni, made of fine lines; Tantrik; Godna, which comes from Dalit tattoos and was brought to paper by Chano Devi; and Kohbar, the paintings of the wedding room. Sita Devi, Jagdamba Devi, Ganga Devi and Baua Devi all received the Padma Shri."
+      ],
+      "motifs": [
+        {
+          "name": "Matsya (Paired Fish in Kachni)",
+          "text": "Two fish curve around each other. They are drawn with double black lines and filled with crossed lines and scales. They stand for a happy marriage, for children, for plenty, and for the breath of life (Prana)."
+        },
+        {
+          "name": "Surya and Kamal",
+          "text": "The sun with petals of fire. In the Kohbar, the lotus (kamal) is the bride and the bamboo is the family line (Vamsha) of the groom. Flowers fill every gap, because an empty place is thought to bring bad luck."
+        }
+      ],
+      "colours": [
+        {
+          "title": "The colours",
+          "text": "Black from the soot of mustard oil lamps (kajal), red from sindoor and safflower (kusum), yellow from turmeric (haldi), green from bilva leaves, blue from neel, and orange from palash."
+        },
+        {
+          "title": "What holds them",
+          "text": "Gum from the bark of the neem tree (Azadirachta indica) and goat milk."
+        },
+        {
+          "title": "How it works",
+          "text": "Neem gum keeps the fine grains of soot apart, so the ink stays smooth. Turmeric turns from yellow to deep red when slaked lime (chuna) is added."
+        },
+        {
+          "title": "Surface and tools",
+          "text": "Walls of mud and cow dung (Gobar lepan), or vasli paper with a cow dung wash. Bamboo tipped with cotton, matchsticks and porcupine quills (kanta)."
+        }
+      ],
+      "swatches": [
+        {
+          "label": "Kajal",
+          "colour": "lamp black",
+          "hex": "#1C1A18"
+        },
+        {
+          "label": "Sindoor, kusum",
+          "colour": "bright red",
+          "hex": "#C23E2B"
+        },
+        {
+          "label": "Haldi",
+          "colour": "turmeric yellow",
+          "hex": "#D99B2B"
+        },
+        {
+          "label": "Bilva leaves",
+          "colour": "leaf green",
+          "hex": "#4D7B3E"
+        }
+      ],
+      "canvasTitle": "Matsya: Twin Fish in Kachni and Bharni",
+      "canvasText": "Fill the upper fish with fine lines, the Kachni way. Fill the lower fish with strong, bright colours, the Bharni way. Leave no empty space in the background.",
+      "stepsTitle": "A Fish With Double Lines",
+      "steps": [
+        "Draw a curved body like an almond, with an open, forked tail. Draw a second line just inside the first, all the way round.",
+        "Divide the body into head, middle and tail with curved bands. Add a big round eye and a curved line for the gill.",
+        "Fill the space between the two outlines with small strokes. Fill the middle with slanting lines and round scales."
+      ]
+    },
+    {
+      "key": "gond",
+      "title": "Pardhan Gond Tribal Art",
+      "page": 10,
+      "compactPage": 6,
+      "intro": "The Pardhan Gonds were singers. When their songs moved on to paper, trees grew out of tigers, and every shape was filled with rhythm.",
+      "text": [
+        "The Pardhans are the singers and musicians of the Gond people. They played the Bana, a fiddle with three strings, and sang the histories of the families and the old stories. With these songs they called Bara Dev, the creator, who lives in the sacred saja tree. The women painted Digna, patterns in raised mud, on the walls of their homes.",
+        "In 1981, the artist J. Swaminathan met the young painter Jangarh Singh Shyam (1962 to 2001) in Patangarh and invited him to Bharat Bhavan in Bhopal. Jangarh brought the songs of the Bana and the Digna patterns on to paper and canvas, and filled his figures with dots and dashes. This style is called Jangarh Kalam. Durgabai Vyam, who received the Padma Shri, Bhajju Shyam, Ram Singh Urveti and Venkat Raman Singh Shyam carry it on."
+      ],
+      "motifs": [
+        {
+          "name": "Sacred Tree and Songbirds",
+          "text": "A painting by Durgabai Vyam. The tree shelters the birds of the forest, and two people gather its berries. Plants, animals and ancestors all share one soul (Jeeva)."
+        },
+        {
+          "name": "Bana Signature Infill",
+          "text": "Animals and trees are filled with dots (Bindiya), grains of rice (Chawal) or small curves. Every artist has a pattern of their own. It brings the rhythm of the Bana fiddle into the picture."
+        }
+      ],
+      "colours": [
+        {
+          "title": "The colours",
+          "text": "Chui mitti, a white clay from riverbeds; ramraj or pili mitti, a yellow earth; geru, a red earth; charcoal; and the juice of forest leaves."
+        },
+        {
+          "title": "What holds them",
+          "text": "Paste of boiled tamarind seeds (Tamarindus indica) and gum of the mahua or dhaora tree (Anogeissus latifolia)."
+        },
+        {
+          "title": "How it works",
+          "text": "The very large molecules of the tamarind paste (1,735 kDa) tie the grains of clay together. The colour stays flexible and does not rub off like chalk."
+        },
+        {
+          "title": "Surface and tools",
+          "text": "Mud walls with cow dung and white clay (Digna), and paper and canvas today. Chewed neem twigs (Koochi) and very thin brushes."
+        }
+      ],
+      "swatches": [
+        {
+          "label": "Chui mitti",
+          "colour": "white clay",
+          "hex": "#ECE9E0"
+        },
+        {
+          "label": "Ramraj",
+          "colour": "yellow earth",
+          "hex": "#E29B23"
+        },
+        {
+          "label": "Geru",
+          "colour": "red earth",
+          "hex": "#D64A29"
+        },
+        {
+          "label": "Charcoal",
+          "colour": "deep black",
+          "hex": "#262320"
+        }
+      ],
+      "canvasTitle": "Forest Metamorphosis: Signature Infill",
+      "canvasText": "Invent a pattern that is only yours: dots, short curves, seeds or ripples of water. Fill every empty part of the swamp deer (Barasingha) and of the mahua tree with it.",
+      "stepsTitle": "A Leaf Filled With Seeds",
+      "steps": [
+        "Draw a long mahua leaf, shaped like a flame. A curved line in the middle divides it into two halves.",
+        "Divide each half with three slanting lines that run from the middle to the edge.",
+        "Fill every second part with small dots (Bindiya), and the others with short curves (Chawal), in a steady rhythm."
+      ]
+    },
+    {
+      "key": "phad",
+      "title": "Phad Scroll Painting",
+      "page": 12,
+      "compactPage": 7,
+      "intro": "A temple that can be rolled up. By the light of an oil lamp, singers open the scroll and sing of heroes until the sun rises.",
+      "text": [
+        "Phad is an art of painted scrolls from Bhilwara and Shahpura, about 400 years old and kept by the Joshi (Chhipa) family. A scroll for Pabuji, a hero of the 14th century, is fifteen feet long. One for Devnarayan can reach thirty feet. A Phad is a holy temple that can be carried (Chalit Mandir). The outlines, called panna, are drawn first in yellow, then in red-brown and then in black. The eyes of the god come last. With this act, Aankh Kholna, the god is present.",
+        "The Bhopa and the Bhopi are priest-singers of the Rebari and Gurjar herders. They open the scroll in the evening and sing until dawn (Phad Vachan), with the Rawanhattha fiddle and a brass lamp (diya). An old scroll is laid to rest in the lake of Pushkar (Thandi Karna). In 1960, Shree Lal Joshi (1931 to 2018), who received the Padma Shri, opened the school Chitrashala, so that people outside the family could learn the art too."
+      ],
+      "motifs": [
+        {
+          "name": "Pabuji and Kesar Kalmi",
+          "text": "Pabuji is drawn larger than everyone else, because he is the most important. Deval Charani gave him the black mare Kesar Kalmi. He protects the herds of the Rebari and keeps his word."
+        },
+        {
+          "name": "Eyelines and Battle",
+          "text": "The eyes tell who is good and who is not. Heroes and friends look at each other, in peace and in council. Enemies look outwards, to the edge of the scroll."
+        }
+      ],
+      "colours": [
+        {
+          "title": "The colours",
+          "text": "Ground stones and earth: red hinglu (cinnabar), yellow hartal (orpiment), green jangal and ramraj, brown geru, orange kesariya, and black kajal. Hinglu and hartal are poisonous."
+        },
+        {
+          "title": "What holds them",
+          "text": "Kheriya or babool gum (Acacia nilotica), ground together with the stones in a granite mortar (kharal)."
+        },
+        {
+          "title": "How it works",
+          "text": "The khadi is soaked in boiled wheat paste (Kalp) and rubbed smooth with a heavy stone, the mohra (Ghutai). So the paint does not crack when the scroll is rolled up."
+        },
+        {
+          "title": "Surface and tools",
+          "text": "Handwoven khadi cotton (khaddar). Brushes of fallen squirrel hair (Gilhari ki baal), set in hollow feather quills."
+        }
+      ],
+      "swatches": [
+        {
+          "label": "Hinglu",
+          "colour": "cinnabar red",
+          "hex": "#AF3320"
+        },
+        {
+          "label": "Hartal, peori",
+          "colour": "golden yellow",
+          "hex": "#D89C2A"
+        },
+        {
+          "label": "Ramraj",
+          "colour": "green earth",
+          "hex": "#5D7344"
+        },
+        {
+          "label": "Kesariya",
+          "colour": "saffron orange",
+          "hex": "#D26324"
+        }
+      ],
+      "canvasTitle": "The Portable Temple: Heroic Scroll Panel",
+      "canvasText": "Colours have a meaning in a Phad: vermilion for the power of the gods, saffron for courage, golden yellow for kings and queens, and green for plenty. Use them to finish this scene.",
+      "stepsTitle": "A Jharokha Arch and a Vine",
+      "steps": [
+        "Draw two pillars. Join them with a Rajput arch of five curves, and put a small lotus on top.",
+        "Draw two lines next to each other around the picture. Between them, draw a vine that moves like a wave.",
+        "Put a leaf or a flower with five petals into every curve of the vine. Finish with a thick dark frame."
+      ]
+    }
+  ],
+  "howTo": [
+    {
+      "title": "Read",
+      "pages": "Pages 4 to 13",
+      "text": "Two pages for each art: its story, its motifs, and how its colours are made."
+    },
+    {
+      "title": "Draw",
+      "pages": "Pages 5 to 13",
+      "text": "On the right pages, finish the drawing with pencil, ink or colour, and match four natural colours."
+    },
+    {
+      "title": "Compare",
+      "pages": "Pages 14 to 16",
+      "text": "See all five arts side by side. Then try the riddles and the quiz."
+    },
+    {
+      "title": "Share",
+      "pages": "Pages 17 and 18",
+      "text": "Write your story, draw your own artwork, and put both on KalāKathā."
+    }
+  ],
+  "compare": [
+    {
+      "title": "What it is painted on",
+      "texts": {
+        "warli": "Walls of karvi reeds with clay and cow dung (shend), washed with red geru.",
+        "kalamkari": "Unbleached handwoven cotton (kora), washed in the river, dried in the sun, and soaked in myrobalan and raw buffalo milk.",
+        "madhubani": "Wedding room walls of pond clay and cow dung (Gobar lepan), courtyard floors (Aripana), and paper with a cow dung wash (vasli).",
+        "gond": "Mud walls and hearths with cow dung and white river clay (chui mitti). Canvas and paper today.",
+        "phad": "Rough handwoven khadi (khaddar), made stiff with boiled wheat paste (Kalp) and rubbed smooth with a stone (mohra)."
+      }
+    },
+    {
+      "title": "The tools",
+      "texts": {
+        "warli": "Green bamboo twigs (kamthi) or dry grass stalks, chewed at the tip until they work like a brush.",
+        "kalamkari": "A pen of split bamboo or date palm (kalam) with a ball of sheep wool for the ink. Carved teak blocks in Machilipatnam.",
+        "madhubani": "Split bamboo wrapped in cotton, matchsticks for fine Kachni lines, porcupine quills (kanta), and fingertips.",
+        "gond": "Chewed neem twigs (Koochi), bird quills and fingertips. Very fine brushes (000 to 1) in Jangarh Kalam today.",
+        "phad": "Brushes of fallen squirrel hair (Gilhari ki baal), set in hollow pigeon or eagle quills."
+      }
+    },
+    {
+      "title": "The colours",
+      "texts": {
+        "warli": "Only white, from ground rice (Tandulache peeth), on red geru. Sometimes a little orange from palash flowers.",
+        "kalamkari": "Black from iron and jaggery (Kasimi), red from chay and madder root, blue from indigo, yellow from pomegranate peel.",
+        "madhubani": "Black from lamp soot (kajal), red from sindoor and safflower (kusum), yellow from turmeric (haldi), bilva green, indigo, and palash orange.",
+        "gond": "White clay (chui mitti), yellow earth (ramraj), red earth (geru), charcoal, and juice of leaves.",
+        "phad": "Ground stones: red cinnabar (hinglu), yellow orpiment (hartal), green earth (ramraj), geru, kesariya and kajal."
+      }
+    },
+    {
+      "title": "What holds the colours",
+      "texts": {
+        "warli": "Gum of the babool tree (dink) keeps the rice paste flexible, so it does not flake off the wall.",
+        "kalamkari": "The fat of buffalo milk stops the ink from spreading. Myrobalan and iron turn into a black that stays.",
+        "madhubani": "Neem gum and goat milk keep the lamp soot smooth. Turmeric turns red when lime is added.",
+        "gond": "Paste of boiled tamarind seeds (1,735 kDa) and mahua gum tie the clay together, so it does not rub off.",
+        "phad": "Babool gum (kheriya) carries the heavy stone colours. The wheat paste and the polishing stop cracks."
+      }
+    },
+    {
+      "title": "Lines and shapes",
+      "texts": {
+        "warli": "Only circles, triangles and straight lines. Two triangles make a body, and a spiral makes a dance.",
+        "kalamkari": "Rows of pictures (pattis) between borders of vines (bel). The Tree of Life has three levels, the same on both sides.",
+        "madhubani": "No empty space. Double outlines with small strokes between them, and large eyes seen from the side.",
+        "gond": "Figures float without a horizon. Antlers grow into trees, and each artist has a pattern like a signature.",
+        "phad": "The most important figure is the largest. Faces from the side, with almond eyes. The eyes show friend or enemy."
+      }
+    },
+    {
+      "title": "What it is for",
+      "texts": {
+        "warli": "The wedding square (Lagnachauk), painted by married women under a Dhavaleri. The Tarpa dance thanks Mother Earth for the harvest.",
+        "kalamkari": "Large cloths for the temple chariots of Vijayanagara (Ther Seelai), and canopies used by Harikatha singers.",
+        "madhubani": "The great days of life: weddings in the Kohbar Ghar, and Aripana for Chhath, with Maithili songs.",
+        "gond": "The Pardhans turn the songs of the Bana into pictures that bless the home and honour Bara Dev, the creator.",
+        "phad": "A temple that can be carried (Chalit Mandir). Bhopa singers open it from dusk to dawn. It is laid to rest at Pushkar."
+      }
+    }
+  ],
+  "riddles": [
+    {
+      "title": "The Kitchen and the Stone",
+      "question": "My cotton cloth can be thirty feet long. Cooked wheat flour makes it stiff, and a heavy stone rubs it smooth, so that colours made of crushed stone never crack on the way through the desert. Which art am I?",
+      "answer": "Phad. The cloth gets wheat paste (Kalp) and is polished with a mohra."
+    },
+    {
+      "title": "The Milk Barrier",
+      "question": "Before the first black line is drawn, my cloth drinks raw buffalo milk and crushed sour nuts. That is why ink made of iron, left for twenty-one days, never spreads. Which art am I?",
+      "answer": "Srikalahasti Kalamkari. Milk and myrobalan stop the Kasimi ink from spreading."
+    },
+    {
+      "title": "The Brush You Chew",
+      "question": "I use no curved lines for a human body. My only colour is a white grain, ground on a stone mill, and my painters chew a green twig to make a brush. Which art am I?",
+      "answer": "Warli. Rice paste, painted with a chewed bamboo twig (kamthi)."
+    },
+    {
+      "title": "The Fear of Empty Space",
+      "question": "My painters say that an empty place brings bad luck. So they fill every bit of the paper with double lines, scales and flowers, in ink of lamp soot and neem gum. Which art am I?",
+      "answer": "Madhubani. Kajal soot in neem gum, on paper with a cow dung wash."
+    }
+  ],
+  "quizAnswers": [
+    {
+      "art": "Warli",
+      "letter": "C",
+      "why": "The sky and the earth are in balance where the two points touch."
+    },
+    {
+      "art": "Kalamkari",
+      "letter": "A",
+      "why": "Fat and protein cover the threads, so the lines stay sharp."
+    },
+    {
+      "art": "Madhubani",
+      "letter": "B",
+      "why": "Kachni means line. Bharni means filling."
+    },
+    {
+      "art": "Gond",
+      "letter": "D",
+      "why": "The Bana has three strings. Artists say they play its music on paper."
+    },
+    {
+      "art": "Phad",
+      "letter": "C",
+      "why": "Before the eyes are painted, the scroll is only cloth and colour."
+    }
+  ],
+  "sources": "The Geographical Indications Registry of India, the Indira Gandhi National Centre for the Arts (IGNCA), the National Crafts Museum in New Delhi, Bharat Bhavan in Bhopal, and open research on natural colours. These are sources, not partners.",
+  "thanks": "The Warli Savasinis and Dhavaleris of Palghar; the Kalamkari artists of Srikalahasti and Machilipatnam; the women artists of Mithila in Bihar; the Pardhan Gond singers and painters of Patangarh and Dindori; and the Joshi Phad painters and the Bhopa and Bhopi singers of Rajasthan."
+}

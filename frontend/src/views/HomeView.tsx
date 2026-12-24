@@ -33,7 +33,7 @@ const PLACES_TO_GO = [
   },
   {
     title: 'KalāKathā Magazines',
-    text: 'Read, print or download the Complete and the Compact edition. Both come in two colours: Parchment & Terracotta, and Kohl & Mustard.',
+    text: 'Read, print or download the Complete and the Compact edition.',
     path: '/magazines',
     Icon: ParchmentFolio,
   },

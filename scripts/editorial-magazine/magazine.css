@@ -6,7 +6,7 @@ body { width: 210mm; background: #fff; font: 400 9.3pt/13.4pt "Plus Jakarta Sans
 a { color: inherit; text-decoration: none; }
 img { display: block; }
 
-.page { position: relative; width: 210mm; height: 297mm; overflow: hidden; break-after: page; background: var(--ground, #F7F1E5); color: var(--ink, #1E1B18); }
+.page { position: relative; width: 210mm; height: 297mm; overflow: hidden; break-after: page; background: var(--ground, #F5EEDB); color: var(--ink, #1E1B18); }
 .page:last-child { break-after: auto; }
 .art { --side-out: 15mm; --side-in: 17mm; }
 .left { padding: 0 17mm 0 15mm; }
@@ -40,11 +40,11 @@ h3 { font-size: 14pt; line-height: 1.12; }
 .right .folio b { margin: 0 0 0 2.5mm; }
 
 /* Colours of the five arts */
-.warli { --ground: #F4E8D8; --ink: #2A1710; --accent: #8C3E24; --deep: #6E2C18; --wash: #EAD7C1; }
-.kalamkari { --ground: #1D3550; --ink: #F6EFE1; --accent: #E9B872; --deep: #1D3550; --wash: #E6DCC8; }
+.warli { --ground: #F1EAD3; --ink: #2A1710; --accent: #8C3E24; --deep: #6E2C18; --wash: #DDD0AC; }
+.kalamkari { --ground: #1D3550; --ink: #F6EFE1; --accent: #E9B872; --deep: #1D3550; --wash: #DFD5B6; }
 .madhubani { --ground: #E2AC42; --ink: #231508; --accent: #8E1D1B; --deep: #8E1D1B; --wash: #F3E3BF; }
 .gond { --ground: #14271F; --ink: #F2F1E6; --accent: #EFA83A; --deep: #14271F; --wash: #DFE7DB; }
-.phad { --ground: #7E1F14; --ink: #FBF0DC; --accent: #F2BC56; --deep: #7E1F14; --wash: #F1DFC0; }
+.phad { --ground: #7E1F14; --ink: #FBF0DC; --accent: #F2BC56; --deep: #7E1F14; --wash: #EADDB8; }
 
 /* Cover */
 .cover { background: #17130F; color: #FFF9EC; }
@@ -85,3 +85,11 @@ h3 { font-size: 14pt; line-height: 1.12; }
 .qr { width: 27mm; height: 27mm; background: #fff; padding: 1mm; }
 .lines { }
 .writing > div { border-bottom: .6pt solid rgba(30,27,24,.45); height: 9.2mm; }
+
+/* One-page articles of the 8-page version */
+.body { margin-top: 3.6mm; }
+.body .two { font-size: 9.5pt; line-height: 13.2pt; }
+.body .motif { grid-template-columns: 25mm 1fr; gap: 3.4mm; }
+.body .motif .pic { width: 25mm; height: 31mm; }
+.body .motif .small { font-size: 8.6pt; line-height: 11.6pt; }
+.body .motif h3 { font-size: 13pt; margin-bottom: .6mm; }

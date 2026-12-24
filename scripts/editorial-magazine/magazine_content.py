@@ -223,7 +223,7 @@ QUOTE = "Every brushstroke begins in the soil, the river, the resin of a tree, a
 
 HOW_TO = [
     ("Read", "4", "Pages 4 to 13", "Two pages for each art: its story, its motifs, and how its colours are made."),
-    ("Draw", "5", "On every right page", "Finish the drawing with pencil, ink or colour, and match four natural colours."),
+    ("Draw", "5", "Pages 5 to 13", "On the right pages, finish the drawing with pencil, ink or colour, and match four natural colours."),
     ("Compare", "14", "Pages 14 to 16", "See all five arts side by side. Then try the riddles and the quiz."),
     ("Share", "17", "Pages 17 and 18", "Write your story, draw your own artwork, and put both on KalāKathā."),
 ]
@@ -344,3 +344,20 @@ CREDITS = {
 CREDIT_NOTE = "All from Wikimedia Commons except the map. Some pictures are cropped."
 
 FEEDBACK = "Did a motif make you curious? Did you draw something you like? Tell us what you think, so that we can make KalāKathā better. Open your profile at the top of the website and choose Give feedback."
+
+# Short texts for the 8-page version: painted on, tools, colours, what holds them
+SHORT_COMPARE = [
+    ("Mud walls with cow dung and red geru", "Chewed bamboo twigs (kamthi) or dry grass", "White rice paste on red earth", "Babool gum (dink) stops it from flaking"),
+    ("Handspun cotton soaked in myrobalan and buffalo milk", "Bamboo kalam with a ball of wool; teak blocks", "Iron black, chay red, indigo, pomegranate yellow", "Milk and myrobalan; alum fixes the red"),
+    ("Mud walls, and vasli paper with a cow dung wash", "Bamboo tipped with cotton, matchsticks, quills", "Lamp soot, sindoor, turmeric, bilva green", "Neem gum and goat milk keep the soot smooth"),
+    ("Mud walls with white clay; canvas and paper today", "Chewed neem twigs (Koochi), very fine brushes", "White clay, yellow ramraj, red earth, charcoal", "Tamarind seed paste and mahua gum"),
+    ("Khadi stiffened with wheat paste (Kalp), rubbed smooth", "Squirrel hair brushes in feather quills", "Ground stones: hinglu, hartal, ramraj", "Babool gum; polishing with a stone (mohra) stops cracks"),
+]
+SHORT_ARCHIVES = [
+    ("Paramparik Karigar", "Craftspeople from all over India", "paramparikkarigar.com"),
+    ("Dwaraka", "Kalamkari, Srikalahasti", "dwarakacommunity.org"),
+    ("Chitrashala", "Phad, Bhilwara in Rajasthan", "www.phadchitra.com"),
+    ("NIMA", "Mithila painting, Madhubani in Bihar", "mithila-art.com"),
+    ("Tribes India (TRIFED)", "Ministry of Tribal Affairs", "tribesindia.com"),
+    ("Dastkari Haat Samiti", "Crafts association for all of India", "dastkarihaat.com"),
+]

@@ -8,6 +8,7 @@ import {
   Moon,
   Sun,
 } from '../components/ArchivalIcons';
+import { COMPACT_PAGES, COMPLETE_PAGES } from '../data/magazineText';
 import { backLink, choice, iconButton, primaryButton, quietButton } from '../lib/ui';
 import {
   triggerNativeDownloadIfAvailable,
@@ -41,40 +42,6 @@ interface MagazineEditionMeta {
   pages: MagazinePageMeta[];
 }
 
-const COMPLETE_PAGE_TITLES: string[] = [
-  'Cover: KalāKathā Complete Edition',
-  'Opening Spread: Living Art Heritage',
-  'Contents & Regional Index',
-  'Warli: Cultural & Historical Lineage',
-  'Studio I: Warli Tarpa Dance Spiral',
-  'Kalamkari: Cultural & Historical Lineage',
-  'Studio II: Coromandel Kalpavriksha Palampore',
-  'Madhubani: Cultural & Historical Lineage',
-  'Studio III: Matsya in Kachni & Bharni',
-  'Pardhan Gond: Cultural & Historical Lineage',
-  'Studio IV: Gond Forest Metamorphosis',
-  'Phad: Cultural & Historical Lineage',
-  'Studio V: Phad Heroic Scroll Panel',
-  'Parallel Canvases: Part I',
-  'Parallel Canvases: Part II',
-  'Hall of Living Perspectives',
-  'Hall of Living Lineage',
-  'Verified Archives & GI Registry',
-  'Knowledge Check: Five Living Lineages',
-  'Closing Spread: Reader Dialogue',
-];
-
-const COMPACT_PAGE_TITLES: string[] = [
-  'Cover: KalāKathā Compact Version',
-  'Orientation & Regional Overview',
-  'Chapter 01: Warli Tribal Art',
-  'Chapter 02: Srikalahasti & Machilipatnam Kalamkari',
-  'Chapter 03: Madhubani (Mithila) Painting',
-  'Chapter 04: Pardhan Gond Tribal Art',
-  'Chapter 05: Phad & Material Comparison',
-  'Closing Spread: Reader Dialogue',
-];
-
 function buildPageList(folder: 'complete' | 'compact', titles: string[]): MagazinePageMeta[] {
   return titles.map((title, idx) => {
     const pageNumber = idx + 1;
@@ -93,20 +60,20 @@ const EDITIONS: MagazineEditionMeta[] = [
     title: 'Complete Edition',
     pageCount: 20,
     variant: 'complete',
-    summary: 'All five arts in twenty pages, with pages to draw on, Parallel Canvases, the two Halls and the Verified Archives.',
+    summary: 'All five arts in twenty pages, with drawings to finish, Parallel Canvases, riddles, a quiz, the two Halls and the Verified Archives.',
     pdfUrl: '/magazines/KalaKatha_Complete_Edition.pdf',
     pdfFileName: 'KalaKatha_Complete_Edition.pdf',
-    pages: buildPageList('complete', COMPLETE_PAGE_TITLES),
+    pages: buildPageList('complete', COMPLETE_PAGES),
   },
   {
     id: 'Compact_Version',
     title: 'Compact Version',
     pageCount: 8,
     variant: 'compact',
-    summary: 'A short look at the five arts in eight pages: where they come from, what they are made of, and the best of the studio.',
+    summary: 'A short look at the five arts in eight pages: where they come from, what the pictures mean, and how the colours are made.',
     pdfUrl: '/magazines/KalaKatha_Compact_Version.pdf',
     pdfFileName: 'KalaKatha_Compact_Version.pdf',
-    pages: buildPageList('compact', COMPACT_PAGE_TITLES),
+    pages: buildPageList('compact', COMPACT_PAGES),
   },
 ];
 

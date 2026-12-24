@@ -22,7 +22,7 @@ def welcome() -> str:
         f'<b class="small">{esc(where)}</b><p class="small">{esc(text)}</p></a>'
         for name, page, where, text in C.HOW_TO
     )
-    return f"""<section class="page left warli" id="p2" style="--ground:#F7F1E5">
+    return f"""<section class="page left warli" id="p2" style="--ground:#F5EEDB">
 {pic('panorama.jpg', 'height:92mm', cls='bleed', label='Warli, Gond, Madhubani, Kalamkari and Phad side by side')}
 <h2 style="font-size:44pt;margin-top:9mm">Welcome</h2>
 <div class="two" style="margin-top:5mm;font-size:10.6pt;line-height:15.4pt"><p class="drop">{esc(C.WELCOME[0])}</p><p>{esc(C.WELCOME[1])}</p><p>{esc(C.WELCOME_PRINT)}</p></div>
@@ -58,11 +58,11 @@ def contents(qr_web: str) -> str:
     more = "".join(
         f'<h3 style="margin:4.6mm 0 1.8mm;font-size:16pt">{esc(t)}</h3>' + "".join(row(*r) for r in rows) for t, rows in rest
     )
-    return f"""<section class="page right warli" id="p3" style="--ground:#F7F1E5">
+    return f"""<section class="page right warli" id="p3" style="--ground:#F5EEDB">
 <h2 style="font-size:44pt;padding-top:13mm;width:90mm;line-height:.95">In This Magazine</h2>
 <div style="width:90mm;margin-top:6mm">
 <h3 style="margin:0 0 1.8mm;font-size:16pt">The five arts</h3>{arts}{more}</div>
-<div style="position:absolute;right:0;top:0;bottom:0;width:94mm;background:#EFE3CC;padding:14mm 9mm 0 8mm">
+<div style="position:absolute;right:0;top:0;bottom:0;width:94mm;background:#EBE0C2;padding:14mm 9mm 0 8mm">
 <svg viewBox="{view}" style="width:100%;overflow:visible">{shapes}{labels}</svg>
 <p class="small" style="margin-top:3mm">Each art belongs to a place. The coloured states are the homes of the five arts.</p>
 <div style="margin-top:8mm;display:grid;grid-template-columns:27mm 1fr;gap:5mm;align-items:center"><a href="{C.SITE}"><img class="qr" src="{qr_web}" alt="QR code for the website"></a>
@@ -154,7 +154,7 @@ def compare() -> list:
         + "</div></div>"
     )
     right = right_rows[0][0] + right_rows[0][1] + side + "".join("".join(r) for r in right_rows[1:])
-    head = 'height:44mm;background:#F7F1E5;padding-top:11mm'
+    head = 'height:44mm;background:#F5EEDB;padding-top:11mm'
     return [
         f"""<section class="page left" id="p14"><div style="{head}"><h2 style="font-size:44pt">Parallel Canvases</h2>
 <p class="sub" style="font-size:14.5pt;margin-top:1.5mm">Five arts side by side. Read down for one art, or across both pages for one question.</p></div>
@@ -162,7 +162,7 @@ def compare() -> list:
         f"""<section class="page right" id="p15"><div style="height:44mm"></div><div class="cmp">{right}</div>
 <div style="position:absolute;right:0;top:0;width:70mm;height:44mm;background:#3A1D12"></div>
 <div style="position:absolute;right:0;bottom:0;width:70mm;height:12mm;background:#3A1D12"></div>
-<div style="position:absolute;left:0;top:0;width:140mm;height:44mm;background:#F7F1E5;padding:13mm 8mm 0 17mm"><p class="intro" style="font-size:18pt">The earth, the plants and the rituals of a place give each art its own way of speaking.</p></div>
+<div style="position:absolute;left:0;top:0;width:140mm;height:44mm;background:#F5EEDB;padding:13mm 8mm 0 17mm"><p class="intro" style="font-size:18pt">The earth, the plants and the rituals of a place give each art its own way of speaking.</p></div>
 <div style="color:#FBF0DC">{folio(15, 'Parallel Canvases')}</div></section>""",
     ]
 
@@ -174,7 +174,7 @@ def quiz() -> str:
         questions += f'<div style="margin-bottom:4.6mm"><b style="font-size:9.6pt;line-height:13.2pt;display:block">{i}. {esc(q)}</b><div class="small">{choices}</div></div>'
     riddles = "".join(f'<div><h3 style="color:#F2BC56;font-size:15pt">{esc(t)}</h3><p class="small" style="margin-top:1mm">{esc(x)}</p></div>' for t, x, _ in C.RIDDLES)
     questions += '<div style="display:flex;align-items:center;gap:6mm"><span style="width:24mm;height:24mm;border-radius:50%;border:1pt solid #7E1F14;flex:none"></span><div><h3 style="font-size:17pt;color:#7E1F14">My score</h3><p class="small">How many did you know, out of five?</p></div></div>'
-    return f"""<section class="page left" id="p16" style="--ground:#F7F1E5">
+    return f"""<section class="page left" id="p16" style="--ground:#F5EEDB">
 {pic('images/madhubani/surya.jpg', 'height:56mm', '50% 38%', cls='bleed', label='The sun in Madhubani style')}
 <h2 style="font-size:40pt;margin-top:7mm">What Do You Remember?</h2><p class="sub" style="font-size:13pt;margin:1.5mm 0 5mm">Circle one answer for each art. The answers are on page 19.</p>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 8mm">{questions}</div>
@@ -200,7 +200,7 @@ def draw_own() -> str:
     return f"""<section class="page left" id="p18" style="--ground:#fff">
 <div class="bleed" style="background:#1D3550;color:#FFF6E8;height:47mm;padding:11mm 17mm 0 15mm"><h2 style="font-size:40pt">Hall of Living Lineage</h2>
 <p style="margin-top:2.5mm;font-size:9.8pt;line-height:14pt">This page is yours. Draw something of your own in the spirit of one of the five arts: the shapes of Warli, the dots of Gond, the lines of Mithila, the flowers of Kalamkari, or the borders of Phad.</p></div>
-<div style="position:absolute;left:0;right:0;bottom:0;height:53mm;background:#E6DCC8;padding:7mm 17mm 0 15mm">
+<div style="position:absolute;left:0;right:0;bottom:0;height:53mm;background:#DFD5B6;padding:7mm 17mm 0 15mm">
 <div style="display:flex;flex-wrap:wrap;gap:4.5mm 6mm;font-size:9pt">{line('Title', '92mm')}{line('Which art', '80mm')}{line('Made with', '92mm')}{line('Name and date', '80mm')}</div>
 <p class="small" style="margin-top:5mm"><b>Put it online:</b> take a clear photo from above in good light. Open <a href="{C.SITE}/lineage">KalāKathā</a>, go to Community, then Hall of Living Lineage, and choose Share Your Artwork. You can mark your motifs and add your colours.</p></div>
 {folio(18, 'Your artwork')}</section>"""
@@ -215,7 +215,7 @@ def archives() -> str:
     credits = ". ".join(C.CREDITS[u] for u in used if u != "images/warli/tarpa.jpg")
     answers = " ".join(f'<b>{i}. {"ABCD"[a]}</b> {esc(why)}' for i, (_, _, _, a, why) in enumerate(C.QUIZ, 1))
     riddles = " ".join(f"<b>{esc(t)}:</b> {esc(a)}" for t, _, a in C.RIDDLES)
-    return f"""<section class="page right warli" id="p19" style="--ground:#F7F1E5">
+    return f"""<section class="page right warli" id="p19" style="--ground:#F5EEDB">
 <h2 style="font-size:40pt;padding-top:13mm">Verified Archives</h2><p class="intro" style="font-size:15pt;margin-top:2mm">The best way to support an art is to respect the people it belongs to, and to learn and buy from them directly.</p>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:7mm 9mm;margin-top:7mm">{groups}</div>
 <div class="tiny" style="position:absolute;left:0;right:0;bottom:55mm;height:52mm;background:#1D3550;color:#F6EFE1;padding:6mm 15mm 0 17mm;display:grid;grid-template-columns:1fr 1fr 1fr;gap:7mm">
