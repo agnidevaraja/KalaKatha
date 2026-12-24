@@ -43,6 +43,8 @@ def main() -> None:
         subprocess.run([sys.executable, str(SCRIPT_DIR / script)], check=True)
         html = SCRIPT_DIR / "dist" / f"{name}.html"
         pdf = (SCRIPT_DIR / "dist" if check else PUBLIC / "magazines") / pdf_name
+        # Chrome says nothing when it cannot write the file, so an old PDF must not stay behind
+        pdf.unlink(missing_ok=True)
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile:
             subprocess.run(
                 [
@@ -56,6 +58,10 @@ def main() -> None:
         with pymupdf.open(pdf) as doc:
             if len(doc) != count:
                 raise RuntimeError(f"{pdf_name} has {len(doc)} pages, but it should have {count}")
+            # Chrome stores the two magazine fonts without a name. A name means that a font of the computer was used
+            others = {font[3] for page in doc for font in page.get_fonts() if font[3]}
+            if others:
+                raise RuntimeError(f"{pdf_name} uses the wrong fonts: {', '.join(sorted(others))}. Delete dist/fonts and run render.py again")
             if not check:
                 for i, page in enumerate(doc, 1):
                     pix = page.get_pixmap(matrix=pymupdf.Matrix(1240 / page.rect.width, 1754 / page.rect.height), alpha=False)

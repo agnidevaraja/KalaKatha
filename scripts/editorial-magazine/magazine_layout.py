@@ -1,7 +1,9 @@
 """Small helpers that both magazine layouts use."""
 import html
 import json
+import re
 import subprocess
+import urllib.request
 from pathlib import Path
 
 from PIL import Image, ImageFilter, ImageOps
@@ -18,6 +20,27 @@ FONTS = (
     "&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=block"
 )
 ART_COLOURS = {"warli": "#8C3E24", "kalamkari": "#1D3550", "madhubani": "#8E1D1B", "gond": "#14271F", "phad": "#7E1F14"}
+
+
+def local_fonts() -> str:
+    """Keeps the two font families in dist/fonts, so that a slow connection can never change the look of a PDF."""
+    folder = DIST / "fonts"
+    sheet = folder / "fonts.css"
+    if not sheet.exists():
+        folder.mkdir(parents=True, exist_ok=True)
+
+        def load(url: str) -> bytes:
+            agent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130 Safari/537.36"
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": agent}), timeout=30) as answer:
+                return answer.read()
+
+        css = load(FONTS).decode("utf8")
+        for number, url in enumerate(dict.fromkeys(re.findall(r"url\((https://[^)]+)\)", css))):
+            name = f"font-{number:02d}.woff2"
+            (folder / name).write_bytes(load(url))
+            css = css.replace(url, name)
+        sheet.write_text(css, encoding="utf8")
+    return "fonts/fonts.css"
 
 
 def esc(text: str) -> str:
@@ -154,7 +177,7 @@ def write(name: str, title: str, pages: list) -> Path:
     out = DIST / name
     out.write_text(
         f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{esc(title)}</title>'
-        f'<meta name="author" content="KalāKathā"><link rel="stylesheet" href="{FONTS}">'
+        f'<meta name="author" content="KalāKathā"><link rel="stylesheet" href="{local_fonts()}">'
         f'<link rel="stylesheet" href="{(SCRIPT_DIR / "magazine.css").as_uri()}"></head><body>{text}</body></html>',
         encoding="utf8",
         newline="\n",
