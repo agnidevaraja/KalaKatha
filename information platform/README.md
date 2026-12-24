@@ -25,6 +25,7 @@ information platform/
 │   ├── fact_register.md              ← Each fact, its status and its source
 │   ├── bibliography.md               ← All sources, with real titles, links and how they were read
 │   ├── picture_credits.md            ← Where every picture comes from
+│   ├── colour_register.md            ← The measured colours of all 30 artworks
 │   ├── correction_log.md             ← What was wrong, what it says now, and why
 │   └── project_updates.md            ← What was built and changed, and when
 │

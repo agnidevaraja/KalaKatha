@@ -89,7 +89,7 @@ Madhubani painting originates in the ancient kingdom of Mithila across northern 
 - **Medium:** Lampblack, vermillion, turmeric, indigo, and rice powder on mud-plastered wall
 - **Motifs Present:** Kamal (lotus), Bans (bamboo), Matsya (paired fish), Surya (sun), serpents, divine protectors
 - **Local Image:** `../01_Madhubani/images/kohbar.jpg`
-- **Color Palette:** Colors: #CC3333 (Vermillion), #223366 (Indigo), #FFD700 (Turmeric), #111111 (Lampblack)
+- **Color Palette (measured December 2026):** #E6CBA0, #B44228, #C58426, #323D5B, #767549, #D16C60, #231C12
 - **Image Source:** Wikimedia Commons — search "Madhubani Kohbar" in [Category:Madhubani painting](https://commons.wikimedia.org/wiki/Category:Madhubani_painting)
 - **Alternative Source:** Bihar Museum digital collection, Mithila Museum (Tokamachi, Japan)
 
@@ -100,7 +100,7 @@ Madhubani painting originates in the ancient kingdom of Mithila across northern 
 - **Medium (corrected):** Bamboo pen and lamp soot ink on handmade paper
 - **Motifs Present:** Matsya (paired fish), lotus borders, geometric Kachni hatching
 - **Local Image:** `../01_Madhubani/images/matsya.jpg`
-- **Color Palette:** Colors: #111111 (Lampblack), #DD3333 (Vermillion highlight), #F5F5DC (Handmade Paper)
+- **Color Palette (measured December 2026):** #E7E1C9, #211C18, #582126
 - **Image Source:** Wikimedia Commons — search "Madhubani fish painting" in [Category:Madhubani painting](https://commons.wikimedia.org/wiki/Category:Madhubani_painting)
 
 ### Card 3: Surya Devta — The Blazing Solar Guardian
@@ -110,7 +110,7 @@ Madhubani painting originates in the ancient kingdom of Mithila across northern 
 - **Medium:** Lampblack, bilva leaf extract, natural madder, and vermillion on handmade paper
 - **Motifs Present:** Surya Devta (sun god), flame petals, peacocks, lotus
 - **Local Image:** `../01_Madhubani/images/surya.jpg`
-- **Color Palette:** Colors: #D94A38 (Deep Red), #F2A900 (Marigold Orange), #FFD700 (Yellow), #111111 (Black)
+- **Color Palette (measured December 2026):** #EFE3CB, #B42F30, #CE6B34, #F2BC38, #405777, #181510
 - **Image Source:** Wikimedia Commons — search "Madhubani sun" or "Surya Madhubani"
 
 ### Card 4: Kalpavriksha — Tree of Life & Birds of Mithilanchal
@@ -120,7 +120,7 @@ Madhubani painting originates in the ancient kingdom of Mithila across northern 
 - **Medium:** Mineral pigments and vegetable gum on hand-pressed paper
 - **Motifs Present:** Kalpavriksha (Tree of Life), parakeets, songbirds, floral garlands, border patterns
 - **Local Image:** `../01_Madhubani/images/kalpavriksha.jpg`
-- **Color Palette:** Colors: #2E8B57 (Leaf Green), #B22222 (Madder Red), #FFD700 (Yellow), #111111 (Black)
+- **Color Palette (measured December 2026):** #DCBC93, #85221D, #515B40, #C4741F, #130F0E
 - **Image Source:** Wikimedia Commons — search "Madhubani Tree of Life"
 
 ### Card 5: Mayur — Peacock Dance & Sacred Floral Canopy
@@ -130,7 +130,7 @@ Madhubani painting originates in the ancient kingdom of Mithila across northern 
 - **Medium:** Organic indigo, soot, and marigold dye on coarse tussar fabric
 - **Motifs Present:** Mayur (peacock pair), flowering creepers, rain clouds, border friezes
 - **Local Image:** `../01_Madhubani/images/mayur.jpg`
-- **Color Palette:** Colors: #191970 (Indigo Blue), #228B22 (Forest Green), #FFD700 (Yellow), #111111 (Black)
+- **Color Palette (measured December 2026):** #E6CEA8, #1B3663, #4E755A, #E3A840, #6B3334, #1F1A14
 - **Image Source:** Wikimedia Commons — search "Madhubani peacock"
 
 ### Card 6: Radha Krishna Rasleela
@@ -140,7 +140,7 @@ Madhubani painting originates in the ancient kingdom of Mithila across northern 
 - **Medium:** Nib-drawn soot lines with filled natural pigment fields
 - **Motifs Present:** Radha, Krishna, gopis, kadamba tree, lotus, floral borders
 - **Local Image:** `../01_Madhubani/images/krishna.jpg`
-- **Color Palette:** Colors: #223366 (Krishna Blue), #CC3333 (Vermillion), #FFD700 (Turmeric), #111111 (Black)
+- **Color Palette (measured December 2026):** #EEDEC4, #C4372D, #ED7818, #EDB740, #4C7249, #4D90BD, #161513
 - **Image Source:** Wikimedia Commons — search "Madhubani Krishna" or "Madhubani Radha Krishna"
 
 ---

@@ -163,5 +163,4 @@ These points stay on the site, but they are not proven one by one. If a teacher 
 2. **Small details of preparation**, such as the karvi stems, the shape of the kalam or how vasli paper is made. They come from our own compendium.
 3. **Songs named for Madhubani** (Sohar, Kajri) and instruments named for Kalamkari come from our own compendium.
 4. **The quiz on the website** was left as you wanted it. Only the first Warli question got a new right answer, because Purusha and Prakriti had no source.
-5. **Two Phad pictures** have no known painter or photographer. See [the picture credits](picture_credits.md).
-6. **Prices for printing** are estimates from December 2026, not offers.
+5. **Prices for printing** are estimates from December 2026, not offers.

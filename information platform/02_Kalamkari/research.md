@@ -94,7 +94,7 @@ The workshop Sri Kalamkari lists 23 steps for Srikalahasti (corrected; 17 steps 
 - **Medium:** Alum mordant, iron acetate, and natural madder dyes on myrobalan-treated cotton
 - **Motifs Present:** Kalpavriksha, paired birds, pomegranate, lotus rosettes, floral scrollwork
 - **Local Image:** `../02_Kalamkari/images/kalpavriksha.jpg`
-- **Color Palette:** Colors: #8B0000 (Madder Root Red), #000080 (Indigo), #B8860B (Mustard), #000000 (Kasimi Black)
+- **Color Palette (measured December 2026):** #E9D5BA, #A03B31, #495F6C, #6B6B51, #9C745B, #1B140E
 - **Image Source:** Wikimedia Commons — [Category:Kalamkari](https://commons.wikimedia.org/wiki/Category:Kalamkari); also The Met and V&A digitized collections
 - **Recommended Image:** Search "Palampore Tree of Life" on Wikimedia Commons — multiple MET Open Access images available
 
@@ -105,7 +105,7 @@ The workshop Sri Kalamkari lists 23 steps for Srikalahasti (corrected; 17 steps 
 - **Medium:** Hand-drawn organic pigments on unbleached kora cotton, using bamboo kalam and kasimi ink
 - **Motifs Present:** Ramayana scenes, chariot processions, deities, floral border friezes
 - **Local Image:** `../02_Kalamkari/images/ramayana.jpg`
-- **Color Palette:** Colors: #8B0000 (Madder Root Red), #000080 (Indigo), #B8860B (Mustard), #F5DEB3 (Cotton Base)
+- **Color Palette (measured December 2026):** #DDB88C, #8D3C29, #D98F24, #586F75, #53583A, #221D17
 - **Image Source:** Metropolitan Museum of Art — search "Kalamkari Ramayana" for open-access ceremonial textiles
 
 ### Card 3: Srikalahasti Temple Wall Hanging
@@ -115,7 +115,7 @@ The workshop Sri Kalamkari lists 23 steps for Srikalahasti (corrected; 17 steps 
 - **Medium:** Fermented kasimi black ink, harda astringent, and natural indigo on cotton
 - **Motifs Present:** Sacred birds (peacock, hamsa), deities, floral scrollwork, bel borders
 - **Local Image:** `../02_Kalamkari/images/srikalahasti.jpg`
-- **Color Palette:** Colors: #8B0000 (Madder Root Red), #000080 (Indigo), #DAA520 (Yellow), #000000 (Kasimi Black)
+- **Color Palette (measured December 2026):** #E6C497, #9A4026, #69888D, #434831, #D58A2D, #221B13
 - **Image Source:** Wikimedia Commons — search "Srikalahasti Kalamkari"
 
 ### Card 4: Paisley & Floral Scrollwork Panel
@@ -125,7 +125,7 @@ The workshop Sri Kalamkari lists 23 steps for Srikalahasti (corrected; 17 steps 
 - **Medium:** Carved teak blocks, natural dyes (chay root red, indigo blue, pomegranate yellow)
 - **Motifs Present:** Paisley, pomegranate, carnation, lotus chains, geometric borders
 - **Local Image:** `../02_Kalamkari/images/floral.jpg`
-- **Color Palette:** Colors: #8B0000 (Madder Root Red), #000080 (Indigo), #228B22 (Green), #F5DEB3 (Cotton)
+- **Color Palette (measured December 2026):** #EBDCBD, #6B2523, #272A2F, #36404A, #7A6145
 - **Image Source:** Wikimedia Commons or V&A Museum digitized collection — search "Indian chintz textile" or "Machilipatnam block print"
 
 ### Card 5: Sacred Birds Panel
@@ -135,7 +135,7 @@ The workshop Sri Kalamkari lists 23 steps for Srikalahasti (corrected; 17 steps 
 - **Medium:** Bamboo kalam with kasimi ink, alum-mordanted chay root red
 - **Motifs Present:** Hamsa, peacock, parrot, flowering branches, vine borders
 - **Local Image:** `../02_Kalamkari/images/birds.jpg`
-- **Color Palette:** Colors: #8B0000 (Madder Red), #DAA520 (Mustard), #000080 (Indigo), #000000 (Kasimi)
+- **Color Palette (measured December 2026):** #DEB887, #752420, #232D37, #9C7238, #91372C
 - **Image Source:** Google Arts & Culture — J. Niranjan Kalamkari works
 
 ### Card 6: Chariot Procession Border
@@ -145,7 +145,7 @@ The workshop Sri Kalamkari lists 23 steps for Srikalahasti (corrected; 17 steps 
 - **Medium:** Hand-drawn on cotton using natural dyes
 - **Motifs Present:** Chariots, horses, elephants, deities, musicians, architectural borders
 - **Local Image:** `../02_Kalamkari/images/chariot.jpg`
-- **Color Palette:** Colors: #8B0000 (Madder Red), #B8860B (Mustard), #000080 (Indigo), #000000 (Kasimi)
+- **Color Palette (measured December 2026):** #DEC29D, #924227, #C98B5A, #4C5037, #4E6266, #251E16
 - **Image Source:** Wikimedia Commons — search "Kalamkari chariot" or "Kalamkari procession"
 
 ---

@@ -109,8 +109,8 @@ Founded by Shree Lal Joshi in Bhilwara — the primary school for teaching Phad 
 - **Medium:** Natural stone mineral pigments (kesariya, peori, geru, ramraj, kajal) on starch-treated cotton cloth
 - **Motifs Present:** Pabuji on horseback with royal umbrella (chhatri), arched pavilions (jharokhas), royal musicians (shehnai & drums), Deval Charani on camel, tree swings, hookah, floral vine border
 - **Local Image:** `../05_Phad/images/durbar.jpg`
-- **Color Palette:** Colors: #E02000 (Vermillion Red), #A08020 (Mustard Ochre), #606040 (Olive Green), #111111 (Kajal Black)
-- **Image Source:** Not known. The picture was added by hand in September 2026. Painter and photographer still have to be found (see the picture credits)
+- **Color Palette (measured December 2026):** #E4764D, #F2D19E, #C78F42, #84503A, #63684F
+- **Replaced in December 2026:** nobody knew the source of this picture. The website now shows `pabuji-court.jpg`, a detail of a scroll in the National Museum, New Delhi. Photo: Nomu420, CC BY-SA 3.0, [Pabuji ka phad 03.JPG](https://commons.wikimedia.org/wiki/File:Pabuji_ka_phad_03.JPG)
 
 ### Card 2: The Battle of Pabuji
 - **Title:** The Great Battle — Pabuji vs. Jindrav Khinchi
@@ -119,7 +119,7 @@ Founded by Shree Lal Joshi in Bhilwara — the primary school for teaching Phad 
 - **Medium:** Natural mineral stone pigments on hand-woven khaddar cloth
 - **Motifs Present:** Pabuji with lance, Jindrav Khinchi with sword & shield, camel cavalry, battle standards, celestial deities, floral creeper border
 - **Local Image:** `../05_Phad/images/battle.jpg`
-- **Color Palette:** Colors: #404020 (Olive Green), #604020 (Ochre Brown), #804020 (Earth Red), #111111 (Lampblack)
+- **Color Palette (measured December 2026):** #E4C597, #79201A, #AE3922, #DD9123, #6B6936, #4D6B73, #13120E
 - **Image Source:** Traditional Bhilwara Joshi Lineage Phad Composition (KalaKatha Archival Master)
 
 ### Card 3: Kesar Kalmi — The Black Mare in Battle
@@ -129,7 +129,7 @@ Founded by Shree Lal Joshi in Bhilwara — the primary school for teaching Phad 
 - **Medium:** Mineral pigments on khaddar cloth
 - **Motifs Present:** Kesar Kalmi (black mare), Pabuji mounted with lance, royal pennants, musicians, camel riders, scalloped arches, floral border
 - **Local Image:** `../05_Phad/images/mare.jpg`
-- **Color Palette:** Colors: #804020 (Ochre), #A02020 (Deep Red), #806020 (Gold), #111111 (Lampblack)
+- **Color Palette (measured December 2026):** #B23C22, #E9CA9C, #0C0C0C, #DD9A2F, #656235, #595951
 - **Image Source:** Traditional Bhilwara Joshi Lineage Phad Composition (KalaKatha Archival Master)
 
 ### Card 4: Royal Procession — Elephant & Red Stallion
@@ -139,8 +139,8 @@ Founded by Shree Lal Joshi in Bhilwara — the primary school for teaching Phad 
 - **Medium:** Natural stone mineral pigments with gum arabic on starch-treated cotton
 - **Motifs Present:** Royal elephant with howdah, equestrian warrior on red stallion, attendant with flywhisk, ceremonial textiles, black-and-white floral border
 - **Local Image:** `../05_Phad/images/elephant_sawari.jpg`
-- **Color Palette:** Colors: #800000 (Crimson Red), #600000 (Dark Maroon), #E0E0E0 (Chalk White), #C0C0C0 (Silver Grey), #111111 (Lampblack)
-- **Image Source:** Not known. The picture was added by hand in September 2026. It looks close to works by Kalyan Joshi, but that is not proven (see the picture credits)
+- **Color Palette (measured December 2026):** #130C02, #B3410F, #E8D299, #3A1F02, #68680B, #C0880D
+- **Replaced in December 2026:** nobody knew the source of this picture. The website now shows `elephant-horse.jpg`, a detail of the scroll painted by Jaravcand Josi in 1938, Tropenmuseum, Amsterdam. Photo: Niels from Amsterdam, CC BY-SA 2.0
 
 ### Card 5: Devnarayan Ki Phad — The Sacred Lotus Throne
 - **Title:** Devnarayan Ki Phad — Enthroned on Cosmic Lotus
@@ -149,7 +149,7 @@ Founded by Shree Lal Joshi in Bhilwara — the primary school for teaching Phad 
 - **Medium:** Mineral pigments on hand-woven khaddar
 - **Motifs Present:** Devnarayan, cosmic lotus, five-headed serpent canopy, five Bagrawat brothers, sacred cows, sun & moon, floral border
 - **Local Image:** `../05_Phad/images/devnarayan.jpg`
-- **Color Palette:** Colors: #804020 (Earth Red), #806020 (Ochre Yellow), #604020 (Foliage Green), #111111 (Lampblack)
+- **Color Palette (measured December 2026):** #7C1E1C, #A13022, #E29D1B, #6A6B2F, #ECD5B5, #E6AE97, #221411
 - **Image Source:** Traditional Devnarayan Phad Masterwork (KalaKatha Archival Master)
 
 ### Card 6: The Living Portable Temple — Unfurled Pabuji Scroll
@@ -159,7 +159,7 @@ Founded by Shree Lal Joshi in Bhilwara — the primary school for teaching Phad 
 - **Medium:** Stone-ground mineral pigments (kesariya, ramraj, geru, peori) with gum arabic on starch-treated hand-woven khaddar cloth
 - **Motifs Present:** Full narrative panorama, cosmic registers, royal durbar, equestrian retinues, battlefields, sacred borders
 - **Local Image:** `../05_Phad/images/bhopa.jpg`
-- **Color Palette:** Colors: #A0A080 (Khaddar Cloth Base), #A08060 (Geru Red), #808060 (Ramraj Green), #C0A080 (Peori Ochre)
+- **Color Palette (measured December 2026):** #F4F4EC, #ED4A45, #FAB365, #F0D04D, #84914B, #1854C1
 - **Image Source (corrected):** Wikimedia Commons — [File:Pabuji ki phad.jpg](https://commons.wikimedia.org/wiki/File:Pabuji_ki_phad.jpg), photo by Ashoksaranbmr, 9 February 2023, CC BY-SA 4.0. The scroll of the Tropenmuseum (No. 4669-1, painted by Jaravcand Josi of Bhilwara in 1938) is a different one; it is used in Parallel Canvases
 
 ---

@@ -41,7 +41,8 @@ Keep every piece of information. The wording may become simpler, but no fact, st
 - Cards and pages use lighter copies from `frontend/public/images/light/`, made with `frontend/scripts/makeLightPictures.mjs`. The original is only loaded when a picture is opened.
 - An opened gallery picture can be zoomed with buttons, wheel, keys and pinch (`ZoomablePicture.tsx`).
 - The photos in `frontend/public/art/` are only for Parallel Canvases and the woman painting on the home page.
-- Every picture that comes from Wikimedia Commons has a small credit line next to it. The details are in `frontend/src/data/pictureCredits.ts`. There is no separate credits page. Where nobody knows the painter or photographer, the line says so.
+- Every picture that comes from Wikimedia Commons has a small credit line next to it. The details are in `frontend/src/data/pictureCredits.ts`. There is no separate credits page. Where nobody knows the painter, the line says so. A picture without a known source is not used.
+- "Colours in this artwork" are measured in the picture, never guessed. They show the main colours, the largest area first. When a picture changes, measure its colours again.
 - Photos from earlier versions that the site no longer uses are in `earlier-version/images/`. They are kept, but not published.
 - `frontend/public/og-preview.png` is the picture people see when a link to the site is shared.
 

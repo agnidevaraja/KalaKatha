@@ -33,6 +33,9 @@ What was wrong, what it says now, and why. The codes lead to [the bibliography](
 | Dastkari Haat Samiti: more than 1,500 members | About 1,500 | [A3] |
 | Captions with an age, such as “old palampore, 18th–19th century” | “In the style of” | The picture is not an old cloth |
 | Venkat Raman Singh Shyam, son of Jangarh | Nephew | [D8] |
+| Two Phad pictures without a known source | Replaced by details of two museum scrolls | [Picture credits](picture_credits.md) |
+| “Colours in this artwork” with standard shades such as #000080 and #FFD700 that were not in the pictures, and with main colours missing | The main colours, measured in each of the 30 pictures. The colour strips in the magazines now have 26 natural colours instead of 20 | [Colour register](colour_register.md) |
+| Tarpa spiral described as rice paste on geru | Acrylic paint and cow dung on canvas, Jivya Soma Mashe, 2003 | File page on Wikimedia Commons |
 | Three photos without a credit | Credits added | [Picture credits](picture_credits.md) |
 
 ## Corrected earlier in December 2026
