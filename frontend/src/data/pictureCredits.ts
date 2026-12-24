@@ -2,12 +2,12 @@ export interface PictureCredit {
   /** Path of the picture on this site. */
   image: string;
   title: string;
-  /** Who took the photo or uploaded the picture to Wikimedia Commons. */
-  photographer: string;
+  /** Who took the photo or uploaded the picture to Wikimedia Commons. Null where nobody knows. */
+  photographer: string | null;
   /** Licence short name, or null where the reader should check the file page. */
   licence: string | null;
-  /** File name on Wikimedia Commons. */
-  commonsFile: string;
+  /** File name on Wikimedia Commons. Null where the picture has no known file page. */
+  commonsFile: string | null;
 }
 
 /** Pictures on this site that come from Wikimedia Commons. Some are cropped or made smaller. */
@@ -253,10 +253,45 @@ const PICTURE_CREDITS: PictureCredit[] = [
     licence: 'CC BY 4.0',
     commonsFile: '2015.2.24_Durga_Bai_Gond.jpg',
   },
+  {
+    image: '/images/gond/night.jpg',
+    title: 'Gond art of a bird',
+    photographer: 'Sumita Roy Dutta',
+    licence: 'CC BY-SA 4.0',
+    commonsFile: 'Gond_Art_IMG_8700.jpg',
+  },
+  {
+    image: '/images/warli/forest.jpg',
+    title: 'Warli painting on paper, 64 x 86 cm, artist not known',
+    photographer: null,
+    licence: 'Public domain',
+    commonsFile: 'Anonymous_Warli_painting_on_paper,_64_x_86_cm.jpg',
+  },
+  {
+    image: '/images/phad/bhopa.jpg',
+    title: 'Pabuji ki phad, 2023',
+    photographer: 'Ashoksaranbmr',
+    licence: 'CC BY-SA 4.0',
+    commonsFile: 'Pabuji_ki_phad.jpg',
+  },
+  {
+    image: '/images/phad/durbar.jpg',
+    title: 'Phad painting of Pabuji. The painter and the photographer are not known',
+    photographer: null,
+    licence: null,
+    commonsFile: null,
+  },
+  {
+    image: '/images/phad/elephant_sawari.jpg',
+    title: 'Phad painting of a procession. The painter and the photographer are not known',
+    photographer: null,
+    licence: null,
+    commonsFile: null,
+  },
 ];
 
-export const commonsUrl = (credit: PictureCredit): string =>
-  `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(credit.commonsFile)}`;
+export const commonsUrl = (credit: PictureCredit): string | null =>
+  credit.commonsFile && `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(credit.commonsFile)}`;
 
 export const findPictureCredit = (image: string): PictureCredit | undefined =>
   PICTURE_CREDITS.find((credit) => credit.image === image);

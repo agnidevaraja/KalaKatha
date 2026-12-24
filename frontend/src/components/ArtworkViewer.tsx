@@ -85,7 +85,7 @@ export const ArtworkViewer: React.FC<ArtworkViewerProps> = ({ artwork, isDark, o
           <h2 id="artwork-viewer-title" className="mt-1.5 font-serif text-3xl leading-tight">
             {artwork.title}
           </h2>
-          <p className="mt-2 text-[15px] leading-relaxed">{artwork.medium}</p>
+          <p className="mt-2 text-[15px] leading-relaxed">Materials of this style: {artwork.medium}</p>
           <p className="mt-4 text-base leading-relaxed">{artwork.description}</p>
 
           {artwork.motifs && artwork.motifs.length > 0 && (

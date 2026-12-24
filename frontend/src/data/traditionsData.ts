@@ -7,10 +7,10 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
     name: 'Srikalahasti & Machilipatnam Kalamkari',
     zone: 'South Zone • Andhra Pradesh',
     state: 'Andhra Pradesh (Srikalahasti & Coromandel Coast)',
-    summary: 'Stories drawn on cotton with a split bamboo pen, the kalam, or printed with carved teak blocks. This art is centuries old. The cloth is washed 21 times in a flowing river, and its colours come from chay root and fermented iron.',
+    summary: 'Stories drawn on cotton with a split bamboo pen, the kalam, or printed with carved teak blocks. This art is centuries old. The cloth is washed up to twenty times, and its colours come from chay root and fermented iron.',
     heroImage: '/images/kalamkari/kalpavriksha.jpg',
     giStatus: 'GI No. 28 for Srikalahasti (2006) and GI No. 90 for Machilipatnam (2008)',
-    cooperativeName: 'DWARAKA (Development of Weavers and Rural Artisans)',
+    cooperativeName: 'DWARAKA (Development of Women and Rural Artisans for Knowledge and Action)',
     cooperativeUrl: 'https://dwarakacommunity.org/',
 
     sacredPurpose: {
@@ -84,7 +84,7 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
       {
         id: 'k1',
         title: 'Tree of Life with Kalpavriksha Vines',
-        periodOrStyle: 'Old palampore from the Coromandel coast (18th–19th century)',
+        periodOrStyle: 'In the style of the palampores of the Coromandel coast',
         medium: 'Alum, iron and natural madder dyes on cotton treated with myrobalan',
         description: 'A palampore, or painted bed and wall cloth, that shows the Kalpavriksha, the tree that grants wishes. Its wide branches carry many kinds of flowers, pomegranates and lotuses, and pairs of heavenly birds shelter in them.',
         imageUrl: '/images/kalamkari/kalpavriksha.jpg',
@@ -239,7 +239,7 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
       title: 'Red Geru, Cow Dung and Ground Rice',
       canvasSubstrate: 'Walls of woven karvi reeds, plastered with river clay and cow dung (shend) and washed with geru, a red earth that is rich in iron.',
       tools: 'Bamboo twigs (kamthi) or dry grass stalks, chewed at one end until they work like a brush. The figures are made only from circles, triangles and straight lines.',
-      pigmentsAndBinders: 'Fresh winter rice is soaked overnight, ground to a smooth paste on a stone (tandulache peeth), and mixed with babool gum (Acacia nilotica), which melts in water.'
+      pigmentsAndBinders: 'Rice is soaked in water, ground to a smooth paste on a stone (tandulache peeth), and mixed with babool gum (Acacia nilotica), which melts in water.'
     },
 
     hotspotArtworkImage: '/images/warli/decoder.jpg',
@@ -268,8 +268,8 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
         pinX: 37.5,
         pinY: 49.5,
         title: 'Purusha & Prakriti (The Cosmic Balance)',
-        symbolism: 'Each person is made of two triangles that touch at their points.',
-        cosmology: 'The upper triangle is heaven, fire and breath (Purusha). The lower triangle is earth and steadiness (Prakriti). Where they meet, the world is in balance.'
+        symbolism: 'Each person is made of two triangles that touch at their points. The upper one is the chest, and the lower one is the hips.',
+        cosmology: 'The body balances on one small point, like the world, and like a couple. The title borrows two words from Indian philosophy: Purusha, the spirit, and Prakriti, nature. Books about Warli speak only of the balance.'
       },
       {
         id: 'warli-4',
@@ -315,12 +315,12 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
       {
         id: 'w3',
         title: 'Forest Life of the Sahyadri Hills',
-        periodOrStyle: 'Warli painting made for canvas today',
-        medium: 'Natural white earth and plant gum on a rust-red background',
-        description: 'A wide view of life in the Western Ghats: people hunting, fishing in the streams and walking in festive processions among sacred plants.',
+        periodOrStyle: 'Warli painting on paper by an artist whose name is not known',
+        medium: 'White on red-brown paper, 64 x 86 cm',
+        description: 'A square with borders, the chauk, stands in the middle with people inside it. Around it are rows of people holding hands, a tall tree, plants, birds and animals of the forest.',
         imageUrl: '/images/warli/forest.jpg',
         palette: ['#8B4513', '#FFFFFF'],
-        motifs: ['Trees', 'Deer', 'Birds', 'Hunters & Fishers', 'Festive Processions']
+        motifs: ['Chauk (Square)', 'Trees and Plants', 'People Holding Hands', 'Birds and Animals']
       },
       {
         id: 'w4',
@@ -361,11 +361,11 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
         options: [
           'Royal thrones of Maratha rulers: the upper triangle represents the seat of the king and the lower triangle represents the council that served him',
           'Navigational compass coordinates used by coastal sailors: the upper triangle represents the open sea and the lower triangle represents the safe harbour',
-          'The harmonious balance of cosmic elements: the upper triangle represents fire/sky (Purusha) and the lower triangle represents earth/water (Prakriti)',
+          'The balance of the universe and of a couple: the upper triangle represents the chest of a person and the lower triangle represents the hips that carry it',
           'Two sacred hills of the Western Ghats: the upper triangle represents the summit shrine and the lower triangle represents the valley settlement'
         ],
         correctIndex: 2,
-        explanation: 'In Warli cosmology, human life is synthesized by joining two triangles: one pointing skyward (celestial energy) and one inverted toward earth (terrestrial balance).'
+        explanation: 'Two triangles meet at one point and make a body. This careful balance stands for the balance of the universe, and of the couple.'
       },
       {
         id: 2,
@@ -450,7 +450,7 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
       title: 'Bamboo Pens, Kajal Soot and Bilva Leaves',
       canvasSubstrate: 'Handmade paper dried in the sun and treated with cow dung and multani mitti, or mud walls washed with rice paste (pithar).',
       tools: 'Split bamboo twigs for the lines, thin matchsticks for the fine Kachni lines, and cotton wrapped on bamboo to fill in the colours.',
-      pigmentsAndBinders: 'Black is soot (kajal) from a mustard oil lamp. Red is sindoor, yellow is turmeric (haldi), green is bilva leaf, blue is Aparajita flower or indigo, and orange is palash flower.'
+      pigmentsAndBinders: 'Black is soot (kajal) from an oil lamp. Red is sindoor or kusum flower, yellow is turmeric (haldi), green is bilva leaf, blue is Aparajita flower or indigo, and orange is palash flower. Gum from trees such as babool and neem, and goat milk, hold the colours.'
     },
 
     hotspotArtworkImage: '/images/madhubani/decoder.jpg',
@@ -498,7 +498,7 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
         pinY: 50,
         title: 'Kachni Linework & Sacred Perimeter Borders',
         symbolism: 'Rows of saw-tooth triangles, fine checks and curling flower vines, one inside the other, all with double outlines.',
-        cosmology: 'No space is left empty. Filling every gap with sacred patterns keeps bad luck away and the peace of the home safe.'
+        cosmology: 'Mithila artists do not like empty spaces. They fill every gap with flowers, birds, fish, the sun and the moon, as signs of love, plenty and well-being.'
       }
     ],
 
@@ -517,7 +517,7 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
         id: 'm2',
         title: 'Matsya: Twin Fish of Marital Prosperity',
         periodOrStyle: 'Kachni (line work)',
-        medium: 'Bamboo pen and iron gall ink on aged, sun-dried handmade paper',
+        medium: 'Bamboo pen and lamp soot ink on handmade paper',
         description: 'Two swimming fish, drawn in only one or two colours with fine Kachni lines. They stand for children, good fortune and the waters of life.',
         imageUrl: '/images/madhubani/matsya.jpg',
         palette: ['#111111', '#DD3333', '#F5F5DC'],
@@ -644,7 +644,7 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
     summary: 'Bright paintings filled with tiny dots, dashes and seed-like marks, made by the Pardhan Gonds, a family line of singers. In their art every living thing has a spirit, and old folk tales become glowing, sacred trees of life.',
     heroImage: '/images/gond/mahua.jpg',
     giStatus: 'GI Reg. No. 701 (2023)',
-    cooperativeName: 'TRIFED Central Gondwana Guild / Bharat Bhavan',
+    cooperativeName: 'Tribes India (TRIFED), Ministry of Tribal Affairs',
     cooperativeUrl: 'https://tribesindia.com',
 
     sacredPurpose: {
@@ -661,8 +661,8 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
     materialCraft: {
       title: 'Chui Clay, Red Soil and Seed-Like Dots',
       canvasSubstrate: 'First, walls of mud and cow dung. Today, textured khadi canvas and acid-free paper.',
-      tools: 'Fine squirrel-hair brushes, sharpened neem sticks and very fine pens, used in a steady rhythm to fill each shape.',
-      pigmentsAndBinders: 'White Chui Mitti (a local clay), yellow Pili Mitti (Ramraj ochre), red soil that is rich in iron, charcoal soot and plant sap, mixed with gum from the Mahua tree.'
+      tools: 'On walls, the koochi, a brush of tree-bark fibre, and sharpened twigs. Today, fine brushes and pens, used in a steady rhythm to fill each shape.',
+      pigmentsAndBinders: 'White Chui Mitti (a local clay), yellow Pili Mitti (Ramraj ochre), red geru soil and charcoal, with green from leaves or cow dung, mixed with water and tree gum.'
     },
 
     hotspotArtworkImage: '/images/gond/decoder.jpg',
@@ -768,8 +768,8 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
       {
         id: 'g6',
         title: 'The Night Life of Trees: Forest After Dark',
-        periodOrStyle: 'Pardhan Gond today / book illustration',
-        medium: 'Silk-screen print or hand-painted ink on handmade paper',
+        periodOrStyle: 'Pardhan Gond today',
+        medium: 'Bright colours with black outlines and fine lines',
         description: 'A green bird rises beside blue water, and leafy branches grow around it. The title comes from a well-loved book by Bhajju Shyam, Durga Bai Vyam and Ram Singh Urveti. In its stories the trees come alive after dark: owls come out, snakes curl up and fireflies light the leaves.',
         imageUrl: '/images/gond/night.jpg',
         palette: ['#191970', '#FFFFFF', '#FFFF00'],
@@ -853,7 +853,7 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
     name: 'Phad (Scroll Painting) of Rajasthan',
     zone: 'North Zone • Rajasthan',
     state: 'Rajasthan (Bhilwara district, Shahpura)',
-    summary: 'Painted scrolls that work as temples you can carry. They are 15 to 30 feet long, on khadi cloth, painted by the Joshi family of Shahpura. At night travelling Bhopa priests open them and sing long hero songs to the sound of the Rawanhattha, a kind of fiddle.',
+    summary: 'Painted scrolls that work as temples you can carry. They are about 15 to 30 feet long, on khadi cloth, painted by the Joshi family of Shahpura. At night travelling Bhopa priests open them and sing long hero songs to the sound of the Rawanhattha, a kind of fiddle.',
     heroImage: '/images/phad/bhopa.jpg',
     giStatus: 'GI application No. 1265 (filed in 2024, still being examined)',
     cooperativeName: 'Chitrashala / Joshi Kala Kunj (Kalyan Joshi Studio)',
@@ -861,19 +861,19 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
 
     sacredPurpose: {
       title: 'A Temple You Can Carry (Chal-Mandir)',
-      description: 'A Phad is a blessed temple that can be rolled up. The Bhopa and the Bhopi, singers of the herding people, carry it across the Thar Desert to heal sick cattle and to fulfil the vows of a village.',
+      description: 'A Phad is a blessed temple that can be rolled up. The Bhopa and the Bhopi, priest-singers who serve the herding people, carry it across the Thar Desert to heal sick cattle and to fulfil the vows of a village.',
       details: 'It becomes holy in a ritual called Aankh Kholna, the opening of the god’s eyes. When it is old and faded, it is laid to rest in the holy lake of Pushkar. This is called Thandi Karna, the cooling.'
     },
     oralHeritage: {
       title: 'Phad Vachan and the Rawanhattha',
       instrument: 'Rawanhattha, a bowed fiddle made from a coconut shell, with small bells',
       description: 'The Bhopa sings and plays the Rawanhattha. His wife, the Bhopi, holds a brass oil lamp (diya) to each scene on the scroll, through the desert night.',
-      recitationTradition: 'From dusk until dawn they sing of the 52 battles of the folk hero Pabuji and of the life of the god Devnarayan.'
+      recitationTradition: 'From nightfall until dawn they sing the parvaros, the episodes from the life of the folk hero Pabuji, or the story of the god Devnarayan.'
     },
     materialCraft: {
       title: 'Handspun Khaddar, Wheat Paste and Stone Colours',
       canvasSubstrate: 'Rough handspun khadi cotton, soaked in boiled wheat paste (kalp) and rubbed smooth with a Mohra, a heavy polishing stone.',
-      tools: 'Fine brushes of squirrel and camel hair with bamboo handles. The outlines, called "panna", are drawn in stages: first yellow, then red-brown, then black.',
+      tools: 'Fine brushes of squirrel hair. The first sketch is light yellow and is called kacha. Then one colour after another goes on the whole cloth, from orange to blue. The black outline comes last.',
       pigmentsAndBinders: 'Colours from stones and earth: red cinnabar (hinglu), yellow orpiment (hartal), green earth (ramraj green), red ochre (geru) and lamp soot (kajal), mixed with babool gum.'
     },
 
@@ -930,7 +930,7 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
       {
         id: 'p1',
         title: 'The Epic Saga of Pabuji: Narrative Registers & Royal Durbar',
-        periodOrStyle: 'Traditional Phad story scroll (Joshi school of Bhilwara)',
+        periodOrStyle: 'Phad painting with rows of scenes',
         medium: 'Natural stone colours (kesariya, peori, geru, ramraj, kajal) on starched cotton',
         description: 'The story of Pabuji in rows, one above the other: palaces with arches, Pabuji under a royal umbrella (chhatri), Deval Charani on a camel, swings, and borders of flowering vines.',
         imageUrl: '/images/phad/durbar.jpg',
@@ -960,7 +960,7 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
       {
         id: 'p4',
         title: 'Royal Procession: The Ceremonial Elephant & Red Stallion (Sawari)',
-        periodOrStyle: 'Detail from a traditional Phad scroll (Joshi school of Bhilwara)',
+        periodOrStyle: 'Small Phad painting with one scene',
         medium: 'Natural stone colours with gum arabic on starched cotton',
         description: 'A grand procession (sawari). A decorated elephant carries nobles in a golden seat (howdah), and a warrior rides beside it on a red horse.',
         imageUrl: '/images/phad/elephant_sawari.jpg',
@@ -980,9 +980,9 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
       {
         id: 'p6',
         title: 'The Living Portable Temple: Unfurled Pabuji Scroll',
-        periodOrStyle: 'Traditional Phad scroll',
+        periodOrStyle: 'A Pabuji scroll of today, photographed in India in 2023',
         medium: 'Stone-ground colours (kesariya, ramraj, geru, peori) with gum arabic on starched, handwoven khaddar',
-        description: 'A full view of a sacred scroll, 15 feet long, opened out as it is for the ritual. It tells the whole journey of the folk god Pabuji, in heaven and in battle.',
+        description: 'A Pabuji scroll, opened out after dark and hung up for a performance. Such a scroll is usually about 15 feet long. It tells the whole journey of the folk god Pabuji, in heaven and in battle.',
         imageUrl: '/images/phad/bhopa.jpg',
         palette: ['#A0A080', '#A08060', '#808060', '#C0A080'],
         motifs: ['Full Narrative Panorama', 'Cosmic Registers', 'Royal Durbar', 'Equestrian Retinues', 'Battlefields']
@@ -1076,14 +1076,14 @@ export const VERIFIED_COLLECTIONS: VerifiedCollection[] = [
     id: 'dwaraka-kalamkari',
     traditionKey: 'kalamkari',
     name: 'Dwaraka',
-    subtext: 'Development of Weavers and Rural Artisans in Kalamkari Art',
+    subtext: 'Development of Women and Rural Artisans for Knowledge and Action',
     giReg: 'Srikalahasti Kalamkari has a GI registration (No. 28)',
     portalUrl: 'https://dwarakacommunity.org/',
     contact: 'anita.drrt@gmail.com',
     focus: 'Hand-painted Srikalahasti Kalamkari',
     location: 'Srikalahasti, Andhra Pradesh',
     bannerImage: '/images/archives/dwaraka_kalamkari.jpg',
-    description: 'A non-profit group that brings new life to hand-painted Kalamkari from the Srikalahasti area of Andhra Pradesh. It supports women who draw by hand with natural dyes, so that this old art is not pushed aside by cheap screen-printed copies.'
+    description: 'A non-profit group that has brought new life to hand-painted Kalamkari from the Srikalahasti area of Andhra Pradesh since 1998. It supports women who draw by hand with natural dyes, so that this old art is not pushed aside by cheap screen-printed copies.'
   },
   {
     id: 'chitrashala-phad',
@@ -1107,7 +1107,7 @@ export const VERIFIED_COLLECTIONS: VerifiedCollection[] = [
     focus: 'Mithila, or Madhubani, painting',
     location: 'Madhubani, Bihar',
     bannerImage: '/images/archives/mithila_art.jpg',
-    description: 'A school that teaches the true styles of Madhubani (Mithila) painting and helps to keep them alive. In its certificate courses, students learn the style, the motifs and the traditional methods, so that the next generation can carry them on unchanged.'
+    description: 'A school, opened in 2019, that teaches the true styles of Madhubani (Mithila) painting and helps to keep them alive. In its certificate courses, students learn the style, the motifs and the traditional methods, so that the next generation can carry them on unchanged.'
   },
   {
     id: 'tribes-india',
@@ -1126,11 +1126,11 @@ export const VERIFIED_COLLECTIONS: VerifiedCollection[] = [
     id: 'dastkari-haat-samiti',
     name: 'Dastkari Haat Samiti',
     subtext: 'A national crafts association, started by Jaya Jaitly in 1986',
-    giReg: 'More than 1,500 craftspeople',
+    giReg: 'About 1,500 members',
     portalUrl: 'https://dastkarihaat.com/',
     focus: 'Handicrafts and handlooms from all over India',
     location: 'New Delhi and all over India',
     bannerImage: '/images/archives/dastkari_haat.jpg',
-    description: 'A national association of Indian craftspeople, started by Jaya Jaitly in 1986. It has more than 1,500 members. It wants them to be respected and paid fairly, and to sell straight to buyers at bazaars (haats) and exhibitions, with no middlemen in between.'
+    description: 'A national association of Indian craftspeople, started by Jaya Jaitly in 1986. It has about 1,500 members, craftspeople and groups. It wants them to be respected and paid fairly, and to sell straight to buyers at bazaars (haats) and exhibitions, with no middlemen in between.'
   }
 ];

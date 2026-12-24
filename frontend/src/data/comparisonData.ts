@@ -142,16 +142,16 @@ export const COMPARISON_ENTRIES: Record<string, Record<string, ComparisonEntry>>
     'lens-3': {
       headline: 'White From Rice, Held by Babool Gum',
       narrative:
-        'Warli uses only two colours, and white rice paste (Tandulache peeth) is the most important. Dried rice paste can turn hard and flake off. To stop this, the painters melt gum from the babool tree (Acacia nilotica) into it. The gum keeps the paste flexible and helps it stick to the wall.',
+        'Warli uses only two colours, and white rice paste (Tandulache peeth) is the most important. Dried rice paste can turn hard and flake off. To stop this, the painters add tree gum, such as the gum of the babool tree (Acacia nilotica). The gum keeps the paste flexible and helps it stick to the wall.',
       visualDiagram: {
         badge: 'Colour and gum: rice with babool gum',
         caption: 'Rice starch (Oryza sativa) • Gum of Acacia nilotica in water',
         metricLabel: 'Size of the gum molecule',
-        keyMetric: 'About 925 kDa',
+        keyMetric: 'About 2,300 kDa',
       },
       specs: [
         'Main colours: white from wet-ground rice, red ochre (geru) for the background, and orange from palash flowers for small accents.',
-        'What holds it: babool gum, also called Dink, a natural mix of sugars and protein (about 925 kDa).',
+        'What holds it: babool gum, also called Dink, a natural mix of sugars with a little protein. Its molecules are very large, about 2,300 kDa, though measurements differ.',
         'What happens: the long, branched chains of the gum stop the starch from hardening and flaking off.',
       ],
     },
@@ -174,7 +174,7 @@ export const COMPARISON_ENTRIES: Record<string, Record<string, ComparisonEntry>>
     'lens-5': {
       headline: 'Simple Shapes, Balance and the Spiral',
       narrative:
-        'Warli painting uses three shapes that come from nature and from people. The circle is the sun and the moon. The triangle is the mountain and the pointed tree. The square is the sacred space that people make. Bodies of people and animals are two triangles that touch at their points (Purusha and Prakriti). The Tarpa dance is an anti-clockwise spiral that grows outwards and shows time coming round again.',
+        'Warli painting uses three shapes that come from nature and from people. The circle is the sun and the moon. The triangle is the mountain and the pointed tree. The square is the sacred space that people make. Bodies of people and animals are two triangles that touch at their points. The Tarpa dance is an anti-clockwise spiral that grows outwards and shows time coming round again.',
       visualDiagram: {
         badge: 'Idea behind it: balance in movement',
         caption: 'Two triangles that touch • An anti-clockwise spiral',
@@ -182,7 +182,7 @@ export const COMPARISON_ENTRIES: Record<string, Record<string, ComparisonEntry>>
         keyMetric: '3: circle, triangle and sacred square',
       },
       specs: [
-        'Two triangles: the upper one is the chest, the sky and Purusha. The lower one is the hips, the earth and Prakriti. They balance on a single point.',
+        'Two triangles: the upper one is the chest and the lower one is the hips. They balance on a single point, which stands for the balance of the universe, and of the couple.',
         'The spiral of the Tarpa dance: the dancers move anti-clockwise, hold hands and face inwards. It says that people must never turn their backs on nature.',
         'The Lagnachauk: a sacred square with borders like bamboo lattice around the goddess Palghat. A guardian god, shown with five heads or with none, often stands near her.',
       ],
@@ -197,7 +197,7 @@ export const COMPARISON_ENTRIES: Record<string, Record<string, ComparisonEntry>>
         badge: 'Surface: handwoven cotton (gada)',
         caption: 'Washed in the Swarnamukhi River • Soaked in buffalo milk',
         metricLabel: 'Tannin that fixes the colours',
-        keyMetric: '45%',
+        keyMetric: '30 to 55% of the myrobalan nut',
       },
       specs: [
         'What it is made from: rough unbleached cotton, water from the Swarnamukhi, myrobalan fruit (Karakkaya) and raw buffalo milk.',
@@ -238,18 +238,18 @@ export const COMPARISON_ENTRIES: Record<string, Record<string, ComparisonEntry>>
       ],
     },
     'lens-4': {
-      headline: 'Hangings for Temple Chariots (Ther Seelai) and Harikatha',
+      headline: 'Hangings for Temples and Chariots (Ther Seelai), and Harikatha',
       narrative:
-        'Kalamkari grew in Srikalahasti as an art for the temples, with the support of the Vijayanagara rulers. Families of Balija and Chitrakar artists saw it as a sacred task to show the order of the world (Rita) in pictures. Their cloths, up to 20 feet long, hung on temple chariots (Ther Seelai) and over temple halls. Harikatha singers pointed to them while they sang classical Carnatic hymns.',
+        'Kalamkari grew in Srikalahasti as an art for the temples, with the support of the Vijayanagara rulers. Families of the Balija community first practised it. Their cloths hung behind the gods, over temple halls and on temple chariots (Ther Seelai). One Ramayana cloth from Srikalahasti is four metres long. The pictures belong with Harikatha, the telling of the epics in song.',
       visualDiagram: {
         badge: 'Sacred place: the temple and its chariot',
         caption: 'Chariot hangings (Ther Seelai) • Stories of the Harikatha singers',
         metricLabel: 'Who supported it',
-        keyMetric: 'The Vijayanagara rulers. The artists worked under temple vows',
+        keyMetric: 'The Vijayanagara rulers and the temple',
       },
       specs: [
-        'Who makes it: families of Balija and Chitrakar artists who worked under vows to the temple.',
-        'Where it is used: in the inner shrine, on procession chariots, and as canopies at festivals (Shamiana).',
+        'Who makes it: families of the Balija community at first. Today small family workshops, and many women.',
+        'Where it is used: behind the images of the gods, on procession chariots, and as canopies.',
         'What it is for: telling stories from the Ramayana, the Mahabharata and the Shiva Purana in pictures.',
       ],
     },
@@ -288,25 +288,25 @@ export const COMPARISON_ENTRIES: Record<string, Record<string, ComparisonEntry>>
       ],
     },
     'lens-2': {
-      headline: 'Brushes of Squirrel Hair (Gilhari) in Pigeon Quills',
+      headline: 'Fine Brushes of Squirrel Hair (Gilhari)',
       narrative:
-        'The Joshi painters make their fine brushes from the soft, springy tail hair of the Indian palm squirrel (Gilhari ki baal). The hair is collected without hurting the animals. It is lined up by hand, pushed into the hollow quill of a pigeon or eagle feather, and fixed with wax and thread.',
+        'Phad painters traditionally use fine brushes made of soft, springy squirrel hair (Gilhari ki baal). With them they put one colour after another on the whole cloth, and draw the black outline at the very end.',
       visualDiagram: {
-        badge: 'Tool: a brush of squirrel hair in a quill',
-        caption: 'Tail hair of the palm squirrel • Hollow pigeon quill',
+        badge: 'Tool: a brush of squirrel hair',
+        caption: 'Soft hair from the tail of a squirrel • Stone mortar for the colours',
         metricLabel: 'What it does well',
         keyMetric: 'It springs back and carries heavy stone colours',
       },
       specs: [
-        'What it is made from: fallen squirrel hair, pigeon or eagle quills, and a stone mortar (kharal) for the colours.',
-        'How it is made: the hairs are lined up with care and set into a narrow quill, so the brush is springy and holds paint.',
+        'What it is made from: squirrel hair, tied into a brush, and a stone mortar (kharal) for the colours.',
+        'How it is used: each colour goes on the whole cloth before the next one starts, from light to dark.',
         'What it gives: it carries thick stone colours, and still draws a very fine black outline (Syahi) at the end.',
       ],
     },
     'lens-3': {
       headline: 'Colours From Crushed Stones and Babool Gum',
       narrative:
-        'The colours of a Phad come from crushed stones and minerals. Cinnabar (Hinglu) gives red, orpiment (Hartal) gives yellow, verdigris (Jangal) gives green, and lamp soot gives the black outline. Each one is ground in a stone mortar and mixed with babool gum.',
+        'The colours of a Phad come from crushed stones and minerals. Cinnabar (Hinglu) gives red, orpiment (Hartal) gives yellow, verdigris (Jangal) gives green, and soot gives the black outline. Each one is ground in a stone mortar and mixed with babool gum.',
       visualDiagram: {
         badge: 'Colour and gum: stone colours in gum',
         caption: 'Cinnabar (mercury sulphide) • Orpiment (arsenic sulphide) • Kheriya gond',
@@ -322,7 +322,7 @@ export const COMPARISON_ENTRIES: Record<string, Record<string, ComparisonEntry>>
     'lens-4': {
       headline: 'A Temple You Can Carry (Chalit Mandir) and the Night Songs of the Bhopa',
       narrative:
-        'A Phad is not a picture for decoration. It is a living temple (Chalit Mandir). The Joshi family painted it for the Rebari and Gujjar herders, and it becomes holy when the eyes of the god are painted (Prana Pratishtha). At night the priest-singers, Bhopa and Bhopi, open the scroll and sing the long hero songs with the Rawanhattha fiddle.',
+        'A Phad is not a picture for decoration. It is a living temple (Chalit Mandir). The Joshi family paints it for the Bhopas, who serve the Rebari and Gujjar herders. It becomes holy when the eyes of the god are painted (Prana Pratishtha). At night the priest-singers, Bhopa and Bhopi, open the scroll and sing the long hero songs with the Rawanhattha fiddle.',
       visualDiagram: {
         badge: 'Sacred place: the travelling temple (Chalit Mandir)',
         caption: 'The Bhopa sings from dusk to dawn • The Rawanhattha fiddle',
@@ -336,18 +336,18 @@ export const COMPARISON_ENTRIES: Record<string, Record<string, ComparisonEntry>>
       ],
     },
     'lens-5': {
-      headline: 'Size Shows Importance, and Eyes Show Friend or Enemy',
+      headline: 'Size Shows Importance, and Figures Face Each Other',
       narrative:
-        'In a Phad, size does not show who is near or far. It shows who is important: the greater the person, the bigger the figure. Faces are drawn from the side, with one large almond-shaped eye. Good heroes face each other, as if they are in council. Enemies look outwards, to the edges of the cloth. Scenes are placed by where they happen, not by when.',
+        'In a Phad, size does not show who is near or far. It shows who is important: the greater the person, the bigger the figure. Faces are drawn from the side, with one large almond-shaped eye. The figures face each other and do not look at the people who watch. Scenes are placed by where they happen, not by when.',
       visualDiagram: {
-        badge: 'Idea behind it: the direction of the eyes has a meaning',
-        caption: 'Size by importance • Faces turned inwards or outwards',
+        badge: 'Idea behind it: a map of the story',
+        caption: 'Size by importance • Faces turned to each other',
         metricLabel: 'What decides the size',
         keyMetric: 'The rank of the person',
       },
       specs: [
         'Pabuji on his black mare Kesar Kalami: the main figure, in vermilion robes, with a spear in his hand.',
-        'The direction of the eyes: people who look at each other are in council and at peace. People who look away are in conflict.',
+        'The colours: orange for skin, yellow for ornaments, red for royal clothes, green for plants, brown for buildings and blue for water.',
         'The Bhopa and Bhopi in the picture: the scroll also shows the priest playing the Rawanhattha and his wife holding up the lamp.',
       ],
     },
@@ -370,35 +370,35 @@ export const COMPARISON_ENTRIES: Record<string, Record<string, ComparisonEntry>>
       ],
     },
     'lens-2': {
-      headline: 'From Chewed Sticks (Koochi) to Very Fine Brushes',
+      headline: 'From Bark Brushes (Koochi) to Very Fine Brushes',
       narrative:
-        'On mud walls, Gond painters used chewed sticks (Koochi), bird quills and their fingertips to make dots in a rhythm. In Jangarh Kalam today, artists use very thin synthetic brushes (sizes 000 to 1) and technical pens to draw thousands of small, even marks.',
+        'On mud walls, Gond painters used the koochi, a brush made of fibre from tree bark. The thinnest lines were drawn with sharpened twigs. In Jangarh Kalam today, artists use very thin synthetic brushes (sizes 000 to 1) and technical pens to draw thousands of small, even marks.',
       visualDiagram: {
-        badge: 'Tool: a fine brush and the Koochi stick',
+        badge: 'Tool: a fine brush and the Koochi',
         caption: 'Size 000 brush • Dots in the rhythm of the Bana',
         metricLabel: 'How fine the marks are',
-        keyMetric: '0.1 mm, and very even',
+        keyMetric: 'Very fine, and very even',
       },
       specs: [
-        'What it is made from: chewed neem twigs, feathers, fingertips, and thin synthetic brushes.',
+        'What it is made from: fibre of tree bark, sharpened twigs, and thin synthetic brushes today.',
         'How it is used: the hand makes dot after dot in a steady rhythm, like the music of the Bana fiddle.',
         'What it gives: thousands of small dots, dashes and scales that seem to tremble when you look at them.',
       ],
     },
     'lens-3': {
-      headline: 'River Clay, Ochre and Tamarind Seed Paste',
+      headline: 'River Clay, Ochre and Tree Gum',
       narrative:
-        'Before there were factory paints, Gond artists used the earth around them: white clay (Chui Mitti), yellow ochre (Ramraj) and red ochre (Geru). They mixed these heavy powders with a boiled paste of tamarind seeds (Tamarindus indica) and with resin from the seeds of the Mahua tree (Madhuca longifolia).',
+        'Before there were factory paints, Gond artists used the earth around them: white clay (Chui Mitti), yellow ochre (Ramraj) and red ochre (Geru). They mixed the powders with water and tree gum. In other folk paintings of India, such as the Cheriyal scrolls of Telangana, a boiled paste of tamarind seeds (Tamarindus indica) does the same work.',
       visualDiagram: {
-        badge: 'Colour and paste: clay with tamarind seed',
-        caption: 'White clay • Paste of Tamarindus indica seeds',
-        metricLabel: 'Size of the paste molecule',
-        keyMetric: '1,735 kDa. It also stands up well to heat',
+        badge: 'Colour and what holds it: clay, gum and seeds',
+        caption: 'White clay • Tree gum • Tamarind seed paste to compare',
+        metricLabel: 'Size of the tamarind gum molecule',
+        keyMetric: '1,735 kDa',
       },
       specs: [
         'Main colours: white clay, yellow and red ochre, and charcoal.',
-        'What holds them: tamarind seed paste (1,735 kDa, swells by 87%) and gum of the Dhaora tree (Anogeissus latifolia).',
-        'What happens: the long chains in the paste tie the grains of clay together. It stays firm up to 350 °C and does not mind damp.',
+        'What holds them: tree gum and water. Tamarind seed paste, which you can try in the Rasāyana Studio, has a swelling index of 87% and molecules of 1,735 kDa.',
+        'What happens: the long chains in the gum or paste tie the grains of clay together, so the colour does not rub off.',
       ],
     },
     'lens-4': {
@@ -414,7 +414,7 @@ export const COMPARISON_ENTRIES: Record<string, Record<string, ComparisonEntry>>
       specs: [
         'Who keeps it alive: families of Pardhan Gond singers who recite the Gondvani and the Pandwani.',
         'Where it happens: in mud houses, at family shrines (Devkot), and at village festivals through the year.',
-        'What it is for: it turns sound into a blessing you can see. People say that looking at a true Gond painting brings good luck.',
+        'What it is for: it turns the songs into pictures that honour Bara Dev, the forest and the ancestors.',
       ],
     },
     'lens-5': {
@@ -452,35 +452,35 @@ export const COMPARISON_ENTRIES: Record<string, Record<string, ComparisonEntry>>
       ],
     },
     'lens-2': {
-      headline: 'Bamboo With Cotton, Porcupine Quills and Metal Pens',
+      headline: 'Bamboo With Cotton, Matchsticks and Metal Pens',
       narrative:
-        'The women of Mithila made their pens by wrapping raw cotton around split bamboo or matchsticks. Very fine lines were drawn with sharp porcupine quills (kanta) or bird feathers. Today many Katchni artists also use thin steel pens for the tiny lines between the double outlines.',
+        'The women of Mithila made their pens by wrapping raw cotton around split bamboo or matchsticks. Matchsticks and thin twigs drew the fine lines. Today many Katchni artists also use thin steel pens for the tiny lines between the double outlines.',
       visualDiagram: {
-        badge: 'Tool: porcupine quill and split bamboo',
-        caption: 'Porcupine quill • Bamboo tip wrapped in raw cotton',
+        badge: 'Tool: matchstick and split bamboo',
+        caption: 'Matchstick • Bamboo tip wrapped in raw cotton',
         metricLabel: 'What it is best for',
         keyMetric: 'Very fine lines and the double outline',
       },
       specs: [
-        'What it is made from: split bamboo, raw cotton, porcupine quills (kanta) and metal pens.',
+        'What it is made from: split bamboo, raw cotton, matchsticks and metal pens.',
         'How it is used: the cotton soaks up the ink and lets it out slowly. For Aripan, the fingertips are enough.',
         'What it gives: lines that can be thick or thin, from bold strokes to the finest shading.',
       ],
     },
     'lens-3': {
-      headline: 'Colours From Plants and Flowers, With Neem Gum',
+      headline: 'Colours From Plants and Flowers, With Tree Gum',
       narrative:
-        'The artists of Mithila take their colours from living plants: yellow from turmeric, red from safflower petals (Kusum), green from the leaves of the Bel tree, and black from the soot of mustard oil lamps (Kajal). They mix them with gum of the neem tree (Azadirachta indica) and goat milk, which keep the soot from forming lumps.',
+        'The artists of Mithila take their colours from living plants: yellow from turmeric, red from safflower petals (Kusum), green from the leaves of the Bel tree, and black from the soot of oil lamps (Kajal). They mix them with goat milk and the gum of babool trees, so that the colours stick and last. Neem (Azadirachta indica) is used as a binder in folk painting too.',
       visualDiagram: {
-        badge: 'Colour and gum: plant colours with neem',
-        caption: 'Turmeric (Curcuma longa) • Safflower • Neem gum',
+        badge: 'Colour and gum: plant colours with tree gum',
+        caption: 'Turmeric (Curcuma longa) • Safflower • Babool and neem gum',
         metricLabel: 'What the gum does',
-        keyMetric: 'It keeps the fine grains of soot apart',
+        keyMetric: 'It makes the colours stick and last',
       },
       specs: [
-        'Main colours: turmeric, safflower, green from leaves, and soot from mustard oil lamps.',
-        'What holds them: neem gum, which melts in water, and milk protein (casein) from goats.',
-        'What happens: the gum settles around each tiny grain of soot, so the grains push each other away and the ink stays smooth.',
+        'Main colours: turmeric, safflower, green from leaves, and soot from oil lamps.',
+        'What holds them: gum from trees such as babool and neem, which melts in water, and goat milk.',
+        'What happens: the soot is mixed with gum and water, so it can be painted and stays on the wall or the paper.',
       ],
     },
     'lens-4': {
@@ -502,12 +502,12 @@ export const COMPARISON_ENTRIES: Record<string, Record<string, ComparisonEntry>>
     'lens-5': {
       headline: 'No Empty Space, Double Outlines and the Kohbar Picture',
       narrative:
-        'In Mithila painting no space is left empty, because an empty place could invite bad spirits. Every gap is filled with buds, birds or crossed lines. Art books call this Horror Vacui. Outlines are always two lines side by side, with small strokes between them, and faces seen from the side have large eyes.',
+        'Mithila artists do not like empty spaces. They fill every gap with flowers, birds, fish, the sun or the moon, as signs of love, plenty and well-being. In art history a picture without empty space is called Horror Vacui. Outlines are always two lines side by side, with small strokes between them, and faces seen from the side have large eyes.',
       visualDiagram: {
         badge: 'Idea behind it: full pictures and double outlines',
         caption: 'Double lines with small strokes • The sacred lotus (Purain) of the wedding',
         metricLabel: 'How much is filled',
-        keyMetric: '100%, to keep the space blessed',
+        keyMetric: 'Everything. No gap stays empty',
       },
       specs: [
         'The Kohbar ring: a round lotus leaf (Purain), which stands for the bride, with a bamboo stem (Bans), which stands for the groom, through its middle.',

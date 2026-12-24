@@ -11,9 +11,15 @@ Keep every piece of information. The wording may become simpler, but no fact, st
 - Titles that work as a name stay, such as "Rasāyana · Material Chemistry", Motif Pin Studio, Continue the Lineage and the names of the paints. Only headings that explain something become simpler. The plain heading can be the big one, with the name smaller below it.
 - Words of the arts stay (geru, kohbar, kalam, kalp), with a short explanation next to them.
 - These never change: "Indigenous Indian Art as Living Identity", the names of the pages, the arts, the artworks and the motifs in the motif decoder.
-- The quiz stays as it is. The right answers are spread over A to D and all options have a similar length.
+- The quiz stays as it is. Only the first Warli question got a new right answer in December 2026, because Purusha and Prakriti had no source. The right answers are spread over A to D and all options have a similar length.
 - `frontend/scripts/checkOriginalContent.mjs` checks that names, titles, pictures, motif places, colours and the quiz are still the original ones.
 - The buttons are always called "Share Your Artwork" and "Share Your Story". Visitors "log in" and "log out".
+
+## Facts and sources
+- Every fact needs a source. The full list is `information platform/07_Sources_and_Corrections/fact_register.md`. The sources that visitors see are in `frontend/src/data/sources.ts` and stand at the end of the page of each art (`SourceList.tsx`).
+- A new or changed fact is changed in all of these: the website data, the magazine texts, Ask AI, the fact register and the correction log.
+- These had no source and must not come back: 52 battles of Pabuji, enemies who look outwards, porcupine quills, pigeon or eagle quills, 21 washings, marks of 0.1 mm, tamarind paste as the traditional Gond binder, 925 kDa for babool gum, empty spaces that bring bad luck.
+- The pictures made for this project are never dated or described as old artworks. The line under a picture says "Materials of this style".
 
 ## Facts that were corrected
 - Orpiment slowly fades in light and cinnabar can darken. Both are poisonous. Do not write that they last forever.
@@ -35,7 +41,7 @@ Keep every piece of information. The wording may become simpler, but no fact, st
 - Cards and pages use lighter copies from `frontend/public/images/light/`, made with `frontend/scripts/makeLightPictures.mjs`. The original is only loaded when a picture is opened.
 - An opened gallery picture can be zoomed with buttons, wheel, keys and pinch (`ZoomablePicture.tsx`).
 - The photos in `frontend/public/art/` are only for Parallel Canvases and the woman painting on the home page.
-- Every picture that comes from Wikimedia Commons has a small credit line next to it. The details are in `frontend/src/data/pictureCredits.ts`. There is no separate credits page.
+- Every picture that comes from Wikimedia Commons has a small credit line next to it. The details are in `frontend/src/data/pictureCredits.ts`. There is no separate credits page. Where nobody knows the painter or photographer, the line says so.
 - Photos from earlier versions that the site no longer uses are in `earlier-version/images/`. They are kept, but not published.
 - `frontend/public/og-preview.png` is the picture people see when a link to the site is shared.
 
@@ -54,7 +60,7 @@ Keep every piece of information. The wording may become simpler, but no fact, st
 - Colour and pictures run to every edge of the page. No borders around a page.
 - Backgrounds are earth colours: warm cream and sandstone, and the deep colour of each art. No pink or peach.
 - Main text at least 9.5 points, small text at least 7.6.
-- No issue number or date. Credits only for pictures that need one.
+- No issue number or date. Credits only for pictures that need one, and one short text with the sources.
 - The normal PDFs are A4, for reading and for home printers. The files that end in `_PRINT` are for a print shop: 3 mm more on every side, with the cutting line stored in the PDF. `render.py` makes all of them. Keep words at least 5 mm away from the edge.
 - Download gives the normal copy. Print opens the page Print the Magazine (`MagazinePrintView.tsx`), where visitors switch between low cost and better cover, for the 20 and for the 8 pages. Paper, files and costs are in `frontend/src/data/printSettings.ts`.
 - People draw and write in both magazines, so the paper inside must be uncoated, never glossy. The costs are estimates from December 2026.

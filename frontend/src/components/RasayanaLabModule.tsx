@@ -84,7 +84,7 @@ const RAW_MATERIALS: RawMaterial[] = [
     swatchColor: '#F5F2EB',
     hexCode: '#F5F2EB',
     traditions: ['sandbox', 'tradition-1'],
-    description: 'Unpolished rice from the area is soaked overnight and ground with water on a stone. The smooth paste dries to a bright, sacred white.',
+    description: 'Rice from the area is soaked in water and ground with water on a stone. The smooth paste dries to a bright, sacred white.',
   },
   {
     id: 'raw-hinglu',
@@ -139,7 +139,7 @@ const NATURAL_BINDERS: NaturalBinder[] = [
     id: 'binder-babool',
     title: 'Babool Gum / Dink (Acacia)',
     mechanism: 'Tree gum that melts in water',
-    traditions: ['sandbox', 'tradition-1', 'tradition-3', 'tradition-5'],
+    traditions: ['sandbox', 'tradition-1', 'tradition-3', 'tradition-4', 'tradition-5'],
     description: 'A gentle gum from the babool tree. It holds the colour together and keeps the dry paint flexible, so it does not flake off.',
   },
   {
@@ -147,7 +147,7 @@ const NATURAL_BINDERS: NaturalBinder[] = [
     title: 'Tamarind Seed Paste',
     mechanism: 'Paste from seeds',
     traditions: ['sandbox', 'tradition-4'],
-    description: 'Tamarind seeds are roasted, boiled and ground into a strong paste. It holds heavy clay and earth colours firmly on walls and paper.',
+    description: 'Tamarind seeds are roasted, boiled and ground into a strong paste. It holds heavy clay and earth colours firmly. The scroll painters of Cheriyal in Telangana use it. Here you can try it with Gond colours.',
   },
   {
     id: 'binder-milk',
@@ -159,9 +159,9 @@ const NATURAL_BINDERS: NaturalBinder[] = [
   {
     id: 'binder-neem',
     title: 'Neem Bark Gum',
-    mechanism: 'Tree gum that protects the ink',
+    mechanism: 'Tree gum that melts in water',
     traditions: ['sandbox', 'tradition-3'],
-    description: 'A natural gum from the bark of the neem tree. It keeps the fine grains of ink apart, so the lines flow smoothly without lumps.',
+    description: 'A natural gum from the neem tree. Indian folk painters mix it with powdered colour and water, so the colour can be painted and stays on.',
   },
   {
     id: 'binder-kalp',
@@ -342,16 +342,18 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
       };
     }
 
-    // 4. Gond: White Clay / Geru / Turmeric + Tamarind Seed Paste + Mud Wall / Paper
+    // 4. Gond: White Clay / Geru / Turmeric + Babool Gum / Tamarind Seed Paste + Mud Wall / Paper
     if (
       (selectedSurface.id === 'sub-mud' || selectedSurface.id === 'sub-paper') &&
       (selectedRaw.id === 'raw-chui' || selectedRaw.id === 'raw-geru' || selectedRaw.id === 'raw-haldi') &&
-      selectedBinder.id === 'binder-tamarind'
+      (selectedBinder.id === 'binder-babool' || selectedBinder.id === 'binder-tamarind')
     ) {
       return {
-        title: 'This is a traditional Pardhan Gond mix',
+        title: 'These are the colours of Pardhan Gond walls',
         description:
-          'Pardhan Gond artists use it to paint the gods of nature and the life of the forest on mud walls and paper, with fine lines again and again.',
+          selectedBinder.id === 'binder-babool'
+            ? 'Pardhan Gond artists paint the gods of nature and the life of the forest with clay and earth colours. Tree gum holds them on mud walls and paper.'
+            : 'Pardhan Gond artists paint with these clays and earths. The tamarind paste comes from other folk paintings of India, so this mix is your own experiment.',
       };
     }
 
@@ -375,9 +377,9 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
       'raw-neel': 'By tradition, wild indigo is used with alum on handwoven cotton in Kalamkari.',
       'raw-hinglu': 'By tradition, natural cinnabar is used on starched, handwoven cotton scrolls in Phad.',
       'raw-hartal': 'By tradition, golden orpiment is painted on starched cotton scrolls in Phad.',
-      'raw-haldi': 'By tradition, turmeric is used with neem gum on paper or mud walls in Mithila painting.',
+      'raw-haldi': 'By tradition, turmeric is used with tree gum on paper or mud walls in Mithila painting.',
       'raw-manjistha': 'By tradition, madder root is used with alum on handwoven cotton in Kalamkari.',
-      'raw-chui': 'By tradition, white river clay is mixed with tamarind seed paste for mud walls in Gond art.',
+      'raw-chui': 'By tradition, white clay is painted on mud walls in Gond art.',
       'raw-geru': 'By tradition, red ochre is painted on mud walls in Warli and Gond villages.',
     };
 

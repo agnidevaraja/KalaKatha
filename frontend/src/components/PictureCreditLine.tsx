@@ -8,17 +8,19 @@ export const PictureCreditLine: React.FC<{ image: string; className?: string }> 
 }) => {
   const credit = findPictureCredit(image);
   if (!credit) return null;
+  const url = commonsUrl(credit);
+  const text = `${credit.title}.${credit.photographer ? ` Photo: ${credit.photographer}` : ''}${
+    credit.licence ? `${credit.photographer ? ',' : ''} ${credit.licence}` : ''
+  }`;
   return (
     <p className={`text-sm leading-snug ${className}`}>
-      <a
-        href={commonsUrl(credit)}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="underline underline-offset-4"
-      >
-        {credit.title}. Photo: {credit.photographer}
-        {credit.licence ? `, ${credit.licence}` : ''}
-      </a>
+      {url ? (
+        <a href={url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
+          {text}
+        </a>
+      ) : (
+        text
+      )}
     </p>
   );
 };

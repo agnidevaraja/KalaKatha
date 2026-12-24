@@ -13,6 +13,7 @@ import {
 } from '../components/ArchivalIcons';
 import { ArtworkViewer } from '../components/ArtworkViewer';
 import { PictureCreditLine } from '../components/PictureCreditLine';
+import { SourceList } from '../components/SourceList';
 import { CertificateModal } from '../components/CertificateModal';
 import { getScoreTier } from '../data/certificateData';
 import { ART_THEME } from '../data/artTheme';
@@ -277,7 +278,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                 </span>
                 <span className="block mt-2 text-[15px] leading-relaxed">{artwork.description}</span>
                 <span className="mt-auto pt-4 flex items-end justify-between gap-4 text-sm leading-snug">
-                  <span>{artwork.medium}</span>
+                  <span>Materials of this style: {artwork.medium}</span>
                   <span className="flex shrink-0 gap-1">
                     {artwork.palette.map((hex, i) => (
                       <span
@@ -688,6 +689,8 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
             )}
           </div>
         </section>
+
+        <SourceList art={tradition.key} isDark={isDark} />
 
         {onNavigateToLineage && (
           <section

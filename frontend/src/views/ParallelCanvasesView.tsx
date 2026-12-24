@@ -167,6 +167,9 @@ export const ParallelCanvasesView: React.FC<ParallelCanvasesViewProps> = ({
           <div className="max-w-[52em]">
             <h2 className={`text-2xl leading-snug ${headingText(isDark)}`}>How they differ</h2>
             <p className="mt-2 text-base sm:text-lg leading-relaxed">{pairNote}</p>
+            <p className="mt-4 text-[15px] leading-relaxed">
+              The sources for each art are listed at the end of its own page.
+            </p>
           </div>
         </div>
       </div>

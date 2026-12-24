@@ -27,9 +27,11 @@ fs.rmSync(folder, { recursive: true });
 const problems = [];
 let compared = 0;
 let reworded = 0;
-/** Texts that may have new words. The motif lists were corrected to match the pictures. */
+/** Texts that may have new words. The motif lists were corrected to match the pictures, and names and one quiz answer to match the sources. */
 const MAY_CHANGE =
-  /\.(summary|giStatus|cooperativeUrl|periodOrStyle|medium|description|symbolism|cosmology)$|\.(sacredPurpose|oralHeritage|materialCraft)\.|\.motifs(\.|$)/;
+  /\.(summary|giStatus|cooperativeName|cooperativeUrl|periodOrStyle|medium|description|symbolism|cosmology)$|\.(sacredPurpose|oralHeritage|materialCraft)\.|\.motifs(\.|$)/;
+/** The first Warli question named Purusha and Prakriti. No source on Warli does, so its answer was corrected in December 2026. */
+const CORRECTED_QUESTION = 'warli 1';
 const compare = (before, after, where) => {
   if (before && typeof before === 'object' && after && typeof after === 'object') {
     if (/\.motifs$/.test(where)) {
@@ -44,7 +46,7 @@ const compare = (before, after, where) => {
   }
   compared += 1;
   if (before === after) return;
-  if (MAY_CHANGE.test(where) && typeof after === 'string' && after.trim()) {
+  if ((MAY_CHANGE.test(where) || where === 'TRADITIONS.warli.quiz.0.explanation') && typeof after === 'string' && after.trim()) {
     reworded += 1;
     return;
   }
@@ -56,7 +58,10 @@ const letters = {};
 for (const [art, { quiz }] of Object.entries(current)) {
   quiz.forEach((question, i) => {
     const before = original[art].quiz[i];
-    if (question.options[question.correctIndex] !== before.options[before.correctIndex]) {
+    if (
+      `${art} ${question.id}` !== CORRECTED_QUESTION &&
+      question.options[question.correctIndex] !== before.options[before.correctIndex]
+    ) {
       problems.push(`${art} question ${question.id}: the right answer has other words than in the original`);
     }
     if (question.options.length !== before.options.length) problems.push(`${art} question ${question.id}: options missing`);
