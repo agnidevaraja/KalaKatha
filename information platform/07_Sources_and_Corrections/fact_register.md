@@ -98,6 +98,7 @@ Checked on 24 December 2026. The numbers in brackets, like [P1], lead to [the bi
 | Jangarh Singh Shyam, 1962–2001, found by the Bharat Bhavan team in October 1981 | Confirmed. J. Swaminathan was its first director | [D4] |
 | Jangarh Kalam | Confirmed | [D1] |
 | Chui mitti, ramraj or pili mitti, geru, charcoal | Confirmed | [D1] |
+| Painters today also use acrylic and poster colours on paper | Confirmed | [D1] |
 | Koochi = a brush of tree-bark fibre | Corrected (before: chewed neem twigs) | [D1] |
 | Water and tree gum hold the colours | Corrected (before: tamarind paste, mahua and dhaora gum) | [D5], [N1] |
 | Tamarind gum: 1,735 kDa, swelling index 87% | Confirmed for tamarind gum, not for Gond painting | [S4] |
@@ -123,6 +124,7 @@ Checked on 24 December 2026. The numbers in brackets, like [P1], lead to [the bi
 | Sung from nightfall to dawn, with the Rawanhattha and an oil lamp | Confirmed | [P1], [P2], [P3] |
 | “52 battles” of Pabuji | Not confirmed, taken out. Not in the whole book of J. D. Smith | [P1] |
 | Pabuji got the mare Kesar Kalmi from Deval and died after the fight for her cattle | Confirmed as the story of the epic | [P2] |
+| Devnarayan’s story begins with the twenty-four Bagrawat brothers | Confirmed as the story of the epic | [P2] |
 | Khadi, flour paste, and polishing with a stone | Confirmed | [P3], [P4] |
 | First sketch in light yellow, called kacha; black outline last | Corrected (before: panna) | [P2], [P1] |
 | The eyes are painted last | Confirmed | [P2], [P3] |

@@ -15,20 +15,20 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
 
     sacredPurpose: {
       title: 'Cloths for Temples and Chariots',
-      description: 'This art began in the time of the Vijayanagara Empire. Large painted cloths, called Vrukshas and Toranas, were hung in temples and on the chariots (rathas) of processions. Pilgrims who could not read the Sanskrit scriptures could follow the stories in the pictures.',
-      details: 'The cloth is made sacred by washing it in the river, and it is treated with buffalo milk and the sour myrobalan nut. Scenes from the Ramayana, the Mahabharata and the Puranas follow one another in rows.'
+      description: 'This art began in the time of the Vijayanagara Empire. Large painted cloths, called Vrukshas and Toranas, were hung in temples and on the chariots (rathas) of processions. Pilgrims who could not read the Sanskrit scriptures could follow the stories in the pictures. The cloths also hung behind the gods and above them as canopies, so they were part of worship. The Vijayanagara rulers supported this art from the 14th to the 17th century.',
+      details: 'The cloth is made sacred by washing it in the river, and it is treated with buffalo milk and the sour myrobalan nut. Scenes from the Ramayana, the Mahabharata and the Puranas follow one another in rows. Another well-loved picture is the Kalpavriksha, the tree that grants wishes.'
     },
     oralHeritage: {
       title: 'Harikatha Singing and Temple Drums',
       instrument: 'Mridangam, Tambura & Talam',
-      description: 'While artists painted the story cloths, singers performed Harikatha and the epics of the Puranas in the temple halls (mandapams). They chanted each part of the story in rhythm, to match each painted panel.',
-      recitationTradition: 'Verses (slokas) from the Puranas and the Ramayana are recited in step with the rows of pictures, as the story moves along the cloth.'
+      description: 'While artists painted the story cloths, singers performed Harikatha and the epics of the Puranas in the temple halls (mandapams). They chanted each part of the story in rhythm, to match each painted panel. A listener could hear an episode in the song and then find it in the pictures.',
+      recitationTradition: 'Verses (slokas) from the Puranas and the Ramayana are recited in step with the rows of pictures, as the story moves along the cloth. The Ramayana tells of Rama and Sita, the Mahabharata tells of the Pandava and Kaurava cousins, and the Puranas are old books of stories about the gods. Scene follows scene like the pages of a large open book.'
     },
     materialCraft: {
       title: 'Bamboo Pen, Buffalo Milk and Fermented Kasimi',
-      canvasSubstrate: 'Handspun, undyed kora cotton, soaked in myrobalan nut (kadukkai) and raw buffalo milk. The fat in the milk stops the ink from spreading.',
+      canvasSubstrate: 'Handspun, undyed kora cotton, soaked in myrobalan nut (kadukkai) and raw buffalo milk. The fat in the milk stops the ink from spreading. Myrobalan also helps the natural colours hold on to the cloth.',
       tools: 'A pointed pen of bamboo or date palm, the kalam, with a ball of sheep wool tied around it to hold the ink. In Machilipatnam, carved teak blocks print the borders.',
-      pigmentsAndBinders: 'Black (Kasimi) is rusted iron fermented with palm jaggery for 21 days. Red comes from chay root (Oldenlandia umbellata) and madder, with alum to fix it. Blue is natural indigo, and yellow is boiled pomegranate rind.'
+      pigmentsAndBinders: 'Black (Kasimi) is rusted iron fermented with palm jaggery for 21 days. Red comes from chay root (Oldenlandia umbellata) and madder, with alum to fix it. Blue is natural indigo, and yellow is boiled pomegranate rind. The cloth is washed up to twenty times. From start to finish, the craft has 23 steps.'
     },
 
     hotspotArtworkImage: '/images/kalamkari/decoder.jpg',
@@ -226,20 +226,20 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
 
     sacredPurpose: {
       title: 'The Lagna Chawk, Painted for a Wedding',
-      description: 'For a wedding, the Lagna Chawk is painted straight onto the inner mud walls of the wedding hut. It gives the mother goddess Palghat a place there, and asks for good harvests and the protection of the ancestors.',
-      details: 'Only married women, the Savasinis, paint it, guided by a priestess called the Dhavaleri. Until the painting is finished, a Warli wedding is not complete.'
+      description: 'For a wedding, the Lagna Chawk is painted straight onto the inner mud walls of the wedding hut. It gives the mother goddess Palghat a place there, and asks for good harvests and the protection of the ancestors. The Warli are an Adivasi, or tribal, community of Maharashtra. Inside the square, Palghat stands as the goddess of fertility, and her guardian Panch Sirya has five shoots of corn.',
+      details: 'Only married women, the Savasinis, paint it, guided by a priestess called the Dhavaleri. Until the painting is finished, a Warli wedding is not complete. The Dhavaleri is a widow, and she sings while the women work.'
     },
     oralHeritage: {
       title: 'The Tarpa Harvest Dance and the Dhavaleri’s Songs',
       instrument: 'The Tarpa, a sacred wind instrument made from a dried gourd and bamboo',
-      description: 'The long, steady sound of the Tarpa leads the dance. Dozens of villagers hold hands and move together in a spiral, and they never turn their backs on the musician.',
-      recitationTradition: 'Wedding songs tell how the world was created. They also tell of Hirva, the spirit of plants, and Waghya, the tiger spirit who guards the people.'
+      description: 'The long, steady sound of the Tarpa leads the dance. Dozens of villagers hold hands and move together in a spiral, and they never turn their backs on the musician. The player stands in the middle while the chain turns around them, like the seasons that come round again and again.',
+      recitationTradition: 'Wedding songs tell how the world was created. They also tell of Hirva, the spirit of plants, and Waghya, the tiger spirit who guards the people. Many Warli pictures show farming, dancing, animals and trees, a life lived close to Mother Earth. In the dance, the whole village moves together.'
     },
     materialCraft: {
       title: 'Red Geru, Cow Dung and Ground Rice',
-      canvasSubstrate: 'Walls of woven karvi reeds, plastered with river clay and cow dung (shend) and washed with geru, a red earth that is rich in iron.',
-      tools: 'Bamboo twigs (kamthi) or dry grass stalks, chewed at one end until they work like a brush. The figures are made only from circles, triangles and straight lines.',
-      pigmentsAndBinders: 'Rice is soaked in water, ground to a smooth paste on a stone (tandulache peeth), and mixed with babool gum (Acacia nilotica), which melts in water.'
+      canvasSubstrate: 'Walls of woven karvi reeds, plastered with river clay and cow dung (shend) and washed with geru, a red earth that is rich in iron. This red-brown wall becomes the background of the whole picture.',
+      tools: 'Bamboo twigs (kamthi) or dry grass stalks, chewed at one end until they work like a brush. The figures are made only from circles, triangles and straight lines. Two triangles that touch at their points make a body, and a circle makes the head.',
+      pigmentsAndBinders: 'Rice is soaked in water, ground to a smooth paste on a stone (tandulache peeth), and mixed with babool gum (Acacia nilotica), which melts in water. The white shines clearly against the dark wall.'
     },
 
     hotspotArtworkImage: '/images/warli/decoder.jpg',
@@ -437,19 +437,19 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
 
     sacredPurpose: {
       title: 'The Kohbar Wedding Room and Aripana Floor Patterns',
-      description: 'It is painted in the Kohbar Ghar, the room of the newly married couple. The lotus with the bamboo and the pairs of fish ask for children, a happy marriage and protection.',
-      details: 'The art is very old. The wider world came to know it when William G. Archer saw it after the Bihar earthquake of 1934. Ritual floor patterns, called aripan, are drawn with rice paste at Madhushravani and Chhath.'
+      description: 'It is painted in the Kohbar Ghar, the room of the newly married couple. The lotus with the bamboo and the pairs of fish ask for children, a happy marriage and protection. Many people see the lotus as the bride and the bamboo as the groom. Parrots stand for love, and the sun and the moon are often painted too.',
+      details: 'The art is very old. The wider world came to know it when William G. Archer saw it after the Bihar earthquake of 1934. Ritual floor patterns, called aripan, are drawn with rice paste at Madhushravani and Chhath. People also believe that the art began at the wedding of Sita and Rama. Mithila artists fill empty spaces with flowers, birds and fish.'
     },
     oralHeritage: {
       title: 'Maithili Wedding Songs and Sita Geet',
       instrument: 'Dholak, Harmonium & Ektara',
-      description: 'Women sing Maithili folk songs together about the marriage of Sita and Lord Rama and about blessings for the home. While they sing, they draw the fine double outlines.',
-      recitationTradition: 'The songs and verses carry knowledge from one generation to the next: how to make colours from plants, which stars are lucky, and the blessings for a wedding.'
+      description: 'Women sing Maithili folk songs together about the marriage of Sita and Lord Rama and about blessings for the home. While they sing, they draw the fine double outlines. The art passes from mother to daughter, so girls learn by watching and helping.',
+      recitationTradition: 'The songs and verses carry knowledge from one generation to the next: how to make colours from plants, which stars are lucky, and the blessings for a wedding. The story of Sita is close to the heart of Mithila. The wedding songs and the wedding room paintings share the same wishes: a happy marriage, children and protection for the home.'
     },
     materialCraft: {
       title: 'Bamboo Pens, Kajal Soot and Bilva Leaves',
-      canvasSubstrate: 'Handmade paper dried in the sun and treated with cow dung and multani mitti, or mud walls washed with rice paste (pithar).',
-      tools: 'Split bamboo twigs for the lines, thin matchsticks for the fine Kachni lines, and cotton wrapped on bamboo to fill in the colours.',
+      canvasSubstrate: 'Handmade paper dried in the sun and treated with cow dung and multani mitti, or mud walls washed with rice paste (pithar). Painting on paper began to grow in the drought of the mid-1960s.',
+      tools: 'Split bamboo twigs for the lines, thin matchsticks for the fine Kachni lines, and cotton wrapped on bamboo to fill in the colours. Bharni paintings are filled with bright, flat colours, while Kachni paintings are built from fine lines, often in only one or two colours.',
       pigmentsAndBinders: 'Black is soot (kajal) from an oil lamp. Red is sindoor or kusum flower, yellow is turmeric (haldi), green is bilva leaf, blue is Aparajita flower or indigo, and orange is palash flower. Gum from trees such as babool and neem, and goat milk, hold the colours.'
     },
 
@@ -649,20 +649,20 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
 
     sacredPurpose: {
       title: 'Digna Wall Patterns and the Spirits of the Forest',
-      description: 'Gond painting grew out of Digna, old patterns painted on mud walls and around the hearth. They invite Bara Dev, the forest gods and the ancestors to protect the home.',
-      details: 'In 1981 Jangarh Singh Shyam began to bring this art to paper and canvas at Bharat Bhavan in Bhopal. His style, Jangarh Kalam, is now known around the world.'
+      description: 'Gond painting grew out of Digna, old patterns painted on mud walls and around the hearth. They invite Bara Dev, the forest gods and the ancestors to protect the home. Trees, animals and birds are often at the heart of these pictures. In their art, all living things belong together. Bara Dev, their highest god, can take the form of a tiger.',
+      details: 'In 1981 Jangarh Singh Shyam began to bring this art to paper and canvas at Bharat Bhavan in Bhopal. His style, Jangarh Kalam, is now known around the world. Later artists such as Durgabai Vyam and Bhajju Shyam received the Padma Shri.'
     },
     oralHeritage: {
       title: 'Songs of the Bana and Pardhan Family Histories',
       instrument: 'The Bana, a fiddle with three strings, played with a horsehair bow',
-      description: 'Pardhan singers go from house to house and sing the sacred family histories of their patrons (Mukhia). The bowed notes of the Bana keep the rhythm of the story.',
-      recitationTradition: 'Their long songs tell how the sacred Mahua tree was created, how the winged elephant flew, and how Lord Lingo made divine music.'
+      description: 'Pardhan singers go from house to house and sing the sacred family histories of their patrons (Mukhia). The bowed notes of the Bana keep the rhythm of the story. The Pardhans are the singers of the Gond people, and they visit these families every year. Each visit keeps the family’s memory alive.',
+      recitationTradition: 'Their long songs tell how the sacred Mahua tree was created, how the winged elephant flew, and how Lord Lingo made divine music. In Gond belief, the high god Bara Dev lives in the saja tree and is called with the music of the Bana. Painters often turn these old songs into pictures.'
     },
     materialCraft: {
       title: 'Chui Clay, Red Soil and Seed-Like Dots',
-      canvasSubstrate: 'First, walls of mud and cow dung. Today, textured khadi canvas and acid-free paper.',
-      tools: 'On walls, the koochi, a brush of tree-bark fibre, and sharpened twigs. Today, fine brushes and pens, used in a steady rhythm to fill each shape.',
-      pigmentsAndBinders: 'White Chui Mitti (a local clay), yellow Pili Mitti (Ramraj ochre), red geru soil and charcoal, with green from leaves or cow dung, mixed with water and tree gum.'
+      canvasSubstrate: 'First, walls of mud and cow dung. Today, textured khadi canvas and acid-free paper. On paper and canvas, a painting can travel far from its village.',
+      tools: 'On walls, the koochi, a brush of tree-bark fibre, and sharpened twigs. Today, fine brushes and pens, used in a steady rhythm to fill each shape. Animals, birds and trees are filled with dots, dashes, short lines and seed-like marks, which make the figures look as if they are moving.',
+      pigmentsAndBinders: 'White Chui Mitti (a local clay), yellow Pili Mitti (Ramraj ochre), red geru soil and charcoal, with green from leaves or cow dung, mixed with water and tree gum. Many painters today also use bright acrylic and poster colours on paper.'
     },
 
     hotspotArtworkImage: '/images/gond/decoder.jpg',
@@ -861,20 +861,20 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
 
     sacredPurpose: {
       title: 'A Temple You Can Carry (Chal-Mandir)',
-      description: 'A Phad is a blessed temple that can be rolled up. The Bhopa and the Bhopi, priest-singers who serve the herding people, carry it across the Thar Desert to heal sick cattle and to fulfil the vows of a village.',
-      details: 'It becomes holy in a ritual called Aankh Kholna, the opening of the god’s eyes. When it is old and faded, it is laid to rest in the holy lake of Pushkar. This is called Thandi Karna, the cooling.'
+      description: 'A Phad is a blessed temple that can be rolled up. The Bhopa and the Bhopi, priest-singers who serve the herding people, carry it across the Thar Desert to heal sick cattle and to fulfil the vows of a village. The long scroll shows the life of a folk god, such as Pabuji or Devnarayan, in many scenes, and the most important figures are drawn the largest.',
+      details: 'It becomes holy in a ritual called Aankh Kholna, the opening of the god’s eyes. When it is old and faded, it is laid to rest in the holy lake of Pushkar. This is called Thandi Karna, the cooling. The painter leaves those eyes to the very end and adds them when the scroll is handed to the Bhopa.'
     },
     oralHeritage: {
       title: 'Phad Vachan and the Rawanhattha',
       instrument: 'Rawanhattha, a bowed fiddle made from a coconut shell, with small bells',
-      description: 'The Bhopa sings and plays the Rawanhattha. His wife, the Bhopi, holds a brass oil lamp (diya) to each scene on the scroll, through the desert night.',
-      recitationTradition: 'From nightfall until dawn they sing the parvaros, the episodes from the life of the folk hero Pabuji, or the story of the god Devnarayan.'
+      description: 'The Bhopa sings and plays the Rawanhattha. His wife, the Bhopi, holds a brass oil lamp (diya) to each scene on the scroll, through the desert night. The Bhopas come from the Nayak community and serve the Rebari and other herding families.',
+      recitationTradition: 'From nightfall until dawn they sing the parvaros, the episodes from the life of the folk hero Pabuji, or the story of the god Devnarayan. In the story, Pabuji receives the black mare Kesar Kalmi from Deval and dies after the fight to protect Deval’s cattle. Devnarayan’s story begins with the twenty-four Bagrawat brothers and goes on to the life of Devnarayan, whom people honour as a form of Vishnu.'
     },
     materialCraft: {
       title: 'Handspun Khaddar, Wheat Paste and Stone Colours',
-      canvasSubstrate: 'Rough handspun khadi cotton, soaked in boiled wheat paste (kalp) and rubbed smooth with a Mohra, a heavy polishing stone.',
-      tools: 'Fine brushes of squirrel hair. The first sketch is light yellow and is called kacha. Then one colour after another goes on the whole cloth, from orange to blue. The black outline comes last.',
-      pigmentsAndBinders: 'Colours from stones and earth: red cinnabar (hinglu), yellow orpiment (hartal), green earth (ramraj green), red ochre (geru) and lamp soot (kajal), mixed with babool gum.'
+      canvasSubstrate: 'Rough handspun khadi cotton, soaked in boiled wheat paste (kalp) and rubbed smooth with a Mohra, a heavy polishing stone. This makes the cloth stiff, so that it is ready to take the paint.',
+      tools: 'Fine brushes of squirrel hair. The first sketch is light yellow and is called kacha. Then one colour after another goes on the whole cloth, from orange to blue. The black outline comes last. This skill belongs to the Joshi family of painters from Shahpura and Bhilwara.',
+      pigmentsAndBinders: 'Colours from stones and earth: red cinnabar (hinglu), yellow orpiment (hartal), green earth (ramraj green), red ochre (geru) and lamp soot (kajal), mixed with babool gum. Orange is used for skin, red for clothes and blue for water.'
     },
 
     hotspotArtworkImage: '/images/phad/decoder.jpg',

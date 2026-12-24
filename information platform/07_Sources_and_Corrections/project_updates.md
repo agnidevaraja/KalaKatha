@@ -11,7 +11,7 @@ What was built and changed, and when. The dates come from the project history on
 | **Early November 2026** | Hall of Living Perspectives, the feedback form with ratings, the Android app |
 | **17 to 24 November 2026** | Login with Google and email, own icons, first magazines and their reader, stronger security, Ask AI with its own search inside the browser |
 | **23 December 2026** | Guests may take part in both Halls and in feedback. New look, then a return to the earlier design |
-| **24 December 2026** | Original content restored, texts in plain language, facts corrected, both magazines made again, print page, sources and credits for everything |
+| **24 December 2026** | Original content restored, texts in plain language, facts corrected, both magazines made again, print page, sources and credits for everything. Longer story texts on the five art pages, 100 to 150 words in each part |
 
 ## The state on 24 December 2026
 
