@@ -26,7 +26,7 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({ onNavigate, isDark }
       <PageHeader
         isDark={isDark}
         title="Verified Archives"
-        intro="Direct artisan-governed cooperatives, academies, and national guilds safeguarding authenticated Geographical Indication (GI) registries, lineage transmission, and fair-yield sovereign protections."
+        intro="These are groups run by craftspeople, schools and national associations. They keep the arts alive, pass them on, stand for fair pay, and protect names that are registered with a Geographical Indication (GI), a mark that ties a craft to its home."
         onBack={() => onNavigate('/')}
       />
 
@@ -72,7 +72,7 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({ onNavigate, isDark }
                   rel="noopener noreferrer"
                   className={primaryButton(isDark)}
                 >
-                  Official Website
+                  Visit their website
                 </a>
                 {col.secondaryUrl && (
                   <a
@@ -89,7 +89,7 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({ onNavigate, isDark }
                   onClick={() => onNavigate(col.traditionKey ? `/tradition/${col.traditionKey}` : '/')}
                   className={backLink(isDark)}
                 >
-                  {col.traditionKey ? 'View Tradition Page' : 'Explore Traditions'}
+                  {col.traditionKey ? 'About this art' : 'See the five arts'}
                 </button>
               </div>
             </div>

@@ -71,7 +71,7 @@ export const COMPARISON_SCHOOLS: ComparisonSchool[] = [
   {
     id: 'school-4',
     art: 'gond',
-    name: 'Pardhan Gond Visual Cosmology',
+    name: 'Pardhan Gond Painting',
     zone: 'Central India • Narmada Basin, Madhya Pradesh',
     pictures: [
       '/art/gond-durgabai.jpg',
@@ -97,426 +97,422 @@ export const COMPARISON_SCHOOLS: ComparisonSchool[] = [
 ];
 
 export const COMPARISON_TOPICS: ComparisonTopic[] = [
-  { id: 'lens-1', title: 'The Ground & Substrate' },
-  { id: 'lens-2', title: 'Inscription Instruments' },
-  { id: 'lens-3', title: 'Natural Chemistry & Binders' },
-  { id: 'lens-4', title: 'Ritual & Sacred Purpose' },
-  { id: 'lens-5', title: 'Linework Geometry & Semiotics' },
+  { id: 'lens-1', title: 'What It Is Painted On' },
+  { id: 'lens-2', title: 'The Tools' },
+  { id: 'lens-3', title: 'Colours and What Holds Them' },
+  { id: 'lens-4', title: 'Rituals and Sacred Meaning' },
+  { id: 'lens-5', title: 'Lines, Shapes and Their Meaning' },
 ];
 
 /** The words for each art and topic, by school id and topic id. */
 export const COMPARISON_ENTRIES: Record<string, Record<string, ComparisonEntry>> = {
   'school-1': {
     'lens-1': {
-      headline: 'Woven Karvi Reed Plastered with Cow Dung and Red Ochre Clay',
+      headline: 'Karvi Reeds Covered With Cow Dung and Red Earth',
       narrative:
-        'Warli murals are built directly upon the interior wattle-and-daub walls of tribal homes. Woven Karvi reed stems (Strobilanthes callosa) are plastered with a base layer of alluvial mud and fresh cow dung (shend), which provides natural antifungal protection, and sealed with an iron-rich red ochre (geru) wash to yield a porous, earthen terracotta ground.',
+        'Warli paintings are made straight on the inner walls of the family’s home. Stems of the karvi plant (Strobilanthes callosa) are woven together and covered with river mud and fresh cow dung (shend). The dung keeps mould away. Then the wall is washed with geru, a red earth that is rich in iron, so it becomes a warm, red-brown surface that takes in paint.',
       visualDiagram: {
-        badge: 'Substrate: Wattle-and-Daub Mud Wall',
-        caption: 'Woven Karvi Reeds • Bovine Dung Lepan • Ferric Geru Wash',
-        keyMetric: 'High Porosity',
-        metricLabel: 'Capillary Wicking Network',
+        badge: 'Surface: a mud wall over woven reeds',
+        caption: 'Woven karvi reeds • Cow dung layer (lepan) • Red geru wash',
+        metricLabel: 'How well it takes in paint',
+        keyMetric: 'High',
       },
       specs: [
-        'Habitat Raw Material: Woven Karvi reed stems, alluvial river silt, fresh cow dung, and ferric red ochre (geru).',
-        'Preparation Method: Multi-layer plastering followed by wet-mulling of red ochre wash; allowed to cure to a matte, porous texture.',
-        "Technical & Sacred Result: Forms an absorbent, breathing ground that represents Mother Earth's fertile womb (Dhartari Mata).",
+        'What it is made from: woven karvi stems, fine river mud, fresh cow dung and red ochre (geru).',
+        'How it is made: layers of plaster, then a wet wash of red ochre, left to dry until it is matte and slightly rough.',
+        'What it gives: a wall that takes in paint and can breathe. It stands for the womb of Mother Earth (Dhartari Mata).',
       ],
     },
     'lens-2': {
-      headline: 'Masticated Bamboo Twigs (Kamthi) Fashioned into Fibrous Capillary Brushes',
+      headline: 'Bamboo Twigs (Kamthi) Chewed Into a Brush',
       narrative:
-        'Warli artisans eschew commercial hair brushes in favor of kamthi, slender green bamboo twigs harvested from local thickets. The artist gently chews and crushes the twig tip between their molars, teasing apart the vascular cellulose bundles into a flexible, fibrous brush capable of holding viscous rice paste.',
+        'Warli painters do not use hair brushes from a shop. They use kamthi, thin green bamboo twigs from nearby thickets. The painter gently chews the tip until the fibres come apart and work like a soft brush, which can hold the thick rice paste.',
       visualDiagram: {
-        badge: 'Tool: Masticated Kamthi Twig',
-        caption: 'Vascular Bundle Separation • Tooth-Masticated Green Fibers',
-        keyMetric: 'Micro-Wick',
-        metricLabel: 'Capillary Starch Flow',
+        badge: 'Tool: a chewed kamthi twig',
+        caption: 'Fibres pulled apart • Green bamboo softened with the teeth',
+        metricLabel: 'How the paste flows',
+        keyMetric: 'Through many tiny fibres',
       },
       specs: [
-        'Tool Material: Fresh green bamboo twigs (kamthi or kathi) or wild grass stalks harvested from the Sahyadri foothills.',
-        'Crafting Technique: Mechanical mastication with teeth to expose vascular xylem/phloem bundles without snapping fibers.',
-        'Graphic Result: Delivers sharp, consistent linear strokes and geometric vertices without paint splattering.',
+        'What it is made from: fresh green bamboo twigs (kamthi or kathi), or stalks of wild grass from the Sahyadri foothills.',
+        'How it is made: the end is chewed until the fibres open up, but do not break.',
+        'What it gives: clear, even lines and sharp corners, without splashes of paint.',
       ],
     },
     'lens-3': {
-      headline: 'Single-Pigment Rice Starch Stabilized by Acacia Arabinogalactan Gum',
+      headline: 'White From Rice, Held by Babool Gum',
       narrative:
-        'Warli uses a stark bichromatic system dominated by white rice paste (Tandulache peeth). To prevent the retrogradation and flaking of drying starch, artisans dissolve gum tapped from the Babool tree (Acacia nilotica), introducing branched arabinogalactan polymers that sterically plasticize the starch film and bond with wall silicates.',
+        'Warli uses only two colours, and white rice paste (Tandulache peeth) is the most important. Dried rice paste can turn hard and flake off. To stop this, the painters melt gum from the babool tree (Acacia nilotica) into it. The gum keeps the paste flexible and helps it stick to the wall.',
       visualDiagram: {
-        badge: 'Chemistry: Arabinogalactan Polymer Base',
-        caption: 'Oryza Sativa Amylose • Acacia Nilotica Exudate Solution',
-        keyMetric: '925 kDa Complex',
-        metricLabel: 'Steric Anti-Retrogradation',
+        badge: 'Colour and gum: rice with babool gum',
+        caption: 'Rice starch (Oryza sativa) • Gum of Acacia nilotica in water',
+        metricLabel: 'Size of the gum molecule',
+        keyMetric: 'About 925 kDa',
       },
       specs: [
-        'Primary Pigments: Wet-milled Indica rice starch (white), red ochre (geru base), and palas flower (orange accent).',
-        'Fixative Vehicle: Babool gum (Dink), an arabinogalactan-protein biopolymer complex (~925 kDa).',
-        'Chemical Reaction: Branched galactose-arabinose side chains halt amylose double-helix crystallization and flake-off.',
+        'Main colours: white from wet-ground rice, red ochre (geru) for the background, and orange from palash flowers for small accents.',
+        'What holds it: babool gum, also called Dink, a natural mix of sugars and protein (about 925 kDa).',
+        'What happens: the long, branched chains of the gum stop the starch from hardening and flaking off.',
       ],
     },
     'lens-4': {
-      headline: 'Matriarchal Wedding Murals (Lagnache Chitra) & The Communal Tarpa Dance',
+      headline: 'Wedding Paintings (Lagnache Chitra) and the Tarpa Dance',
       narrative:
-        'Within Warli society, painting was historically an exclusive female liturgy. Weddings could not proceed without the Lagnachauk (sacred marriage square) painted inside the bridal hut by married women (Savasinis) directed by the widowed priestess (Dhavaleri). Outside, agrarian harvest celebrations center on the hypnotic wind music of the Tarpa horn.',
+        'In Warli life, ritual painting belonged to women. A wedding could not go ahead without the Lagnachauk, the sacred wedding square. Married women (Savasinis) painted it inside the wedding hut, guided by the Dhavaleri, a priestess who was a widow. Outside, the harvest was celebrated with a dance to the music of the Tarpa.',
       visualDiagram: {
-        badge: 'Sacred Space: Lagnache Ghor & Tarpa Ground',
-        caption: 'Dhavaleri Priestess Chants • Mother Palghat Enclosure',
-        keyMetric: 'Matriarchal',
-        metricLabel: 'Oral Tribal Creation Liturgy',
+        badge: 'Sacred place: the wedding house (Lagnache Ghor) and the Tarpa ground',
+        caption: 'Songs of the Dhavaleri • The square of Mother Palghat',
+        metricLabel: 'Who leads it',
+        keyMetric: 'Women, with songs about how the world began',
       },
       specs: [
-        'Priesthood & Custodianship: Directed by elder women priestesses (Dhavaleris) who chant oral tribal creation myths.',
-        'Sacred Context: Bridal nuptial chamber (Lagnache Ghor) and post-harvest threshing grounds.',
-        'Ritual Function: Invokes the vegetal fertility of Mother Goddess Palghat and ensures cosmic harmony.',
+        'Who guides it: older women priests, the Dhavaleris, who sing the Warli stories of creation.',
+        'Where it happens: in the wedding room (Lagnache Ghor), and on the threshing ground after the harvest.',
+        'What it is for: it calls on Mother Goddess Palghat to make the plants grow and to keep the world in harmony.',
       ],
     },
     'lens-5': {
-      headline: 'Stark Geometric Primitives, Kinetic Equilibrium & The Archimedean Spiral',
+      headline: 'Simple Shapes, Balance and the Spiral',
       narrative:
-        'Warli visual grammar relies strictly on three proto-geometric shapes found in nature: the circle (sun/moon), triangle (mountains/pointed trees), and square (human-ordered sacred space). Human and animal bodies are constructed from two apex-to-apex triangles (Purusha and Prakriti), while the Tarpa dance is drawn as an anti-clockwise expanding spiral signifying cyclical time.',
+        'Warli painting uses three shapes that come from nature and from people. The circle is the sun and the moon. The triangle is the mountain and the pointed tree. The square is the sacred space that people make. Bodies of people and animals are two triangles that touch at their points (Purusha and Prakriti). The Tarpa dance is an anti-clockwise spiral that grows outwards and shows time coming round again.',
       visualDiagram: {
-        badge: 'Semiotic Structure: Kinetic Equilibrium',
-        caption: 'Apex-to-Apex Triangles • Anti-Clockwise Archimedean Spiral',
-        keyMetric: '3 Primitives',
-        metricLabel: 'Circle, Triangle & Sacred Square',
+        badge: 'Idea behind it: balance in movement',
+        caption: 'Two triangles that touch • An anti-clockwise spiral',
+        metricLabel: 'Basic shapes',
+        keyMetric: '3: circle, triangle and sacred square',
       },
       specs: [
-        'Dual Apex-to-Apex Triangles: Inverted upper triangle (thorax/sky/Purusha) meets lower upright triangle (pelvis/earth/Prakriti) at a single equilibrium point.',
-        'Tarpa Dance Spiral: Anti-clockwise Archimedean spiral where dancers hold hands facing inward, symbolizing that humanity must never turn its back on nature.',
-        'Lagnachauk Enclosure: Sacred rectangular border of bamboo lattices sheltering the headless fertility goddess Palghat.',
+        'Two triangles: the upper one is the chest, the sky and Purusha. The lower one is the hips, the earth and Prakriti. They balance on a single point.',
+        'The spiral of the Tarpa dance: the dancers move anti-clockwise, hold hands and face inwards. It says that people must never turn their backs on nature.',
+        'The Lagnachauk: a sacred square with borders like bamboo lattice around the goddess Palghat. A guardian god, shown with five heads or with none, often stands near her.',
       ],
     },
   },
-
   'school-2': {
     'lens-1': {
-      headline: 'Unbleached Handwoven Cotton Primed with Myrobalan Tannins & Buffalo Milk',
+      headline: 'Handwoven Cotton With Myrobalan and Buffalo Milk',
       narrative:
-        'Kalamkari is executed on unbleached, hand-spun cotton (gada or kada). The cloth undergoes repeated river scouring, cow-dung sun-bleaching, and saturation in an astringent bath of crushed myrobalan nut (Terminalia chebula) and high-fat unboiled buffalo milk.',
+        'Kalamkari is made on handspun cotton that has not been bleached (gada or kada). The cloth is washed in the river again and again and laid in the sun with cow dung to lighten it. Then it is soaked in crushed myrobalan nut (Terminalia chebula), which is sour and sharp, and rich, raw buffalo milk.',
       visualDiagram: {
-        badge: 'Substrate: Handwoven Cotton Gada',
-        caption: 'Swarnamukhi River Scouring • Buffalo Milk Lipid Saturation',
-        keyMetric: '45% Tannin Fix',
-        metricLabel: 'Polyphenol Mordant Binding',
+        badge: 'Surface: handwoven cotton (gada)',
+        caption: 'Washed in the Swarnamukhi River • Soaked in buffalo milk',
+        metricLabel: 'Tannin that fixes the colours',
+        keyMetric: '45%',
       },
       specs: [
-        'Habitat Raw Material: Coarse unbleached cotton, river water from the Swarnamukhi, myrobalan fruit (Karakkaya), and raw buffalo milk.',
-        'Preparation Method: Desizing in flowing water, sun-bleaching with dung, and immersion in a lipid-tannin emulsion.',
-        'Technical & Sacred Result: Milk lipids plug the inter-yarn capillaries to block dye-bleeding, while tannins anchor metallic iron and alum mordants.',
+        'What it is made from: rough unbleached cotton, water from the Swarnamukhi, myrobalan fruit (Karakkaya) and raw buffalo milk.',
+        'How it is made: starch is washed out in flowing water, the cloth is lightened with dung and sun, and then it is soaked in milk and myrobalan.',
+        'What it gives: the fat in the milk closes the gaps between the threads, so the dye does not spread. The myrobalan holds on to iron and alum, which fix the colours.',
       ],
     },
     'lens-2': {
-      headline: 'Thread-Wound Bamboo Kalam with Wool Reservoir Ball for Capillary Regulation',
+      headline: 'The Kalam, a Bamboo Pen With a Ball of Wool',
       narrative:
-        'The signature instrument of Srikalahasti is the kalam, a hollow bamboo reed carved to a sharp split nib. An inch above the tip, a compact ball of raw sheep wool is tightly bound with braided cotton thread. Squeezing the wool reservoir with fingers meters the flow of fermented iron ink onto the cloth.',
+        'The kalam is the special tool of Srikalahasti: a hollow bamboo pen cut to a sharp, split tip. About an inch above the tip, a ball of raw sheep wool is tied on tightly with cotton thread. When the artist squeezes the wool, the fermented iron ink runs down on to the cloth.',
       visualDiagram: {
-        badge: 'Tool: Dual-Chamber Bamboo Kalam',
-        caption: 'Wool Reservoir Ball • Thread Binding • Split Reed Nib',
-        keyMetric: 'Capillary Control',
-        metricLabel: 'Manual Pressure Squeeze Flow',
+        badge: 'Tool: the bamboo kalam',
+        caption: 'Ball of wool for the ink • Cotton thread • Split tip',
+        metricLabel: 'How the ink is controlled',
+        keyMetric: 'By squeezing the wool with the fingers',
       },
       specs: [
-        'Tool Material: Seasoned bamboo reed, raw sheep wool or unspun cotton felt, and cotton twine.',
-        'Crafting Technique: Hand-whittling of bamboo nibs paired with finger-pressure capillary control.',
-        'Graphic Result: Enables continuous, fluid narrative outlines and micro-script Telugu cartouches across broad scrolls.',
+        'What it is made from: dried bamboo, raw sheep wool or cotton felt, and cotton string.',
+        'How it is made: the tip is carved by hand, and the pressure of the fingers controls the ink.',
+        'What it gives: long, flowing outlines and very small Telugu writing across a wide cloth.',
       ],
     },
     'lens-3': {
-      headline: '21-Day Anaerobic Iron Fermentation & Alum-Mordanted Alizarin Red Lakes',
+      headline: 'Black From Iron, Left for 21 Days, and Red From Madder',
       narrative:
-        'Permanent black is synthesized by fermenting rusted iron scrap, cane jaggery, and water in sealed pots for 21 days to yield ferrous acetate (Kasimi). When applied to myrobalan-treated cotton, it oxidizes into insoluble ferric tannate. Brilliant reds are produced by painting potash alum and boiling in madder root (Rubia cordifolia) to form alizarin-aluminum coordination lakes.',
+        'The lasting black, called Kasimi, is made by leaving rusted iron, cane jaggery and water in a sealed pot for 21 days. On cotton treated with myrobalan it turns into a black that does not wash out. For the bright red, alum is painted on the cloth, which is then boiled with madder root (Rubia cordifolia). The alum holds the red dye in the cotton.',
       visualDiagram: {
-        badge: 'Chemistry: Organometallic Chelation',
-        caption: 'Ferric Tannate (Kasim) • Alizarin-Alum Coordination Complex',
-        keyMetric: 'Covalent Bond',
-        metricLabel: 'Cellulose Coordination Lakes',
+        badge: 'Colour and cloth: metal, plant dye and cotton join together',
+        caption: 'Iron and myrobalan make the black (Kasim) • Alum and madder make the red',
+        metricLabel: 'What this gives',
+        keyMetric: 'A strong bond between the colour and the cotton',
       },
       specs: [
-        'Primary Pigments: Ferrous acetate (black), alizarin/purpurin from madder (red), pomegranate peel (yellow), indigo (blue).',
-        'Fixative Vehicle: Natural bio-mordant tannins (30–55% ellagitannins in myrobalan) and potash alum dodecahydrate.',
-        'Chemical Reaction: Coordination chelation between metal ions (Fe²⁺/Al³⁺), polyphenols, and cellulose microfibrils.',
+        'Main colours: iron solution (black), madder root (red), pomegranate peel (yellow) and indigo (blue).',
+        'What holds them: tannins, the sour part of the myrobalan nut (30 to 55%), and potash alum.',
+        'What happens: iron and alum join with the plant dye and with the cotton itself, so the colour stays.',
       ],
     },
     'lens-4': {
-      headline: 'Temple Chariot Hangings (Ther Seelai) & Harikatha Epic Recitations',
+      headline: 'Hangings for Temple Chariots (Ther Seelai) and Harikatha',
       narrative:
-        'Srikalahasti Kalamkari emerged as a liturgical medium under Vijayanagara temple patronage. Hereditary Balija and Chitrakar artisans functioned as ritual scribes translating cosmic order (Rita). Monumental cloths up to 20 feet long served as chariot hangings (Ther Seelai) and mandapam canopies, pointed to by Harikatha bards singing classical Carnatic hymns.',
+        'Kalamkari grew in Srikalahasti as an art for the temples, with the support of the Vijayanagara rulers. Families of Balija and Chitrakar artists saw it as a sacred task to show the order of the world (Rita) in pictures. Their cloths, up to 20 feet long, hung on temple chariots (Ther Seelai) and over temple halls. Harikatha singers pointed to them while they sang classical Carnatic hymns.',
       visualDiagram: {
-        badge: 'Sacred Space: Sanctum & Temple Chariot',
-        caption: 'Ther Seelai Chariot Hangings • Harikatha Bard Narratives',
-        keyMetric: 'Vijayanagara',
-        metricLabel: 'Liturgical Scribe Vows',
+        badge: 'Sacred place: the temple and its chariot',
+        caption: 'Chariot hangings (Ther Seelai) • Stories of the Harikatha singers',
+        metricLabel: 'Who supported it',
+        keyMetric: 'The Vijayanagara rulers. The artists worked under temple vows',
       },
       specs: [
-        'Priesthood & Custodianship: Hereditary Balija and Chitrakar guilds operating under temple vows.',
-        'Sacred Context: Temple sanctum sanctorums, chariot processional cars, and festival canopies (Shamiana).',
-        'Ritual Function: Visual storytelling instrument illustrating episodes from the Ramayana, Mahabharata, and Shiva Purana.',
+        'Who makes it: families of Balija and Chitrakar artists who worked under vows to the temple.',
+        'Where it is used: in the inner shrine, on procession chariots, and as canopies at festivals (Shamiana).',
+        'What it is for: telling stories from the Ramayana, the Mahabharata and the Shiva Purana in pictures.',
       ],
     },
     'lens-5': {
-      headline: 'Horizontal Narrative Registers (Pattis) & The Cosmic Kalpavriksha',
+      headline: 'Rows of Pictures (Pattis) and the Tree of Life',
       narrative:
-        'Kalamkari divides large textile surfaces into horizontal narrative registers (pattis) separated by borders inscribed with Telugu script. Compositions follow a three-tier vertical cosmology: the subterranean realm (Patala), terrestrial plane (Bhuloka), and celestial heavens (Svarga), anchored by the central Tree of Life (Kalpavriksha).',
+        'A large Kalamkari cloth is divided into rows of pictures, called pattis, with Telugu writing along the borders. The picture shows three worlds, one above the other: Patala below the earth, Bhuloka where people live, and Svarga, the heavens. In the middle stands the Tree of Life (Kalpavriksha).',
       visualDiagram: {
-        badge: 'Semiotic Structure: Tri-Tiered Cosmology',
-        caption: 'Horizontal Pattis Registers • Central Kalpavriksha Tree of Life',
-        keyMetric: '3-Tier Register',
-        metricLabel: 'Telugu Inscriptional Borders',
+        badge: 'Idea behind it: three worlds in one cloth',
+        caption: 'Rows of pictures (pattis) • The Kalpavriksha in the middle',
+        metricLabel: 'How it is arranged',
+        keyMetric: 'In 3 levels, with Telugu writing on the borders',
       },
       specs: [
-        'Kalpavriksha (Tree of Life): Bilaterally symmetrical cosmic axis uniting coiled underworld roots, terrestrial animals, and blooming celestial canopies.',
-        'Hamsa (Sacred Swan): Interlocking S-shaped ogee borders symbolizing Viveka (the spiritual faculty to discern truth from illusion).',
-        'Prabhavali & Ratham: Stepped temple archways guarded by leonine-elephant beasts (Yali), denoting royal and divine sovereignty.',
+        'Kalpavriksha (Tree of Life): the same on both sides, it joins the roots below, the animals on the earth and the flowering heavens above.',
+        'Hamsa (sacred swan): S-shaped birds that link together along the borders. They stand for Viveka, the wisdom to tell truth from illusion.',
+        'Prabhavali and Ratham: stepped temple arches guarded by the Yali, part lion and part elephant. They show royal and divine power.',
       ],
     },
   },
-
   'school-3': {
     'lens-1': {
-      headline: 'Coarse Khadi Cotton Stiffened with Kalp Starch & Cowrie-Shell Calendered',
+      headline: 'Rough Khadi, Made Stiff With Kalp and Smooth With a Stone',
       narrative:
-        'Phad scrolls require an ultra-durable canvas engineered to endure decades of desert rolling and unrolling. Coarse handwoven cotton (reza or khadi) is soaked in Kalp (a boiled paste of wheat flour and rice starch mixed with acacia gum), sun-dried, and burnished under high frictional shear using a heavy cowrie shell (Mohra).',
+        'A Phad has to last for decades of rolling and unrolling in the desert. Rough handwoven cotton (reza or khadi) is soaked in Kalp, a boiled paste of wheat flour and rice starch with babool gum. It dries in the sun and is then rubbed hard with a heavy polishing stone (Mohra) until it is smooth.',
       visualDiagram: {
-        badge: 'Substrate: Heavy Reza Khadi Canvas',
-        caption: 'Wheat-Rice Kalp Paste • Frictional Cowrie Calendering (Ghutai)',
-        keyMetric: 'Ivory Glaze',
-        metricLabel: 'Crack-Proof Desert Durability',
+        badge: 'Surface: heavy reza khadi',
+        caption: 'Paste of wheat and rice (Kalp) • Rubbed smooth with a stone (Ghutai)',
+        metricLabel: 'The finished surface',
+        keyMetric: 'Smooth like ivory, and it does not crack in the desert',
       },
       specs: [
-        'Habitat Raw Material: Hand-spun, handwoven khadi cotton, wheat/barley flour, acacia gum, and polished Cypraea moneta cowrie shells.',
-        'Preparation Method: Boiling starch to rupture crystalline granules, heavy sizing application, and aggressive friction burnishing (Ghutai).',
-        'Technical & Sacred Result: Yields an impenetrable, ivory-smooth glaze that prevents mineral ores from cracking when the 30-foot scroll is rolled.',
+        'What it is made from: handspun, handwoven khadi, wheat or barley flour, babool gum and a heavy polishing stone.',
+        'How it is made: the paste is boiled until it is thick, spread on the cloth, and rubbed in hard (Ghutai).',
+        'What it gives: a firm, smooth surface that keeps the stone colours from cracking when the scroll, up to 30 feet long, is rolled up.',
       ],
     },
     'lens-2': {
-      headline: 'Gilhari Squirrel-Tail Hair Brushes Bound in Pigeon Quills',
+      headline: 'Brushes of Squirrel Hair (Gilhari) in Pigeon Quills',
       narrative:
-        'The Joshi masters craft their fine line brushes from the soft, resilient tail hairs of domestic Indian palm squirrels (Gilhari ki baal). The hairs are gathered without harming the animals, aligned by hand, inserted into hollow pigeon or eagle feather quills, and secured with wax and thread.',
+        'The Joshi painters make their fine brushes from the soft, springy tail hair of the Indian palm squirrel (Gilhari ki baal). The hair is collected without hurting the animals. It is lined up by hand, pushed into the hollow quill of a pigeon or eagle feather, and fixed with wax and thread.',
       visualDiagram: {
-        badge: 'Tool: Gilhari Squirrel-Tail Quill',
-        caption: 'Palm-Squirrel Tail Hair • Hollow Pigeon Feather Ferrule',
-        keyMetric: 'High Resilience',
-        metricLabel: 'Heavy Ore Pigment Carrying',
+        badge: 'Tool: a brush of squirrel hair in a quill',
+        caption: 'Tail hair of the palm squirrel • Hollow pigeon quill',
+        metricLabel: 'What it does well',
+        keyMetric: 'It springs back and carries heavy stone colours',
       },
       specs: [
-        'Tool Material: Shed squirrel-tail hair, natural feather quills (pigeon/eagle), and stone mulling mortars (kharal).',
-        'Crafting Technique: Precision bundle alignment inserted into tapered quills, providing snap and paint capacity.',
-        'Graphic Result: Holds heavy mineral ore slurries while maintaining razor-sharp control for the final black outline (Syahi).',
+        'What it is made from: fallen squirrel hair, pigeon or eagle quills, and a stone mortar (kharal) for the colours.',
+        'How it is made: the hairs are lined up with care and set into a narrow quill, so the brush is springy and holds paint.',
+        'What it gives: it carries thick stone colours, and still draws a very fine black outline (Syahi) at the end.',
       ],
     },
     'lens-3': {
-      headline: 'Gravitationally Levigated Heavy Mineral Crystals & Acacia Arabica Emulsions',
+      headline: 'Colours From Crushed Stones and Babool Gum',
       narrative:
-        'Phad pigments are derived from raw, crushed mineral stones: cinnabar (Hinglu / mercury sulfide) for vermilion, orpiment (Hartal / arsenic trisulfide) for yellow, verdigris (Jangal / basic copper acetate) for green, and lampblack for outlines. Each is mulled in stone mortars and suspended in acacia gum to form water-resistant mineral tempera.',
+        'The colours of a Phad come from crushed stones and minerals. Cinnabar (Hinglu) gives red, orpiment (Hartal) gives yellow, verdigris (Jangal) gives green, and lamp soot gives the black outline. Each one is ground in a stone mortar and mixed with babool gum.',
       visualDiagram: {
-        badge: 'Chemistry: Direct-Bandgap Mineral Tempera',
-        caption: 'Cinnabar (α-HgS) • Orpiment (As2S3) • Kheriya Gond Medium',
-        keyMetric: '100% Lightfast',
-        metricLabel: 'Desert Ultraviolet Resistance',
+        badge: 'Colour and gum: stone colours in gum',
+        caption: 'Cinnabar (mercury sulphide) • Orpiment (arsenic sulphide) • Kheriya gond',
+        metricLabel: 'How long it lasts',
+        keyMetric: 'The colours are strong, but orpiment slowly fades in bright light and cinnabar can darken',
       },
       specs: [
-        'Primary Pigments: Cinnabar (α-HgS), Orpiment (As₂S₃), Verdigris (Cu(CH₃COO)₂), and Indigo.',
-        'Fixative Vehicle: Kheriya gond / Babool gum mulled with water on heavy granite slabs.',
-        'Chemical Reaction: High-molecular-weight arabinogalactan encapsulates dense mineral particles, preventing settlement.',
+        'Main colours: cinnabar (HgS), orpiment (As₂S₃), verdigris (a copper salt) and indigo. Cinnabar and orpiment are poisonous and need care.',
+        'What holds them: Kheriya gond or babool gum, ground with water on a heavy granite slab.',
+        'What happens: the gum surrounds the heavy grains of stone, so they do not sink to the bottom.',
       ],
     },
     'lens-4': {
-      headline: 'Portable Temple Scrolls (Chalit Mandir) & Nocturnal Bhopa Balladry',
+      headline: 'A Temple You Can Carry (Chalit Mandir) and the Night Songs of the Bhopa',
       narrative:
-        'A Phad scroll is treated not as a decorative painting, but as an active, living temple (Chalit Mandir). Crafted exclusively by the Joshi clan for nomadic Rebari and Gujjar pastoralists, the scroll is consecrated by painting the eyes (Prana Pratishtha). At night, priest-singers (Bhopa and Bhopi) unroll the scroll, reciting epic hero-ballads with the Rawanhattha spike fiddle.',
+        'A Phad is not a picture for decoration. It is a living temple (Chalit Mandir). The Joshi family painted it for the Rebari and Gujjar herders, and it becomes holy when the eyes of the god are painted (Prana Pratishtha). At night the priest-singers, Bhopa and Bhopi, open the scroll and sing the long hero songs with the Rawanhattha fiddle.',
       visualDiagram: {
-        badge: 'Sacred Space: Nomadic Chalit Mandir',
-        caption: 'Dusk-to-Dawn Bhopa Recital • Rawanhattha Spike Fiddle',
-        keyMetric: 'Prana Pratishtha',
-        metricLabel: 'Consecrated Deified Eye-Opening',
+        badge: 'Sacred place: the travelling temple (Chalit Mandir)',
+        caption: 'The Bhopa sings from dusk to dawn • The Rawanhattha fiddle',
+        metricLabel: 'The moment it becomes holy',
+        keyMetric: 'Prana Pratishtha, when the eyes of the god are opened',
       },
       specs: [
-        'Priesthood & Custodianship: Joshi artisan family of Shahpura/Bhilwara and pastoral Bhopa–Bhopi priest-singers.',
-        'Sacred Context: Temporary desert campsites and village squares illuminated by brass oil lamps (diya).',
-        'Ritual Function: Protects camel herds from disease, honors deified folk heroes (Pabuji/Devnarayan), and undergoes sacred immersion (Thandi Karna).',
+        'Who keeps it alive: the Joshi painters of Shahpura and Bhilwara, and the Bhopa and Bhopi, priest-singers of the herders.',
+        'Where it happens: in desert camps and village squares, by the light of brass oil lamps (diya).',
+        'What it is for: it protects the camel herds from illness and honours the folk gods Pabuji and Devnarayan. At the end of its life it is laid in sacred water (Thandi Karna).',
       ],
     },
     'lens-5': {
-      headline: 'Hierarchical Scale, Moral Directional Eyelines & Non-Chronological Geography',
+      headline: 'Size Shows Importance, and Eyes Show Friend or Enemy',
       narrative:
-        'Phad scrolls reject Western perspective in favor of conceptual hierarchy: the physical size of a figure directly reflects their socio-spiritual stature. Characters are drawn in strict profile with large almond eyes. Righteous heroes face inward toward each other in council, while villains and enemies face outward toward the edges of the canvas.',
+        'In a Phad, size does not show who is near or far. It shows who is important: the greater the person, the bigger the figure. Faces are drawn from the side, with one large almond-shaped eye. Good heroes face each other, as if they are in council. Enemies look outwards, to the edges of the cloth. Scenes are placed by where they happen, not by when.',
       visualDiagram: {
-        badge: 'Semiotic Structure: Moral Directional Eyelines',
-        caption: 'Conceptual Hierarchy • Symmetrical Inward/Outward Profile Angles',
-        keyMetric: 'Status-Driven',
-        metricLabel: 'Hierarchical Character Scale',
+        badge: 'Idea behind it: the direction of the eyes has a meaning',
+        caption: 'Size by importance • Faces turned inwards or outwards',
+        metricLabel: 'What decides the size',
+        keyMetric: 'The rank of the person',
       },
       specs: [
-        'Pabuji on Black Mare Kesar Kalami: Central heroic equestrian motif clad in vermilion robes, holding a spear alongside his devoted steed.',
-        'Moral Directional Eyelines: Symmetrical inward-facing gazes indicate council and harmony; outward-facing figures signify discord.',
-        'Self-Referential Bhopa-Bhopi Iconography: Depicts the priest playing the Rawanhattha and priestess raising the diya lamp within the scroll itself.',
+        'Pabuji on his black mare Kesar Kalami: the main figure, in vermilion robes, with a spear in his hand.',
+        'The direction of the eyes: people who look at each other are in council and at peace. People who look away are in conflict.',
+        'The Bhopa and Bhopi in the picture: the scroll also shows the priest playing the Rawanhattha and his wife holding up the lamp.',
       ],
     },
   },
-
   'school-4': {
     'lens-1': {
-      headline: 'Architectural Mud Bas-Relief (Digna) Transitioning to Archival Canvas',
+      headline: 'From Digna on Mud Walls to Canvas',
       narrative:
-        'Originating as geometric floor patterns (Digna) and relief murals (Bhittichitra) on village mud huts, traditional Gond art utilized walls plastered with cow dung and white riverbed clay (Chui Mitti). In contemporary practice (Jangarh Kalam), this tactile surface is replicated on archival cotton canvas primed with chalk gesso.',
+        'Gond art began as patterns on the floor (Digna) and raised pictures on the walls (Bhittichitra) of village mud houses. The walls were covered with cow dung and white river clay (Chui Mitti). Today, in the style called Jangarh Kalam, artists work on strong cotton canvas with a white ground of chalk (gesso), to get a surface like the wall.',
       visualDiagram: {
-        badge: 'Substrate: Mud Wall to Archival Canvas',
-        caption: 'Chui Mitti Kaolin Lepan • Non-Reflective Cotton Gesso',
-        keyMetric: 'Tactile Relief',
-        metricLabel: 'Matte Infill Tooth Structure',
+        badge: 'Surface: from mud wall to canvas',
+        caption: 'White clay layer (Chui Mitti) • Cotton with a matte white ground',
+        metricLabel: 'How it feels',
+        keyMetric: 'Slightly raised and matte, so fine marks hold on to it',
       },
       specs: [
-        'Habitat Raw Material: Natural river silt, cow dung, forest stream kaolinite clay (Chui Mitti), and modern primed canvas.',
-        'Preparation Method: Manual wall troweling smoothed by palm pressure, or multi-coat cross-brushed acrylic-gesso sizing on canvas.',
-        'Technical & Sacred Result: Provides a neutral, non-reflective ground allowing dense, vibrant micro-infill dots to vibrate visually.',
+        'What it is made from: river mud, cow dung and white clay from forest streams (Chui Mitti), and canvas with a white ground today.',
+        'How it is made: the wall is smoothed with the palm of the hand. Canvas gets several coats of acrylic gesso, brushed in both directions.',
+        'What it gives: a calm surface that does not shine, so thousands of small dots seem to move.',
       ],
     },
     'lens-2': {
-      headline: 'Fibrous Wooden Twigs (Koochi) Evolving into Ultra-Fine Rigger Brushes',
+      headline: 'From Chewed Sticks (Koochi) to Very Fine Brushes',
       narrative:
-        'On mud walls, Gond painters applied clays using chewed fibrous sticks (Koochi), bird quills, and direct fingertips for rhythmic dotting. In contemporary Jangarh Kalam, masters utilize synthetic rigger brushes (Sizes 000 to 1) and technical rapidograph pens to execute thousands of uniform, pulsing infill marks.',
+        'On mud walls, Gond painters used chewed sticks (Koochi), bird quills and their fingertips to make dots in a rhythm. In Jangarh Kalam today, artists use very thin synthetic brushes (sizes 000 to 1) and technical pens to draw thousands of small, even marks.',
       visualDiagram: {
-        badge: 'Tool: Rigger Brush & Koochi Stalk',
-        caption: 'Size 000 Fine Filament • Acoustic Bana Cadence Stippling',
-        keyMetric: '0.1mm Precision',
-        metricLabel: 'Uniform Micro-Infill Density',
+        badge: 'Tool: a fine brush and the Koochi stick',
+        caption: 'Size 000 brush • Dots in the rhythm of the Bana',
+        metricLabel: 'How fine the marks are',
+        keyMetric: '0.1 mm, and very even',
       },
       specs: [
-        'Tool Material: Chewed neem twigs, bird feathers, fingertip pads, and synthetic sable rigger brushes.',
-        'Crafting Technique: Rhythmic stippling and repetitive wrist pulsing matching the acoustic cadence of the Bana fiddle.',
-        'Graphic Result: Generates hypnotic optical vibration through thousands of uniform micro-dots, dashes, and scales.',
+        'What it is made from: chewed neem twigs, feathers, fingertips, and thin synthetic brushes.',
+        'How it is used: the hand makes dot after dot in a steady rhythm, like the music of the Bana fiddle.',
+        'What it gives: thousands of small dots, dashes and scales that seem to tremble when you look at them.',
       ],
     },
     'lens-3': {
-      headline: 'River Clays, Ochres & Forest Seed Polysaccharides (Tamarind Xyloglucan)',
+      headline: 'River Clay, Ochre and Tamarind Seed Paste',
       narrative:
-        'Pre-synthetic Gond painting drew upon local geomorphology: kaolinite clay (Chui Mitti), yellow goethite (Ramraj), and red hematite (Geru). These heavy inorganic particles are bound with boiled starch from tamarind seed kernels (Tamarindus indica) and resin from Mahua seeds (Madhuca longifolia).',
+        'Before there were factory paints, Gond artists used the earth around them: white clay (Chui Mitti), yellow ochre (Ramraj) and red ochre (Geru). They mixed these heavy powders with a boiled paste of tamarind seeds (Tamarindus indica) and with resin from the seeds of the Mahua tree (Madhuca longifolia).',
       visualDiagram: {
-        badge: 'Chemistry: High-Molecular Xyloglucan Polymer',
-        caption: 'Kaolinite Clay Silicates • Tamarindus Indica Seed Exudate',
-        keyMetric: '1,735 kDa',
-        metricLabel: 'High Thermal Stability Binder',
+        badge: 'Colour and paste: clay with tamarind seed',
+        caption: 'White clay • Paste of Tamarindus indica seeds',
+        metricLabel: 'Size of the paste molecule',
+        keyMetric: '1,735 kDa. It also stands up well to heat',
       },
       specs: [
-        'Primary Pigments: Kaolinite aluminosilicate (white), goethite and hematite ochres, and wood charcoal.',
-        'Fixative Vehicle: Tamarind seed xyloglucan (1,735 kDa, 87% swelling index) and Dhaora (Anogeissus latifolia) gum.',
-        'Chemical Reaction: Branched xyloglucan chains bridge clay platelets, providing 350 °C thermal stability and moisture resistance.',
+        'Main colours: white clay, yellow and red ochre, and charcoal.',
+        'What holds them: tamarind seed paste (1,735 kDa, swells by 87%) and gum of the Dhaora tree (Anogeissus latifolia).',
+        'What happens: the long chains in the paste tie the grains of clay together. It stays firm up to 350 °C and does not mind damp.',
       ],
     },
     'lens-4': {
-      headline: 'Pardhan Bardic Priesthood, the Sacred Saja Tree & the Bana Lute',
+      headline: 'The Pardhan Singers, the Sacred Saja Tree and the Bana',
       narrative:
-        'The Pardhan Gonds are the sacred bards, genealogists, and priests of the Gond nation. Traveling to patron households (jajmans), they play the three-stringed Bana fiddle to invoke the supreme creator deity Bara Dev, who dwells in the sacred Saja tree. The acoustic drone of the Bana is believed to summon ancestral spirits directly into the painted infill textures.',
+        'The Pardhan Gonds are the singers, history keepers and priests of the Gond people. They travel to the homes of their patrons (jajmans) and play the Bana, a fiddle with three strings, to call Bara Dev, the highest god and creator. He lives in the sacred Saja tree. People believe that the sound of the Bana also calls the spirits of the ancestors into the patterns of a painting.',
       visualDiagram: {
-        badge: 'Sacred Space: Saja Tree Clan Shrine (Devkot)',
-        caption: 'Three-String Bana Drone • Summoning of Creator Bara Dev',
-        keyMetric: 'Bardic Lineage',
-        metricLabel: 'Gondvani Oral Epics Custody',
+        badge: 'Sacred place: the family shrine at the Saja tree (Devkot)',
+        caption: 'The three strings of the Bana • Calling Bara Dev, the creator',
+        metricLabel: 'What is passed on',
+        keyMetric: 'The Gondvani, long songs kept by families of singers',
       },
       specs: [
-        'Priesthood & Custodianship: Hereditary Pardhan Gond bards reciting the Gondvani and Pandwani epics.',
-        'Sacred Context: Domestic mud dwellings, clan shrines (Devkot), and seasonal village festivals.',
-        'Ritual Function: Translates sonic vibrations into visual blessings; viewing an authentic painting brings good fortune.',
+        'Who keeps it alive: families of Pardhan Gond singers who recite the Gondvani and the Pandwani.',
+        'Where it happens: in mud houses, at family shrines (Devkot), and at village festivals through the year.',
+        'What it is for: it turns sound into a blessing you can see. People say that looking at a true Gond painting brings good luck.',
       ],
     },
     'lens-5': {
-      headline: 'Trans-Species Metamorphosis & Signature Infill Textures (Jangarh Kalam)',
+      headline: 'Shapes That Turn Into Each Other, and a Pattern Like a Signature',
       narrative:
-        'Rejecting fixed horizons, Gond art visualizes animistic interconnectedness: deer antlers branch into leafy Mahua trees, and tree roots dissolve into serpents or water currents. Every master artist creates a personalized signature infill texture: dots (Bindiya), rice grains (Chawal), crescent moons (Chanda), or fish scales.',
+        'Gond paintings have no horizon. They show that everything is connected: a deer’s antlers grow into a leafy Mahua tree, and tree roots become snakes or flowing water. Each artist fills the shapes with a pattern of their own, like a signature: dots (Bindiya), grains of rice (Chawal), crescent moons (Chanda) or fish scales.',
       visualDiagram: {
-        badge: 'Semiotic Structure: Metamorphic Continuity',
-        caption: 'Antlers-to-Canopy • Signature Infill Micro-Dots (Bindiya)',
-        keyMetric: 'Fluid Animism',
-        metricLabel: 'Non-Linear Horizonless Syntax',
+        badge: 'Idea behind it: one thing becomes another',
+        caption: 'Antlers that turn into a tree • Small dots (Bindiya) as a signature',
+        metricLabel: 'How the picture is built',
+        keyMetric: 'Freely, with no horizon and no straight order',
       },
       specs: [
-        'Barasingha Metamorphosis: Hard-ground swamp deer whose branching antlers transform into dense forest canopies, asserting that fauna and flora share one soul.',
-        'Signature Infill (Jangarh Kalam): Microscopic patterns representing raindrops, seeds, or the acoustic vibrations of the Bana fiddle strings.',
-        "The Sacred Mahua Tree: 'Tree of Life' drawn with sinuous, expanding limbs sheltering animals and spirits, honoring its role as life-provider.",
+        'The Barasingha: a swamp deer whose antlers become a forest. It says that animals and plants share one soul.',
+        'The signature pattern (Jangarh Kalam): tiny marks that stand for raindrops, seeds or the trembling strings of the Bana.',
+        'The sacred Mahua tree: a Tree of Life with long, winding branches that shelter animals and spirits, because it gives people so much.',
       ],
     },
   },
-
   'school-5': {
     'lens-1': {
-      headline: 'Antiseptic Mud Plaster (Gobar Lepan) and Cow-Dung Primed Vasli Paper',
+      headline: 'Mud Walls With Cow Dung, and Paper With a Cow Dung Wash',
       narrative:
-        'Traditionally applied to the nuptial chamber walls (Bhittichitra) and courtyard floors (Aripan) plastered with pond mud and cow dung (Gobar lepan). Following the 1966 drought, artists adapted to handmade paper (vasli), which is hand-primed with a strained aqueous wash of cow dung to preserve the ritual purity and texture of the mud wall.',
+        'These paintings were made on the walls of the wedding room (Bhittichitra) and on courtyard floors (Aripan), covered with pond mud and cow dung (Gobar lepan). After the drought of 1966, artists also began to paint on handmade paper (vasli). A thin wash of cow dung is brushed on the paper first, so it stays pure for rituals and feels like the mud wall.',
       visualDiagram: {
-        badge: 'Substrate: Gobar-Primed Vasli Paper',
-        caption: 'Pond Clay (Chikni Mitti) • Strained Bovine Dung Wash',
-        keyMetric: 'Antiseptic Seal',
-        metricLabel: 'Micro-Pore Bleed Protection',
+        badge: 'Surface: vasli paper with a cow dung wash',
+        caption: 'Pond clay (Chikni Mitti) • A thin, strained cow dung wash',
+        metricLabel: 'What the wash does',
+        keyMetric: 'It keeps the surface clean and stops the ink from spreading',
       },
       specs: [
-        'Habitat Raw Material: Pond clay (chikni mitti), fresh bovine cow dung (gobar), and handmade cotton rag paper.',
-        'Preparation Method: Strained dung wash applied with cotton rags to seal paper macropores and impart a natural olive-ochre tint.',
-        'Technical & Sacred Result: Prevents feathering of fine nib lines while providing an antiseptic, ritually sanctified surface.',
+        'What it is made from: pond clay (chikni mitti), fresh cow dung (gobar) and handmade paper from cotton rags.',
+        'How it is made: the strained wash is spread with a cotton cloth. It closes the pores of the paper and gives it a soft, yellow-green tint.',
+        'What it gives: fine lines stay sharp, and the surface is clean and blessed for rituals.',
       ],
     },
     'lens-2': {
-      headline: 'Cotton-Tipped Bamboo Slivers, Porcupine Quills & Metal Dip Nibs',
+      headline: 'Bamboo With Cotton, Porcupine Quills and Metal Pens',
       narrative:
-        'Mithila women traditionally constructed pens by wrapping tufts of raw cotton around the ends of split bamboo slivers or matchsticks. Delicate hatching was drawn with sharp porcupine quills (kanta) or bird feathers, while modern Katchni artists often incorporate fine steel dip nibs for microscopic double-line hatching.',
+        'The women of Mithila made their pens by wrapping raw cotton around split bamboo or matchsticks. Very fine lines were drawn with sharp porcupine quills (kanta) or bird feathers. Today many Katchni artists also use thin steel pens for the tiny lines between the double outlines.',
       visualDiagram: {
-        badge: 'Tool: Porcupine Quill & Bamboo Splint',
-        caption: 'Hystrix Porcupine Spine • Raw Cotton-Wrapped Bamboo Nib',
-        keyMetric: 'Micro-Hatching',
-        metricLabel: 'Dual-Line Dynamic Reservoir',
+        badge: 'Tool: porcupine quill and split bamboo',
+        caption: 'Porcupine quill • Bamboo tip wrapped in raw cotton',
+        metricLabel: 'What it is best for',
+        keyMetric: 'Very fine lines and the double outline',
       },
       specs: [
-        'Tool Material: Bamboo slivers, raw cotton wool, porcupine quills (kanta), and metal dip nibs.',
-        'Crafting Technique: Hand-wrapping cotton fibers to act as a capillary wick; fingertips used directly for Aripan.',
-        'Graphic Result: Produces characteristic variable-density ink distribution, from bold strokes to micro-hatching.',
+        'What it is made from: split bamboo, raw cotton, porcupine quills (kanta) and metal pens.',
+        'How it is used: the cotton soaks up the ink and lets it out slowly. For Aripan, the fingertips are enough.',
+        'What it gives: lines that can be thick or thin, from bold strokes to the finest shading.',
       ],
     },
     'lens-3': {
-      headline: 'Botanical Chromophores, Safflower Carthamin & Colloidal Neem Galactan',
+      headline: 'Colours From Plants and Flowers, With Neem Gum',
       narrative:
-        'Mithila artisans extract dyes from living plants: curcumin from turmeric, carthamin from safflower petals (Kusum), chlorophyll from wood-apple leaves (Bel), and soot from mustard-oil lamps (Kajal). These are stabilized using neem tree gum (Azadirachta indica) and goat milk whey, providing electrosteric protection against soot agglomeration.',
+        'The artists of Mithila take their colours from living plants: yellow from turmeric, red from safflower petals (Kusum), green from the leaves of the Bel tree, and black from the soot of mustard oil lamps (Kajal). They mix them with gum of the neem tree (Azadirachta indica) and goat milk, which keep the soot from forming lumps.',
       visualDiagram: {
-        badge: 'Chemistry: Botanical Polyphenols & Colloid',
-        caption: 'Curcuma Longa • Carthamin Flavonoids • Neem Bark Galactan',
-        keyMetric: 'Electrosteric Shield',
-        metricLabel: 'Soot Nanoparticle Stabilization',
+        badge: 'Colour and gum: plant colours with neem',
+        caption: 'Turmeric (Curcuma longa) • Safflower • Neem gum',
+        metricLabel: 'What the gum does',
+        keyMetric: 'It keeps the fine grains of soot apart',
       },
       specs: [
-        'Primary Pigments: Turmeric curcumin, safflower carthamin, leaf chlorophyll, and mustard lampblack soot.',
-        'Fixative Vehicle: Neem bark gum (water-soluble galactan hetero-polysaccharide) and goat milk casein.',
-        'Chemical Reaction: Neem glycoprotein domains adsorb onto soot nanoparticles, creating an electrosteric non-flocculating barrier.',
+        'Main colours: turmeric, safflower, green from leaves, and soot from mustard oil lamps.',
+        'What holds them: neem gum, which melts in water, and milk protein (casein) from goats.',
+        'What happens: the gum settles around each tiny grain of soot, so the grains push each other away and the ink stays smooth.',
       ],
     },
     'lens-4': {
-      headline: 'Matrilineal Rites of Passage, Bridal Kohbar Ghar & Maithili Folk Songs',
+      headline: 'From Mother to Daughter: the Kohbar Ghar and Maithili Songs',
       narrative:
-        'Passed down from mother to daughter through visual memory and inherited sketchbooks (kagaj), Madhubani murals sanctify life sacraments: weddings, sacred thread initiations (Upanayana), and festivals like Chhath. The focal point is the Kohbar Ghar nuptial chamber, accompanied by the collective singing of Maithili Sohar and Kajri folk songs.',
+        'Mothers teach this art to their daughters, from memory and from old family sketchbooks (kagaj). The paintings bless the great moments of life: weddings, the sacred thread ceremony (Upanayana) and festivals such as Chhath. The most important place is the Kohbar Ghar, the wedding room. There, women sing Maithili Sohar and Kajri songs together.',
       visualDiagram: {
-        badge: 'Sacred Space: Bridal Nuptial Kohbar Ghar',
-        caption: 'Mother-to-Daughter Transmission • Maithili Sohar Chants',
-        keyMetric: 'Matrilineal',
-        metricLabel: 'Vedic Nuptial Fertility Chamber',
+        badge: 'Sacred place: the wedding room (Kohbar Ghar)',
+        caption: 'Passed from mother to daughter • Maithili Sohar songs',
+        metricLabel: 'Who carries it on',
+        keyMetric: 'Women. The room asks for children, in the Vedic tradition',
       },
       specs: [
-        'Priesthood & Custodianship: Matrilineal transmission across Brahmin, Kayastha, and Dalit women’s lineages.',
-        'Sacred Context: Nuptial bridal chamber (Kohbar Ghar) and courtyard festival floors (Aripan).',
-        'Ritual Function: Protects the newlywed couple, promotes procreation and longevity, and repels inauspicious spirits.',
+        'Who keeps it alive: Brahmin, Kayastha and Dalit women, each in their own family line.',
+        'Where it happens: in the wedding room (Kohbar Ghar), and on courtyard floors at festivals (Aripan).',
+        'What it is for: it protects the newly married couple, asks for children and a long life, and keeps bad spirits away.',
       ],
     },
     'lens-5': {
-      headline: 'Horror Vacui Infill, Double-Line Contours & The Nuptial Kohbar Diagram',
+      headline: 'No Empty Space, Double Outlines and the Kohbar Picture',
       narrative:
-        'Mithila painting is governed by Horror Vacui (the sacred dread of empty space): leaving blank canvas invites malevolent spirits, so every gap is filled with floral buds, birds, or cross-hatching. Contours are always drawn as parallel double lines with cross-ticking, and figures feature large profile eyes.',
+        'In Mithila painting no space is left empty, because an empty place could invite bad spirits. Every gap is filled with buds, birds or crossed lines. Art books call this Horror Vacui. Outlines are always two lines side by side, with small strokes between them, and faces seen from the side have large eyes.',
       visualDiagram: {
-        badge: 'Semiotic Structure: Horror Vacui & Dual Contour',
-        caption: 'Continuous Double-Line Hatching • Sacred Nuptial Purain Lotus',
-        keyMetric: '100% Infill',
-        metricLabel: 'Auspicious Spatial Enclosure',
+        badge: 'Idea behind it: full pictures and double outlines',
+        caption: 'Double lines with small strokes • The sacred lotus (Purain) of the wedding',
+        metricLabel: 'How much is filled',
+        keyMetric: '100%, to keep the space blessed',
       },
       specs: [
-        'The Kohbar Nuptial Ring: Circular lotus leaf (Purain / feminine principle) pierced through its center by a bamboo stalk (Bans / masculine virility).',
-        'Paired Matsya (Twin Fish): Intertwined fish symbolizing abundance, fertility, and auspicious movement across life’s cosmic waters.',
-        'Latpatia (Entwined Parrots): Courting birds with intertwined necks overseen by the anthropomorphic Sun and Moon witnessing the marriage bond.',
+        'The Kohbar ring: a round lotus leaf (Purain), which stands for the bride, with a bamboo stem (Bans), which stands for the groom, through its middle.',
+        'Matsya (two fish): they swim around each other and stand for plenty, children and a lucky journey through life.',
+        'Latpatia (two parrots): a pair in love with their necks entwined. The Sun and the Moon, with human faces, are witnesses of the marriage.',
       ],
     },
   },
@@ -524,36 +520,36 @@ export const COMPARISON_ENTRIES: Record<string, Record<string, ComparisonEntry>>
 
 const PAIRWISE_CONFLUENCE: Record<string, string> = {
   'school-1_school-2':
-    'While Warli achieves kinetic communal equilibrium through stark, single-pigment white geometric primitives on porous mud walls, Srikalahasti Kalamkari visualizes monumental Hindu epics through a 23-stage organic mordant chemistry of fermented iron and alizarin red lakes on flowing cotton.',
+    'Warli shows a whole village in balance, with simple white shapes on a mud wall. Srikalahasti Kalamkari tells the great Hindu epics on flowing cotton, in 23 steps, with black from fermented iron and red from madder.',
   'school-1_school-3':
-    'Warli murals serve as an ephemeral domestic wedding liturgy executed by tribal women on mud walls, whereas Mewar Phad functions as a 30-foot consecrated portable temple scroll engineered with heavy mineral ores and cowrie burnishing to endure decades of nomadic desert balladry.',
+    'Warli women paint for a wedding, on a mud wall, and the painting is not meant to last. A Phad is a blessed temple that can be carried, up to 30 feet long. Its stone colours and stone-polished cloth are made to survive decades of songs in the desert.',
   'school-1_school-4':
-    'Both traditions celebrate tribal forest cosmologies, but Warli adheres to strict monochromatic linear geometry on village huts, while Gond art explodes into fluid trans-species metamorphosis and hypnotic signature infill textures born from the acoustic vibrations of the Bana fiddle.',
+    'Both arts honour the forest and its spirits. Warli keeps to simple lines in one colour on the walls of village huts. In Gond art, animals and plants flow into each other, and every shape is filled with patterns that come from the music of the Bana.',
   'school-1_school-5':
-    'Warli captures the animist agrarian rhythm of Sahyadri forests through stark geometric minimalism and zero facial features, whereas Madhubani expresses Maithili domestic sacraments through total Horror Vacui, vibrant polychromatic vegetable dyes, and intricate double-line contours.',
+    'Warli shows the farming life of the Sahyadri forests with very few shapes, and its faces have no features. Madhubani blesses family life in Mithila with many plant colours, double outlines and no empty space at all.',
   'school-2_school-3':
-    'Both are monumental cotton textile narrative traditions, yet Kalamkari employs cold organic dye-fermentation and freehand bamboo reed pens to create flowing temple tapestries, whereas Phad utilizes ground heavy-metal mineral crystals and squirrel-hair brushes to illustrate martial hero-epics.',
+    'Both tell long stories on large cotton cloths. Kalamkari uses fermented plant dyes and a bamboo pen to make flowing cloths for the temple. Phad uses ground stones and squirrel-hair brushes to tell of heroes and their battles.',
   'school-2_school-4':
-    'Kalamkari translates classical Sanskrit and Telugu puranic epics into structured horizontal narrative registers, whereas Gond art rejects linear registers and perspective entirely, visualizing animist oral myths through floating silhouettes and vibrating dot-infill textures.',
+    'Kalamkari puts the Sanskrit and Telugu epics into neat rows, one scene after another. Gond art has no rows and no perspective. Its figures float freely and are filled with small dots that tell the old spoken stories of the forest.',
   'school-2_school-5':
-    'Kalamkari is executed on unbleached cotton through multi-week river baths and alum mordant boiling for monumental temple chariot hangings, while Madhubani translates domestic courtyard rituals onto mud-coated vasli paper using cotton-wrapped twigs and raw botanical juices.',
+    'Kalamkari needs weeks of river washing and boiling with alum, and was made for great temple chariots. Madhubani brings the rituals of the home on to paper washed with cow dung, using cotton-wrapped twigs and the juice of plants.',
   'school-3_school-4':
-    'Gond painting rejects narrative sequencing in favor of timeless metaphysical continuity between animals, trees, and spirits, whereas Phad rigorously maps geographical locations and hero lineages through strict profile eyelines and hierarchical scale.',
+    'Gond painting does not tell a story step by step. Animals, trees and spirits belong together, outside of time. A Phad is like a map: it shows real places and families of heroes, and uses size and the direction of the eyes to say who is who.',
   'school-3_school-5':
-    'Madhubani operates as an intimate bridal chamber blessing painted on paper and mud by rural women, while Phad operates as a massive performative scroll unrolled dusk-to-dawn in desert sands to the accompaniment of the Rawanhattha spike fiddle and brass oil lamps.',
+    'Madhubani is a quiet blessing for a couple, painted by village women on walls and paper. A Phad is a great performance: a huge scroll, opened from dusk until dawn in the desert, with the Rawanhattha and brass oil lamps.',
   'school-4_school-5':
-    'Madhubani embodies matrilineal courtyard rituals filled with symmetric fertility iconography and protective double-line hatching, while Gond art reflects the patrilineal bardic priesthood of the Pardhans, translating epic oral songs into kinetic, shape-shifting forest visions.',
+    'Madhubani comes from mothers and daughters. It is full of wedding signs, evenly placed, with double outlines that protect. Gond art comes from the Pardhan singers, where the songs passed from father to son, and turns them into forests that move and change shape.',
 };
 
 export function getPairNote(schoolAId: string, schoolBId: string): string {
   if (schoolAId === schoolBId) {
-    return 'Select two distinct traditions above to contrast their material chemistry, ritual philosophies, and structural semiotics side by side.';
+    return 'Choose two different arts above to compare their materials, their beliefs and their signs side by side.';
   }
   const key1 = `${schoolAId}_${schoolBId}`;
   const key2 = `${schoolBId}_${schoolAId}`;
   return (
     PAIRWISE_CONFLUENCE[key1] ||
     PAIRWISE_CONFLUENCE[key2] ||
-    'Contrasting these traditions reveals how local mineral geology, organic chemistry, and sacred cultural contexts dictate distinct visual languages across India.'
+    'Compare them and you will see how the local earth, the plants and the rituals of a place give each art its own way of speaking.'
   );
 }

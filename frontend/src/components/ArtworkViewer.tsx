@@ -90,7 +90,7 @@ export const ArtworkViewer: React.FC<ArtworkViewerProps> = ({ artwork, isDark, o
 
           {artwork.motifs && artwork.motifs.length > 0 && (
             <div className="mt-5">
-              <h3 className="font-serif text-xl">Canonical Motifs Identified</h3>
+              <h3 className="font-serif text-xl">Motifs in this artwork</h3>
               <ul className="mt-1.5 list-disc pl-5 text-[15px] leading-relaxed">
                 {artwork.motifs.map((motif) => (
                   <li key={motif}>{motif}</li>
@@ -100,7 +100,7 @@ export const ArtworkViewer: React.FC<ArtworkViewerProps> = ({ artwork, isDark, o
           )}
 
           <div className="mt-5">
-            <h3 className="font-serif text-xl">Extracted Mineral &amp; Botanical Swatches</h3>
+            <h3 className="font-serif text-xl">Colours in this artwork</h3>
             <ul className="mt-2.5 list-none p-0 flex flex-wrap gap-x-5 gap-y-3">
               {artwork.palette.map((hex, i) => (
                 <li key={i} className="flex items-center gap-2 text-[15px]">

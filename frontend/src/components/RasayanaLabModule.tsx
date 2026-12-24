@@ -40,97 +40,97 @@ interface SurfaceSubstrate {
 type BinderAmount = 'low' | 'balanced' | 'high';
 
 const CONTEXT_OPTIONS = [
-  { id: 'sandbox', label: 'Pan-Indian Multi-Tradition Sandbox' },
-  { id: 'tradition-1', label: 'North Sahyadri Warli Palette (Maharashtra)' },
-  { id: 'tradition-2', label: 'Coromandel Kalamkari Palette (Andhra Pradesh)' },
-  { id: 'tradition-3', label: 'Mithila Madhubani Palette (Bihar)' },
-  { id: 'tradition-4', label: 'Pardhan Gond Forest Palette (Madhya Pradesh)' },
-  { id: 'tradition-5', label: 'Mewar Phad Sacred Scroll Palette (Rajasthan)' },
+  { id: 'sandbox', label: 'All five arts together' },
+  { id: 'tradition-1', label: 'Warli colours (Maharashtra)' },
+  { id: 'tradition-2', label: 'Kalamkari colours (Andhra Pradesh)' },
+  { id: 'tradition-3', label: 'Madhubani colours (Bihar)' },
+  { id: 'tradition-4', label: 'Gond colours (Madhya Pradesh)' },
+  { id: 'tradition-5', label: 'Phad colours (Rajasthan)' },
 ];
 
 const RAW_MATERIALS: RawMaterial[] = [
   {
     id: 'raw-geru',
     title: 'Geru (Red Ochre Earth)',
-    classification: 'Natural Earth Pigment',
+    classification: 'Colour from the earth',
     swatchColor: '#9E3B24',
     hexCode: '#9E3B24',
     traditions: ['sandbox', 'tradition-1', 'tradition-4', 'tradition-5'],
-    description: 'Mined from hillside clay deposits and ground into a warm terracotta powder that gives deep, sunfast red tones.',
+    description: 'Red clay dug from hillsides and ground into a warm, red-brown powder. It gives deep red colours that last well in the sun.',
   },
   {
     id: 'raw-hartal',
     title: 'Hartal (Golden Orpiment Stone)',
-    classification: 'Natural Mineral Crystal',
+    classification: 'Colour from a stone',
     swatchColor: '#E5B82C',
     hexCode: '#E5B82C',
     traditions: ['sandbox', 'tradition-5'],
-    description: 'A volcanic stone crushed in granite mortars to produce a luminous, pest-resistant yellow that never fades with age.',
+    description: 'A stone from volcanic areas, crushed in a granite mortar. It gives a bright yellow that insects stay away from, but it slowly fades in strong light.',
     caution: 'It contains arsenic, so it is poisonous and must be handled with care.',
   },
   {
     id: 'raw-kasim',
     title: 'Kasim Kaaram (Fermented Iron Ink)',
-    classification: 'Fermented Iron Solution',
+    classification: 'Ink from fermented iron',
     swatchColor: '#1F1C1A',
     hexCode: '#1F1C1A',
     traditions: ['sandbox', 'tradition-2'],
-    description: 'Rusted iron fermented with jaggery and palm water to produce a dark liquor that reacts with cloth tannins to form permanent black.',
+    description: 'Rusted iron is left to ferment with jaggery and palm water. The dark liquid turns into a lasting black on cloth that has been treated with myrobalan.',
   },
   {
     id: 'raw-peeth',
     title: 'Tandulache Peeth (Rice Paste)',
-    classification: 'Ground Rice Starch',
+    classification: 'Paste from rice',
     swatchColor: '#F5F2EB',
     hexCode: '#F5F2EB',
     traditions: ['sandbox', 'tradition-1'],
-    description: 'Local unpolished rice soaked overnight and stone-ground with water into a smooth paste that dries into a luminous, sacred white.',
+    description: 'Unpolished rice from the area is soaked overnight and ground with water on a stone. The smooth paste dries to a bright, sacred white.',
   },
   {
     id: 'raw-hinglu',
     title: 'Hinglu (Natural Cinnabar Ore)',
-    classification: 'Natural Mineral Ore',
+    classification: 'Colour from a stone',
     swatchColor: '#C4281C',
     hexCode: '#C4281C',
     traditions: ['sandbox', 'tradition-5'],
-    description: 'Dense scarlet ore crushed in stone mortars and washed in water to yield a brilliant, eternal vermilion red.',
+    description: 'A heavy red stone, crushed in a mortar and washed in water. It gives a brilliant vermilion red, which can darken over a long time.',
     caution: 'It contains mercury, so it is poisonous and must be handled with care.',
   },
   {
     id: 'raw-neel',
     title: 'Neel (Wild Indigo Leaves)',
-    classification: 'Botanical Leaf Dye',
+    classification: 'Dye from leaves',
     swatchColor: '#26425A',
     hexCode: '#26425A',
     traditions: ['sandbox', 'tradition-2', 'tradition-3'],
-    description: 'Fermented leaves of the wild indigo plant yield a deep, cooling blue that sets permanently into natural fibers.',
+    description: 'The leaves of the wild indigo plant are left to ferment. They give a deep, cool blue that stays in natural cloth.',
   },
   {
     id: 'raw-haldi',
     title: 'Pili Haldi (Turmeric Rhizome)',
-    classification: 'Botanical Root Dye',
+    classification: 'Dye from a root',
     swatchColor: '#DDA022',
     hexCode: '#DDA022',
     traditions: ['sandbox', 'tradition-3'],
-    description: 'Fresh turmeric roots boiled and ground into an aromatic paste that yields bright warm yellows and shifts to crimson when mixed with lime.',
+    description: 'Fresh turmeric is boiled and ground into a fragrant paste. It gives a bright, warm yellow, and turns deep red when lime is added.',
   },
   {
     id: 'raw-manjistha',
     title: 'Manjistha (Indian Madder Root)',
-    classification: 'Botanical Root Dye',
+    classification: 'Dye from a root',
     swatchColor: '#8C2424',
     hexCode: '#8C2424',
     traditions: ['sandbox', 'tradition-2', 'tradition-3'],
-    description: 'Woody climbing roots boiled in copper vessels to release a rich crimson that locks into cloth when mordanted with alum.',
+    description: 'The woody roots of a climbing plant are boiled in copper pots. They give a rich, deep red that holds on to cloth treated with alum.',
   },
   {
     id: 'raw-chui',
     title: 'Chui Mitti (White Forest Clay)',
-    classification: 'Riverbed White Clay',
+    classification: 'White clay from the river',
     swatchColor: '#EBE7DE',
     hexCode: '#EBE7DE',
     traditions: ['sandbox', 'tradition-4'],
-    description: 'Soft white clay gathered from dry forest riverbeds, washed and strained through muslin cloth to provide clean, opaque grounds.',
+    description: 'Soft white clay from dry riverbeds in the forest, washed and strained through muslin. It makes a clean white layer that covers well.',
   },
 ];
 
@@ -138,68 +138,68 @@ const NATURAL_BINDERS: NaturalBinder[] = [
   {
     id: 'binder-babool',
     title: 'Babool Gum / Dink (Acacia)',
-    mechanism: 'Soluble Tree Gum',
+    mechanism: 'Tree gum that melts in water',
     traditions: ['sandbox', 'tradition-1', 'tradition-3', 'tradition-5'],
-    description: 'Gentle resin from the babool tree that holds pigment particles together, keeping dried paint flexible so it does not flake off.',
+    description: 'A gentle gum from the babool tree. It holds the colour together and keeps the dry paint flexible, so it does not flake off.',
   },
   {
     id: 'binder-tamarind',
     title: 'Tamarind Seed Paste',
-    mechanism: 'Seed Kernel Paste',
+    mechanism: 'Paste from seeds',
     traditions: ['sandbox', 'tradition-4'],
-    description: 'Roasted and boiled tamarind seeds ground into a strong paste that binds heavy clay and mineral earth firmly to plaster and paper.',
+    description: 'Tamarind seeds are roasted, boiled and ground into a strong paste. It holds heavy clay and earth colours firmly on walls and paper.',
   },
   {
     id: 'binder-milk',
     title: 'Raw Buffalo Milk & Casein',
-    mechanism: 'Natural Milk Emulsion',
+    mechanism: 'Milk with its natural fat',
     traditions: ['sandbox', 'tradition-2'],
-    description: 'Natural butterfats coat the cotton cloth to stop watery dyes from bleeding sideways, while milk proteins anchor colors to the fibers.',
+    description: 'The fat in the milk covers the cotton, so watery dye does not spread. The protein in the milk helps the colour hold on to the threads.',
   },
   {
     id: 'binder-neem',
     title: 'Neem Bark Gum',
-    mechanism: 'Protective Tree Resin',
+    mechanism: 'Tree gum that protects the ink',
     traditions: ['sandbox', 'tradition-3'],
-    description: 'Natural gum tapped from neem bark that keeps fine ink particles floating evenly so pen lines flow smoothly without clumping.',
+    description: 'A natural gum from the bark of the neem tree. It keeps the fine grains of ink apart, so the lines flow smoothly without lumps.',
   },
   {
     id: 'binder-kalp',
     title: 'Kalp Starch (Flour Paste)',
-    mechanism: 'Cooked Flour Paste',
+    mechanism: 'Cooked flour paste',
     traditions: ['sandbox', 'tradition-5'],
-    description: 'Slow-cooked wheat flour paste worked into cotton cloth to create a smooth, flexible foundation that cushions paint when scrolls are rolled.',
+    description: 'A paste of wheat flour, cooked slowly and rubbed into cotton. It makes a smooth, flexible base that protects the paint when a scroll is rolled up.',
   },
   {
     id: 'binder-alum',
     title: 'Potash Alum / Phitkari',
-    mechanism: 'Natural Mineral Fixative',
+    mechanism: 'A salt that fixes dye',
     traditions: ['sandbox', 'tradition-2'],
-    description: 'Natural salt that anchors vegetable dyes deep into cloth fibers, turning plant colors into permanent, wash-resistant shades.',
+    description: 'A natural salt that fixes plant dyes deep in the threads, so the colours stay when the cloth is washed.',
   },
 ];
 
 const SURFACE_SUBSTRATES: SurfaceSubstrate[] = [
   {
     id: 'sub-mud',
-    label: 'Wattle & Daub Mud Plaster',
-    porosity: 'High Absorption',
+    label: 'Mud Wall (Clay and Straw)',
+    porosity: 'Takes in a lot',
     tone: '#A9784F',
-    description: 'An earthen wall of clay and straw that drinks paint in quickly, needing a gentle natural gum so the dry color stays bonded.',
+    description: 'A wall of clay and straw that drinks in paint quickly. It needs a gentle natural gum, so the dry colour stays on.',
   },
   {
     id: 'sub-cloth',
     label: 'Handwoven Cotton Gada (Cloth)',
-    porosity: 'Medium Absorption',
+    porosity: 'Takes in some',
     tone: '#EFE4CC',
-    description: 'Pure unbleached cotton that readily pulls in liquids, needing milk fat or wheat starch sizing so delicate lines stay sharp.',
+    description: 'Pure unbleached cotton that soaks up liquid easily. It needs the fat of milk or a wheat paste first, so fine lines stay sharp.',
   },
   {
     id: 'sub-paper',
-    label: 'Gobar-Primed Vasli (Paper)',
-    porosity: 'Low Absorption',
+    label: 'Vasli Paper With a Cow Dung Wash',
+    porosity: 'Takes in a little',
     tone: '#E3DDBE',
-    description: 'Layered handmade rag paper smoothed with a fine clay and dung wash, giving a matte surface ideal for fine pen and brush work.',
+    description: 'Handmade paper of cotton rags, in layers, smoothed with a fine wash of clay and cow dung. The matte surface is good for fine work with a pen or brush.',
   },
 ];
 
@@ -249,36 +249,36 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
   const getBlendedFormulation = () => {
     if (!selectedRaw) {
       return {
-        name: 'Unformulated Medium',
+        name: 'Nothing mixed yet',
         color: '#E0D7C7',
         hex: '#E0D7C7',
       };
     }
     if (!selectedBinder) {
       return {
-        name: `${selectedRaw.title} (Unbound)`,
+        name: `${selectedRaw.title} (nothing to hold it yet)`,
         color: selectedRaw.hexCode,
         hex: selectedRaw.hexCode,
       };
     }
 
     const combinations: Record<string, { name: string; hex: string }> = {
-      'raw-geru_binder-babool': { name: 'Geru Red Ochre Tempera', hex: '#A33D26' },
+      'raw-geru_binder-babool': { name: 'Geru Red With Babool Gum', hex: '#A33D26' },
       'raw-geru_binder-tamarind': { name: 'Gond Red Ochre Paste', hex: '#94351F' },
-      'raw-hartal_binder-kalp': { name: 'Phad Orpiment Gold Tempera', hex: '#E5B82C' },
-      'raw-hartal_binder-babool': { name: 'Phad Orpiment Gum Paint', hex: '#E5B82C' },
-      'raw-kasim_binder-milk': { name: 'Kalamkari Ferric-Tannate Black', hex: '#1C1917' },
+      'raw-hartal_binder-kalp': { name: 'Phad Golden Yellow', hex: '#E5B82C' },
+      'raw-hartal_binder-babool': { name: 'Phad Yellow With Babool Gum', hex: '#E5B82C' },
+      'raw-kasim_binder-milk': { name: 'Kalamkari Iron Black', hex: '#1C1917' },
       'raw-peeth_binder-babool': { name: 'Warli Sacred Rice Paste', hex: '#FAF6EE' },
-      'raw-hinglu_binder-kalp': { name: 'Phad Cinnabar Vermilion Glaze', hex: '#C4281C' },
-      'raw-hinglu_binder-babool': { name: 'Phad Cinnabar Gum Paint', hex: '#C4281C' },
+      'raw-hinglu_binder-kalp': { name: 'Phad Vermilion Red', hex: '#C4281C' },
+      'raw-hinglu_binder-babool': { name: 'Phad Red With Babool Gum', hex: '#C4281C' },
       'raw-neel_binder-milk': { name: 'Kalamkari Wild Indigo Wash', hex: '#233B54' },
-      'raw-neel_binder-alum': { name: 'Srikalahasti Indigo Lake', hex: '#233B54' },
+      'raw-neel_binder-alum': { name: 'Srikalahasti Indigo With Alum', hex: '#233B54' },
       'raw-neel_binder-neem': { name: 'Mithila Indigo Ink', hex: '#233B54' },
-      'raw-haldi_binder-neem': { name: 'Mithila Curcumin Yellow Ink', hex: '#D99B1D' },
-      'raw-haldi_binder-babool': { name: 'Mithila Turmeric Tempera', hex: '#D99B1D' },
-      'raw-manjistha_binder-alum': { name: 'Srikalahasti Madder Red Lake', hex: '#872020' },
+      'raw-haldi_binder-neem': { name: 'Mithila Turmeric Ink', hex: '#D99B1D' },
+      'raw-haldi_binder-babool': { name: 'Mithila Turmeric Paint', hex: '#D99B1D' },
+      'raw-manjistha_binder-alum': { name: 'Srikalahasti Madder Red With Alum', hex: '#872020' },
       'raw-manjistha_binder-milk': { name: 'Kalamkari Madder Wash', hex: '#872020' },
-      'raw-chui_binder-tamarind': { name: 'Pardhan Kaolinite White Mural Tempera', hex: '#F0EBE1' },
+      'raw-chui_binder-tamarind': { name: 'Pardhan White Clay Wall Paint', hex: '#F0EBE1' },
     };
 
     const pairKey = `${selectedRaw.id}_${selectedBinder.id}`;
@@ -310,9 +310,9 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
       selectedBinder.id === 'binder-babool'
     ) {
       return {
-        title: 'Traditional match - Warli wall painting',
+        title: 'This is a traditional Warli mix',
         description:
-          'Warli women paint ritual marriage chowks and spiral dances onto red ochre mud walls using chewed bamboo sticks.',
+          'Warli women use it to paint the wedding square and the spiral dance on red mud walls, with chewed bamboo sticks.',
       };
     }
 
@@ -323,9 +323,9 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
       (selectedBinder.id === 'binder-milk' || selectedBinder.id === 'binder-alum')
     ) {
       return {
-        title: 'Traditional match - Srikalahasti Kalamkari',
+        title: 'This is a traditional Srikalahasti Kalamkari mix',
         description:
-          'Artisans draw temple narratives onto buffalo-milk treated cotton cloth using hand-carved bamboo kalam pens.',
+          'Artists draw temple stories with it on cotton treated with buffalo milk, using a hand-carved bamboo kalam.',
       };
     }
 
@@ -336,9 +336,9 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
       (selectedBinder.id === 'binder-neem' || selectedBinder.id === 'binder-babool')
     ) {
       return {
-        title: 'Traditional match - Mithila Madhubani painting',
+        title: 'This is a traditional Madhubani mix',
         description:
-          'Mithila women paint sacred matrimonial Kohbar and cosmic symbols on treated paper or mud walls using fine bamboo twigs.',
+          'The women of Mithila use it to paint the sacred Kohbar and signs of the heavens on treated paper or mud walls, with fine bamboo twigs.',
       };
     }
 
@@ -349,9 +349,9 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
       selectedBinder.id === 'binder-tamarind'
     ) {
       return {
-        title: 'Traditional match - Pardhan Gond forest art',
+        title: 'This is a traditional Pardhan Gond mix',
         description:
-          'Pardhan Gond artists paint sacred nature deities and forest life across mud walls and paper using fine repetitive line-hatching.',
+          'Pardhan Gond artists use it to paint the gods of nature and the life of the forest on mud walls and paper, with fine lines again and again.',
       };
     }
 
@@ -362,28 +362,28 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
       (selectedBinder.id === 'binder-kalp' || selectedBinder.id === 'binder-babool')
     ) {
       return {
-        title: 'Traditional match - Mewar Phad scroll painting',
+        title: 'This is a traditional Phad mix from Mewar',
         description:
-          'Chitera painters size long handwoven cotton scrolls with boiled flour paste and burnish them with cowrie shells before applying stone colors.',
+          'Chitera painters cover long handwoven cotton scrolls with boiled flour paste and rub them smooth with a polishing stone (mohra). Then they put on the stone colours.',
       };
     }
 
     // Cross-tradition mix fallback
     const surfaceNotes: Record<string, string> = {
-      'raw-peeth': 'Rice paste is traditionally painted on earthen mud walls in Warli tribal homes.',
-      'raw-kasim': 'Fermented iron ink is traditionally painted on milk-treated cotton cloth in Kalamkari.',
-      'raw-neel': 'Wild indigo dye is traditionally mordanted with alum onto handwoven cotton in Kalamkari.',
-      'raw-hinglu': 'Natural cinnabar is traditionally applied to sized handwoven cotton scrolls in Phad art.',
-      'raw-hartal': 'Golden orpiment stone is traditionally painted onto starched cotton scrolls in Phad art.',
-      'raw-haldi': 'Turmeric yellow is traditionally applied with neem gum on paper or mud walls in Mithila art.',
-      'raw-manjistha': 'Indian madder root is traditionally mordanted with alum onto handwoven cotton in Kalamkari.',
-      'raw-chui': 'White river clay is traditionally bound with tamarind seed paste on mud walls in Gond art.',
-      'raw-geru': 'Red ochre earth is traditionally painted onto mud walls in Warli and Gond villages.',
+      'raw-peeth': 'By tradition, rice paste is painted on the mud walls of Warli homes.',
+      'raw-kasim': 'By tradition, fermented iron ink is used in Kalamkari, on cotton treated with milk.',
+      'raw-neel': 'By tradition, wild indigo is used with alum on handwoven cotton in Kalamkari.',
+      'raw-hinglu': 'By tradition, natural cinnabar is used on starched, handwoven cotton scrolls in Phad.',
+      'raw-hartal': 'By tradition, golden orpiment is painted on starched cotton scrolls in Phad.',
+      'raw-haldi': 'By tradition, turmeric is used with neem gum on paper or mud walls in Mithila painting.',
+      'raw-manjistha': 'By tradition, madder root is used with alum on handwoven cotton in Kalamkari.',
+      'raw-chui': 'By tradition, white river clay is mixed with tamarind seed paste for mud walls in Gond art.',
+      'raw-geru': 'By tradition, red ochre is painted on mud walls in Warli and Gond villages.',
     };
 
     return {
-      title: 'Cross-tradition mix',
-      description: surfaceNotes[selectedRaw.id] || 'This formulation blends materials from different traditional painting practices.',
+      title: 'Something new to try',
+      description: surfaceNotes[selectedRaw.id] || 'The five arts do not usually use these together like this.',
     };
   };
 
@@ -403,7 +403,7 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
   return (
     <div className="max-w-340 mx-auto px-4 sm:px-6 lg:px-12 pt-8 pb-16 md:pb-20 space-y-6">
       <div className="max-w-md">
-        <FieldLabel htmlFor="rasayana-context-select">Studio Palette Context</FieldLabel>
+        <FieldLabel htmlFor="rasayana-context-select">Which colours to show</FieldLabel>
         <CustomSelect
           id="rasayana-context-select"
           value={selectedContext}
@@ -420,7 +420,7 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <section className={`${card(isDark)} p-5 sm:p-7 min-w-0`}>
-          <h2 className={`text-2xl sm:text-3xl ${headingText(isDark)}`}>Raw Source Materials</h2>
+          <h2 className={`text-2xl sm:text-3xl ${headingText(isDark)}`}>Where the Colour Comes From</h2>
           <div className="mt-4 -mx-2 px-2 py-1 space-y-1">
             {filteredRawMaterials.map((item) => (
               <button
@@ -453,7 +453,7 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
         </section>
 
         <section className={`${card(isDark)} p-5 sm:p-7 min-w-0`}>
-          <h2 className={`text-2xl sm:text-3xl ${headingText(isDark)}`}>Natural Binders &amp; Mordants</h2>
+          <h2 className={`text-2xl sm:text-3xl ${headingText(isDark)}`}>What Holds the Colour</h2>
           <div className="mt-4 -mx-2 px-2 py-1 space-y-1">
             {filteredBinders.map((item) => (
               <button
@@ -479,7 +479,7 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
       <section
         className={`${card(isDark)} p-5 sm:p-7`}
       >
-        <h2 className={`text-2xl sm:text-3xl ${headingText(isDark)}`}>Paint Swatch &amp; Surface Readout</h2>
+        <h2 className={`text-2xl sm:text-3xl ${headingText(isDark)}`}>Your Paint</h2>
         <div className="mt-5 grid lg:grid-cols-2 gap-7 lg:gap-10 items-start">
         <div
           className="relative aspect-4/3 rounded-xl overflow-hidden"
@@ -533,17 +533,17 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
             </svg>
           ) : (
             <p className="absolute inset-0 flex items-center justify-center p-8 text-center font-serif text-xl text-ink">
-              Select one raw source material and one natural binder above to formulate the paint.
+              Choose one colour and one thing to hold it above, and see your paint here.
             </p>
           )}
         </div>
 
         <div className="space-y-6 text-base">
           <div>
-            <h3 className={`text-xl mb-2 ${headingText(isDark)}`}>Binder Amount</h3>
-            <div role="group" aria-label="Binder Amount" className="flex flex-wrap gap-1">
+            <h3 className={`text-xl mb-2 ${headingText(isDark)}`}>How much to add</h3>
+            <div role="group" aria-label="How much to add" className="flex flex-wrap gap-1">
               {(['low', 'balanced', 'high'] as const).map((amt) => {
-                const labels = { low: 'Low', balanced: 'Balanced', high: 'High' };
+                const labels = { low: 'A little', balanced: 'Just right', high: 'A lot' };
                 return (
                   <button
                     key={amt}
@@ -560,8 +560,8 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
           </div>
 
           <div>
-            <h3 className={`text-xl mb-2 ${headingText(isDark)}`}>Surface Substrate</h3>
-            <div role="group" aria-label="Surface Substrate" className="flex flex-wrap gap-1">
+            <h3 className={`text-xl mb-2 ${headingText(isDark)}`}>What to paint on</h3>
+            <div role="group" aria-label="What to paint on" className="flex flex-wrap gap-1">
               {SURFACE_SUBSTRATES.map((surface) => (
                 <button
                   key={surface.id}
@@ -587,10 +587,10 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
               <p>{formulation.hex}</p>
               <p>
                 {binderAmount === 'low' &&
-                  'Without enough natural gum or milk fat, the dry pigment stays powdery and rubs off on touch.'}
-                {binderAmount === 'balanced' && 'The natural binder holds the pigment onto the surface while staying flexible.'}
+                  'There is not enough gum or milk fat to hold it. The dry colour stays like powder and rubs off when you touch it.'}
+                {binderAmount === 'balanced' && 'There is just enough to hold the colour on the surface, and it still bends.'}
                 {binderAmount === 'high' &&
-                  'Too much gum pulls tight as it dries, causing the paint to crack when a cloth scroll is rolled up.'}
+                  'Too much gum pulls tight while it dries. The paint cracks when a cloth scroll is rolled up.'}
               </p>
             </>
           )}
@@ -604,7 +604,7 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
 
           {(selectedRaw || selectedBinder) && (
             <button type="button" onClick={handleReset} className={quietButton(isDark)}>
-              Reset Selection
+              Start again
             </button>
           )}
         </div>
@@ -615,30 +615,30 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
         <h2 className={`text-2xl sm:text-3xl ${headingText(isDark)}`}>How the Paint Works</h2>
         <div className="mt-5 grid lg:grid-cols-3 gap-x-8 gap-y-7 text-[15px] leading-relaxed">
           <div>
-            <h3 className={`text-xl mb-2 ${headingText(isDark)}`}>Natural Paint Interaction</h3>
+            <h3 className={`text-xl mb-2 ${headingText(isDark)}`}>How the Two Work Together</h3>
             <p>
                 {selectedRaw && selectedBinder
-                  ? `${selectedRaw.title} is blended with ${selectedBinder.title}. ${selectedBinder.description}`
-                  : 'Select a raw color source and a natural binder above to see how they work together.'}
+                  ? `You mixed ${selectedRaw.title} with ${selectedBinder.title}. ${selectedBinder.description}`
+                  : 'Choose a colour and something to hold it above, and see how they work together.'}
             </p>
             <p className="mt-3">
-              <strong>Binder Action:</strong> {selectedBinder ? selectedBinder.mechanism : 'Awaiting selection'}
+              <strong>What holds it:</strong> {selectedBinder ? selectedBinder.mechanism : 'Nothing chosen yet'}
             </p>
           </div>
           <div>
-            <h3 className={`text-xl mb-2 ${headingText(isDark)}`}>Surface Adhesion</h3>
+            <h3 className={`text-xl mb-2 ${headingText(isDark)}`}>How It Stays On</h3>
             <p>{selectedSurface.description}</p>
             <p className="mt-3">
-              <strong>Surface Character:</strong> {selectedSurface.porosity}
+              <strong>This surface:</strong> {selectedSurface.porosity}
             </p>
           </div>
           <div>
-            <h3 className={`text-xl mb-2 ${headingText(isDark)}`}>Traditional Wisdom &amp; Ecology</h3>
+            <h3 className={`text-xl mb-2 ${headingText(isDark)}`}>Living With the Forest</h3>
             <p>
-              Hereditary painters gather these gums, roots, and earth clays seasonally from surrounding forests. Free of artificial chemicals, the finished artworks age gracefully and can return to the earth without harming the soil.
+              The families of painters collect these gums, roots and clays from the forests around them, season by season. Traditional paints like these have no factory chemicals. Works made from plants and clay grow old gently and can go back to the earth without harming the soil. Orpiment and cinnabar are different: they are natural stones, but they are poisonous.
             </p>
             <p className="mt-3">
-              <strong>Ecological Practice:</strong> 100% Natural, Forest-Harvested &amp; Biodegradable
+              <strong>From nature:</strong> Plants, clay and stones, collected by hand
             </p>
           </div>
         </div>

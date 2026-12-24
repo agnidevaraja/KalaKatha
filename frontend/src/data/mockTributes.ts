@@ -35,10 +35,10 @@ export const MOCK_TRIBUTES: CommunityTribute[] = [
     artistName: 'Jivya Soma Mashe',
     title: 'Tarpa Dance Beneath the Sacred Tree',
     description:
-      'A Warli village composition featuring a concentric spiral of Tarpa dancers at the center, flanked by a branching sacred tree and triangular-roofed thatched homesteads.',
+      'A Warli village. In the middle, the Tarpa dancers move in a spiral. A sacred tree with many branches and thatched huts with triangular roofs stand around them.',
     statement:
-      'A study of the Warli village circle: the Tarpa musician stands at the heart of the spiral, the branching sacred tree shelters the forest edge, and thatched homesteads anchor daily life to the earth. Every figure is built from the tradition’s strict vocabulary of circles, triangles and straight lines.',
-    mediumUsed: 'Stone-ground rice paste bound with babool gum on a geru ochre ground',
+      'This painting shows the circle of a Warli village. The Tarpa player stands at the heart of the spiral. The sacred tree gives shelter at the edge of the forest, and the thatched homes show where daily life takes place. Every figure is made only from circles, triangles and straight lines, as the tradition asks.',
+    mediumUsed: 'Ground rice paste with babool gum on a red geru background',
     imageUrl: '/images/warli/decoder.jpg',
     motifs: [
       { id: 1, title: 'Central Tarpa Musician', x: 50.5, y: 51.5 },
@@ -58,10 +58,10 @@ export const MOCK_TRIBUTES: CommunityTribute[] = [
     artistName: 'KalaKatha Studio Artist',
     title: 'Kalpavriksha Rising from the Lotus Pond',
     description:
-      'A Srikalahasti-style Tree of Life composition showing a central Kalpavriksha trunk emerging from a crescent lotus pond, with paired peacocks and pomegranate boughs in the canopy.',
+      'A Tree of Life in the style of Srikalahasti. The trunk of the Kalpavriksha rises from a crescent-shaped lotus pond. Two peacocks sit among its leaves, and pomegranates hang from its branches.',
     statement:
-      'An interpretation of the Srikalahasti Tree of Life: the sinuous Kalpavriksha trunk rises from the Pushkarini lotus pond at its roots, while a perched celestial peacock keeps watch in the canopy. Outlines follow the freehand kalam line, filled with mordant-fixed reds and fermented kasimi black.',
-    mediumUsed: 'Kasimi black and chay root madder red on myrobalan-treated cotton',
+      'This picture follows the Tree of Life of Srikalahasti. The winding trunk of the Kalpavriksha grows from the Pushkarini lotus pond at its roots, and a peacock keeps watch among the leaves. The outlines are drawn freely, as with a kalam, and filled with red fixed by alum and with black Kasimi.',
+    mediumUsed: 'Black Kasimi and red from chay root and madder, on cotton treated with myrobalan',
     imageUrl: '/images/kalamkari/decoder.jpg',
     motifs: [
       { id: 1, title: 'Kalpavriksha Central Trunk', x: 50, y: 58 },

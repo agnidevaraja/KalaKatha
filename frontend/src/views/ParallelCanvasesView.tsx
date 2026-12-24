@@ -61,7 +61,7 @@ const ArtSide: React.FC<{ school: ComparisonSchool; topicIndex: number; isDark: 
             {entry.visualDiagram.metricLabel}: {entry.visualDiagram.keyMetric}
           </p>
         </div>
-        <h4 className={`mt-6 text-xl leading-snug ${headingText(isDark)}`}>Key Material &amp; Ritual Specifications</h4>
+        <h4 className={`mt-6 text-xl leading-snug ${headingText(isDark)}`}>More about it</h4>
         <ul className="mt-2 list-disc pl-5 space-y-2 text-[15px] leading-relaxed">
           {entry.specs.map((spec) => (
             <li key={spec}>{spec}</li>
@@ -100,7 +100,7 @@ export const ParallelCanvasesView: React.FC<ParallelCanvasesViewProps> = ({
       <PageHeader
         isDark={isDark}
         title="Parallel Canvases"
-        intro="Select any two indigenous Indian art traditions to compare their material substrates, organic instruments, natural chemistry, sacred liturgies, and geometric visual semiotics side by side."
+        intro="Choose any two of the arts and look at them side by side: what they are painted on, the tools, the natural colours, the rituals, and what the shapes mean."
         onBack={onNavigateHome}
       />
 
@@ -111,7 +111,7 @@ export const ParallelCanvasesView: React.FC<ParallelCanvasesViewProps> = ({
           }`}
         >
           <div className="min-w-0">
-            <FieldLabel htmlFor="tradition-a-select">Select Tradition A</FieldLabel>
+            <FieldLabel htmlFor="tradition-a-select">First art</FieldLabel>
             <CustomSelect
               id="tradition-a-select"
               value={selectedSchoolA}
@@ -123,14 +123,14 @@ export const ParallelCanvasesView: React.FC<ParallelCanvasesViewProps> = ({
           <button
             type="button"
             onClick={handleSwap}
-            aria-label="Swap Traditions"
-            title="Swap Tradition A and Tradition B"
+            aria-label="Swap the two arts"
+            title="Swap the two arts"
             className={`${quietButton(isDark)} w-11 px-0! rounded-full! max-sm:row-span-2 max-sm:rotate-90`}
           >
             <ArrowLeftRight size={18} monochrome />
           </button>
           <div className="min-w-0">
-            <FieldLabel htmlFor="tradition-b-select">Select Tradition B</FieldLabel>
+            <FieldLabel htmlFor="tradition-b-select">Second art</FieldLabel>
             <CustomSelect
               id="tradition-b-select"
               value={selectedSchoolB}
@@ -141,7 +141,7 @@ export const ParallelCanvasesView: React.FC<ParallelCanvasesViewProps> = ({
           </div>
         </div>
 
-        <div role="group" aria-label="Thematic Comparative Lenses" className="mt-6 flex flex-wrap gap-1 sm:gap-2">
+        <div role="group" aria-label="What to compare" className="mt-6 flex flex-wrap gap-1 sm:gap-2">
           {COMPARISON_TOPICS.map((topic, index) => (
             <button
               key={topic.id}
@@ -165,7 +165,7 @@ export const ParallelCanvasesView: React.FC<ParallelCanvasesViewProps> = ({
             <SpotlightRosette size={24} />
           </span>
           <div className="max-w-[52em]">
-            <h2 className={`text-2xl leading-snug ${headingText(isDark)}`}>Curatorial Confluence &amp; Divergence</h2>
+            <h2 className={`text-2xl leading-snug ${headingText(isDark)}`}>How they differ</h2>
             <p className="mt-2 text-base sm:text-lg leading-relaxed">{pairNote}</p>
           </div>
         </div>

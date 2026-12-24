@@ -180,7 +180,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
   };
 
   const handleCopyMilestone = async () => {
-    const summary = `KalāKathā Mastery Quiz Achieved: ${tradition.name}! Score: ${scorePercent}% (${correctCount}/${totalQuestions} Correct). Certified knowledge in material culture and indigenous lineages.`;
+    const summary = `I got ${correctCount} out of ${totalQuestions} in the ${tradition.name} quiz on KalāKathā (${scorePercent}%).`;
     try {
       await navigator.clipboard.writeText(summary);
       setCopiedMilestone(true);
@@ -232,7 +232,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
               <p className="font-serif text-2xl md:text-3xl leading-snug">{tradition.name}</p>
               {tradition.key === 'kalamkari' && (
                 <p className="mt-1 text-[15px] leading-relaxed">
-                  Srikalahasti (Freehand Bamboo Kalam) and Machilipatnam (Carved Teak Block-Printing)
+                  Srikalahasti, drawn by hand with a bamboo kalam, and Machilipatnam, printed with carved teak blocks
                 </p>
               )}
               <p className="mt-3 text-lg md:text-xl leading-relaxed">{tradition.summary}</p>
@@ -319,7 +319,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                 </p>
                 <p>{tradition.oralHeritage.description}</p>
                 <p>
-                  <strong>Performance Liturgy:</strong> {tradition.oralHeritage.recitationTradition}
+                  <strong>How it is recited:</strong> {tradition.oralHeritage.recitationTradition}
                 </p>
               </div>
             </article>
@@ -331,13 +331,13 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
               <h3 className="font-serif text-2xl mb-3">{tradition.materialCraft.title}</h3>
               <div className="space-y-3 text-[15px] leading-relaxed">
                 <p>
-                  <strong>Canvas Substrate:</strong> {tradition.materialCraft.canvasSubstrate}
+                  <strong>What it is painted on:</strong> {tradition.materialCraft.canvasSubstrate}
                 </p>
                 <p>
-                  <strong>Indigenous Stylus &amp; Tools:</strong> {tradition.materialCraft.tools}
+                  <strong>The tools:</strong> {tradition.materialCraft.tools}
                 </p>
                 <p>
-                  <strong>Binder &amp; Organic Alchemy:</strong> {tradition.materialCraft.pigmentsAndBinders}
+                  <strong>The colours:</strong> {tradition.materialCraft.pigmentsAndBinders}
                 </p>
               </div>
               {onNavigateToPaintLab && (
@@ -404,10 +404,10 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                 <h3 className="font-serif text-3xl leading-tight mt-1 mb-4">{selectedHotspot.title}</h3>
                 <div className="space-y-4 text-base leading-relaxed lg:min-h-48">
                   <p>
-                    <strong>Visual Symbolism &amp; Structure:</strong> {selectedHotspot.symbolism}
+                    <strong>What you see:</strong> {selectedHotspot.symbolism}
                   </p>
                   <p>
-                    <strong>Cultural Cosmology:</strong> {selectedHotspot.cosmology}
+                    <strong>What it means:</strong> {selectedHotspot.cosmology}
                   </p>
                 </div>
               </div>
@@ -462,20 +462,20 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                   <div className="grow text-center md:text-left">
                     <h3 className="font-serif text-3xl leading-snug">
                       {scorePercent === 100
-                        ? `Master Scholar of ${tradition.name}!`
+                        ? `Every answer is right. You know ${tradition.name} very well!`
                         : scorePercent >= 80
-                        ? `Certified Knowledge of ${tradition.name}`
+                        ? `Well done! You know ${tradition.name} well`
                         : scorePercent >= 60
-                        ? `Solid Foundations in ${tradition.name}`
-                        : `Apprentice Explorer of ${tradition.name}`}
+                        ? `A good start with ${tradition.name}`
+                        : `You are getting to know ${tradition.name}`}
                     </h3>
                     <p className="mt-2 text-[15px]">
-                      {correctCount} Correct • {totalQuestions - correctCount} Incorrect
+                      {correctCount} right, {totalQuestions - correctCount} wrong
                     </p>
                     <p className="mt-2 text-base leading-relaxed">
                       {scorePercent >= 80
-                        ? `Congratulations! You have demonstrated exceptional mastery over the material culture, cosmological symbolism, and master lineages of ${tradition.name}.`
-                        : `You have made an insightful start. Explore the motif decoder, masterworks, and material chemistry to master the complete cultural canon of ${tradition.name}.`}
+                        ? `Congratulations! You know a lot about the materials, the meanings and the masters of ${tradition.name}.`
+                        : `This is a good beginning. Look at the motif decoder, the gallery and the materials again to learn everything about ${tradition.name}.`}
                     </p>
                     <div className="flex flex-wrap items-center justify-center md:justify-start gap-3 mt-5">
                       {getScoreTier(correctCount, totalQuestions) && (
@@ -485,17 +485,17 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                           className={primaryButton(isDark)}
                         >
                           <CopperSeal size={18} monochrome />
-                          <span>View Certificate</span>
+                          <span>See your certificate</span>
                         </button>
                       )}
                       <button onClick={handleResetQuiz} type="button" className={quietButton(isDark)}>
-                        Retake Quiz
+                        Try the quiz again
                       </button>
                       <button onClick={() => setShowResults(false)} type="button" className={quietButton(isDark)}>
-                        Review Interactively
+                        Look at the questions again
                       </button>
                       <button onClick={handleCopyMilestone} type="button" className={quietButton(isDark)}>
-                        {copiedMilestone ? 'Milestone Copied!' : 'Copy Milestone'}
+                        {copiedMilestone ? 'Copied!' : 'Copy my result'}
                       </button>
                     </div>
                   </div>
@@ -516,12 +516,12 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                           )}
                           <div className="max-w-3xl">
                             <p>
-                              {isCorrect ? 'Correct Lineage Answer: ' : 'Your Answer: '}
+                              {isCorrect ? 'Right answer: ' : 'Your answer: '}
                               {q.options[ans]}
                             </p>
-                            {!isCorrect && <p className="font-semibold">Correct Lineage Answer: {q.options[q.correctIndex]}</p>}
+                            {!isCorrect && <p className="font-semibold">Right answer: {q.options[q.correctIndex]}</p>}
                             <p className="mt-1">
-                              <strong>Lineage Clarification:</strong> {q.explanation}
+                              <strong>Why:</strong> {q.explanation}
                             </p>
                           </div>
                         </div>
@@ -633,8 +633,8 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                   <p role="status" className="mt-5 text-base leading-relaxed max-w-3xl animate-fade-in">
                     <strong>
                       {quizAnswers[currentQuestionIdx] === currentQ.correctIndex
-                        ? 'Accurate Lineage Knowledge:'
-                        : 'Lineage Clarification:'}
+                        ? 'That is right.'
+                        : 'Not quite.'}
                     </strong>{' '}
                     {currentQ.explanation}
                   </p>
@@ -660,7 +660,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                       </button>
                       {answeredCount === totalQuestions && (
                         <button onClick={handleEndQuiz} type="button" className={quietButton(isDark)}>
-                          End Quiz &amp; View Score
+                          See my result
                         </button>
                       )}
                     </>
@@ -675,11 +675,11 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                       type="button"
                       className={primaryButton(isDark)}
                     >
-                      Complete Remaining ({answeredCount}/{totalQuestions})
+                      Go to the next open question ({answeredCount} of {totalQuestions} done)
                     </button>
                   ) : (
                     <button onClick={handleEndQuiz} type="button" className={primaryButton(isDark)}>
-                      End Quiz &amp; View Score
+                      See my result
                     </button>
                   )}
                 </div>
@@ -699,14 +699,14 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                 <KalamNib size={22} />
               </div>
               <div>
-                <h2 className={`font-serif text-2xl leading-snug ${headingText(isDark)}`}>Continue the Lineage</h2>
+                <h2 className={`font-serif text-2xl leading-snug ${headingText(isDark)}`}>Carry the Art Forward</h2>
                 <p className="mt-1 text-[15px] leading-relaxed">
-                  Have you created your own tribute? Exhibit your work in the Hall of Living Lineage.
+                  Have you made something of your own? Show it in the Hall of Living Lineage.
                 </p>
               </div>
             </div>
             <button onClick={onNavigateToLineage} type="button" className={`shrink-0 ${primaryButton(isDark)}`}>
-              Explore Lineage
+              Go to the Hall
             </button>
           </section>
         )}
