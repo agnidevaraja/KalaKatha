@@ -1,0 +1,87 @@
+/* Shared style of both magazines. A4 pages, colour and pictures run to every edge. */
+@page { size: 210mm 297mm; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { width: 210mm; background: #fff; font: 400 9.3pt/13.4pt "Plus Jakarta Sans", sans-serif; color: #1E1B18; }
+a { color: inherit; text-decoration: none; }
+img { display: block; }
+
+.page { position: relative; width: 210mm; height: 297mm; overflow: hidden; break-after: page; background: var(--ground, #F7F1E5); color: var(--ink, #1E1B18); }
+.page:last-child { break-after: auto; }
+.art { --side-out: 15mm; --side-in: 17mm; }
+.left { padding: 0 17mm 0 15mm; }
+.right { padding: 0 15mm 0 17mm; }
+
+/* A picture that fills its box, right to the edge of the page */
+.pic { position: relative; overflow: hidden; background-size: cover; background-repeat: no-repeat; }
+.bleed { margin-left: calc(-1 * var(--l)); margin-right: calc(-1 * var(--r)); }
+.left { --l: 15mm; --r: 17mm; }
+.right { --l: 17mm; --r: 15mm; }
+
+h1, h2, h3, .serif { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; }
+h1 { font-size: 66pt; line-height: 0.92; letter-spacing: -0.01em; }
+h2 { font-size: 27pt; line-height: 1.04; }
+h3 { font-size: 14pt; line-height: 1.12; }
+.sub { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 500; font-style: italic; font-size: 12.5pt; line-height: 1.2; }
+.place { font-size: 9.6pt; line-height: 13pt; font-weight: 600; }
+.intro { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 500; font-size: 17pt; line-height: 1.2; }
+.small { font-size: 8.7pt; line-height: 12.1pt; }
+.tiny { font-size: 7.6pt; line-height: 10.6pt; }
+.accent { color: var(--accent); }
+.two { columns: 2; column-gap: 8mm; font-size: 9.8pt; line-height: 14pt; }
+.two p { break-inside: auto; orphans: 2; widows: 2; }
+.two p + p { text-indent: 4mm; }
+.drop::first-letter { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; font-size: 43pt; line-height: 31pt; float: left; padding: 1.4mm 1.8mm 0 0; color: var(--accent); }
+
+.folio { position: absolute; bottom: 8mm; font-size: 8pt; line-height: 1; font-weight: 500; }
+.folio b { font-size: 9.5pt; font-weight: 700; margin-right: 2.5mm; }
+.left .folio { left: 15mm; }
+.right .folio { right: 15mm; }
+.right .folio b { margin: 0 0 0 2.5mm; }
+
+/* Colours of the five arts */
+.warli { --ground: #F4E8D8; --ink: #2A1710; --accent: #8C3E24; --deep: #6E2C18; --wash: #EAD7C1; }
+.kalamkari { --ground: #1D3550; --ink: #F6EFE1; --accent: #E9B872; --deep: #1D3550; --wash: #E6DCC8; }
+.madhubani { --ground: #E2AC42; --ink: #231508; --accent: #8E1D1B; --deep: #8E1D1B; --wash: #F3E3BF; }
+.gond { --ground: #14271F; --ink: #F2F1E6; --accent: #EFA83A; --deep: #14271F; --wash: #DFE7DB; }
+.phad { --ground: #7E1F14; --ink: #FBF0DC; --accent: #F2BC56; --deep: #7E1F14; --wash: #F1DFC0; }
+
+/* Cover */
+.cover { background: #17130F; color: #FFF9EC; }
+.cover > img { position: absolute; top: 0; left: -.5mm; width: 211mm; height: 297mm; object-fit: cover; }
+.cover .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20,12,6,.82) 0, rgba(20,12,6,.5) 48mm, rgba(20,12,6,0) 84mm, rgba(20,12,6,0) 176mm, rgba(20,12,6,.72) 226mm, rgba(20,12,6,.93) 297mm); }
+.cover .mast { position: absolute; top: 14mm; left: 0; right: 0; text-align: center; font-family: "Cormorant Garamond", serif; font-weight: 600; font-size: 122pt; line-height: .95; letter-spacing: -0.015em; }
+.cover .edition { position: absolute; top: 10mm; left: 15mm; right: 15mm; display: flex; justify-content: space-between; font-size: 10pt; font-weight: 600; }
+.cover .lines { position: absolute; left: 15mm; right: 15mm; bottom: 14mm; }
+.cover .tag { font-family: "Cormorant Garamond", serif; font-weight: 600; font-size: 31pt; line-height: 1.04; }
+.cover .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8mm; margin-top: 7mm; padding-top: 4mm; border-top: .7pt solid rgba(255,249,236,.55); }
+.cover .cols b { display: block; font-size: 11pt; line-height: 14pt; }
+.cover .cols span { font-size: 9.4pt; line-height: 13pt; display: block; margin-top: 1mm; }
+
+/* Motifs */
+.motifs { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; }
+.motif { display: grid; grid-template-columns: 31mm 1fr; gap: 4mm; }
+.motif .pic { width: 31mm; height: 41mm; }
+.motif h3 { margin-bottom: 1.2mm; }
+
+/* Colours and steps */
+.colour4 { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 6mm; }
+.colour4 b { display: block; font-size: 8.6pt; line-height: 12pt; color: var(--deep); }
+.swatches { display: grid; grid-template-columns: repeat(4, 1fr); }
+.swatches div { height: 100%; padding: 2.4mm 3mm; font-size: 8.2pt; line-height: 10.6pt; }
+.swatches b { display: block; }
+.step { display: grid; grid-template-columns: 8mm 1fr; margin-top: 1.8mm; }
+.step i { font: 600 17pt/1 "Cormorant Garamond", serif; color: var(--deep); }
+
+/* Comparison across two pages */
+.cmp { display: grid; grid-template-columns: repeat(3, 70mm); grid-template-rows: 48mm repeat(6, 32.4mm); margin: 0 calc(-1 * var(--r)) 0 calc(-1 * var(--l)); }
+.cmp > div { padding: 2.6mm 4mm 0 6mm; border-top: .5pt solid rgba(30,27,24,.35); }
+.cmp > .pic { padding: 0; border: 0; }
+.cmp .pic span { position: absolute; left: 6mm; bottom: 2.5mm; color: #fff; font: 600 23pt/1 "Cormorant Garamond", serif; }
+.cmp .pic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(10,6,3,.82)); }
+.cmp .pic span { z-index: 1; }
+.cmp b { display: block; color: #8C3E24; font-size: 8.4pt; line-height: 11.5pt; margin-bottom: .6mm; }
+
+.qr { width: 27mm; height: 27mm; background: #fff; padding: 1mm; }
+.lines { }
+.writing > div { border-bottom: .6pt solid rgba(30,27,24,.45); height: 9.2mm; }
