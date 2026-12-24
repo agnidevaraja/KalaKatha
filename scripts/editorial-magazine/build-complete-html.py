@@ -112,8 +112,8 @@ def art_right(art: dict, page: int) -> str:
     colours = "".join(f'<p class="small"><b>{esc(t)}</b>{esc(x)}</p>' for t, x in art["colours"])
     steps = "".join(f'<div class="step"><i>{i}</i><p class="small">{esc(s)}</p></div>' for i, s in enumerate(art["steps"], 1))
     tests = "".join(
-        f'<div style="background:{h};color:{text_colour(h)};display:grid;grid-template-columns:1fr 13mm;align-items:center">'
-        f'<span><b>{esc(n)}</b>{esc(w)}</span><span style="width:12mm;height:12mm;border-radius:50%;background:#fff;border:.6pt solid #1E1B18"></span></div>'
+        f'<div style="background:{h};color:{text_colour(h)};display:grid;grid-template-columns:1fr auto;gap:1mm;align-items:center">'
+        f'<span><b>{esc(n)}</b>{esc(w)}</span><span style="width:10.5mm;height:10.5mm;border-radius:50%;background:#fff;border:.6pt solid #1E1B18"></span></div>'
         for n, w, h in art["swatches"]
     )
     return f"""<section class="page right art {art['key']}" id="p{page}" style="--ground:#fff;--ink:#1E1B18">
@@ -144,9 +144,9 @@ def compare() -> list:
     side = (
         '<div style="grid-column:3;grid-row:1 / 8;background:#3A1D12;color:#FBF0DC;border:0;padding:11mm 9mm 0 8mm">'
         f'<h3 style="font-size:24pt">How They Differ</h3>{notes}'
-        '<h3 style="margin-top:9mm;color:#F2BC56">Twenty colours</h3><div style="margin-top:2.5mm">'
+        f'<h3 style="margin-top:9mm;color:#F2BC56">{sum(len(a["swatches"]) for a in C.ARTS)} natural colours</h3><div style="margin-top:2.5mm">'
         + "".join(
-            '<div style="display:grid;grid-template-columns:repeat(4,1fr);height:7mm;margin-top:1.2mm">'
+            '<div style="display:grid;grid-auto-flow:column;grid-auto-columns:1fr;height:7mm;margin-top:1.2mm">'
             + "".join(f'<span style="background:{h}"></span>' for _, _, h in a["swatches"])
             + f'</div><p class="tiny">{esc(a["name"])}</p>'
             for a in C.ARTS

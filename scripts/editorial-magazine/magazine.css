@@ -67,7 +67,7 @@ h3 { font-size: 14pt; line-height: 1.12; }
 /* Colours and steps */
 .colour4 { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 6mm; }
 .colour4 b { display: block; font-size: 8.6pt; line-height: 12pt; color: var(--deep); }
-.swatches { display: grid; grid-template-columns: repeat(4, 1fr); }
+.swatches { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 .swatches div { height: 100%; padding: 2.4mm 3mm; font-size: 8.2pt; line-height: 10.6pt; }
 .swatches b { display: block; }
 .swatches div:first-child { padding-left: 7mm; }

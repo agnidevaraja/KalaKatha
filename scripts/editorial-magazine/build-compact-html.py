@@ -64,8 +64,8 @@ def art_page(art: dict, page: int) -> str:
 {pic(hero, 'height:87mm;margin-top:5mm', '50% 50%', cls='bleed', label=art['caption'])}{caption}
 <div class="body">{text}</div><div class="body">{motifs}</div>"""
     strip = "".join(
-        f'<div style="background:{h};color:{text_colour(h)};display:grid;grid-template-columns:1fr 12mm;align-items:center">'
-        f'<span><b>{esc(n)}</b>{esc(w)}</span><span style="width:11.5mm;height:11.5mm;border-radius:50%;background:#fff;border:.6pt solid #1E1B18"></span></div>'
+        f'<div style="background:{h};color:{text_colour(h)};display:grid;grid-template-columns:1fr auto;gap:1mm;align-items:center;padding-top:.8mm;padding-bottom:5mm">'
+        f'<span><b>{esc(n)}</b>{esc(w)}</span><span style="width:10mm;height:10mm;border-radius:50%;background:#fff;border:.6pt solid #1E1B18"></span></div>'
         for n, w, h in art["swatches"]
     )
     side = "left" if page % 2 == 0 else "right"

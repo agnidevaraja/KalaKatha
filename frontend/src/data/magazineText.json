@@ -52,7 +52,7 @@
         {
           "label": "Shend and clay",
           "colour": "mud wall",
-          "hex": "#4A3728"
+          "hex": "#593F32"
         },
         {
           "label": "Palash",
@@ -116,17 +116,22 @@
         {
           "label": "Manjistha, chay",
           "colour": "madder red",
-          "hex": "#A93529"
+          "hex": "#A03B31"
         },
         {
           "label": "Neel",
           "colour": "indigo blue",
-          "hex": "#315C7E"
+          "hex": "#495F6C"
         },
         {
           "label": "Pomegranate peel",
           "colour": "warm yellow",
-          "hex": "#C89B54"
+          "hex": "#D58A2D"
+        },
+        {
+          "label": "Plant dyes",
+          "colour": "leaf green",
+          "hex": "#6B6B51"
         }
       ],
       "canvasTitle": "The Coromandel Kalpavriksha Palampore",
@@ -180,22 +185,32 @@
         {
           "label": "Kajal",
           "colour": "lamp black",
-          "hex": "#1C1A18"
+          "hex": "#181510"
         },
         {
           "label": "Sindoor, kusum",
           "colour": "bright red",
-          "hex": "#C23E2B"
+          "hex": "#C4372D"
         },
         {
           "label": "Haldi",
           "colour": "turmeric yellow",
-          "hex": "#D99B2B"
+          "hex": "#F2BC38"
         },
         {
           "label": "Bilva leaves",
           "colour": "leaf green",
-          "hex": "#4D7B3E"
+          "hex": "#4C7249"
+        },
+        {
+          "label": "Neel",
+          "colour": "indigo blue",
+          "hex": "#323D5B"
+        },
+        {
+          "label": "Palash",
+          "colour": "flower orange",
+          "hex": "#ED7818"
         }
       ],
       "canvasTitle": "Matsya: Twin Fish in Kachni and Bharni",
@@ -254,17 +269,22 @@
         {
           "label": "Ramraj",
           "colour": "yellow earth",
-          "hex": "#E29B23"
+          "hex": "#E59C2D"
         },
         {
           "label": "Geru",
           "colour": "red earth",
-          "hex": "#D64A29"
+          "hex": "#CE4D38"
         },
         {
           "label": "Charcoal",
           "colour": "deep black",
-          "hex": "#262320"
+          "hex": "#2C222A"
+        },
+        {
+          "label": "Leaves",
+          "colour": "leaf green",
+          "hex": "#147C3F"
         }
       ],
       "canvasTitle": "Forest Metamorphosis: Signature Infill",
@@ -318,22 +338,32 @@
         {
           "label": "Hinglu",
           "colour": "cinnabar red",
-          "hex": "#AF3320"
+          "hex": "#B23C22"
         },
         {
           "label": "Hartal, peori",
           "colour": "golden yellow",
-          "hex": "#D89C2A"
+          "hex": "#DD9A2F"
         },
         {
           "label": "Ramraj",
           "colour": "green earth",
-          "hex": "#5D7344"
+          "hex": "#656235"
         },
         {
           "label": "Kesariya",
           "colour": "saffron orange",
-          "hex": "#D26324"
+          "hex": "#D4741A"
+        },
+        {
+          "label": "Geru",
+          "colour": "earth brown",
+          "hex": "#84503A"
+        },
+        {
+          "label": "Syahi",
+          "colour": "soot black",
+          "hex": "#0C0C0C"
         }
       ],
       "canvasTitle": "The Portable Temple: Heroic Scroll Panel",
@@ -355,7 +385,7 @@
     {
       "title": "Draw",
       "pages": "Pages 5 to 13",
-      "text": "On the right pages, finish the drawing with pencil, ink or colour, and match four natural colours."
+      "text": "On the right pages, finish the drawing with pencil, ink or colour, and match the natural colours."
     },
     {
       "title": "Compare",
