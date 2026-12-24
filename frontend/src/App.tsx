@@ -1,5 +1,5 @@
 import React, { Component, ErrorInfo, ReactNode, useState, useEffect, useRef } from 'react';
-import { auth } from './lib/firebase';
+import { auth, peekPendingOAuthRedirect } from './lib/firebase';
 import { Navbar } from './components/Navbar';
 import { AnnouncementRibbon } from './components/AnnouncementRibbon';
 import { Footer } from './components/Footer';
@@ -23,6 +23,7 @@ import { RasayanaStudioView } from './views/RasayanaStudioView';
 import { MagazinesReaderView } from './views/MagazinesReaderView';
 import { NotFoundView } from './views/NotFoundView';
 import { readDarkMode, saveDarkMode } from './lib/themeChoice';
+import { getPageTitle } from './lib/pageTitle';
 import { TRADITIONS } from './data/traditionsData';
 import { MOCK_TRIBUTES } from './data/mockTributes';
 import { MOCK_PERSPECTIVES } from './data/mockPerspectives';
@@ -121,6 +122,7 @@ export default function App() {
     needsProfileCompletion,
     isLoading: isAuthLoading,
     authError,
+    clearAuthError,
     resolvedRedirectSource,
     consumeResolvedRedirectSource,
     setCurrentUser,
@@ -128,6 +130,11 @@ export default function App() {
     logoutUser,
     toastMessage: userToastMessage,
   } = useUser();
+
+  // Was somebody in the middle of a Google login when this page opened?
+  const [wasLoginPending] = useState<boolean>(
+    () => peekPendingOAuthRedirect() !== null || Boolean(window.__pendingKalaKathaOAuthCallbackUri)
+  );
 
   // Local login screen / account drawer / feedback / admin modal state
   const [isLoginView, setIsLoginView] = useState<boolean>(false);
@@ -402,6 +409,11 @@ export default function App() {
   const isAdminPending = isAdminRoute && isAuthLoading;
   const isAdminView = hasVerifiedAdminSession && isAdminRoute;
 
+  // The name in the browser tab follows the page
+  useEffect(() => {
+    document.title = getPageTitle(isLoginView ? '/login' : currentPath, activeTradition?.name);
+  }, [isLoginView, currentPath, activeTradition]);
+
   // -------------------------------------------------------------
   // Curatorial Time-Dilated Portal Transition
   // 1. 'dimming': Slowly fades current view into sanctum black (#0D0C0B) over 500ms
@@ -461,7 +473,12 @@ export default function App() {
       if (resolvedRedirectSource) {
         consumeResolvedRedirectSource();
       }
-      setIsLoginView(true);
+      if (wasLoginPending) {
+        setIsLoginView(true);
+      } else {
+        // Nobody was logging in, so the visitor still goes on to the page from the link
+        clearAuthError();
+      }
       return;
     }
 
@@ -493,6 +510,8 @@ export default function App() {
   }, [
     isAuthLoading,
     authError,
+    clearAuthError,
+    wasLoginPending,
     needsProfileCompletion,
     resolvedRedirectSource,
     consumeResolvedRedirectSource,

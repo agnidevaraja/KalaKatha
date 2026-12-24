@@ -79,6 +79,9 @@ function splitDisplayName(displayName: string | null | undefined, email: string 
   };
 }
 
+const GOOGLE_LOGIN_FAILED =
+  'Google login did not work this time. Please tap "Log in with Google" again, use your email and password, or tap "Log in as Guest" below.';
+
 function mapFirebaseAuthError(err: unknown): string {
   const error =
     typeof err === 'object' && err !== null
@@ -89,33 +92,33 @@ function mapFirebaseAuthError(err: unknown): string {
     case 'auth/invalid-email':
       return 'Please enter a valid email address.';
     case 'auth/user-disabled':
-      return 'This explorer account has been disabled.';
+      return 'This account has been switched off.';
     case 'auth/user-not-found':
     case 'auth/wrong-password':
     case 'auth/invalid-credential':
-      return 'Incorrect email or password. Please verify your credentials or create an account.';
+      return 'The email or the password is not right. Please try again, or create an account.';
     case 'auth/email-already-in-use':
-      return 'An account with this email already exists. Try logging in instead.';
+      return 'There is already an account with this email. Please log in instead.';
     case 'auth/weak-password':
-      return 'Password must be at least 6 characters long.';
+      return 'The password needs at least 6 characters.';
     case 'auth/popup-closed-by-user':
     case 'auth/cancelled-popup-request':
-      return 'Google sign-in window was closed before finishing. Please try again.';
+      return 'The Google window was closed too early. Please try again.';
     case 'auth/popup-blocked':
-      return 'Sign-in popup was blocked by your browser. Please allow popups for this site and try again.';
+      return 'Your browser blocked the Google window. Please allow pop-ups for this website and try again.';
     case 'auth/missing-initial-state':
     case 'auth/operation-not-supported-in-this-environment':
       clearStaleFirebaseRedirectState();
       clearPendingOAuthRedirect();
-      return 'Google Sign-In could not restore its browser session state inside this WebView. We have reset the temporary login cache. Please tap "Log in with Google" to try again, use Email and Password, or tap "Log in as Guest" below.';
+      return GOOGLE_LOGIN_FAILED;
     case 'auth/network-request-failed':
-      return 'Network error while connecting to Firebase Authentication. Please check your connection.';
+      return 'There is no connection. Please check your internet.';
     case 'auth/too-many-requests':
-      return 'Too many unsuccessful attempts. Please wait a moment before trying again.';
+      return 'That was tried too many times. Please wait a little and try again.';
     default:
-      return typeof error.message === 'string'
+      return typeof error.message === 'string' && !code.startsWith('auth/')
         ? error.message
-        : 'Unable to authenticate right now. Please try again.';
+        : 'You could not be logged in just now. Please try again.';
   }
 }
 
@@ -142,7 +145,10 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
   // Surface any OAuth redirect error recovered on boot by UserContext
   useEffect(() => {
     if (authError) {
-      setErrorMsg(authError);
+      setErrorMsg(GOOGLE_LOGIN_FAILED);
+    } else {
+      // App clears the error when nobody was logging in, so the message goes as well
+      setErrorMsg((message) => (message === GOOGLE_LOGIN_FAILED ? null : message));
     }
   }, [authError]);
 
@@ -230,7 +236,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
       } else if (isAndroidWebView()) {
         // Legacy embedded WebView without the native bridge: Google blocks embedded WebView OAuth
         setErrorMsg(
-          'Google Sign-In cannot complete inside an embedded WebView. Please update the KalāKathā Android app (Download latest APK on Cover), open in Chrome, sign in with Email and Password, or continue as Guest below.'
+          'Google login does not work in this version of the app. Please get the newest Android app from the first screen, open the website in Chrome, use your email and password, or go on as a guest below.'
         );
         return;
       } else {
@@ -300,19 +306,19 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
     e.preventDefault();
     const targetFbUser = pendingGoogleUser || auth.currentUser;
     if (!targetFbUser) {
-      setErrorMsg('Google authentication session expired. Please sign in again.');
+      setErrorMsg('That took too long. Please log in with Google again.');
       setCreateStep('choose');
       return;
     }
 
     const cleanFirst = googleFirstName.trim();
     if (!cleanFirst) {
-      setErrorMsg('Please confirm your first name.');
+      setErrorMsg('Please enter your first name.');
       return;
     }
 
     if (!googleGrade || !GRADE_ROLE_OPTIONS.includes(googleGrade)) {
-      setErrorMsg('Please select a valid Grade / Role.');
+      setErrorMsg('Please choose your grade or role.');
       return;
     }
 
@@ -421,15 +427,15 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
     const cleanEmail = regEmail.trim();
 
     if (!cleanFirst || cleanFirst.length > 50) {
-      setErrorMsg('Please enter your first name (max 50 characters).');
+      setErrorMsg('Please enter your first name, up to 50 letters.');
       return;
     }
     if (cleanLast.length > 50) {
-      setErrorMsg('Last name must be 50 characters or fewer.');
+      setErrorMsg('The last name can have up to 50 letters.');
       return;
     }
     if (!grade || !GRADE_ROLE_OPTIONS.includes(grade)) {
-      setErrorMsg('Please select a valid Grade / Role.');
+      setErrorMsg('Please choose your grade or role.');
       return;
     }
     if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
@@ -437,7 +443,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
       return;
     }
     if (regPassword.length < 6) {
-      setErrorMsg('Password must be at least 6 characters long.');
+      setErrorMsg('The password needs at least 6 characters.');
       return;
     }
 
@@ -482,10 +488,10 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
 
   const isFinishing = mode === 'create' && createStep === 'google_grade';
   const heading = isFinishing
-    ? 'Complete Your Pass'
+    ? 'Almost Done'
     : mode === 'login'
       ? 'Enter KalāKathā'
-      : 'Create Explorer Account';
+      : 'Create Your Account';
   const input = field(isDark);
   const wide = `w-full ${primaryButton(isDark)}`;
   const wideQuiet = `w-full ${quietButton(isDark)}`;
@@ -515,10 +521,10 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
           <h1 className="text-4xl sm:text-5xl">{heading}</h1>
           <p className="mt-3">
             {isFinishing
-              ? 'Select your grade or role to finish setting up your KalāKathā profile.'
+              ? 'Choose your grade or role to finish your KalāKathā profile.'
               : mode === 'login'
-                ? 'Sign in with Google or your email credentials to sync your curatorial journey.'
-                : 'Join KalāKathā to save motifs, earn Lineage Seals, and contribute to living archives.'}
+                ? 'Log in with Google or with your email, and carry on where you stopped.'
+                : 'With an account you can save the motifs you find, earn seals, and share your own work.'}
           </p>
 
           {errorMsg && (
@@ -537,14 +543,14 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
               className={`mt-7 ${wideQuiet}`}
             >
               <OfficialGoogleGLogo className="w-5 h-5 shrink-0" />
-              <span>{isLoading ? 'Connecting...' : mode === 'login' ? 'Log in with Google' : 'Create with Google'}</span>
+              <span>{isLoading ? 'Connecting…' : mode === 'login' ? 'Log in with Google' : 'Create with Google'}</span>
             </button>
           )}
 
           {mode === 'login' && (
             <form onSubmit={handleEmailLogin} className="mt-8 space-y-5">
               <div>
-                <FieldLabel htmlFor="login-email">Email ID</FieldLabel>
+                <FieldLabel htmlFor="login-email">Email</FieldLabel>
                 <input
                   id="login-email"
                   type="email"
@@ -584,7 +590,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
                 </button>
               </div>
               <button type="submit" disabled={isLoading} className={wide}>
-                {isLoading ? 'Signing In...' : 'Log In'}
+                {isLoading ? 'Logging in…' : 'Log In'}
               </button>
               <p>
                 New to KalāKathā?{' '}
@@ -650,7 +656,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
                 </div>
               </div>
               <div>
-                <FieldLabel htmlFor="google-grade">Grade / Role</FieldLabel>
+                <FieldLabel htmlFor="google-grade">Grade or role</FieldLabel>
                 <CustomSelect
                   id="google-grade"
                   value={googleGrade}
@@ -660,7 +666,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
                 />
               </div>
               <button type="submit" disabled={isLoading} className={wide}>
-                {isLoading ? 'Creating Profile...' : 'Complete Registration'}
+                {isLoading ? 'Creating your account…' : 'Create my account'}
               </button>
               <button
                 type="button"
@@ -705,7 +711,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
                 </div>
               </div>
               <div>
-                <FieldLabel htmlFor="reg-grade">Grade / Role</FieldLabel>
+                <FieldLabel htmlFor="reg-grade">Grade or role</FieldLabel>
                 <CustomSelect
                   id="reg-grade"
                   value={grade}
@@ -715,7 +721,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
                 />
               </div>
               <div>
-                <FieldLabel htmlFor="reg-email">Email ID</FieldLabel>
+                <FieldLabel htmlFor="reg-email">Email</FieldLabel>
                 <input
                   id="reg-email"
                   type="email"
@@ -730,7 +736,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
                 />
               </div>
               <div>
-                <FieldLabel htmlFor="reg-password" hint="Minimum 6 characters">
+                <FieldLabel htmlFor="reg-password" hint="At least 6 characters">
                   Password
                 </FieldLabel>
                 <input
@@ -756,7 +762,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
                 </button>
               </div>
               <button type="submit" disabled={isLoading} className={wide}>
-                {isLoading ? 'Creating Account...' : 'Complete Registration'}
+                {isLoading ? 'Creating your account…' : 'Create my account'}
               </button>
               <div className="flex flex-wrap gap-x-6">
                 <button
@@ -767,7 +773,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
                   }}
                   className={linkButton}
                 >
-                  All options
+                  Other ways to sign up
                 </button>
                 <button type="button" onClick={() => switchMode('login')} className={linkButton}>
                   Log In
@@ -777,7 +783,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
           )}
 
           <div className={`mt-10 p-5 rounded-2xl overflow-hidden ${isDark ? 'bg-night-card' : 'bg-mist'}`}>
-            <p>Or explore without an account</p>
+            <p>You can also look around without an account.</p>
             <button
               type="button"
               onClick={handleGuestLogin}
