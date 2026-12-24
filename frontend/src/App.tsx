@@ -20,7 +20,8 @@ import { SubmitTributeView } from './views/SubmitTributeView';
 import { SubmitPerspectiveView } from './views/SubmitPerspectiveView';
 import { ParallelCanvasesView } from './views/ParallelCanvasesView';
 import { RasayanaStudioView } from './views/RasayanaStudioView';
-import { MagazinesReaderView } from './views/MagazinesReaderView';
+import { EditionId, MagazinesReaderView } from './views/MagazinesReaderView';
+import { MagazinePrintView } from './views/MagazinePrintView';
 import { NotFoundView } from './views/NotFoundView';
 import { readDarkMode, saveDarkMode } from './lib/themeChoice';
 import { getPageTitle } from './lib/pageTitle';
@@ -404,6 +405,12 @@ export default function App() {
   const isMagazineCompactParchment =
     currentPath === '/magazine-compact-parchment-terracotta';
   const isMagazineCompactKohl = currentPath === '/magazine-compact-kohl-mustard';
+  const printEdition: EditionId | null =
+    currentPath === '/magazine-print-complete'
+      ? 'Complete_Edition'
+      : currentPath === '/magazine-print-compact'
+        ? 'Compact_Version'
+        : null;
   const isHome = currentPath === '/' || currentPath === '' || currentPath === '/cover';
   const isAdminRoute = currentPath === '/admin';
   const isAdminPending = isAdminRoute && isAuthLoading;
@@ -563,6 +570,9 @@ export default function App() {
     handleNavigate('/');
   };
 
+  const openMagazinePrint = (edition: EditionId) =>
+    handleNavigate(edition === 'Complete_Edition' ? '/magazine-print-complete' : '/magazine-print-compact');
+
   const handleBackFromMagazines = () => {
     if (hasActiveExplorerAccess) {
       setHasEntered(true);
@@ -599,17 +609,33 @@ export default function App() {
           onEnter={(user) => handleEnterFromLogin(user, '/')}
           onBack={handleBackToCover}
         />
+      ) : printEdition ? (
+        <MagazinePrintView
+          isDark={isDark}
+          onToggleTheme={toggleTheme}
+          edition={printEdition}
+          onChooseEdition={openMagazinePrint}
+          onBack={() =>
+            handleNavigate(
+              printEdition === 'Complete_Edition'
+                ? '/magazine-complete-parchment-terracotta'
+                : '/magazine-compact-parchment-terracotta'
+            )
+          }
+        />
       ) : isMagazinesHub ? (
         <MagazinesReaderView
           isDark={isDark}
           onToggleTheme={toggleTheme}
           onBack={handleBackFromMagazines}
+          onPrint={openMagazinePrint}
         />
       ) : isMagazineCompleteParchment || isMagazineCompleteKohl ? (
         <MagazinesReaderView
           isDark={isDark}
           onToggleTheme={toggleTheme}
           onBack={handleBackFromMagazines}
+          onPrint={openMagazinePrint}
           initialEdition="Complete_Edition"
         />
       ) : isMagazineCompactParchment || isMagazineCompactKohl ? (
@@ -617,6 +643,7 @@ export default function App() {
           isDark={isDark}
           onToggleTheme={toggleTheme}
           onBack={handleBackFromMagazines}
+          onPrint={openMagazinePrint}
           initialEdition="Compact_Version"
         />
       ) : (!hasEntered && currentPath === '/') || currentPath === '/cover' ? (

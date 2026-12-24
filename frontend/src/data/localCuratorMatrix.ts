@@ -1226,7 +1226,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'open editions drawer',
       ],
       answer:
-        'In the magazine, use the arrows to turn pages and **All pages** to jump to one. On a big screen you can show two pages at once. **Print** and **PDF** are in the same row.',
+        'In the magazine, use the arrows to turn pages and **All pages** to jump to one. On a big screen you can show two pages at once. **Download PDF** gives the normal copy. **Print** opens a page with a copy for the print shop and the right settings.',
       route: '/magazines',
       actionLabel: 'Read the magazine',
     },
@@ -3289,7 +3289,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'download 20 page parchment terracotta pdf',
       ],
       answer:
-        'Open the magazine, choose the **Complete Edition** and press **PDF**.',
+        'Open the magazine, choose the **Complete Edition** and press **Download PDF**.',
       route: '/magazines',
       actionLabel: 'Read the magazine',
     },
@@ -3301,7 +3301,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'download 20 page kohl mustard pdf',
       ],
       answer:
-        'Open the magazine, choose the **Complete Edition** and press **PDF** to download all 20 pages.',
+        'Open the magazine, choose the **Complete Edition** and press **Download PDF** to download all 20 pages.',
       route: '/magazines',
       actionLabel: 'Read the magazine',
     },
@@ -3313,7 +3313,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'download 8 page parchment terracotta pdf',
       ],
       answer:
-        'Open the magazine, choose the **Compact Version** and press **PDF**.',
+        'Open the magazine, choose the **Compact Version** and press **Download PDF**.',
       route: '/magazines',
       actionLabel: 'Read the magazine',
     },
@@ -3325,7 +3325,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'download 8 page kohl mustard pdf',
       ],
       answer:
-        'Open the magazine, choose the **Compact Version** and press **PDF** to download all 8 pages.',
+        'Open the magazine, choose the **Compact Version** and press **Download PDF** to download all 8 pages.',
       route: '/magazines',
       actionLabel: 'Read the magazine',
     },
@@ -4319,7 +4319,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       category: 'magazines',
       triggers: ['how to print the 20 page magazine', 'how to print the 8 page booklet', 'save magazine as pdf'],
       answer:
-        'Open the magazine, choose a version, and press **PDF** to download it or **Print** to print every page.',
+        'Open the magazine, choose a version, and press **Download PDF** for the normal copy. Press **Print** to get the copy for a print shop, or the settings for your own printer.',
       route: '/magazines',
       actionLabel: 'Read the magazine',
     },

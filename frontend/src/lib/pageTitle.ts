@@ -22,6 +22,8 @@ const PAGE_NAMES: Record<string, string> = {
   '/magazine-complete-kohl-mustard': 'Magazine, Complete Edition',
   '/magazine-compact-parchment-terracotta': 'Magazine, Compact Edition',
   '/magazine-compact-kohl-mustard': 'Magazine, Compact Edition',
+  '/magazine-print-complete': 'Print the Magazine, Complete Edition',
+  '/magazine-print-compact': 'Print the Magazine, Compact Version',
   '/admin': 'Admin',
 };
 

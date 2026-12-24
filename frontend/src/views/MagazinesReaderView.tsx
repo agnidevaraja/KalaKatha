@@ -10,10 +10,7 @@ import {
 } from '../components/ArchivalIcons';
 import { COMPACT_PAGES, COMPLETE_PAGES } from '../data/magazineText';
 import { backLink, choice, iconButton, primaryButton, quietButton } from '../lib/ui';
-import {
-  triggerNativeDownloadIfAvailable,
-  triggerPrintOrPdfExport,
-} from '../lib/androidBridge';
+import { triggerNativeDownloadIfAvailable } from '../lib/androidBridge';
 import './magazinesReader.css';
 
 export type EditionId = 'Complete_Edition' | 'Compact_Version';
@@ -22,6 +19,8 @@ interface MagazinesReaderViewProps {
   isDark: boolean;
   onToggleTheme: () => void;
   onBack: () => void;
+  /** Opens the page with the print copies. */
+  onPrint: (edition: EditionId) => void;
   initialEdition?: EditionId;
 }
 
@@ -39,6 +38,9 @@ interface MagazineEditionMeta {
   summary: string;
   pdfUrl: string;
   pdfFileName: string;
+  /** The copy for a print shop, with 3 mm more on every side. */
+  printUrl: string;
+  printFileName: string;
   pages: MagazinePageMeta[];
 }
 
@@ -54,7 +56,7 @@ function buildPageList(folder: 'complete' | 'compact', titles: string[]): Magazi
   });
 }
 
-const EDITIONS: MagazineEditionMeta[] = [
+export const EDITIONS: MagazineEditionMeta[] = [
   {
     id: 'Complete_Edition',
     title: 'Complete Edition',
@@ -63,6 +65,8 @@ const EDITIONS: MagazineEditionMeta[] = [
     summary: 'All five arts in twenty pages, with drawings to finish, Parallel Canvases, riddles, a quiz, the two Halls and the Verified Archives.',
     pdfUrl: '/magazines/KalaKatha_Complete_Edition.pdf',
     pdfFileName: 'KalaKatha_Complete_Edition.pdf',
+    printUrl: '/magazines/KalaKatha_Complete_Edition_Print.pdf',
+    printFileName: 'KalaKatha_Complete_Edition_Print.pdf',
     pages: buildPageList('complete', COMPLETE_PAGES),
   },
   {
@@ -73,6 +77,8 @@ const EDITIONS: MagazineEditionMeta[] = [
     summary: 'A short look at the five arts in eight pages: where they come from, what the pictures mean, and how the colours are made.',
     pdfUrl: '/magazines/KalaKatha_Compact_Version.pdf',
     pdfFileName: 'KalaKatha_Compact_Version.pdf',
+    printUrl: '/magazines/KalaKatha_Compact_Version_Print.pdf',
+    printFileName: 'KalaKatha_Compact_Version_Print.pdf',
     pages: buildPageList('compact', COMPACT_PAGES),
   },
 ];
@@ -87,6 +93,7 @@ export const MagazinesReaderView: React.FC<MagazinesReaderViewProps> = ({
   isDark,
   onToggleTheme,
   onBack,
+  onPrint,
   initialEdition = 'Complete_Edition',
 }) => {
   const [selectedEditionId, setSelectedEditionId] = useState<EditionId>(initialEdition);
@@ -333,7 +340,7 @@ export const MagazinesReaderView: React.FC<MagazinesReaderViewProps> = ({
               </button>
               <button
                 type="button"
-                onClick={() => triggerPrintOrPdfExport(activeEdition.title)}
+                onClick={() => onPrint(activeEdition.id)}
                 className={choice(isDark, false)}
               >
                 Print
