@@ -3,11 +3,23 @@
 The current design is the base. Change it with small, targeted edits, not remakes.
 
 ## The most important rule
-Change how things look, never what they say. The text, pictures, form questions and options in commit `28c557e` are the original content. Do not shorten, simplify, rewrite, rename or remove any of it. `frontend/scripts/checkOriginalContent.mjs` compares the five art pages with that version.
+Keep every piece of information. The wording may become simpler, but no fact, step, name or number may get lost. The full original is in commit `28c557e`.
 
-These differences from the original are on purpose:
-- Quiz: the right answers are spread over A to D and all options have a similar length, so nobody can guess from the length. The questions are the original ones, including one picture close-up for each art.
-- Rasāyana Studio: orpiment and cinnabar carry a warning that they are poisonous.
+## Language
+- Simple, calm and cultural. Short sentences that a school student or a grandparent can follow. No difficult scientific or museum words when a plain word says the same.
+- Do not make texts shorter by leaving things out.
+- Words of the arts stay (geru, kohbar, kalam, kalp), with a short explanation next to them.
+- These never change: "Indigenous Indian Art as Living Identity", the names of the pages, the arts, the artworks and the motifs in the motif decoder.
+- The quiz stays as it is. The right answers are spread over A to D and all options have a similar length.
+- `frontend/scripts/checkOriginalContent.mjs` checks that names, titles, pictures, motif places, colours and the quiz are still the original ones.
+- The buttons are always called "Share Your Artwork" and "Share Your Story". Visitors "log in" and "log out".
+
+## Facts that were corrected
+- Orpiment slowly fades in light and cinnabar can darken. Both are poisonous. Do not write that they last forever.
+- GI: Srikalahasti Kalamkari No. 28, Machilipatnam Kalamkari No. 90, Madhubani No. 37, Warli No. 239, Gond No. 701. Phad has only applied (No. 1265, filed in 2024).
+- The mohra that polishes a Phad is a heavy stone.
+- The figure with five heads or no head in the Warli wedding square is a guardian god beside Palghat, not Palghat.
+- Gallery texts and motif lists describe what the picture really shows.
 - A painting by a known artist always carries that artist's name, also in example entries.
 
 ## Look
@@ -23,6 +35,8 @@ These differences from the original are on purpose:
 - An opened gallery picture can be zoomed with buttons, wheel, keys and pinch (`ZoomablePicture.tsx`).
 - The photos in `frontend/public/art/` are only for Parallel Canvases and the woman painting on the home page.
 - Every picture that comes from Wikimedia Commons has a small credit line next to it. The details are in `frontend/src/data/pictureCredits.ts`. There is no separate credits page.
+- Photos from earlier versions that the site no longer uses are in `earlier-version/images/`. They are kept, but not published.
+- `frontend/public/og-preview.png` is the picture people see when a link to the site is shared.
 
 ## Home page
 - Five original artworks side by side. The one under the pointer grows. They stack below 1024px.
@@ -32,7 +46,7 @@ These differences from the original are on purpose:
 
 ## Forms
 - Dropdowns are always `CustomSelect.tsx`, never a plain browser `<select>`.
-- Labels are in normal letters, with the original wording.
+- Labels are in normal letters and plain words. Values saved in the database keep their old wording; only the label changes.
 
 ## Keep out
 - Pill labels, small capital labels above headings, borders inside borders, and buttons that repeat each other.
