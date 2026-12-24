@@ -5,6 +5,11 @@ The current design is the base. Change it with small, targeted edits, not remake
 ## The most important rule
 Change how things look, never what they say. The text, pictures, form questions and options in commit `28c557e` are the original content. Do not shorten, simplify, rewrite, rename or remove any of it. `frontend/scripts/checkOriginalContent.mjs` compares the five art pages with that version.
 
+These differences from the original are on purpose:
+- Quiz: the right answers are spread over A to D and all options have a similar length, so nobody can guess from the length. The questions are the original ones, including one picture close-up for each art.
+- Rasāyana Studio: orpiment and cinnabar carry a warning that they are poisonous.
+- A painting by a known artist always carries that artist's name, also in example entries.
+
 ## Look
 - Warm paper in light mode, near-black in dark mode, with the soft grain over both. The visitor's choice of mode is remembered.
 - Colours are tokens in `frontend/src/index.css` (`@theme`): `paper`, `mist`, `line`, `ink` for light; `night-*`, `moon` for dark; `madder` as the accent in light, `marigold` in dark.
