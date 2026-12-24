@@ -1,6 +1,6 @@
 import type { EditionId } from '../views/MagazinesReaderView';
 
-export type PrintSettingId = 'low-cost' | 'better-cover' | 'glossy';
+export type PrintSettingId = '20-low-cost' | '20-better-cover' | '8-low-cost' | '8-better-cover';
 
 export interface PrintSetting {
   id: PrintSettingId;
@@ -23,7 +23,7 @@ export interface PrintSetting {
  */
 export const PRINT_SETTINGS: PrintSetting[] = [
   {
-    id: 'low-cost',
+    id: '20-low-cost',
     path: '/magazine-print-complete',
     edition: 'Complete_Edition',
     name: '20 Pages, Low Cost',
@@ -42,7 +42,7 @@ export const PRINT_SETTINGS: PrintSetting[] = [
     costSource: { name: 'Printster', url: 'https://printster.in/print/pricing' },
   },
   {
-    id: 'better-cover',
+    id: '20-better-cover',
     path: '/magazine-print-better-cover',
     edition: 'Complete_Edition',
     name: '20 Pages, Better Cover',
@@ -65,23 +65,46 @@ export const PRINT_SETTINGS: PrintSetting[] = [
     costSource: { name: 'Printster', url: 'https://printster.in/print/pricing' },
   },
   {
-    id: 'glossy',
+    id: '8-low-cost',
     path: '/magazine-print-compact',
     edition: 'Compact_Version',
-    name: '8 Pages, Glossy',
-    note: 'Shiny paper, good to hand out',
-    text: 'The small magazine on shiny paper. Nobody draws in this one, so glossy paper is fine, and the colours look strongest.',
-    files: [{ label: 'Download the print file', name: 'KalaKatha_8_Pages_Glossy_PRINT.pdf' }],
+    name: '8 Pages, Low Cost',
+    note: 'One plain paper, best to hand out',
+    text: 'The cheapest way to print the small magazine. The paper is plain and matte, so people can finish the drawing, test the colours and write their story.',
+    files: [{ label: 'Download the print file', name: 'KalaKatha_8_Pages_Low_Cost_PRINT.pdf' }],
     settings: [
-      ['Cover and inside', '170 gsm glossy art paper for all 8 pages'],
-      ['Lamination', 'Glossy'],
+      ['Cover and inside', '100 gsm uncoated white paper (maplitho or bond) for all 8 pages'],
+      ['Lamination', 'None'],
     ],
     costs: [
-      { copies: 10, perCopy: 76 },
-      { copies: 50, perCopy: 72 },
-      { copies: 100, perCopy: 70 },
+      { copies: 10, perCopy: 65 },
+      { copies: 50, perCopy: 63 },
+      { copies: 100, perCopy: 56 },
     ],
-    costSource: { name: 'Tagsen', url: 'https://www.tagsen.in/staple-binding-booklets/' },
+    costSource: { name: 'Printster', url: 'https://printster.in/print/pricing' },
+  },
+  {
+    id: '8-better-cover',
+    path: '/magazine-print-compact-better-cover',
+    edition: 'Compact_Version',
+    name: '8 Pages, Better Cover',
+    note: 'Strong card outside, plain paper inside',
+    text: 'The same pages, with a strong cover that lasts longer. All pages to draw and write on are inside, on plain paper. The cover is a file of its own, because it uses other paper.',
+    files: [
+      { label: 'Download the cover', name: 'KalaKatha_8_Pages_Better_Cover_COVER_PRINT.pdf' },
+      { label: 'Download the inside pages', name: 'KalaKatha_8_Pages_Better_Cover_INSIDE_PRINT.pdf' },
+    ],
+    settings: [
+      ['Cover', '250 to 270 gsm card. The cover file has pages 1, 2, 7 and 8'],
+      ['Inside', '100 gsm uncoated white paper (maplitho or bond). The inside file has pages 3 to 6'],
+      ['Lamination', 'Matte or glossy, on the outside of the cover only'],
+    ],
+    costs: [
+      { copies: 10, perCopy: 101 },
+      { copies: 50, perCopy: 98 },
+      { copies: 100, perCopy: 96 },
+    ],
+    costSource: { name: 'Printster', url: 'https://printster.in/print/pricing' },
   },
 ];
 

@@ -72,7 +72,7 @@ export const MagazinePrintView: React.FC<MagazinePrintViewProps> = ({
           to your print shop.
         </p>
 
-        <div role="group" aria-label="Print setting" className="mt-6 grid md:grid-cols-3 gap-3">
+        <div role="group" aria-label="Print setting" className="mt-6 grid sm:grid-cols-2 gap-3 max-w-4xl">
           {PRINT_SETTINGS.map((option) => {
             const isActive = option.id === setting.id;
             const cover = EDITIONS.find((ed) => ed.id === option.edition)?.pages[0].imageUrl;
@@ -180,7 +180,9 @@ export const MagazinePrintView: React.FC<MagazinePrintViewProps> = ({
           <p className="mt-2 max-w-3xl leading-relaxed">
             Use the normal A4 copy for this. Most home printers leave a thin white edge around the page, and the dark
             pages need a lot of ink.
-            {setting.edition === 'Complete_Edition' && ' For the drawings only, print pages 5, 7, 9, 11, 13 and 18.'}
+            {setting.edition === 'Complete_Edition'
+              ? ' For the drawings only, print pages 5, 7, 9, 11, 13 and 18.'
+              : ' For the drawing and the story only, print page 4.'}
           </p>
           <a
             href={edition.pdfUrl}

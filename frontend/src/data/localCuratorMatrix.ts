@@ -832,7 +832,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       route: '/magazine-compact-parchment-terracotta',
       actionLabel: 'Read the magazine',
       answer:
-        'This is the **Compact Version**. It has 8 pages, with one page for each art.',
+        'This is the **Compact Version**. It has 8 pages: all five arts, a drawing to finish, colours to test and a story to write.',
       bareAliases: ['compact parchment magazine', 'compact booklet parchment', '8 page parchment magazine'],
       targets: [
         'compact parchment terracotta booklet',
@@ -2482,7 +2482,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       'print edition kalakatha',
     ],
     answer:
-        'The **KalāKathā magazine** has two versions. The **Complete Edition** has 20 pages with all five arts, drawing pages, comparisons and a quiz. The **Compact Version** has 8 pages and is quick to print. You can read both here or download the PDFs.',
+        'The **KalāKathā magazine** has two versions. The **Complete Edition** has 20 pages with all five arts, drawing pages, comparisons and a quiz. The **Compact Version** has 8 pages with all five arts and one hands-on page, and is quick to print. You can read both here or download the PDFs.',
     route: '/magazines',
     actionLabel: 'Read the magazine',
   });
@@ -4316,6 +4316,19 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       actionLabel: 'Madhubani',
     },
     {
+      id: 'mag-compact-hands-on',
+      category: 'magazines',
+      triggers: [
+        'can i draw in the 8 page magazine',
+        'drawing page in the compact version',
+        'hands on page small magazine',
+      ],
+      answer:
+        'Yes. On page 4 of the **Compact Version** you finish the Tarpa dance of the Warli and write a short story of your own. On pages 3, 5 and 6 you can match natural colours in small circles.',
+      route: '/magazine-compact-parchment-terracotta',
+      actionLabel: 'Read the magazine',
+    },
+    {
       id: 'plat-print-settings',
       category: 'magazines',
       triggers: [
@@ -4566,13 +4579,13 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       id: 'compact-parchment',
       title: 'Compact Version (8 Pages)',
       route: '/magazine-compact-parchment-terracotta',
-      summary: '8 pages with all five arts. Quick to read and to print.',
+      summary: '8 pages with all five arts. On page 4 you finish a drawing and write your story.',
     },
     {
       id: 'compact-kohl',
       title: 'Compact Version (8 Pages)',
       route: '/magazine-compact-kohl-mustard',
-      summary: 'There is one colour version of it now. It has 8 pages, with one page for each art.',
+      summary: 'There is one colour version of it now. It has 8 pages, with all five arts and a hands-on page.',
     },
   ];
   for (const me of magEditionCards) {

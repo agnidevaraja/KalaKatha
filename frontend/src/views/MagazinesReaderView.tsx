@@ -69,7 +69,7 @@ export const EDITIONS: MagazineEditionMeta[] = [
     title: 'Compact Version',
     pageCount: 8,
     variant: 'compact',
-    summary: 'A short look at the five arts in eight pages: where they come from, what the pictures mean, and how the colours are made.',
+    summary: 'The five arts in eight pages: what the pictures mean and how the colours are made, with a drawing to finish and a story to write.',
     pdfUrl: '/magazines/KalaKatha_Compact_Version.pdf',
     pdfFileName: 'KalaKatha_Compact_Version.pdf',
     pages: buildPageList('compact', COMPACT_PAGES),

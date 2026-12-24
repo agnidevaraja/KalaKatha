@@ -24,7 +24,8 @@ const PAGE_NAMES: Record<string, string> = {
   '/magazine-compact-kohl-mustard': 'Magazine, Compact Edition',
   '/magazine-print-complete': 'Print the Magazine, 20 Pages, Low Cost',
   '/magazine-print-better-cover': 'Print the Magazine, 20 Pages, Better Cover',
-  '/magazine-print-compact': 'Print the Magazine, 8 Pages, Glossy',
+  '/magazine-print-compact': 'Print the Magazine, 8 Pages, Low Cost',
+  '/magazine-print-compact-better-cover': 'Print the Magazine, 8 Pages, Better Cover',
   '/admin': 'Admin',
 };
 

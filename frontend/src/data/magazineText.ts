@@ -52,6 +52,10 @@ export const COMPLETE_PAGES: string[] = [
 export const COMPACT_PAGES: string[] = [
   'Cover',
   'Welcome and Five Arts at a Glance',
-  ...MAGAZINE.arts.map((art) => art.title),
+  'Warli Tribal Art',
+  'Your Turn: Draw the Tarpa Dance and Tell Your Story',
+  'Madhubani (Mithila) Painting',
+  'Pardhan Gond Tribal Art',
+  'Stories on Cloth: Kalamkari and Phad',
   'Verified Archives and Credits',
 ];
