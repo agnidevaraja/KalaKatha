@@ -577,7 +577,7 @@ export function ensureClickableLinks(text: string, query: string): string {
     }
   }
   if (combined.includes('submit') || combined.includes('create') || combined.includes('upload') || combined.includes('tribute') || combined.includes('share art')) {
-    suggestions.push('[Open Creator Studio](/lineage/submit)');
+    suggestions.push('[Share Your Artwork](/lineage/submit)');
   }
   if (combined.includes('gallery') || combined.includes('lineage') || combined.includes('community') || combined.includes('hall') || combined.includes('exhibit')) {
     suggestions.push('[Hall of Living Lineage](/lineage)');

@@ -187,109 +187,91 @@ const RASAYANA_RAW_LIST: RasayanaRawRecord[] = [
     id: 'raw-geru',
     shortName: 'Geru',
     title: 'Geru (Red Ochre Earth)',
-    classification: 'Natural Earth Pigment',
+    classification: 'Colour from the earth',
     hexCode: '#9E3B24',
     traditionKeys: ['warli', 'gond', 'phad'],
-    description:
-      'Mined from hillside clay deposits and ground into a warm terracotta powder that gives deep, sunfast ferric oxide red tones.',
-    prepDetail:
-      'Wet-mulled on stone into a wash for Warli cow-dung walls, layered as laterite earth in Gond, or stone-ground with acacia gum in Phad scrolls.',
+    description: 'Red clay with iron in it, dug from hillsides and ground into a warm, red-brown powder. It gives deep red colours that last well in the sun.',
+    prepDetail: 'It is ground with water on a stone. Warli families wash it over walls plastered with cow dung, Gond families use the red soil in layers, and Phad painters grind it with babool gum.',
   },
   {
     id: 'raw-hartal',
     shortName: 'Hartal',
     title: 'Hartal (Golden Orpiment Stone)',
-    classification: 'Natural Mineral Crystal',
+    classification: 'Colour from a stone',
     hexCode: '#E5B82C',
     traditionKeys: ['phad'],
-    description:
-      'A volcanic arsenic trisulfide (As2S3) stone crushed in granite mortars to produce a luminous, pest-resistant golden yellow that never fades. It contains arsenic, so it is poisonous and must be handled with care.',
-    prepDetail:
-      'Gravitationally levigated in water and stone-mulled on granite kharal slabs with Kheriya/Babool gum for Phad royal robes and initial Panna sketching.',
+    description: 'A stone from volcanic areas (arsenic sulphide, As2S3), crushed in a granite mortar. It gives a bright golden yellow that insects stay away from, but it slowly fades in strong light. It contains arsenic, so it is poisonous and must be handled with care.',
+    prepDetail: 'The powder is washed in water, so the finest grains can be separated, and ground on a granite slab (kharal) with babool gum. Phad painters use it for royal clothes and for the first drawing.',
   },
   {
     id: 'raw-kasim',
     shortName: 'Kasim Kaaram',
     title: 'Kasim Kaaram (Fermented Iron Ink)',
-    classification: 'Fermented Iron Solution',
+    classification: 'Ink from fermented iron',
     hexCode: '#1F1C1A',
     traditionKeys: ['kalamkari'],
-    description:
-      'Rusted iron scrap fermented anaerobically with palm jaggery and cane sugar water for 21 days to form ferrous acetate liquor that turns indelible jet-black on myrobalan-treated cloth.',
-    prepDetail:
-      'Drawn freehand with a wool-wrapped bamboo kalam; iron ions react with myrobalan ellagitannins in air to lock in as insoluble ferric tannate.',
+    description: 'Rusted iron is left with palm jaggery, cane sugar and water in a closed pot for 21 days. The dark liquid turns into a black that does not wash out, on cloth that has been treated with myrobalan.',
+    prepDetail: 'It is drawn by hand with a bamboo kalam that has a ball of wool. In the air, the iron joins with the tannin of the myrobalan and turns black.',
   },
   {
     id: 'raw-peeth',
     shortName: 'Tandulache Peeth',
     title: 'Tandulache Peeth (Rice Paste)',
-    classification: 'Ground Rice Starch',
+    classification: 'Paste from rice',
     hexCode: '#F5F2EB',
     traditionKeys: ['warli'],
-    description:
-      'Local unpolished winter rice soaked overnight and stone-ground on a pata-varvanta mill into a silky white starch slurry.',
-    prepDetail:
-      'Stabilized with water-soluble Babool gum (Dink) so the drying rice amylose film resists crystallization and wall flaking on porous mud plaster.',
+    description: 'Unpolished winter rice from the area is soaked overnight and ground with water on a stone mill. It becomes a smooth white paste.',
+    prepDetail: 'Babool gum (dink) is added, so the dry rice paste does not harden and flake off the mud wall.',
   },
   {
     id: 'raw-hinglu',
     shortName: 'Hinglu',
     title: 'Hinglu (Natural Cinnabar Ore)',
-    classification: 'Natural Mineral Ore',
+    classification: 'Colour from a stone',
     hexCode: '#C4281C',
     traditionKeys: ['phad'],
-    description:
-      'Dense scarlet mercury sulfide (alpha-HgS) ore crushed in stone mortars and washed in water to yield a brilliant, 100% lightfast vermilion red. It contains mercury, so it is poisonous and must be handled with care.',
-    prepDetail:
-      'Encapsulated in high-molecular-weight acacia gum so dense mineral crystals stay suspended and resist UV fading across Thar desert recitals.',
+    description: 'A heavy red stone (mercury sulphide, HgS), crushed in a mortar and washed in water. It gives a brilliant vermilion red, which can darken over a long time. It contains mercury, so it is poisonous and must be handled with care.',
+    prepDetail: 'It is ground with babool gum. The gum surrounds the heavy grains, so they do not sink, and the red stays strong for many years of songs in the Thar desert.',
   },
   {
     id: 'raw-neel',
     shortName: 'Neel',
     title: 'Neel (Wild Indigo Leaves)',
-    classification: 'Botanical Leaf Dye',
+    classification: 'Dye from leaves',
     hexCode: '#26425A',
     traditionKeys: ['kalamkari', 'madhubani'],
-    description:
-      'Fermented leaves of Indigofera (wild indigo) yield a deep, cooling blue that sets permanently into natural cellulose and paper fibers.',
-    prepDetail:
-      'Used as a natural vat dye in Kalamkari and paired with neem bark gum or Aparajita flower blues in Madhubani (Mithila) paintings.',
+    description: 'The leaves of the wild indigo plant (Indigofera) are left to ferment. They give a deep, cool blue that stays in natural cloth and paper.',
+    prepDetail: 'In Kalamkari it is a dye for cloth. In Madhubani it is mixed with neem gum, and the blue petals of the aparajita flower are used as well.',
   },
   {
     id: 'raw-haldi',
     shortName: 'Pili Haldi',
     title: 'Pili Haldi (Turmeric Rhizome)',
-    classification: 'Botanical Root Dye',
+    classification: 'Dye from a root',
     hexCode: '#DDA022',
     traditionKeys: ['madhubani'],
-    description:
-      'Fresh Curcuma longa turmeric roots peeled, boiled, and ground into an aromatic curcumin paste yielding luminous auspicious yellow.',
-    prepDetail:
-      'Applied with neem gum or milk in Madhubani art; chemically shifts from golden yellow to deep crimson when blended with alkaline slaked lime (chuna).',
+    description: 'Fresh turmeric (Curcuma longa) is peeled, boiled and ground into a fragrant paste. It gives a bright, warm yellow that is a sign of good luck.',
+    prepDetail: 'Madhubani painters mix it with neem gum or milk. It turns from golden yellow to deep red when slaked lime (chuna) is added.',
   },
   {
     id: 'raw-manjistha',
     shortName: 'Manjistha',
     title: 'Manjistha (Indian Madder Root)',
-    classification: 'Botanical Root Dye',
+    classification: 'Dye from a root',
     hexCode: '#8C2424',
     traditionKeys: ['kalamkari', 'madhubani'],
-    description:
-      'Woody climbing roots of Rubia cordifolia (alongside Surugudu / Chay root) boiled in copper vessels to release alizarin crimson dye.',
-    prepDetail:
-      'Binds selectively onto cloth areas pre-painted with potash alum mordant to form permanent alizarin-aluminum coordination lakes.',
+    description: 'The woody roots of a climbing plant (Rubia cordifolia) are boiled in copper pots, often together with chay root (surugudu). They give a rich, deep red.',
+    prepDetail: 'The red holds only where potash alum was painted on the cloth first. The alum keeps the dye in the cotton.',
   },
   {
     id: 'raw-chui',
     shortName: 'Chui Mitti',
     title: 'Chui Mitti (White Forest Clay)',
-    classification: 'Riverbed White Clay',
+    classification: 'White clay from the river',
     hexCode: '#EBE7DE',
     traditionKeys: ['gond'],
-    description:
-      'Soft white kaolinite aluminosilicate clay gathered from dry Satpura forest riverbeds, washed and strained through muslin.',
-    prepDetail:
-      'Applied on Gond village Digna mud walls and hearths and bound with boiled tamarind seed paste or Dhaora gum for clean opaque grounds.',
+    description: 'Soft white clay from dry riverbeds in the Satpura forests, washed and strained through muslin.',
+    prepDetail: 'Gond families use it on mud walls and around the hearth. It is mixed with boiled tamarind seed paste or with gum of the dhaora tree, and it covers with a clean white.',
   },
 ];
 
@@ -308,67 +290,55 @@ const RASAYANA_BINDER_LIST: RasayanaBinderRecord[] = [
     id: 'binder-babool',
     shortName: 'Babool Gum / Dink',
     title: 'Babool Gum / Dink (Acacia nilotica)',
-    mechanism: 'Soluble Tree Gum',
-    chemistryDetail:
-      'Branched arabinogalactan-protein biopolymer complex (~925 kDa) whose galactose-arabinose side chains sterically halt starch retrogradation and encapsulate heavy minerals.',
+    mechanism: 'Tree gum that melts in water',
+    chemistryDetail: 'Its large, branched molecules (about 925 kDa) are made of sugars and protein. They keep the starch of rice paste from hardening, and they surround heavy grains of stone colour.',
     traditionKeys: ['warli', 'madhubani', 'phad'],
-    description:
-      'Gentle exudate resin from the babool (Acacia nilotica) tree that holds pigment particles together and keeps dried paint flexible so it does not flake off.',
+    description: 'A gentle gum from the babool tree (Acacia nilotica). It holds the colour together and keeps the dry paint flexible, so it does not flake off.',
   },
   {
     id: 'binder-tamarind',
     shortName: 'Tamarind Seed Paste',
     title: 'Tamarind Seed Paste (Tamarindus indica)',
-    mechanism: 'Seed Kernel Paste',
-    chemistryDetail:
-      'High-molecular-weight branched xyloglucan polysaccharide (1,735 kDa, 87% swelling index) that bridges clay platelets with thermal stability up to 350 degrees C.',
+    mechanism: 'Paste from seeds',
+    chemistryDetail: 'Its very large molecules (1,735 kDa) are chains of sugar. They tie the grains of clay together, swell by 87% in water, and stay firm up to 350 degrees C.',
     traditionKeys: ['gond'],
-    description:
-      'Roasted and boiled tamarind seeds ground into a strong mucilage paste that binds heavy Chui clay and earth ochres firmly to plaster and paper.',
+    description: 'Tamarind seeds are roasted, boiled and ground into a strong paste. It holds heavy clay and earth colours firmly on walls and paper.',
   },
   {
     id: 'binder-milk',
     shortName: 'Raw Buffalo Milk',
     title: 'Raw Buffalo Milk & Casein',
-    mechanism: 'Natural Milk Emulsion',
-    chemistryDetail:
-      'High-fat buffalo milk lipids plug inter-yarn cotton capillaries to stop lateral dye bleeding while milk casein proteins anchor color to cellulose fibers.',
+    mechanism: 'Milk with its natural fat',
+    chemistryDetail: 'The fat fills the tiny gaps between the threads, so the dye cannot spread sideways. The protein of the milk (casein) helps the colour hold on to the cotton.',
     traditionKeys: ['kalamkari'],
-    description:
-      'Natural butterfats coat kora cotton cloth to stop watery Kasimi iron ink from feathering, while casein anchors pigments cleanly.',
+    description: 'The fat in the milk covers the unbleached cotton, so the black iron ink does not spread. The protein in the milk helps the colour hold on.',
   },
   {
     id: 'binder-neem',
     shortName: 'Neem Bark Gum',
     title: 'Neem Bark Gum (Azadirachta indica)',
-    mechanism: 'Protective Tree Resin',
-    chemistryDetail:
-      'Water-soluble galactan hetero-polysaccharide whose glycoprotein domains adsorb onto hydrophobic lampblack soot nanoparticles, creating an electrosteric anti-flocculating barrier.',
+    mechanism: 'Tree gum that protects the ink',
+    chemistryDetail: 'It is made of sugars and some protein, and melts in water. It settles around each tiny grain of lamp soot, so the grains push each other away and do not form lumps.',
     traditionKeys: ['madhubani'],
-    description:
-      'Natural gum tapped from neem bark that keeps fine soot ink particles evenly dispersed so fine Kachni lines flow smoothly without clumping.',
+    description: 'A natural gum from the bark of the neem tree. It keeps the fine grains of ink apart, so the thin Kachni lines flow smoothly without lumps.',
   },
   {
     id: 'binder-kalp',
     shortName: 'Kalp Starch',
     title: 'Kalp Starch (Flour Paste)',
-    mechanism: 'Cooked Flour Paste',
-    chemistryDetail:
-      'Slow-boiled wheat and rice starch gelatinized to rupture crystalline granules, then friction-calendered (Ghutai) with a cowrie shell (Mohra) to create a crack-proof glaze.',
+    mechanism: 'Cooked flour paste',
+    chemistryDetail: 'Wheat and rice flour are boiled slowly until the starch swells and thickens. When the paste is dry, the cloth is rubbed with a heavy polishing stone (mohra). This is called ghutai, and it keeps the paint from cracking.',
     traditionKeys: ['phad'],
-    description:
-      'Slow-cooked wheat flour paste worked into heavy khaddar cotton cloth to form a smooth, flexible ground that cushions mineral paint when Phad scrolls are rolled.',
+    description: 'A paste of wheat flour, cooked slowly and rubbed into heavy cotton. It makes a smooth, flexible base that protects the stone colours when a Phad is rolled up.',
   },
   {
     id: 'binder-alum',
     shortName: 'Potash Alum / Phitkari',
     title: 'Potash Alum / Phitkari',
-    mechanism: 'Natural Mineral Fixative',
-    chemistryDetail:
-      'Potash alum dodecahydrate (Al3+ ions) acts as a metallic coordination bridge chelating polyphenol madder alizarin dyes onto tannin-primed cotton cellulose.',
+    mechanism: 'A salt that fixes dye',
+    chemistryDetail: 'The aluminium in the alum joins the red dye of the madder root to the cotton, which was treated with tannin before.',
     traditionKeys: ['kalamkari'],
-    description:
-      'Natural mineral mordant salt painted onto myrobalan-treated cloth to lock botanical madder and chay root reds permanently against washing.',
+    description: 'A natural salt that is painted on cloth treated with myrobalan. It fixes the red of madder and chay root, so the colour stays when the cloth is washed.',
   },
 ];
 
@@ -503,47 +473,44 @@ const RASAYANA_SUBSTRATES: Array<{
 }> = [
   {
     id: 'sub-mud',
-    label: 'Wattle & Daub Mud Plaster',
-    porosity: 'High Absorption',
-    traditions: 'Warli (Karvi reed walls), Gond (Digna walls), traditional Mithila Bhittichitra',
-    description:
-      'An earthen wall of alluvial clay, straw, and cow dung (shend/gobar) that drinks paint in rapidly, needing a gentle tree gum like Babool or Tamarind paste so dry color does not chalk or flake.',
+    label: 'Mud Wall (Clay and Straw)',
+    porosity: 'takes in a lot',
+    traditions: 'Warli (walls of karvi reeds), Gond (walls with Digna) and the wall paintings of Mithila (Bhittichitra)',
+    description: 'A wall of river clay, straw and cow dung that drinks in paint quickly. It needs a gentle gum from a tree, such as babool, or tamarind paste, so the dry colour stays on.',
   },
   {
     id: 'sub-cloth',
-    label: 'Handwoven Cotton Gada / Khaddar (Cloth)',
-    porosity: 'Medium Absorption',
-    traditions: 'Srikalahasti Kalamkari (gada with buffalo milk) and Mewar Phad (khaddar with Kalp wheat starch)',
-    description:
-      'Pure unbleached handwoven cotton that pulls in liquids along yarn capillaries, requiring buffalo milk lipid sizing or boiled Kalp wheat starch + cowrie-shell burnishing so sharp outlines stay intact.',
+    label: 'Handwoven Cotton (Gada or Khaddar)',
+    porosity: 'takes in some',
+    traditions: 'Srikalahasti Kalamkari (gada with buffalo milk) and Phad from Mewar (khaddar with wheat paste)',
+    description: 'Pure unbleached cotton that soaks up liquid along its threads. It needs buffalo milk first, or a boiled wheat paste that is rubbed smooth with a stone, so the lines stay sharp.',
   },
   {
     id: 'sub-paper',
-    label: 'Gobar-Primed Vasli (Handmade Paper)',
-    porosity: 'Low Absorption',
-    traditions: 'Madhubani (Mithila) vasli sheets and contemporary Gond sheets',
-    description:
-      'Layered handmade cotton-rag paper brushed with a strained aqueous wash of cow dung (Gobar lepan) and multani mitti clay, sealing macropores for crisp bamboo-nib and matchstick linework.',
+    label: 'Vasli Paper With a Cow Dung Wash',
+    porosity: 'takes in a little',
+    traditions: 'Madhubani on vasli paper, and Gond paintings of today',
+    description: 'Handmade paper of cotton rags, in layers, brushed with a thin wash of cow dung and clay. The wash closes the pores, so lines from a bamboo pen or a matchstick stay sharp.',
   },
 ];
 
 const RASAYANA_COMBINATION_NAMES: Record<string, { name: string; hex: string }> = {
-  'raw-geru_binder-babool': { name: 'Geru Red Ochre Tempera', hex: '#A33D26' },
+  'raw-geru_binder-babool': { name: 'Geru Red With Babool Gum', hex: '#A33D26' },
   'raw-geru_binder-tamarind': { name: 'Gond Red Ochre Paste', hex: '#94351F' },
-  'raw-hartal_binder-kalp': { name: 'Phad Orpiment Gold Tempera', hex: '#E5B82C' },
-  'raw-hartal_binder-babool': { name: 'Phad Orpiment Gum Paint', hex: '#E5B82C' },
-  'raw-kasim_binder-milk': { name: 'Kalamkari Ferric-Tannate Black', hex: '#1C1917' },
+  'raw-hartal_binder-kalp': { name: 'Phad Golden Yellow', hex: '#E5B82C' },
+  'raw-hartal_binder-babool': { name: 'Phad Yellow With Babool Gum', hex: '#E5B82C' },
+  'raw-kasim_binder-milk': { name: 'Kalamkari Iron Black', hex: '#1C1917' },
   'raw-peeth_binder-babool': { name: 'Warli Sacred Rice Paste', hex: '#FAF6EE' },
-  'raw-hinglu_binder-kalp': { name: 'Phad Cinnabar Vermilion Glaze', hex: '#C4281C' },
-  'raw-hinglu_binder-babool': { name: 'Phad Cinnabar Gum Paint', hex: '#C4281C' },
+  'raw-hinglu_binder-kalp': { name: 'Phad Vermilion Red', hex: '#C4281C' },
+  'raw-hinglu_binder-babool': { name: 'Phad Red With Babool Gum', hex: '#C4281C' },
   'raw-neel_binder-milk': { name: 'Kalamkari Wild Indigo Wash', hex: '#233B54' },
-  'raw-neel_binder-alum': { name: 'Srikalahasti Indigo Lake', hex: '#233B54' },
+  'raw-neel_binder-alum': { name: 'Srikalahasti Indigo With Alum', hex: '#233B54' },
   'raw-neel_binder-neem': { name: 'Mithila Indigo Ink', hex: '#233B54' },
-  'raw-haldi_binder-neem': { name: 'Mithila Curcumin Yellow Ink', hex: '#D99B1D' },
-  'raw-haldi_binder-babool': { name: 'Mithila Turmeric Tempera', hex: '#D99B1D' },
-  'raw-manjistha_binder-alum': { name: 'Srikalahasti Madder Red Lake', hex: '#872020' },
+  'raw-haldi_binder-neem': { name: 'Mithila Turmeric Ink', hex: '#D99B1D' },
+  'raw-haldi_binder-babool': { name: 'Mithila Turmeric Paint', hex: '#D99B1D' },
+  'raw-manjistha_binder-alum': { name: 'Srikalahasti Madder Red With Alum', hex: '#872020' },
   'raw-manjistha_binder-milk': { name: 'Kalamkari Madder Wash', hex: '#872020' },
-  'raw-chui_binder-tamarind': { name: 'Pardhan Kaolinite White Mural Tempera', hex: '#F0EBE1' },
+  'raw-chui_binder-tamarind': { name: 'Pardhan White Clay Wall Paint', hex: '#F0EBE1' },
 };
 
 function getRasayanaPairStatus(rawId: string, binderId: string): {
@@ -552,9 +519,9 @@ function getRasayanaPairStatus(rawId: string, binderId: string): {
 } {
   if ((rawId === 'raw-peeth' || rawId === 'raw-geru') && binderId === 'binder-babool') {
     return {
-      kind: 'Traditional Match — Warli Wall Painting',
+      kind: 'This is a traditional Warli mix',
       detail:
-        'On mud plaster, this classic Warli pairing stabilizes stone-ground rice paste or red ochre so Sahyadri murals stay bright without flaking.',
+        'On a mud wall, the gum keeps the rice paste or the red ochre bright, and it does not flake off.',
     };
   }
   if (
@@ -562,9 +529,9 @@ function getRasayanaPairStatus(rawId: string, binderId: string): {
     (binderId === 'binder-milk' || binderId === 'binder-alum')
   ) {
     return {
-      kind: 'Traditional Match — Srikalahasti Kalamkari',
+      kind: 'This is a traditional Srikalahasti Kalamkari mix',
       detail:
-        'On handwoven kora cotton, buffalo milk blocks ink bleeding while potash alum chelates plant dyes into wash-fast coordination lakes.',
+        'On handwoven cotton, buffalo milk stops the ink from spreading, and potash alum fixes the plant dyes so they do not wash out.',
     };
   }
   if (
@@ -572,9 +539,9 @@ function getRasayanaPairStatus(rawId: string, binderId: string): {
     (binderId === 'binder-neem' || binderId === 'binder-babool')
   ) {
     return {
-      kind: 'Traditional Match — Mithila Madhubani Painting',
+      kind: 'This is a traditional Madhubani mix',
       detail:
-        'On gobar-primed vasli paper or mud walls, neem bark gum and babool resin suspend fine botanical dyes for crisp double-ruled contours.',
+        'On vasli paper with a cow dung wash, or on mud walls, neem gum and babool gum keep the plant colours even, so the double outlines stay sharp.',
     };
   }
   if (
@@ -582,9 +549,9 @@ function getRasayanaPairStatus(rawId: string, binderId: string): {
     binderId === 'binder-tamarind'
   ) {
     return {
-      kind: 'Traditional Match — Pardhan Gond Art',
+      kind: 'This is a traditional Pardhan Gond mix',
       detail:
-        'Boiled tamarind seed xyloglucan anchors heavy Chui clay and earth ochres tightly onto village walls or paper for rhythmic stippling.',
+        'Boiled tamarind seed paste holds the heavy white clay and the earth colours firmly on village walls or paper, ready for the small dots.',
     };
   }
   if (
@@ -592,15 +559,15 @@ function getRasayanaPairStatus(rawId: string, binderId: string): {
     (binderId === 'binder-kalp' || binderId === 'binder-babool')
   ) {
     return {
-      kind: 'Traditional Match — Mewar Phad Scroll Painting',
+      kind: 'This is a traditional Phad mix from Mewar',
       detail:
-        'Wheat Kalp starch and cowrie-shell burnishing cushion heavy stone minerals suspended in babool gum when 30-foot scrolls are rolled.',
+        'The wheat paste and the polishing with a stone protect the heavy stone colours in their babool gum, even when a scroll of 30 feet is rolled up.',
     };
   }
   return {
-    kind: 'Cross-Tradition Studio Mix',
+    kind: 'Something new to try',
     detail:
-      'Blending raw color sources and natural binders across regions creates experimental Rasāyana formulations for studio testing across mud, cloth, and paper.',
+      'The five arts do not usually use these two together, but you can try them in the Rasāyana Studio on mud, cloth and paper.',
   };
 }
 
@@ -700,9 +667,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
     },
     {
       id: 'nav-lineage-submit',
-      name: 'Creator Studio (Submit Tribute)',
+      name: 'Share Your Artwork',
       route: '/lineage/submit',
-      actionLabel: 'Share an artwork',
+      actionLabel: 'Share Your Artwork',
       answer:
         'You can share your own artwork here. Add an image, mark the motifs with pins, record the pigments and write about it. It then goes into the **Hall of Living Lineage**.',
       bareAliases: [
@@ -747,7 +714,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       id: 'nav-perspectives-submit',
       name: 'Share Your Story',
       route: '/prayoga/perspectives/submit',
-      actionLabel: 'Tell a story',
+      actionLabel: 'Share Your Story',
       answer:
         'You can write your own story here. It can be about a pattern at home, a craft in your family or something you noticed in another country.',
       bareAliases: [
@@ -1345,7 +1312,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       ],
       answer:
         key === 'phad'
-          ? 'A GI tag protects the name of a product from one place. For **Phad** the sources do not agree. Some list a GI number 132 from 2010, and the magazine lists an application from 2024 that was still being checked.'
+          ? 'A GI tag protects the name of a product from one place. **Phad** does not have one yet. An application, number 1265, was filed in 2024 and is still being examined.'
           : `A GI tag protects the name of a product from one place. For **${meta.short}**: ${t.giStatus}.`,
       route: '/archives',
       actionLabel: 'Verified Archives',
@@ -2592,7 +2559,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       ],
       answer: `Page 16 of the magazine is about the **Hall of Living Perspectives**, where you can read stories and write your own.`,
       route: '/prayoga/perspectives/submit',
-      actionLabel: 'Tell a story',
+      actionLabel: 'Share Your Story',
     },
     {
       id: 'mag-p17-upload',
@@ -2603,7 +2570,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       ],
       answer: `Page 17 of the magazine is about the **Hall of Living Lineage**, where you can share your own artwork.`,
       route: '/lineage/submit',
-      actionLabel: 'Share an artwork',
+      actionLabel: 'Share Your Artwork',
     },
     {
       id: 'mag-sources-custodians',
@@ -2746,9 +2713,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'can i delete my tribute',
       ],
       answer:
-        'Go to the **Hall of Living Lineage** and choose **Add Your Tribute**. Choose a tradition, add an image, and give it a title, a medium, a description and a reflection. You can mark up to 10 motifs with pins and record your pigments. You can save a draft, and you can delete your own artwork at any time.',
+        'Go to the **Hall of Living Lineage** and choose **Share Your Artwork**. Choose which of the five arts it is, add a picture, and tell us its title, what you made it with, what we can see in it and the thought behind it. You can mark up to 10 motifs with pins and add your colours. You can save a draft, and you can delete your own artwork at any time.',
       route: '/lineage/submit',
-      actionLabel: 'Share an artwork',
+      actionLabel: 'Share Your Artwork',
     },
     {
       id: 'plat-perspectives-how-to',
@@ -2760,9 +2727,9 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'spark prompts perspectives',
       ],
       answer:
-        'The **Hall of Living Perspectives** is for stories, and the Hall of Living Lineage is for artworks. Choose a category and a tradition, write your story, and submit it. If you don\'t know how to start, the form has five Spark Prompts that help.',
+        'The **Hall of Living Perspectives** is for stories, and the Hall of Living Lineage is for artworks. Choose **Share Your Story**, pick the kind of story and the art it is about, and write it. If you don\'t know how to start, the form has five questions that help.',
       route: '/prayoga/perspectives/submit',
-      actionLabel: 'Tell a story',
+      actionLabel: 'Share Your Story',
     },
     {
       id: 'plat-perspectives-spotlight',
@@ -2830,7 +2797,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       ],
       answer: `Here is a question to start with: "${spText}"`,
       route: '/prayoga/perspectives/submit',
-      actionLabel: 'Tell a story',
+      actionLabel: 'Share Your Story',
     });
   });
 
@@ -3227,7 +3194,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
 
     { key: 'phad', lens: 'Surface', topic: 'why boil wheat kalp starch', detail: 'Boiled flour paste goes into the cotton and makes it stiff. Then it is rubbed smooth with a stone.' },
     { key: 'phad', lens: 'Tools', topic: 'no harm squirrel hair gathering', detail: 'The finest brushes are made of squirrel hair.' },
-    { key: 'phad', lens: 'Colour', topic: 'desert uv resistance minerals', detail: 'Crushed stones keep their colour for a very long time, even in the desert sun. Some of them, like cinnabar and orpiment, are poisonous.' },
+    { key: 'phad', lens: 'Colour', topic: 'desert uv resistance minerals', detail: 'Crushed stones give strong colours that last for many years. Orpiment slowly fades in bright light, though, and cinnabar can darken. Both are poisonous.' },
     { key: 'phad', lens: 'Purpose', topic: 'self referential bhopa in scroll', detail: 'Many phads show the Bhopa with his fiddle and the Bhopi with her lamp inside the painting itself.' },
     { key: 'phad', lens: 'Drawing', topic: 'inward vs outward eyelines', detail: 'People on the same side look at each other. Enemies look away.' },
 
@@ -3697,7 +3664,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
         'opening screen kalakatha',
       ],
       answer:
-        'The opening screen is at `/cover`. You also get there when you sign out.',
+        'The opening screen is at `/cover`. You also get there when you log out.',
       route: '/',
       actionLabel: 'Home page',
     },
@@ -3790,7 +3757,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       category: 'lore',
       triggers: ['srikalahasti gi certificate 29', 'kalamkari gi 2006', 'machilipatnam gi app 19'],
       answer:
-        '**Srikalahasti Kalamkari** has a GI tag: application number **28**, certificate number **29**, registered on **12 January 2006**. Machilipatnam Kalamkari has its own, application number **19**.',
+        '**Srikalahasti Kalamkari** has a GI tag: application number **28**, certificate number **29**, registered on **12 January 2006**. Machilipatnam Kalamkari has its own: application number **90**, certificate number **71**, registered on **10 July 2008**.',
       route: '/tradition/kalamkari',
       actionLabel: 'Kalamkari',
     },
@@ -3817,7 +3784,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       category: 'lore',
       triggers: ['phad gi app 1265', 'phad gi status', 'chitran kala seva sansthan'],
       answer:
-        'The sources do not agree about **Phad**. Some list a GI number 132 from 2010. The magazine lists application number **1265**, filed on **11 June 2024** and still being checked in March 2026.',
+        '**Phad** does not have a GI tag yet. Application number **1265** was filed on **11 June 2024** by the Chitran Kala Seva Sansthan, and it is still being examined.',
       route: '/tradition/phad',
       actionLabel: 'Phad',
     },
@@ -4988,7 +4955,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       answer:
         'Open the **Hall of Living Lineage** and choose to share an artwork. Add a photo, choose the art, and give it a title and a description. You don’t need an account, and you can stay anonymous.',
       route: '/lineage/submit',
-      actionLabel: 'Share an artwork',
+      actionLabel: 'Share Your Artwork',
     },
     {
       id: 'ask-certificate',

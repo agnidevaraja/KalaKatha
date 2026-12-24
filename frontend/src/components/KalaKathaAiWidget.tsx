@@ -241,7 +241,7 @@ export function getAssistantMessageActions(text: string): { label: string; route
   ) {
     actions.push({ label: 'Hall of Living Perspectives', route: '/prayoga/perspectives' });
     if (lower.includes('share') || lower.includes('submit') || lower.includes('write')) {
-      actions.push({ label: 'Tell a story', route: '/prayoga/perspectives/submit' });
+      actions.push({ label: 'Share Your Story', route: '/prayoga/perspectives/submit' });
     }
   }
   if (
@@ -259,7 +259,7 @@ export function getAssistantMessageActions(text: string): { label: string; route
     lower.includes('creator') ||
     lower.includes('contribute')
   ) {
-    actions.push({ label: 'Share an artwork', route: '/lineage/submit' });
+    actions.push({ label: 'Share Your Artwork', route: '/lineage/submit' });
   }
   if (
     lower.includes('rasayana') ||
