@@ -15,7 +15,7 @@ export const RasayanaStudioView: React.FC<RasayanaStudioViewProps> = ({
     <PageHeader
       isDark={isDark}
       title="Rasāyana Studio"
-      intro="Mix a paint the old way. Pick a colour from the earth or a plant, pick something sticky to hold it, and see what happens on a mud wall, on cloth or on paper."
+      intro="Select an earth, mineral, or plant color alongside a traditional natural binder. Test how the paint behaves across earthen walls, woven cloth, and paper, and adjust the binder amount to see how the paint holds."
       onBack={onNavigateHome}
     />
     <RasayanaLabModule isDark={isDark} />

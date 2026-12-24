@@ -204,7 +204,7 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
           isOpen ? (isDark ? 'ring-2 ring-[#EBB146]/20' : 'ring-2 ring-[#B33925]/15') : ''
         }`}
       >
-        <span className={`truncate ${hasValue ? '' : 'opacity-70'}`}>
+        <span className={`min-w-0 break-words ${hasValue ? '' : 'opacity-70'}`}>
           {hasValue ? options[selectedIndex].label : placeholder}
         </span>
         <ChevronDown
