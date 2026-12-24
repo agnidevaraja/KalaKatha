@@ -87,35 +87,35 @@ function mapFirebaseAuthError(err: unknown): string {
   const code = typeof error.code === 'string' ? error.code : '';
   switch (code) {
     case 'auth/invalid-email':
-      return 'This email address doesn’t look right.';
+      return 'Please enter a valid email address.';
     case 'auth/user-disabled':
-      return 'This account has been switched off.';
+      return 'This explorer account has been disabled.';
     case 'auth/user-not-found':
     case 'auth/wrong-password':
     case 'auth/invalid-credential':
-      return 'The email or the password is wrong. Try again, or make a new account.';
+      return 'Incorrect email or password. Please verify your credentials or create an account.';
     case 'auth/email-already-in-use':
-      return 'There is already an account with this email. Log in instead.';
+      return 'An account with this email already exists. Try logging in instead.';
     case 'auth/weak-password':
-      return 'The password needs at least 6 characters.';
+      return 'Password must be at least 6 characters long.';
     case 'auth/popup-closed-by-user':
     case 'auth/cancelled-popup-request':
-      return 'The Google window was closed too early. Try again.';
+      return 'Google sign-in window was closed before finishing. Please try again.';
     case 'auth/popup-blocked':
-      return 'Your browser blocked the Google window. Allow pop-ups for this site and try again.';
+      return 'Sign-in popup was blocked by your browser. Please allow popups for this site and try again.';
     case 'auth/missing-initial-state':
     case 'auth/operation-not-supported-in-this-environment':
       clearStaleFirebaseRedirectState();
       clearPendingOAuthRedirect();
-      return 'Google sign-in did not work this time. Try again, use your email and password, or continue as a guest.';
+      return 'Google Sign-In could not restore its browser session state inside this WebView. We have reset the temporary login cache. Please tap "Log in with Google" to try again, use Email and Password, or tap "Log in as Guest" below.';
     case 'auth/network-request-failed':
-      return 'There is no connection. Check your internet and try again.';
+      return 'Network error while connecting to Firebase Authentication. Please check your connection.';
     case 'auth/too-many-requests':
-      return 'Too many tries. Wait a few minutes and try again.';
+      return 'Too many unsuccessful attempts. Please wait a moment before trying again.';
     default:
       return typeof error.message === 'string'
         ? error.message
-        : 'Signing in did not work. Try again.';
+        : 'Unable to authenticate right now. Please try again.';
   }
 }
 
@@ -230,7 +230,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
       } else if (isAndroidWebView()) {
         // Legacy embedded WebView without the native bridge: Google blocks embedded WebView OAuth
         setErrorMsg(
-          'Google sign-in does not work in this version of the app. Get the newest app from the opening screen, use your email and password, or continue as a guest.'
+          'Google Sign-In cannot complete inside an embedded WebView. Please update the KalāKathā Android app (Download latest APK on Cover), open in Chrome, sign in with Email and Password, or continue as Guest below.'
         );
         return;
       } else {
@@ -300,19 +300,19 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
     e.preventDefault();
     const targetFbUser = pendingGoogleUser || auth.currentUser;
     if (!targetFbUser) {
-      setErrorMsg('That took too long. Sign in with Google again.');
+      setErrorMsg('Google authentication session expired. Please sign in again.');
       setCreateStep('choose');
       return;
     }
 
     const cleanFirst = googleFirstName.trim();
     if (!cleanFirst) {
-      setErrorMsg('Enter your first name.');
+      setErrorMsg('Please confirm your first name.');
       return;
     }
 
     if (!googleGrade || !GRADE_ROLE_OPTIONS.includes(googleGrade)) {
-      setErrorMsg('Choose your grade or role.');
+      setErrorMsg('Please select a valid Grade / Role.');
       return;
     }
 
@@ -344,11 +344,11 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
     e.preventDefault();
     const cleanEmail = loginEmail.trim();
     if (!cleanEmail) {
-      setErrorMsg('Enter your email address.');
+      setErrorMsg('Please enter your email address.');
       return;
     }
     if (!loginPassword) {
-      setErrorMsg('Enter your password.');
+      setErrorMsg('Please enter your password.');
       return;
     }
 
@@ -421,23 +421,23 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
     const cleanEmail = regEmail.trim();
 
     if (!cleanFirst || cleanFirst.length > 50) {
-      setErrorMsg('Enter your first name, up to 50 letters.');
+      setErrorMsg('Please enter your first name (max 50 characters).');
       return;
     }
     if (cleanLast.length > 50) {
-      setErrorMsg('The last name can have up to 50 letters.');
+      setErrorMsg('Last name must be 50 characters or fewer.');
       return;
     }
     if (!grade || !GRADE_ROLE_OPTIONS.includes(grade)) {
-      setErrorMsg('Choose your grade or role.');
+      setErrorMsg('Please select a valid Grade / Role.');
       return;
     }
     if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-      setErrorMsg('This email address doesn’t look right.');
+      setErrorMsg('Please enter a valid email address.');
       return;
     }
     if (regPassword.length < 6) {
-      setErrorMsg('The password needs at least 6 characters.');
+      setErrorMsg('Password must be at least 6 characters long.');
       return;
     }
 
@@ -481,13 +481,16 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
   };
 
   const isFinishing = mode === 'create' && createStep === 'google_grade';
-  const heading = isFinishing ? 'Almost done' : mode === 'login' ? 'Log in' : 'Make an account';
+  const heading = isFinishing
+    ? 'Complete Your Pass'
+    : mode === 'login'
+      ? 'Enter KalāKathā'
+      : 'Create Explorer Account';
   const input = field(isDark);
   const wide = `w-full ${primaryButton(isDark)}`;
   const wideQuiet = `w-full ${quietButton(isDark)}`;
   const linkButton =
     'min-h-11 font-semibold underline underline-offset-4 cursor-pointer disabled:opacity-60';
-  const gradeOptions = GRADE_ROLE_OPTIONS.map((option) => ({ value: option, label: option }));
   const clearError = () => {
     if (errorMsg) setErrorMsg(null);
   };
@@ -505,15 +508,17 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
           className="self-start min-h-11 inline-flex items-center gap-2 text-base font-medium cursor-pointer underline-offset-[6px] hover:underline"
         >
           <ArrowLeft size={18} monochrome />
-          <span>Back</span>
+          <span>Back to Cover</span>
         </button>
 
         <div className="w-full max-w-md mx-auto my-auto py-8 text-base">
           <h1 className="text-4xl sm:text-5xl">{heading}</h1>
           <p className="mt-3">
             {isFinishing
-              ? 'Check your name and tell us your grade or role.'
-              : 'With an account, your quizzes, seals and drafts are there on every device.'}
+              ? 'Select your grade or role to finish setting up your KalāKathā profile.'
+              : mode === 'login'
+                ? 'Sign in with Google or your email credentials to sync your curatorial journey.'
+                : 'Join KalāKathā to save motifs, earn Lineage Seals, and contribute to living archives.'}
           </p>
 
           {errorMsg && (
@@ -532,19 +537,20 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
               className={`mt-7 ${wideQuiet}`}
             >
               <OfficialGoogleGLogo className="w-5 h-5 shrink-0" />
-              <span>{isLoading ? 'Connecting' : 'Continue with Google'}</span>
+              <span>{isLoading ? 'Connecting...' : mode === 'login' ? 'Log in with Google' : 'Create with Google'}</span>
             </button>
           )}
 
           {mode === 'login' && (
             <form onSubmit={handleEmailLogin} className="mt-8 space-y-5">
               <div>
-                <FieldLabel htmlFor="login-email">Email</FieldLabel>
+                <FieldLabel htmlFor="login-email">Email ID</FieldLabel>
                 <input
                   id="login-email"
                   type="email"
                   autoComplete="email"
                   value={loginEmail}
+                  placeholder="explorer@example.com"
                   onChange={(e) => {
                     setLoginEmail(e.target.value);
                     clearError();
@@ -560,6 +566,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
                   type={showLoginPassword ? 'text' : 'password'}
                   autoComplete="current-password"
                   value={loginPassword}
+                  placeholder="Enter your password"
                   onChange={(e) => {
                     setLoginPassword(e.target.value);
                     clearError();
@@ -573,16 +580,16 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
                   onClick={() => setShowLoginPassword((s) => !s)}
                   className={linkButton}
                 >
-                  {showLoginPassword ? 'Hide the password' : 'Show the password'}
+                  {showLoginPassword ? 'Hide password' : 'Show password'}
                 </button>
               </div>
               <button type="submit" disabled={isLoading} className={wide}>
-                {isLoading ? 'Logging in' : 'Log in'}
+                {isLoading ? 'Signing In...' : 'Log In'}
               </button>
               <p>
-                New here?{' '}
+                New to KalāKathā?{' '}
                 <button type="button" onClick={() => switchMode('create')} className={linkButton}>
-                  Make an account
+                  Create an Account
                 </button>
               </p>
             </form>
@@ -599,12 +606,12 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
                 disabled={isLoading}
                 className={wide}
               >
-                Use my email
+                Create with Email
               </button>
               <p>
                 Already have an account?{' '}
                 <button type="button" onClick={() => switchMode('login')} className={linkButton}>
-                  Log in
+                  Log In
                 </button>
               </p>
             </div>
@@ -617,7 +624,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
               </p>
               <div className="grid sm:grid-cols-2 gap-5">
                 <div>
-                  <FieldLabel htmlFor="google-first-name">First name</FieldLabel>
+                  <FieldLabel htmlFor="google-first-name">First Name</FieldLabel>
                   <input
                     id="google-first-name"
                     type="text"
@@ -631,29 +638,29 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
                   />
                 </div>
                 <div>
-                  <FieldLabel htmlFor="google-last-name">Last name</FieldLabel>
+                  <FieldLabel htmlFor="google-last-name">Last Name</FieldLabel>
                   <input
                     id="google-last-name"
                     type="text"
                     value={googleLastName}
                     onChange={(e) => setGoogleLastName(e.target.value)}
-                    placeholder="If you like"
+                    placeholder="Optional"
                     className={input}
                   />
                 </div>
               </div>
               <div>
-                <FieldLabel htmlFor="google-grade">Grade or role</FieldLabel>
+                <FieldLabel htmlFor="google-grade">Grade / Role</FieldLabel>
                 <CustomSelect
                   id="google-grade"
                   value={googleGrade}
                   onChange={setGoogleGrade}
-                  options={gradeOptions}
+                  options={GRADE_ROLE_OPTIONS}
                   isDark={isDark}
                 />
               </div>
               <button type="submit" disabled={isLoading} className={wide}>
-                {isLoading ? 'Making your account' : 'Finish'}
+                {isLoading ? 'Creating Profile...' : 'Complete Registration'}
               </button>
               <button
                 type="button"
@@ -661,7 +668,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
                 disabled={isLoading}
                 className={linkButton}
               >
-                Use another Google account
+                Use a different account
               </button>
             </form>
           )}
@@ -670,7 +677,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
             <form onSubmit={handleEmailCreate} className="mt-7 space-y-5">
               <div className="grid sm:grid-cols-2 gap-5">
                 <div>
-                  <FieldLabel htmlFor="reg-first-name">First name</FieldLabel>
+                  <FieldLabel htmlFor="reg-first-name">First Name</FieldLabel>
                   <input
                     id="reg-first-name"
                     type="text"
@@ -685,30 +692,30 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
                   />
                 </div>
                 <div>
-                  <FieldLabel htmlFor="reg-last-name">Last name</FieldLabel>
+                  <FieldLabel htmlFor="reg-last-name">Last Name</FieldLabel>
                   <input
                     id="reg-last-name"
                     type="text"
                     autoComplete="family-name"
                     value={lastName}
                     onChange={(e) => setLastName(e.target.value)}
-                    placeholder="If you like"
+                    placeholder="Optional"
                     className={input}
                   />
                 </div>
               </div>
               <div>
-                <FieldLabel htmlFor="reg-grade">Grade or role</FieldLabel>
+                <FieldLabel htmlFor="reg-grade">Grade / Role</FieldLabel>
                 <CustomSelect
                   id="reg-grade"
                   value={grade}
                   onChange={setGrade}
-                  options={gradeOptions}
+                  options={GRADE_ROLE_OPTIONS}
                   isDark={isDark}
                 />
               </div>
               <div>
-                <FieldLabel htmlFor="reg-email">Email</FieldLabel>
+                <FieldLabel htmlFor="reg-email">Email ID</FieldLabel>
                 <input
                   id="reg-email"
                   type="email"
@@ -723,7 +730,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
                 />
               </div>
               <div>
-                <FieldLabel htmlFor="reg-password" hint="At least 6 characters">
+                <FieldLabel htmlFor="reg-password" hint="Minimum 6 characters">
                   Password
                 </FieldLabel>
                 <input
@@ -745,11 +752,11 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
                   onClick={() => setShowRegPassword((s) => !s)}
                   className={linkButton}
                 >
-                  {showRegPassword ? 'Hide the password' : 'Show the password'}
+                  {showRegPassword ? 'Hide password' : 'Show password'}
                 </button>
               </div>
               <button type="submit" disabled={isLoading} className={wide}>
-                {isLoading ? 'Making your account' : 'Make the account'}
+                {isLoading ? 'Creating Account...' : 'Complete Registration'}
               </button>
               <div className="flex flex-wrap gap-x-6">
                 <button
@@ -760,24 +767,24 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
                   }}
                   className={linkButton}
                 >
-                  Use Google instead
+                  All options
                 </button>
                 <button type="button" onClick={() => switchMode('login')} className={linkButton}>
-                  I already have an account
+                  Log In
                 </button>
               </div>
             </form>
           )}
 
           <div className={`mt-10 p-5 rounded-2xl overflow-hidden ${isDark ? 'bg-night-card' : 'bg-mist'}`}>
-            <p>You don’t need an account to look around, share an artwork or tell a story.</p>
+            <p>Or explore without an account</p>
             <button
               type="button"
               onClick={handleGuestLogin}
               disabled={isLoading}
               className={`mt-4 ${primaryButton(isDark)}`}
             >
-              Continue as a guest
+              Log in as Guest
             </button>
           </div>
         </div>

@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { CloseX, Plus } from './ArchivalIcons';
+import { CloseX, Plus, Star } from './ArchivalIcons';
 import { CustomSelect } from './CustomSelect';
 import { FieldError, FieldLabel, Notice } from './FormParts';
-import { field, iconButton, primaryButton, quietButton } from '../lib/ui';
+import { accentText, field, iconButton, primaryButton, quietButton } from '../lib/ui';
 import { submitFeedbackEntry } from '../lib/telemetry';
 import { UserProfile } from '../types';
 import { useModalBackdropLock } from '../utils/adminSettings';
@@ -50,26 +50,23 @@ interface FeedbackModalProps {
   onSubmitFeedback?: (payload: FeedbackSubmissionPayload) => Promise<void> | void;
 }
 
-/** The saved values stay as they are, because older feedback uses them. Visitors see the labels. */
 const TRADITION_EXPLORE_OPTIONS = [
-  { value: 'All 5 Traditions', label: 'All five' },
-  { value: 'Warli (Maharashtra)', label: 'Warli' },
-  { value: 'Kalamkari (Andhra Pradesh)', label: 'Kalamkari' },
-  { value: 'Madhubani (Bihar)', label: 'Madhubani' },
-  { value: 'Gond (Madhya Pradesh)', label: 'Gond' },
-  { value: 'Phad (Rajasthan)', label: 'Phad' },
+  'All 5 Traditions',
+  'Warli (Maharashtra)',
+  'Kalamkari (Andhra Pradesh)',
+  'Madhubani (Bihar)',
+  'Gond (Madhya Pradesh)',
+  'Phad (Rajasthan)',
 ];
 
 const OBSERVATION_AREA_OPTIONS = [
-  { value: 'Aesthetics & Visual Design', label: 'How it looks' },
-  { value: 'Navigation & 3-Click Rule', label: 'Finding my way around' },
-  { value: 'Content Depth & Traditions', label: 'What is written about the arts' },
-  { value: 'Interactive Tools (Rasayana Studio, Quiz)', label: 'The paint lab, the quiz and the other tools' },
-  { value: 'Bug / Layout Issue', label: 'Something is broken' },
-  { value: 'Other', label: 'Something else' },
+  'Aesthetics & Visual Design',
+  'Navigation & 3-Click Rule',
+  'Content Depth & Traditions',
+  'Interactive Tools (Rasayana Studio, Quiz)',
+  'Bug / Layout Issue',
+  'Other',
 ];
-
-const RATING_WORDS = ['', 'Poor', 'Not great', 'Okay', 'Good', 'Great'];
 
 /** Feedback form: three ratings and one or more comments. */
 export const FeedbackModal: React.FC<FeedbackModalProps> = ({
@@ -217,7 +214,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
       rating: Math.round(((aestheticRating + navigationRating + learningRating) / 15) * 10) || 5,
     };
     onSaveDraft?.(draft);
-    setDraftSavedNotice('Draft saved. You can find it in your profile.');
+    setDraftSavedNotice('Draft saved to your profile under Saved Feedback Drafts.');
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -226,32 +223,32 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
 
     const nextErrors: Record<string, string> = {};
     if (!aestheticRating) {
-      nextErrors.aestheticRating = 'Choose a number for the look.';
+      nextErrors.aestheticRating = 'Please rate Cultural Aesthetic & Design.';
     }
     if (!navigationRating) {
-      nextErrors.navigationRating = 'Choose a number for finding your way around.';
+      nextErrors.navigationRating = 'Please rate Navigation & Usability.';
     }
     if (!learningRating) {
-      nextErrors.learningRating = 'Choose a number for learning.';
+      nextErrors.learningRating = 'Please rate Interactive Learning & Retention.';
     }
 
     if (observations.length === 0) {
-      nextErrors.observations = 'Write at least one comment.';
+      nextErrors.observations = 'Please provide at least one observation.';
     } else {
       observations.forEach((obs, idx) => {
         if (!obs.category.trim()) {
-          nextErrors[`obs_category_${idx}`] = 'Choose what it is about.';
+          nextErrors[`obs_category_${idx}`] = 'Please choose an area of feedback.';
         }
         if (!obs.text.trim()) {
-          nextErrors[`obs_text_${idx}`] = 'Write your comment.';
+          nextErrors[`obs_text_${idx}`] = 'Please share your observation or suggestion.';
         } else if (obs.text.trim().length > 2000) {
-          nextErrors[`obs_text_${idx}`] = 'This is too long. The limit is 2000 characters.';
+          nextErrors[`obs_text_${idx}`] = 'Observation exceeds maximum length (2000 chars).';
         }
       });
     }
 
     if (additional.trim().length > 2000) {
-      nextErrors.additional = 'This is too long. The limit is 2000 characters.';
+      nextErrors.additional = 'Additional feedback exceeds maximum length (2000 chars).';
     }
 
     setErrors(nextErrors);
@@ -279,7 +276,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
         if (!ok) {
           setErrors((prev) => ({
             ...prev,
-            submit: 'Your feedback could not be sent. Everything you wrote is still here, so try again.',
+            submit: 'Unable to submit your feedback right now. Your responses have been preserved. Please try again.',
           }));
           return;
         }
@@ -289,7 +286,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
         console.error('[FeedbackModal] Error submitting feedback:', err);
         setErrors((prev) => ({
           ...prev,
-          submit: 'Your feedback could not be sent. Check your connection and try again.',
+          submit: 'Unable to submit your feedback right now. Please check your connection and try again.',
         }));
       } finally {
         setIsSubmitting(false);
@@ -302,26 +299,31 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
   const linkButton =
     'min-h-11 font-semibold underline underline-offset-4 cursor-pointer disabled:opacity-60';
 
+  const required = (
+    <span aria-hidden="true" className={accentText(isDark)}>
+      *
+    </span>
+  );
+  const optional = <span className="font-normal">(Optional)</span>;
+
   const renderRating = (
-    question: string,
+    label: string,
+    caption: string,
     value: number,
     onChange: (val: number) => void,
     errorKey: string
   ) => (
     <fieldset className="border-0 p-0 min-w-0">
-      <legend className="p-0 mb-2 text-base font-semibold">{question}</legend>
+      <legend className="p-0 text-base font-semibold">
+        {label} {required}
+      </legend>
+      <p className="mb-2 text-[15px]">{caption}</p>
       <div className="flex flex-wrap items-center gap-2">
         {[1, 2, 3, 4, 5].map((n) => (
           <label
             key={n}
-            className={`relative w-12 h-12 rounded-full flex items-center justify-center font-serif text-xl cursor-pointer has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-marigold ${
-              value === n
-                ? isDark
-                  ? 'bg-marigold text-night'
-                  : 'bg-madder text-paper'
-                : isDark
-                  ? 'bg-night-raised hover:bg-night-line'
-                  : 'bg-mist hover:bg-mist-deep'
+            className={`relative w-11 h-11 rounded-full flex items-center justify-center cursor-pointer has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-marigold ${
+              n <= value ? accentText(isDark) : 'opacity-70'
             }`}
           >
             <input
@@ -329,7 +331,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
               name={errorKey}
               value={n}
               checked={value === n}
-              aria-label={`${n}, ${RATING_WORDS[n]}`}
+              aria-label={`${n} out of 5 stars for ${label}`}
               onChange={() => {
                 onChange(n);
                 setErrors((prev) => {
@@ -340,10 +342,10 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
               }}
               className="sr-only"
             />
-            {n}
+            <Star size={26} strokeWidth={1.5} className={n <= value ? 'fill-current' : ''} />
           </label>
         ))}
-        {value > 0 && <span className="ml-1">{RATING_WORDS[value]}</span>}
+        <span className="ml-1">{value ? `${value} / 5` : '– / 5'}</span>
       </div>
       <FieldError isDark={isDark} message={errors[errorKey]} />
     </fieldset>
@@ -371,7 +373,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
           }`}
         >
           <h2 id="feedback-title" className="text-3xl md:text-4xl">
-            {isSubmitted ? 'Thank you!' : 'What do you think?'}
+            {isSubmitted ? 'Thank you for your reflections!' : 'Share Feedback & Impressions'}
           </h2>
           <button
             type="button"
@@ -386,7 +388,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
         {isSubmitted ? (
           <div className="px-6 sm:px-10 py-9">
             <p className="text-lg">
-              Your feedback has arrived. It will be read, and it helps decide what to change next.
+              Your impressions have been recorded and will help strengthen KalāKathā.
             </p>
             <button
               type="button"
@@ -394,22 +396,34 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
               onClick={onClose}
               className={`mt-6 ${primaryButton(isDark)}`}
             >
-              Back to the site
+              Back to Home
             </button>
           </div>
         ) : (
           <form onSubmit={handleSubmit} noValidate className="px-6 sm:px-10 py-8 space-y-9">
             <div className="space-y-7">
-              <p>Give each one a number. 1 is poor and 5 is great.</p>
-              {renderRating('How does the site look?', aestheticRating, setAestheticRating, 'aestheticRating')}
+              <p>Help refine KalāKathā with your ratings, observations, and suggestions.</p>
+              <div>
+                <h3 className="text-2xl">Rubric-Aligned Ratings</h3>
+                <p className="mt-1">Rate each dimension from 1 to 5 stars to evaluate the portal experience.</p>
+              </div>
               {renderRating(
-                'How easy is it to find things?',
+                'Cultural Aesthetic & Design',
+                'Authentic earthy palettes, typography, and interactive SVG map texture',
+                aestheticRating,
+                setAestheticRating,
+                'aestheticRating'
+              )}
+              {renderRating(
+                'Navigation & Usability',
+                'Ease of reaching any section in 3 clicks or fewer across screens',
                 navigationRating,
                 setNavigationRating,
                 'navigationRating'
               )}
               {renderRating(
-                'How much did you learn from it?',
+                'Interactive Learning & Retention',
+                'Educational clarity of Motif Decoders, Rasayana Studio, and Visual Quiz',
                 learningRating,
                 setLearningRating,
                 'learningRating'
@@ -417,53 +431,56 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
             </div>
 
             <div>
-              <FieldLabel htmlFor="fb-tradition">Which art did you look at most?</FieldLabel>
+              <FieldLabel htmlFor="fb-tradition">Which tradition did you explore most? {optional}</FieldLabel>
               <CustomSelect
                 id="fb-tradition"
                 value={tradition}
                 onChange={setTradition}
                 options={TRADITION_EXPLORE_OPTIONS}
-                placeholder="Choose one, if you like"
+                placeholder="Select a tradition"
                 isDark={isDark}
               />
             </div>
 
             <div className="space-y-6">
+              <div>
+                <h3 className="text-2xl">Structured Qualitative Observations</h3>
+                <p className="mt-1">Tag your observation to a specific area so feedback remains targeted.</p>
+              </div>
               {observations.map((obs, idx) => {
                 const categoryError = errors[`obs_category_${idx}`];
                 const commentError = errors[`obs_text_${idx}`];
                 return (
                   <div key={idx} className={`p-5 space-y-5 rounded-2xl overflow-hidden ${isDark ? 'bg-night-raised' : 'bg-mist'}`}>
+                    <h4 className="text-xl">Observation #{idx + 1}</h4>
                     <div>
-                      <FieldLabel htmlFor={`fb-obs-area-${idx}`}>
-                        {idx === 0 ? 'What is your comment about?' : 'What is this one about?'}
-                      </FieldLabel>
+                      <FieldLabel htmlFor={`fb-obs-area-${idx}`}>Area of Feedback {required}</FieldLabel>
                       <CustomSelect
                         id={`fb-obs-area-${idx}`}
                         value={obs.category}
                         onChange={(val) => updateObservation(idx, 'category', val)}
                         options={OBSERVATION_AREA_OPTIONS}
-                        placeholder="Choose one"
+                        placeholder="Choose an area of feedback"
                         isDark={isDark}
                         invalid={!!categoryError}
                       />
                       <FieldError isDark={isDark} message={categoryError} />
                     </div>
                     <div>
-                      <FieldLabel htmlFor={`fb-obs-text-${idx}`}>Your comment</FieldLabel>
+                      <FieldLabel htmlFor={`fb-obs-text-${idx}`}>Observation &amp; Suggestions {required}</FieldLabel>
                       <textarea
                         id={`fb-obs-text-${idx}`}
                         rows={3}
                         value={obs.text}
                         onChange={(e) => updateObservation(idx, 'text', e.target.value)}
-                        placeholder="What did you like? What would you change?"
+                        placeholder="Share specific feedback, what worked well, or what needs refinement..."
                         className={`${input} resize-y ${commentError ? invalidBorder : ''}`}
                       />
                       <FieldError isDark={isDark} message={commentError} />
                     </div>
                     {observations.length > 1 && (
                       <button type="button" onClick={() => removeObservation(idx)} className={linkButton}>
-                        Remove this comment
+                        Remove this observation
                       </button>
                     )}
                   </div>
@@ -472,12 +489,12 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
               <FieldError isDark={isDark} message={errors.observations} />
               <button type="button" onClick={addObservation} className={quietButton(isDark)}>
                 <Plus size={18} monochrome />
-                Add another comment
+                Add Observation
               </button>
             </div>
 
             <div>
-              <FieldLabel htmlFor="fb-additional">Anything else?</FieldLabel>
+              <FieldLabel htmlFor="fb-additional">Additional / Other Feedback {optional}</FieldLabel>
               <textarea
                 id="fb-additional"
                 rows={3}
@@ -492,6 +509,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
                     });
                   }
                 }}
+                placeholder="Any additional notes, feature ideas, or thoughts..."
                 className={`${input} resize-y ${errors.additional ? invalidBorder : ''}`}
               />
               <FieldError isDark={isDark} message={errors.additional} />
@@ -499,8 +517,8 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
 
             {isGuest && (
               <div>
-                <FieldLabel htmlFor="fb-guest-name" hint="Leave it empty to stay anonymous.">
-                  Your name
+                <FieldLabel htmlFor="fb-guest-name">
+                  Your Name {optional}
                 </FieldLabel>
                 <input
                   id="fb-guest-name"
@@ -515,8 +533,8 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
 
             <p>
               {isGuest
-                ? 'Your feedback is only used to make this site better. It is not shown on the site.'
-                : 'Your feedback is saved with your name. It is only used to make this site better and is not shown on the site.'}
+                ? 'Leave your name blank to send this anonymously. Your feedback is used only for curatorial review and platform improvements. It will not be shared externally.'
+                : 'Your feedback will be linked to your Explorer ID and name solely for curatorial review and platform improvements. It will not be shared externally.'}
             </p>
 
             {errors.submit && (
@@ -537,7 +555,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
 
             <div className="flex flex-wrap items-center gap-3">
               <button type="submit" disabled={isSubmitting} className={primaryButton(isDark)}>
-                {isSubmitting ? 'Sending' : 'Send'}
+                {isSubmitting ? 'Submitting...' : 'Submit Feedback'}
               </button>
               <button
                 type="button"
@@ -545,7 +563,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
                 disabled={isSubmitting}
                 className={quietButton(isDark)}
               >
-                Save as a draft
+                Save as Draft
               </button>
             </div>
           </form>

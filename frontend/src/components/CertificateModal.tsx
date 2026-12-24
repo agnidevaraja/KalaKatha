@@ -240,7 +240,7 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
       >
         <div className="flex items-start justify-between gap-4">
           <h2 id="certificate-title" className="text-3xl md:text-4xl">
-            Your certificate
+            Certificate of Knowledge &amp; Custodianship
           </h2>
           <button
             type="button"
@@ -267,8 +267,8 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
               className="absolute inset-0 p-6 flex items-center justify-center text-center text-lg"
             >
               {status === 'loading'
-                ? 'Getting your certificate ready'
-                : 'The certificate could not be made. Close this window and try again.'}
+                ? 'Preparing your certificate…'
+                : 'The certificate could not be prepared. Please close and try again.'}
             </p>
           )}
         </div>
@@ -280,7 +280,7 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
             disabled={status !== 'ready'}
             className={primaryButton(isDark)}
           >
-            Download it
+            Download Certificate (PNG)
           </button>
           <button
             type="button"
@@ -288,11 +288,11 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
             disabled={status !== 'ready'}
             className={quietButton(isDark)}
           >
-            Copy the picture
+            Copy Image
           </button>
           <span role="status" className="text-base font-semibold">
-            {copied && 'Copied'}
-            {copyError && 'Copying does not work here. Download it instead.'}
+            {copied && 'Copied to Clipboard!'}
+            {copyError && 'Copy is not supported here. Please use Download.'}
           </span>
         </div>
       </div>
