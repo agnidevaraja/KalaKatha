@@ -305,11 +305,11 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
       if (onDeleteTribute) {
         onDeleteTribute(deletingTribute.id);
       }
-      showToast(`"${deletingTribute.title}" was successfully deleted.`);
+      showToast(`"${deletingTribute.title}" was deleted.`);
       setDeletingTribute(null);
     } catch (err) {
       console.error('Failed to delete tribute:', err);
-      showToast('Could not delete artwork. Please try again.');
+      showToast('The artwork could not be deleted. Please try again.');
     } finally {
       setIsDeleting(false);
     }
@@ -325,9 +325,9 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
     const isDraft = t.status === 'draft';
     const labels = [
       isDraft && 'Draft',
-      t.status === 'pending' && 'Under Review',
-      t.status === 'archived' && 'Not Approved',
-      t.id.startsWith('guest-') && 'Only on This Device',
+      t.status === 'pending' && 'Waiting for approval',
+      t.status === 'archived' && 'Not approved',
+      t.id.startsWith('guest-') && 'Only on this device',
     ].filter((label): label is string => Boolean(label));
 
     return (
@@ -354,7 +354,7 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
           )}
           {t.statement && (
             <span className="block mt-3 px-1 text-[15px] leading-snug">
-              <span className="block font-semibold">Curatorial Reflection</span>
+              <span className="block font-semibold">The thought behind it</span>
               <span className="line-clamp-2 break-words">{t.statement}</span>
             </span>
           )}
@@ -420,7 +420,7 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
       <PageHeader
         isDark={isDark}
         title="Hall of Living Lineage"
-        intro="Community tributes, student creations, and living interpretations across our five sacred traditions."
+        intro="Artworks that visitors and students have made in the spirit of the five arts. Yours can hang here too."
         onBack={onNavigateHome}
       >
         <div className="mt-6 flex flex-wrap items-center gap-4">
@@ -430,9 +430,9 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
             className={primaryButton(isDark)}
           >
             <Plus size={18} monochrome />
-            <span>Add Your Tribute</span>
+            <span>Share Your Artwork</span>
           </button>
-          {isAdmin && <span className={tag(isDark)}>Curator Privileges Active</span>}
+          {isAdmin && <span className={tag(isDark)}>You are logged in as a curator</span>}
         </div>
       </PageHeader>
 
@@ -459,8 +459,8 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
                 type="text"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
-                placeholder="Curatorial search (e.g., 'indigo natural dye', 'circular tarpa dance')..."
-                aria-label="Curatorial search"
+                placeholder="Search, for example indigo or tarpa dance"
+                aria-label="Search the artworks"
                 className={`${field(isDark)} pr-12`}
               />
               {(searchInput || activeSearchQuery) && (
@@ -480,7 +480,7 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
               aria-label="Search"
               className={`${primaryButton(isDark)} shrink-0`}
             >
-              {isSearchingWithAI ? 'Curating...' : <Search size={20} monochrome />}
+              {isSearchingWithAI ? 'Searching' : <Search size={20} monochrome />}
             </button>
           </form>
         </div>
@@ -503,22 +503,22 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
             <div className={`grid md:grid-cols-2 rounded-2xl overflow-hidden ${isDark ? 'bg-night-card' : 'bg-mist'}`}>
               <div className="p-6 sm:p-10 lg:p-14 flex flex-col items-start justify-center gap-5">
                 <h2 className="text-3xl md:text-4xl">
-                  {filter === 'my' ? 'Published & Staged Tributes' : activeArt ?? 'Community Artwork Gallery'}
+                  {filter === 'my' ? 'Your shared artworks' : activeArt ?? 'Community Artwork Gallery'}
                 </h2>
                 <p className="text-base sm:text-lg max-w-[32em]">
                   {activeSearchQuery
-                    ? `No tributes matched "${activeSearchQuery}". Try another curatorial search term or clear the search filter.`
+                    ? `Nothing matches "${activeSearchQuery}". Try another word, or clear the search.`
                     : filter === 'my'
-                      ? 'No published or staged tributes yet. Submit a completed tribute to exhibit in the Hall of Living Lineage.'
-                      : 'No tributes recorded for this tradition yet. Be the first to continue the lineage.'}
+                      ? 'You have not shared an artwork yet. When you do, you will find it here.'
+                      : 'There is no artwork here yet. You can be the first to share one.'}
                 </p>
                 {activeSearchQuery ? (
                   <button type="button" onClick={handleClearSearch} className={quietButton(isDark)}>
-                    Clear Search
+                    Clear the search
                   </button>
                 ) : (
                   <button type="button" onClick={onAddTribute} className={primaryButton(isDark)}>
-                    Add Your Tribute
+                    Share Your Artwork
                   </button>
                 )}
               </div>
@@ -533,13 +533,13 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
             <div className="space-y-14">
               {publishedAndStagedTributes.length > 0 && (
                 <section>
-                  <h2 className={`text-3xl mb-6 ${headingText(isDark)}`}>Published &amp; Staged Tributes</h2>
+                  <h2 className={`text-3xl mb-6 ${headingText(isDark)}`}>Your shared artworks</h2>
                   <ul className={cardGrid}>{publishedAndStagedTributes.map(renderTributeCard)}</ul>
                 </section>
               )}
               {archivedDraftTributes.length > 0 && (
                 <section>
-                  <h2 className={`text-3xl mb-6 ${headingText(isDark)}`}>Archived Drafts</h2>
+                  <h2 className={`text-3xl mb-6 ${headingText(isDark)}`}>Your drafts</h2>
                   <ul className={cardGrid}>{archivedDraftTributes.map(renderTributeCard)}</ul>
                 </section>
               )}
@@ -555,14 +555,14 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
           }`}
         >
           <div>
-            <h2 className={`text-2xl ${headingText(isDark)}`}>Continue the Lineage</h2>
+            <h2 className={`text-2xl ${headingText(isDark)}`}>Carry the Art Forward</h2>
             <p className="mt-1 text-[15px] leading-relaxed max-w-xl">
-              Share your own interpretation of Warli, Kalamkari, Phad, Gond or Madhubani, and mark the motifs and pigments you used.
+              Make something of your own in the spirit of Warli, Kalamkari, Phad, Gond or Madhubani. Then share it here, and point out the motifs and colours you used.
             </p>
           </div>
           <button type="button" onClick={onAddTribute} className={`shrink-0 ${primaryButton(isDark)}`}>
             <Plus size={18} monochrome />
-            <span>Add Your Tribute</span>
+            <span>Share Your Artwork</span>
           </button>
         </section>
       </div>

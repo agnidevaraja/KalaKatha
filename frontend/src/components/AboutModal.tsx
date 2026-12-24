@@ -81,7 +81,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose, isDark 
             >
               Gurukulam (Anaadi Foundation)
             </a>{' '}
-            changed that, as learning systems like Ayurveda and Ganita showed me there was actual observational science and reasoning behind Indian traditions.
+            changed that. Learning Ayurveda and Ganita there showed me that Indian traditions have real observation and reasoning behind them.
           </p>
           <p>
             Later, co-hosting the podcast{' '}
@@ -93,7 +93,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose, isDark 
             >
               Stories We Tell
             </a>{' '}
-            made me realize how closely traditional folk art grew alongside oral storytelling. Today in cities, patterns like Warli or Kalamkari end up printed on bags and mugs as plain decoration without anyone knowing the symbols, natural dyes, or the communities behind them. KalāKathā is built to look past just the surface designs and decode the real stories, motifs, and material science behind these living art forms.
+            made me see how closely folk art grew together with storytelling. Today, in cities, patterns like Warli or Kalamkari end up on bags and mugs as decoration. People do not know the symbols, the natural dyes or the communities behind them. I made KalāKathā to look deeper than the surface, at the real stories, the motifs and the materials of these living arts.
           </p>
         </div>
       </div>

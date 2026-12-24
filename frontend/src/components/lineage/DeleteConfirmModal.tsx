@@ -52,14 +52,14 @@ export const DeleteConfirmModal: React.FC<DeleteConfirmModalProps> = ({
         }`}
       >
         <h2 id="delete-dialog-title" className="text-3xl">
-          Delete Artwork?
+          Delete this artwork?
         </h2>
         <p id="delete-dialog-desc" className="mt-3 text-base break-words">
           “{artworkTitle}” will be gone for good. You can’t bring it back.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
           <button type="button" onClick={onConfirm} disabled={isDeleting} className={dangerButton}>
-            {isDeleting ? 'Deleting' : 'Delete Artwork'}
+            {isDeleting ? 'Deleting' : 'Delete the artwork'}
           </button>
           <button
             type="button"

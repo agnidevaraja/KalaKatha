@@ -132,7 +132,7 @@ export const EditTributeModal: React.FC<EditTributeModalProps> = ({
             />
           </div>
           <div>
-            <FieldLabel htmlFor="edit-tradition">Tradition</FieldLabel>
+            <FieldLabel htmlFor="edit-tradition">Which art is it?</FieldLabel>
             <CustomSelect
               id="edit-tradition"
               value={traditionId}
@@ -159,7 +159,7 @@ export const EditTributeModal: React.FC<EditTributeModalProps> = ({
             <p className="text-right">{description.length} of 600</p>
           </div>
           <div>
-            <FieldLabel htmlFor="edit-statement">Curatorial Reflection</FieldLabel>
+            <FieldLabel htmlFor="edit-statement">The thought behind it</FieldLabel>
             <textarea
               id="edit-statement"
               value={statement}

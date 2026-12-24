@@ -24,46 +24,46 @@ const ZONE_METAS: Record<TraditionKey, ZoneMeta> = {
     key: 'phad',
     label: 'North Zone',
     tradition: 'Phad Scroll Painting',
-    state: 'Rajasthan & Northern Plains',
-    epicenter: 'Bhilwara / Shahpura',
+    state: 'Rajasthan and the northern plains',
+    epicenter: 'Bhilwara and Shahpura',
     pin: { x: 135, y: 245 },
-    description: 'All-night scroll recitations on handwoven khadi using mineral cinnabar and raw gum.'
+    description: 'Scrolls on handwoven khadi, painted with red cinnabar and natural gum. Their stories are sung all night long.'
   },
   warli: {
     key: 'warli',
     label: 'West Zone',
     tradition: 'Warli Tribal Painting',
-    state: 'Maharashtra & Western Coast',
-    epicenter: 'Dahanu / Sahyadri',
+    state: 'Maharashtra and the western coast',
+    epicenter: 'Dahanu and the Sahyadri hills',
     pin: { x: 165, y: 430 },
-    description: 'Ancestral ritual murals painted with soaked rice emulsion and bamboo chewing sticks.'
+    description: 'Ritual wall paintings handed down by the ancestors, made with rice paste and chewed bamboo sticks.'
   },
   gond: {
     key: 'gond',
     label: 'Central Zone',
     tradition: 'Gond Pardhan Art',
-    state: 'Madhya Pradesh & Chhattisgarh',
-    epicenter: 'Patangarh / Dindori',
+    state: 'Madhya Pradesh and Chhattisgarh',
+    epicenter: 'Patangarh and Dindori',
     pin: { x: 220, y: 330 },
-    description: 'Sacred Bana bardic songs translated into intricate stippled dot-and-line cosmologies.'
+    description: 'The songs of the sacred Bana fiddle, turned into worlds of fine dots and lines.'
   },
   madhubani: {
     key: 'madhubani',
     label: 'East Zone',
     tradition: 'Madhubani (Mithila) Painting',
-    state: 'Bihar, Bengal & Eastern Realm',
-    epicenter: 'Jitwarpur / Madhubani',
+    state: 'Bihar, Bengal and the east',
+    epicenter: 'Jitwarpur and Madhubani',
     pin: { x: 370, y: 275 },
-    description: 'Kachni fine-line double hatching and Bharni ochres on handmade paper and kohbar walls.'
+    description: 'Fine double lines (Kachni) and filled earth colours (Bharni), on handmade paper and on the walls of the kohbar, the wedding room.'
   },
   kalamkari: {
     key: 'kalamkari',
     label: 'South Zone',
     tradition: 'Srikalahasti Kalamkari',
-    state: 'Andhra Pradesh & Peninsular South',
-    epicenter: 'Srikalahasti / Swarnamukhi',
+    state: 'Andhra Pradesh and the south',
+    epicenter: 'Srikalahasti, on the Swarnamukhi River',
     pin: { x: 260, y: 510 },
-    description: 'Sacred temple hangings drawn freehand with bamboo kalam and myrobalan iron mordant.'
+    description: 'Sacred cloths for temples, drawn by hand with a bamboo kalam. Iron and myrobalan make the black.'
   }
 };
 

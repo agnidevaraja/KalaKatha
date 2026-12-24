@@ -21,31 +21,31 @@ interface HomeViewProps {
 const PLACES_TO_GO = [
   {
     title: 'Rasāyana Studio',
-    text: 'Formulate traditional paints by pairing raw botanical extracts, weathered mineral ores, and forest biopolymer binders to test substrate adhesion.',
+    text: 'Mix a traditional paint. Choose a plant, an earth or a stone, add a natural gum from the forest, and see how well it holds.',
     path: '/prayoga/rasayana',
     Icon: KharalMortar,
   },
   {
     title: 'Parallel Canvases',
-    text: 'Inspect two indigenous traditions side-by-side across substrates, organic implements, natural chemistry, sacred liturgies, and geometric visual semiotics.',
+    text: 'Look at two arts side by side: their surfaces, tools, natural colours, rituals, and what their shapes mean.',
     path: '/parallel-canvases',
     Icon: Layers,
   },
   {
     title: 'KalāKathā Magazines',
-    text: 'Read, print, or download our Complete and Compact editions in Parchment & Terracotta or Kohl & Mustard.',
+    text: 'Read, print or download the Complete and the Compact edition. Both come in two colours: Parchment & Terracotta, and Kohl & Mustard.',
     path: '/magazines',
     Icon: ParchmentFolio,
   },
   {
     title: 'Hall of Living Lineage',
-    text: 'Community tributes, student creations, and living interpretations across our five sacred traditions.',
+    text: 'Artworks that visitors and students have made in the spirit of the five arts.',
     path: '/lineage',
     Icon: KalamNib,
   },
   {
     title: 'Hall of Living Perspectives',
-    text: 'Personal encounters, living practices, and evolving perspectives on indigenous traditions from around the world.',
+    text: 'Memories, customs and thoughts about folk art, shared by people from around the world.',
     path: '/prayoga/perspectives',
     Icon: TalapatraScroll,
   },
@@ -106,7 +106,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   <span className="block font-serif text-3xl lg:text-2xl xl:text-3xl leading-tight">{art.shortName}</span>
                   <span className="block mt-2 text-[15px] leading-snug">{art.line}</span>
                   {isFeatured && (
-                    <span className="block mt-2 text-[15px] font-semibold">Featured Tradition</span>
+                    <span className="block mt-2 text-[15px] font-semibold">Art in focus</span>
                   )}
                 </span>
               </button>
@@ -117,13 +117,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
       <section className={`${gutter} pt-14 md:pt-20`}>
         <h2 className={`text-3xl sm:text-4xl tracking-tight ${headingText(isDark)}`}>
-          Geographic Map of Living Traditions
+          Where the Five Arts Come From
         </h2>
         <p className="mt-2 text-base max-w-[52em] leading-relaxed">
-          Hover over any regional zone to inspect indigenous art lineages, or click directly to open that tradition’s dedicated full archival page.
+          Point at a part of the map to see which art comes from there, or click on it to open the page of that art.
         </p>
         <p className="mt-2 text-base max-w-[52em] leading-relaxed">
-          Each territorial tradition features a dedicated full-page monograph including visual galleries, material substrates, clickable motif decoders, and a cultural mastery quiz.
+          Every art has a page of its own, with a gallery, the materials it is made from, a picture you can explore point by point, and a quiz.
         </p>
 
         <div className="mt-7 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">

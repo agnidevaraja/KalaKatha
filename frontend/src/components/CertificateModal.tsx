@@ -268,7 +268,7 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
             >
               {status === 'loading'
                 ? 'Preparing your certificate…'
-                : 'The certificate could not be prepared. Please close and try again.'}
+                : 'The certificate could not be made. Please close this window and try again.'}
             </p>
           )}
         </div>
@@ -288,11 +288,11 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
             disabled={status !== 'ready'}
             className={quietButton(isDark)}
           >
-            Copy Image
+            Copy the picture
           </button>
           <span role="status" className="text-base font-semibold">
-            {copied && 'Copied to Clipboard!'}
-            {copyError && 'Copy is not supported here. Please use Download.'}
+            {copied && 'Copied!'}
+            {copyError && 'Copying does not work here. Please download it instead.'}
           </span>
         </div>
       </div>

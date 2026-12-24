@@ -107,7 +107,7 @@ export const AccountDrawer: React.FC<AccountDrawerProps> = ({
           <p className="mt-3 break-words">
             {isGuest
               ? 'Your progress is kept in this browser only. Make an account if you want it everywhere.'
-              : `Signed in with ${providerType === 'google' ? 'Google' : 'email'}${
+              : `Logged in with ${providerType === 'google' ? 'Google' : 'email'}${
                   user?.email ? `, ${user.email}` : ''
                 }`}
           </p>
@@ -174,7 +174,7 @@ export const AccountDrawer: React.FC<AccountDrawerProps> = ({
               Give feedback
             </button>
             <button type="button" onClick={onSignOut} className={quietButton(isDark)}>
-              {isGuest ? 'Leave guest mode' : 'Sign out'}
+              {isGuest ? 'Leave guest mode' : 'Log out'}
             </button>
           </div>
         </div>

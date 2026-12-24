@@ -38,7 +38,7 @@ export const Footer: React.FC<FooterProps> = ({
           <p className="font-serif text-2xl">KalāKathā</p>
           <p className="mt-1 text-[15px] font-semibold">Indigenous Indian Art as Living Identity</p>
           <p className="mt-2 text-[15px] leading-relaxed">
-            An interactive living archival atlas exploring five unbroken indigenous Indian art lineages: Phad, Warli, Madhubani, Gond, and Srikalahasti Kalamkari. Centering ancestral community custody, empirical pigment science, ritual geometries, and living oral traditions.
+            KalāKathā is about five folk arts of India that are still alive today: Phad, Warli, Madhubani, Gond and Srikalahasti Kalamkari. See who has kept them, how the colours are made, what the patterns mean in ritual, and the songs and stories that go with them.
           </p>
         </div>
         <nav aria-label="Footer" className="md:max-w-md">
@@ -63,7 +63,7 @@ export const Footer: React.FC<FooterProps> = ({
         </nav>
       </div>
       <p className="max-w-340 mx-auto px-4 sm:px-6 lg:px-12 pb-8 text-sm">
-        &copy; {new Date().getFullYear()} KalāKathā. All rights reserved. Living Cultural Archive.
+        &copy; {new Date().getFullYear()} KalāKathā. All rights reserved. A living home for folk art.
       </p>
     </footer>
   );

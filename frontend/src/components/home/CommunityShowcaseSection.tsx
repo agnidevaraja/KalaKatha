@@ -435,7 +435,7 @@ export const CommunityShowcaseSection: React.FC<CommunityShowcaseSectionProps> =
     id: `prompt-${index}`,
     render: (isCopy) => (
       <button type="button" tabIndex={isCopy ? -1 : undefined} onClick={askToWrite} className={cardLook}>
-        <span className="block w-full h-[38%] shrink-0 overflow-hidden">
+        <span className="block w-full grow min-h-0 overflow-hidden">
           <img
             src={smallArt(PROMPT_PICTURES[index % PROMPT_PICTURES.length])}
             alt=""
@@ -443,11 +443,11 @@ export const CommunityShowcaseSection: React.FC<CommunityShowcaseSectionProps> =
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
         </span>
-        <span className="grow p-5 flex flex-col justify-between gap-3">
-          <span className={`font-serif text-lg sm:text-xl leading-snug ${headingText(isDark)}`}>
+        <span className="block shrink-0 p-5">
+          <span className={`block font-serif text-lg sm:text-xl leading-snug ${headingText(isDark)}`}>
             {SPARK_PROMPTS[index % SPARK_PROMPTS.length]}
           </span>
-          <span className={`text-base font-semibold ${accentText(isDark)}`}>Share Your Story</span>
+          <span className={`block mt-3 text-base font-semibold ${accentText(isDark)}`}>Share Your Story</span>
         </span>
       </button>
     ),
@@ -467,7 +467,7 @@ export const CommunityShowcaseSection: React.FC<CommunityShowcaseSectionProps> =
     <div className="py-14 md:py-20 space-y-14 md:space-y-20">
       <AutoScrollShelf
         title="Hall of Living Lineage"
-        text="Interpretations and decoded motifs from our community."
+        text="Artworks by visitors, with the motifs they painted."
         linkLabel="Open the hall"
         onOpenLink={() => onNavigate('/lineage')}
         isDark={isDark}
@@ -477,7 +477,7 @@ export const CommunityShowcaseSection: React.FC<CommunityShowcaseSectionProps> =
 
       <AutoScrollShelf
         title="Hall of Living Perspectives"
-        text="Personal encounters and evolving perspectives on living traditions."
+        text="Memories and thoughts from visitors about living arts."
         linkLabel="Read the stories"
         onOpenLink={() => onNavigate('/prayoga/perspectives')}
         isDark={isDark}
@@ -495,10 +495,10 @@ export const CommunityShowcaseSection: React.FC<CommunityShowcaseSectionProps> =
             onClick={() => onNavigate('/lineage/submit')}
             className={primaryButton(isDark)}
           >
-            Share an artwork
+            Share Your Artwork
           </button>
           <button type="button" onClick={askToWrite} className={quietButton(isDark)}>
-            Tell a story
+            Share Your Story
           </button>
         </div>
       </div>

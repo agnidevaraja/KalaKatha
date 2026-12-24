@@ -136,14 +136,14 @@ export const TributeDossierModal: React.FC<TributeDossierModalProps> = ({
             </p>
             <p className="break-words">
               {traditionLabel}
-              {tribute.mediumUsed && `. Medium: ${tribute.mediumUsed}`}
+              {tribute.mediumUsed && `. Made with: ${tribute.mediumUsed}`}
             </p>
           </div>
 
           {isExampleTribute(tribute.id) && (
             <div className="text-[15px]">
               <p>
-                This artwork is an illustrative example provided by KalāKathā. It is not a community submission.
+                This is an example from KalāKathā. It was not shared by a visitor.
               </p>
               <PictureCreditLine image={tribute.imageUrl} className="mt-2" />
             </div>
@@ -157,14 +157,14 @@ export const TributeDossierModal: React.FC<TributeDossierModalProps> = ({
           )}
           {tribute.statement && (
             <div>
-              <h3 className="text-xl mb-1">Curatorial Reflection</h3>
+              <h3 className="text-xl mb-1">The thought behind it</h3>
               <p className="whitespace-pre-line break-words">{tribute.statement}</p>
             </div>
           )}
 
           {hasMotifs && (
             <div>
-              <h3 className="text-xl mb-2">Canonical Motifs Identified</h3>
+              <h3 className="text-xl mb-2">Motifs in this artwork</h3>
               <ol className="list-none p-0 m-0">
                 {tribute.motifs.map((m) => (
                   <li key={m.id}>
@@ -203,7 +203,7 @@ export const TributeDossierModal: React.FC<TributeDossierModalProps> = ({
 
           {tribute.swatches.length > 0 && (
             <div>
-              <h3 className="text-xl mb-3">Extracted Mineral &amp; Botanical Swatches</h3>
+              <h3 className="text-xl mb-3">Colours used</h3>
               <ul className="list-none p-0 m-0 space-y-2">
                 {tribute.swatches.map((s, i) => (
                   <li key={`${s.hex}-${i}`} className="flex items-center gap-3">

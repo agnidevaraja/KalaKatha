@@ -133,7 +133,7 @@ export const LandingCoverView: React.FC<LandingCoverViewProps> = ({
 
         {/* Description */}
         <p className="text-base sm:text-lg leading-relaxed text-[#EDE5D8] max-w-xl font-sans mb-7 sm:mb-10 text-center drop-shadow">
-          An interactive living archival atlas exploring five unbroken indigenous Indian art lineages: Phad, Warli, Madhubani, Gond, and Srikalahasti Kalamkari. Centering ancestral community custody, empirical pigment science, ritual geometries, and living oral traditions.
+          KalāKathā is about five folk arts of India that are still alive today: Phad, Warli, Madhubani, Gond and Srikalahasti Kalamkari. See who has kept them, how the colours are made, what the patterns mean in ritual, and the songs and stories that go with them.
         </p>
 
         {/* Button: "Open KalāKathā" */}
@@ -147,7 +147,7 @@ export const LandingCoverView: React.FC<LandingCoverViewProps> = ({
               : 'hover:bg-[#C9422D] shadow-[0_4px_24px_rgba(179,57,37,0.5)] hover:shadow-[0_8px_32px_rgba(179,57,37,0.7)] hover:scale-105 cursor-pointer'
           }`}
         >
-          <span>{isOpening ? 'Entering KalāKathā...' : 'Open KalāKathā'}</span>
+          <span>{isOpening ? 'Opening KalāKathā…' : 'Open KalāKathā'}</span>
           <ArrowRight
             size={16}
             className={`transition-transform duration-500 ${

@@ -80,20 +80,20 @@ export const AiSuggestion: React.FC<AiSuggestionProps> = ({
   <div className={`mt-4 p-5 rounded-2xl overflow-hidden ${isDark ? 'bg-night-raised' : 'bg-mist-deep'}`}>
     <div className="grid md:grid-cols-2 gap-6">
       <div className="min-w-0">
-        <h3 className="text-base font-semibold mb-1">Original Draft</h3>
+        <h3 className="text-base font-semibold mb-1">What you wrote</h3>
         <p className="whitespace-pre-wrap break-words">{original}</p>
       </div>
       <div className="min-w-0">
-        <h3 className="text-base font-semibold mb-1">KalāKathā AI Suggestion</h3>
+        <h3 className="text-base font-semibold mb-1">What KalāKathā AI suggests</h3>
         <p className="whitespace-pre-wrap break-words">{suggestion}</p>
       </div>
     </div>
     <div className="mt-5 flex flex-wrap gap-3">
       <button type="button" onClick={onKeep} className={quietButton(isDark)}>
-        Keep Original
+        Keep mine
       </button>
       <button type="button" onClick={onUse} className={primaryButton(isDark)}>
-        Accept Changes
+        Use this one
       </button>
     </div>
   </div>
