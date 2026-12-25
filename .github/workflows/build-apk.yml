@@ -1,10 +1,19 @@
 name: Build Android APK
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'android/**'
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: build-apk
+  cancel-in-progress: false
 
 jobs:
   build-apk:
@@ -55,11 +64,14 @@ jobs:
           version() { "$tools/aapt2" dump badging "$1" | grep -m1 -o "versionCode='[0-9]*'" | tr -dc '0-9'; }
           echo "Signed by: $(signer "$new")"
           test "$(signer "$new")" = "$(signer "$old")"
-          echo "Version: $(version "$old") -> $(version "$new")"
-          test "$(version "$new")" -ge "$(version "$old")"
+          old_ver="$(version "$old")"
+          new_ver="$(version "$new")"
+          echo "Version: $old_ver -> $new_ver"
+          test "$new_ver" -ge "$old_ver"
           if "$tools/aapt2" dump badging "$new" | grep -q application-debuggable; then
             echo "This is a debug build, which must not be published." && exit 1
           fi
+          echo "APP_VERSION=$new_ver" >> "$GITHUB_ENV"
 
       - name: Upload the app
         uses: actions/upload-artifact@v4
@@ -67,3 +79,18 @@ jobs:
           name: kala-katha.apk
           path: android/app/build/outputs/apk/debug/kala-katha.apk
           if-no-files-found: error
+
+      - name: Update frontend download APK
+        if: github.ref == 'refs/heads/main'
+        run: |
+          cp android/app/build/outputs/apk/debug/kala-katha.apk frontend/public/kala-katha.apk
+          if git diff --quiet frontend/public/kala-katha.apk; then
+            echo "frontend/public/kala-katha.apk is already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add frontend/public/kala-katha.apk
+          git commit -m "Publish the new Android app (version ${APP_VERSION})"
+          git pull --rebase origin main
+          git push origin HEAD:main
