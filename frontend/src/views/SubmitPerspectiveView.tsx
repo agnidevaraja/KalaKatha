@@ -19,6 +19,8 @@ import { useSettings } from '../context/SettingsContext';
 import { refineTextWithAI } from '../services/curatorialAiService';
 import { UserProfile } from '../types';
 import { auth } from '../lib/firebase';
+import { reportProblem } from '../lib/insights';
+import { whySaveFailed } from '../lib/saveError';
 
 interface SubmitPerspectiveViewProps {
   isDark: boolean;
@@ -44,7 +46,8 @@ export const SubmitPerspectiveView: React.FC<SubmitPerspectiveViewProps> = ({
   const isKnownTradition = (trad?: string) =>
     !trad || CANONICAL_TRADITIONS.some((c) => c.toLowerCase() === trad.trim().toLowerCase());
 
-  const { requireGuestApproval } = useSettings();
+  const { requireGuestApproval, requirePerspectiveApproval, storySubmissionsEnabled } = useSettings();
+  const isPaused = !storySubmissionsEnabled;
   const isGuest = !currentUser || Boolean(currentUser.isGuest);
   // An already posted story is edited in place; "Save as Draft" would only make a second copy
   const isEditingPosted = Boolean(initialDraft?.privateOwner && initialDraft.status !== 'draft');
@@ -119,7 +122,7 @@ export const SubmitPerspectiveView: React.FC<SubmitPerspectiveViewProps> = ({
   };
 
   const handleSaveDraft = async () => {
-    if (isSavingDraft || isSubmitting) return;
+    if (isSavingDraft || isSubmitting || isPaused) return;
     setIsSavingDraft(true);
     setErrors({});
     try {
@@ -155,7 +158,7 @@ export const SubmitPerspectiveView: React.FC<SubmitPerspectiveViewProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isSubmitting || isSavingDraft) return;
+    if (isSubmitting || isSavingDraft || isPaused) return;
 
     const nextErrors: Record<string, string> = {};
     if (!isAnonymous && !contributorName.trim()) {
@@ -186,7 +189,8 @@ export const SubmitPerspectiveView: React.FC<SubmitPerspectiveViewProps> = ({
 
       // A guest's story that is not public yet stays in the approval queue when edited
       const isAwaitingApproval = Boolean(isEditingPosted && initialDraft?.status !== 'published');
-      const needsApproval = isGuest && (requireGuestApproval || isAwaitingApproval);
+      const needsApproval =
+        requirePerspectiveApproval || (isGuest && (requireGuestApproval || isAwaitingApproval));
 
       const saved = await saveLivingPerspective(
         {
@@ -200,7 +204,7 @@ export const SubmitPerspectiveView: React.FC<SubmitPerspectiveViewProps> = ({
           status: needsApproval ? 'pending' : 'published',
           createdAt: initialDraft?.createdAt,
         },
-        { anonymous: isAnonymous }
+        { anonymous: isAnonymous, isEdit: Boolean(initialDraft && initialDraft.status !== 'draft') }
       );
 
       if (saved.status === 'pending') {
@@ -211,12 +215,13 @@ export const SubmitPerspectiveView: React.FC<SubmitPerspectiveViewProps> = ({
       }
     } catch (err) {
       console.error('[SubmitPerspectiveView] Failed to publish story:', err);
-      setErrors({ form: 'Your story could not be shared just now. Please try again.' });
+      reportProblem('story', err);
+      setErrors({ form: `Your story could not be shared just now. ${whySaveFailed(err)}` });
       setIsSubmitting(false);
     }
   };
 
-  const isBusy = isSubmitting || isSavingDraft;
+  const isBusy = isSubmitting || isSavingDraft || isPaused;
   const invalidBorder = isDark ? 'border-coral!' : 'border-madder!';
   const linkButton =
     'min-h-11 font-semibold underline underline-offset-4 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed';
@@ -291,6 +296,14 @@ export const SubmitPerspectiveView: React.FC<SubmitPerspectiveViewProps> = ({
         noValidate
         className="max-w-5xl mx-auto px-4 sm:px-6 pt-8 pb-16 md:pb-20 space-y-6"
       >
+        {isPaused && (
+          <Notice isDark={isDark}>
+            <p className="font-bold">Sharing is paused for now</p>
+            <p>
+              New stories cannot be shared at the moment, because our team is looking through the ones we have. You can look around, and share yours later.
+            </p>
+          </Notice>
+        )}
         <section className={`p-5 sm:p-8 rounded-2xl ${isDark ? 'bg-night-well' : 'bg-mist'}`}>
           <h2 className="text-2xl sm:text-3xl">Spark Prompts</h2>
           <p className="mt-2 text-base">
@@ -458,7 +471,7 @@ export const SubmitPerspectiveView: React.FC<SubmitPerspectiveViewProps> = ({
           )}
           <div className="flex flex-wrap items-center gap-3">
             <button type="submit" disabled={isBusy} className={primaryButton(isDark)}>
-              {isSubmitting ? 'Sharing…' : initialDraft?.id ? 'Save the story' : 'Share Your Story'}
+              {isPaused ? 'Sharing is paused' : isSubmitting ? 'Sharing…' : initialDraft?.id ? 'Save the story' : 'Share Your Story'}
             </button>
             {!isEditingPosted && (
               <button

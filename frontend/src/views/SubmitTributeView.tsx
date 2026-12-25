@@ -1,4 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
+import { reportProblem } from '../lib/insights';
+import { whySaveFailed } from '../lib/saveError';
 import { CloseX, Plus, Trash } from '../components/ArchivalIcons';
 import { AnonymousChoice } from '../components/AnonymousChoice';
 import { CustomSelect } from '../components/CustomSelect';
@@ -26,6 +28,7 @@ import { auth } from '../lib/firebase';
 import { useSettings } from '../context/SettingsContext';
 import {
   refineTextWithAI,
+  CheckUnavailableError,
   verifyTributeSubmission,
   compressImageForVerification,
 } from '../services/curatorialAiService';
@@ -222,7 +225,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
   onSaveDraft,
 }) => {
   const formId = useId();
-  const { submissionsEnabled, autoApprove, requireTributeApproval, requireGuestApproval } = useSettings();
+  const { submissionsEnabled, requireTributeApproval, requireGuestApproval } = useSettings();
   const isGuest = !currentUser || Boolean(currentUser.isGuest);
   const needsApproval = requireTributeApproval || (isGuest && requireGuestApproval);
   const [isAnonymous, setIsAnonymous] = useState<boolean>(() =>
@@ -365,13 +368,14 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
     setIsCompressing(true);
     setImageError('');
     try {
-      const compressedBase64 = await compressImage(file, 1600, 0.8);
+      const compressedBase64 = await compressImage(file);
       setImageUrl(compressedBase64);
       setImageName(file.name);
       setPins([]);
     } catch (err) {
       console.error('Failed to compress image:', err);
       setImageError('This picture could not be opened. Please try another one.');
+      reportProblem('picture', err);
     } finally {
       setIsCompressing(false);
     }
@@ -402,8 +406,8 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
         testImg.src = rawUrl;
       });
 
-      // 2. Draw onto an off-screen canvas to convert into Base64 (max 1600px, JPEG 0.8)
-      const compressedBase64 = await compressImage(rawUrl, 1600, 0.8);
+      // 2. Make a small enough copy, so that the picture does not depend on the other website
+      const compressedBase64 = await compressImage(rawUrl);
       setImageUrl(compressedBase64);
       setOriginalFile(null);
       setImageName('Picture from a link');
@@ -581,17 +585,20 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
           'There is no space left on this device for drafts, even though we made the picture smaller. You can share the artwork straight away instead.'
         );
       } else {
-        setPublishError('Your draft could not be saved, but your work is still on this page. Please check your connection and try again.');
+        reportProblem('draft', err);
+        setPublishError(`Your draft could not be saved, but your work is still on this page. ${whySaveFailed(err)}`);
       }
     } finally {
       setIsSavingDraft(false);
     }
   };
 
-  const executePublish = async (finalTraditionId: TributeTraditionId) => {
+  /** `isUnchecked`: the AI could not look at the picture, so a curator does it first. */
+  const executePublish = async (finalTraditionId: TributeTraditionId, isUnchecked = false) => {
     if (isSubmissionsPaused || !imageUrl || isPublishing) return;
 
-    const targetStatus = needsApproval ? 'pending' : 'published';
+    const isWaiting = needsApproval || isUnchecked;
+    const targetStatus = isWaiting ? 'pending' : 'published';
     const keepsOwnerPrivate = isGuest || isAnonymous;
     const tributeInput: Omit<CommunityTribute, 'id' | 'createdAt'> = {
       traditionId: finalTraditionId,
@@ -619,7 +626,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
           { anonymous: isAnonymous }
         );
       } else if (docId && !docId.startsWith('draft-')) {
-        await updateCommunityTribute(docId, tributeInput);
+        await updateCommunityTribute(docId, tributeInput, { isFirstPost: true });
       } else {
         docId = await saveCommunityTribute(tributeInput);
       }
@@ -633,7 +640,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
         createdAt,
       };
 
-      if (needsApproval) {
+      if (isWaiting) {
         setPendingSuccessTribute(publishedRecord);
         setVerifyModalState('pending_submitted');
       } else {
@@ -643,7 +650,8 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
     } catch (err) {
       console.error('Failed to publish tribute to Firestore:', err);
       setVerifyModalState('idle');
-      setPublishError('Your artwork could not be shared just now. Please check your connection and try again.');
+      reportProblem('artwork', err);
+      setPublishError(`Your artwork could not be shared just now. ${whySaveFailed(err)}`);
     } finally {
       setIsPublishing(false);
     }
@@ -704,6 +712,10 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
       // State 4: Clean Pass -> proceed with normal submission
       await executePublish(traditionId);
     } catch (err: unknown) {
+      if (err instanceof CheckUnavailableError) {
+        await executePublish(traditionId, true);
+        return;
+      }
       console.error('Error during pre-submission curatorial verification:', err);
       setVerifyModalState('idle');
       setPublishError(

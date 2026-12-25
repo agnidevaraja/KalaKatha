@@ -1,4 +1,4 @@
-import React, { Component, ErrorInfo, ReactNode, useState, useEffect, useRef } from 'react';
+import React, { Component, ErrorInfo, ReactNode, Suspense, lazy, useState, useEffect, useRef } from 'react';
 import { auth, peekPendingOAuthRedirect } from './lib/firebase';
 import { Navbar } from './components/Navbar';
 import { AnnouncementRibbon } from './components/AnnouncementRibbon';
@@ -8,8 +8,8 @@ import { ArchivesView } from './views/ArchivesView';
 import { TraditionDetailView } from './views/TraditionDetailView';
 import { LandingCoverView } from './views/LandingCoverView';
 import { LoginView } from './views/LoginView';
-import { AdminDashboardView } from './views/AdminDashboardView';
 import { AccountDrawer } from './components/AccountDrawer';
+import { DeleteAccountModal } from './components/DeleteAccountModal';
 import { FeedbackModal, FeedbackDraft } from './components/FeedbackModal';
 import { AdminAccessModal } from './components/AdminAccessModal';
 import { AboutModal } from './components/AboutModal';
@@ -25,6 +25,7 @@ import { MagazinePrintView } from './views/MagazinePrintView';
 import { NotFoundView } from './views/NotFoundView';
 import { readDarkMode, saveDarkMode } from './lib/themeChoice';
 import { getPageTitle } from './lib/pageTitle';
+import { countPageView, countVisit, reportProblem, sendWaitingInsights } from './lib/insights';
 import { PRINT_SETTINGS, PrintSetting, printSettingForPath } from './data/printSettings';
 import { TRADITIONS } from './data/traditionsData';
 import { MOCK_TRIBUTES } from './data/mockTributes';
@@ -32,10 +33,18 @@ import { MOCK_PERSPECTIVES } from './data/mockPerspectives';
 import { fetchCommunityTributes, fetchUserLineageDrafts, deleteCommunityTribute } from './services/tributeService';
 import { fetchLivingPerspectives, deleteLivingPerspective } from './services/perspectiveService';
 import { fetchUserFeedbackDrafts, saveUserFeedbackDraft, deleteUserFeedbackDraft } from './services/feedbackService';
-import { ADMIN_BOOTSTRAP_EMAILS, useUser } from './context/UserContext';
+import { useUser } from './context/UserContext';
 import { TraditionKey, UserProfile } from './types';
 import { CommunityTribute } from './types/communityTribute';
 import { LivingPerspective } from './types/livingPerspective';
+
+// Visitors never download the admin portal
+const AdminDashboardView = lazy(() =>
+  import('./views/AdminDashboardView').then((module) => ({ default: module.AdminDashboardView }))
+);
+
+const HOME_TRIBUTES = 12;
+const GALLERY_STEP = 36;
 
 interface PortalErrorBoundaryState {
   hasError: boolean;
@@ -53,6 +62,7 @@ class PortalErrorBoundary extends Component<{ children: ReactNode }, PortalError
 
   componentDidCatch(error: Error, info: ErrorInfo) {
     console.error('[PortalErrorBoundary] Captured UI error:', error, info);
+    reportProblem('page', error);
   }
 
   render() {
@@ -141,6 +151,7 @@ export default function App() {
   // Local login screen / account drawer / feedback / admin modal state
   const [isLoginView, setIsLoginView] = useState<boolean>(false);
   const [isAccountOpen, setIsAccountOpen] = useState<boolean>(false);
+  const [isDeleteAccountOpen, setIsDeleteAccountOpen] = useState<boolean>(false);
   const [isFeedbackOpen, setIsFeedbackOpen] = useState<boolean>(false);
   const [isAboutOpen, setIsAboutOpen] = useState<boolean>(false);
   const [isAskAiOpen, setIsAskAiOpen] = useState<boolean>(false);
@@ -149,6 +160,8 @@ export default function App() {
   // Hall of Living Lineage: community tributes synced from Firestore + baseline exhibits
   const [tributes, setTributes] = useState<CommunityTribute[]>(MOCK_TRIBUTES);
   const [isTributesLoading, setIsTributesLoading] = useState<boolean>(true);
+  const [tributeLimit, setTributeLimit] = useState<number>(HOME_TRIBUTES);
+  const [hasMoreTributes, setHasMoreTributes] = useState<boolean>(false);
   const [editingDraftTribute, setEditingDraftTribute] = useState<CommunityTribute | null>(null);
 
   // Hall of Living Perspectives: community stories & drafts synced from Firestore + baseline reflections
@@ -211,13 +224,14 @@ export default function App() {
     setIsTributesLoading(true);
     // Loaded together so the gallery cannot overwrite the user's own drafts
     Promise.all([
-      fetchCommunityTributes(undefined, currentUser?.explorerId),
+      fetchCommunityTributes(tributeLimit, currentUser?.explorerId),
       currentUser?.explorerId ? fetchUserLineageDrafts(currentUser.explorerId) : Promise.resolve([]),
     ])
-      .then(([loaded, drafts]) => {
+      .then(([page, drafts]) => {
         if (!active) return;
         const draftIds = new Set(drafts.map((d) => d.id));
-        setTributes([...drafts, ...loaded.filter((t) => !draftIds.has(t.id))]);
+        setTributes([...drafts, ...page.tributes.filter((t) => !draftIds.has(t.id))]);
+        setHasMoreTributes(page.hasMore);
       })
       .finally(() => {
         if (active) setIsTributesLoading(false);
@@ -225,7 +239,7 @@ export default function App() {
     return () => {
       active = false;
     };
-  }, [currentUser?.explorerId]);
+  }, [currentUser?.explorerId, tributeLimit]);
 
   // Load living perspectives (published stories + active user's drafts) from Firestore
   useEffect(() => {
@@ -295,13 +309,9 @@ export default function App() {
     handleNavigate('/');
   };
 
+  // Only decides what is shown. The data itself is protected by firestore.rules.
   const hasVerifiedAdminSession = Boolean(
-    auth.currentUser &&
-      currentUser &&
-      !currentUser.isGuest &&
-      (currentUser.role === 'admin' ||
-        (auth.currentUser.emailVerified === true &&
-          ADMIN_BOOTSTRAP_EMAILS.has((auth.currentUser.email || '').trim().toLowerCase())))
+    auth.currentUser?.emailVerified && currentUser && !currentUser.isGuest && currentUser.role === 'admin'
   );
 
   const handleOpenAdminPortal = () => {
@@ -399,6 +409,10 @@ export default function App() {
     currentPath === '/perspectives/submit';
   const isLineageSubmit = currentPath === '/lineage/submit';
   const isLineage = currentPath === '/lineage';
+  // The home page shows a few artworks. The gallery loads more of them.
+  useEffect(() => {
+    if (isLineage) setTributeLimit((current) => Math.max(current, GALLERY_STEP));
+  }, [isLineage]);
   const isMagazinesHub = currentPath === '/magazines';
   const isMagazineCompleteParchment =
     currentPath === '/magazine-complete-parchment-terracotta';
@@ -539,6 +553,20 @@ export default function App() {
   );
   const hasActiveExplorerAccess = hasValidAuthSession || isPersistedGuestSession;
 
+  // Daily totals: how many visits, and which pages people open. No names and no IDs.
+  useEffect(() => {
+    countVisit();
+    sendWaitingInsights();
+    window.addEventListener('online', sendWaitingInsights);
+    return () => window.removeEventListener('online', sendWaitingInsights);
+  }, []);
+
+  const isPageOpen =
+    !isLoginView && !isAdminRoute && (currentPath.startsWith('/magazine') || (hasEntered && hasActiveExplorerAccess));
+  useEffect(() => {
+    if (isPageOpen) countPageView(currentPath);
+  }, [isPageOpen, currentPath]);
+
   const handleOpenFromCover = () => {
     executePortalTransition(() => {
       if (hasActiveExplorerAccess) {
@@ -603,10 +631,15 @@ export default function App() {
           </div>
         </div>
       ) : isAdminView ? (
-        <AdminDashboardView
-          isDark={isDark}
-          onExit={handleAdminExit}
-        />
+        <Suspense
+          fallback={
+            <p role="status" className={`min-h-screen p-10 text-center ${isDark ? 'bg-night text-moon' : 'bg-paper text-ink'}`}>
+              Loading the admin portal…
+            </p>
+          }
+        >
+          <AdminDashboardView isDark={isDark} onExit={handleAdminExit} />
+        </Suspense>
       ) : isLoginView ? (
         <LoginView
           isDark={isDark}
@@ -733,6 +766,10 @@ export default function App() {
           setIsLoginView(false);
           handleNavigate('/');
         }}
+        onDeleteAccount={() => {
+          setIsAccountOpen(false);
+          setIsDeleteAccountOpen(true);
+        }}
         onOpenFeedback={() => {
           setActiveFeedbackDraft(null);
           setIsAccountOpen(false);
@@ -752,6 +789,18 @@ export default function App() {
           deleteUserFeedbackDraft(currentUser?.explorerId, id);
         }}
       />
+
+      {isDeleteAccountOpen && (
+        <DeleteAccountModal
+          isDark={isDark}
+          onClose={() => setIsDeleteAccountOpen(false)}
+          onDeleted={() => {
+            setIsDeleteAccountOpen(false);
+            setHasEntered(false);
+            handleNavigate('/');
+          }}
+        />
+      )}
 
       {isFeedbackOpen && (
         <FeedbackModal
@@ -828,7 +877,10 @@ export default function App() {
         ) : isLineage ? (
           <HallOfLineageView
             tributes={tributes}
-            isLoading={isTributesLoading}
+            isLoading={isTributesLoading && tributes.length <= MOCK_TRIBUTES.length}
+            hasMore={hasMoreTributes}
+            isLoadingMore={isTributesLoading}
+            onLoadMore={() => setTributeLimit((current) => current + GALLERY_STEP)}
             isDark={isDark}
             currentUser={currentUser}
             onNavigateHome={() => handleNavigate('/')}

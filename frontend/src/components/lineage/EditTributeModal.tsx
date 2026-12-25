@@ -13,6 +13,8 @@ import { updateCommunityTribute } from '../../services/tributeService';
 import { useModalBackdropLock } from '../../utils/adminSettings';
 import { useSettings } from '../../context/SettingsContext';
 import { useUser } from '../../context/UserContext';
+import { reportProblem } from '../../lib/insights';
+import { whySaveFailed } from '../../lib/saveError';
 
 interface EditTributeModalProps {
   tribute: CommunityTribute;
@@ -38,9 +40,7 @@ export const EditTributeModal: React.FC<EditTributeModalProps> = ({
   const [isBackdropLocked] = useModalBackdropLock();
   const { requireGuestApproval, requireTributeApproval } = useSettings();
   const { currentUser } = useUser();
-  const returnsToQueue = Boolean(
-    currentUser?.isGuest && tribute.isMine && (requireGuestApproval || requireTributeApproval)
-  );
+  const returnsToQueue = requireTributeApproval || Boolean(currentUser?.isGuest && requireGuestApproval);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -79,7 +79,8 @@ export const EditTributeModal: React.FC<EditTributeModalProps> = ({
       onClose();
     } catch (err) {
       console.error('Failed to update tribute:', err);
-      setError('The changes could not be saved. Check your connection and try again.');
+      reportProblem('artwork', err);
+      setError(`The changes could not be saved. ${whySaveFailed(err)}`);
     } finally {
       setIsSaving(false);
     }

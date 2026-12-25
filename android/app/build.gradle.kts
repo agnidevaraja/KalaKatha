@@ -63,6 +63,8 @@ android {
 
     buildTypes {
         getByName("debug") {
+            // This is the file that visitors download, so nobody may attach a debugger to it
+            isDebuggable = false
             val stableSigning = signingConfigs.getByName("stableDebug")
             if (stableSigning.storeFile != null) {
                 signingConfig = stableSigning

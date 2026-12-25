@@ -1,5 +1,6 @@
 import { collection, doc, getDocs, setDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
 import { auth, db } from '../lib/firebase';
+import { reportProblem } from '../lib/insights';
 import { FeedbackDraft } from '../components/FeedbackModal';
 
 const LOCAL_STORAGE_KEY = 'kalakatha_feedback_drafts';
@@ -68,6 +69,9 @@ export async function saveUserFeedbackDraft(
           category: draft.category || (Array.isArray(draft.observations) && draft.observations[0]?.category) || 'General Impression',
           otherCategory: draft.otherCategory || '',
           rating: draft.rating || avgRating || 5,
+          culturalAestheticRating: draft.culturalAestheticRating || 0,
+          navigationUsabilityRating: draft.navigationUsabilityRating || 0,
+          interactiveLearningRating: draft.interactiveLearningRating || 0,
           tradition: draft.tradition || '',
           observations: observationsString,
           additional: draft.additional || '',
@@ -78,6 +82,7 @@ export async function saveUserFeedbackDraft(
       );
     } catch (err) {
       console.warn('[FeedbackService] Error writing feedback draft to Firestore:', err);
+      reportProblem('draft', err);
     }
   }
 }
@@ -115,6 +120,13 @@ export async function fetchUserFeedbackDrafts(userId?: string): Promise<Feedback
         category: data.category || 'General Impression',
         otherCategory: data.otherCategory || '',
         rating: typeof data.rating === 'number' ? data.rating : 10,
+        ...(typeof data.culturalAestheticRating === 'number'
+          ? {
+              culturalAestheticRating: data.culturalAestheticRating,
+              navigationUsabilityRating: data.navigationUsabilityRating || 0,
+              interactiveLearningRating: data.interactiveLearningRating || 0,
+            }
+          : {}),
         tradition: data.tradition || '',
         observations: data.observations || '',
         additional: data.additional || '',

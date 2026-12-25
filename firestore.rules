@@ -12,10 +12,10 @@ service cloud.firestore {
     //     protected collections and write operations.
     //   - User profiles are stored at `users/{uid}` keyed by Firebase Auth UID.
     //   - User roles are stored at `users/{uid}.role` with values 'explorer' | 'admin'.
-    //   - Admin privileges are verified cryptographically via:
-    //       1. Verified owner email (`isVerifiedOwnerEmail()`),
-    //       2. `users/{request.auth.uid}.role == 'admin'`, or
-    //       3. Custom token claim `request.auth.token.role == 'admin'`.
+    //   - Admins are people with a confirmed email address who are either
+    //       1. the one permanent main admin (`isMainAdmin()`), or
+    //       2. given `users/{uid}.role == 'admin'` by another admin.
+    //     Nobody but the main admin can change or delete the main admin's profile.
     //
     // Collections:
     // 1. app_settings/{document} (Primary: app_settings/global)
@@ -53,7 +53,7 @@ service cloud.firestore {
     //    - description: string (max 2000) [optional]
     //    - statement: string (max 3000) [optional]
     //    - mediumUsed: string (max 500) [optional]
-    //    - imageUrl: string (max 500000, safe relative/https/raster data URI) [optional]
+    //    - imageUrl: string (max 400000, safe relative/https/raster data URI) [optional]
     //    - createdAt: timestamp / string [optional, immutable]
     //    - updatedAt: timestamp / string [optional]
     //    - adminId: string (1..128) [optional, admin-only]
@@ -74,8 +74,8 @@ service cloud.firestore {
     //    - quizzes: map [optional]
     //    - sealsEarned: list (max 50) [optional]
     //    - certificatesGenerated: map [optional]
-    //    - rasayanaExperiments: list (max 100) [optional]
-    //    - parallelComparisons: list (max 100) [optional]
+    //    - rasayanaExperiments: list (max 500) [optional]
+    //    - parallelComparisons: list (max 200) [optional]
     //    - feedbackSubmitted: bool / number [optional]
     //    - createdAt: timestamp / string [optional, immutable]
     //    - lastActive: timestamp / string [optional]
@@ -106,6 +106,9 @@ service cloud.firestore {
     //    Tributes and perspectives may instead carry privateOwner: true and no account ID.
     //    post_owners/{kind}_{postId} then holds ownerId, kind, postId, isGuest, createdAt.
     //    app_settings/global.requireGuestApproval: bool [optional] queues guest posts.
+    //    app_settings/global.requirePerspectiveApproval: bool [optional] queues members' stories.
+    //    app_settings/global.storySubmissionsEnabled: bool [optional] false pauses new stories.
+    //    A post that a curator turned down ('archived') can only be deleted by its author.
     //
     // 5. feedback/{feedbackId}
     //    - explorerId: string (1..128) [required]
@@ -118,7 +121,7 @@ service cloud.firestore {
     //    - navigationUsabilityRating: number (1..5) [optional]
     //    - interactiveLearningRating: number (1..5) [optional]
     //    - traditionFocus: string (max 100) [optional]
-    //    - primaryObservations: string (max 5000) [optional]
+    //    - primaryObservations: string (max 20000) [optional]
     //    - additionalNotes: string (max 5000) [optional]
     //    - submittedAt: timestamp / string [required]
     //
@@ -141,7 +144,14 @@ service cloud.firestore {
     //      - userQuery: string (1..2000) [required]
     //      - botResponse: string (1..5000) [required]
     //      - userId: string (1..128) [required on create]
+    //      - answeredBy: 'site' | 'ai' | 'none' [optional]
     //      - timestamp: timestamp / string [optional]
+    //
+    // 8. usage_daily/{yyyy-mm-dd}_{web|android}: daily totals, no names or account IDs.
+    // 9. quiz_totals/{art}: quizzes taken, points, and how often each question was missed.
+    // 10. app_errors/{id}: which save failed and its error code. No typed text.
+    // 11. unanswered_questions/{id}: questions Ask AI could not answer. No account ID.
+    //     The admin portal deletes these after 90 days.
     //
     // ===============================================================
 
@@ -179,8 +189,8 @@ service cloud.firestore {
              (data[field] is list && data[field].size() <= maxSize);
     }
 
-    function validOptionalMap(data, field) {
-      return !(field in data) || data[field] is map;
+    function validOptionalMap(data, field, maxSize) {
+      return !(field in data) || (data[field] is map && data[field].size() <= maxSize);
     }
 
     function validTimestampOrString(data, field) {
@@ -217,25 +227,28 @@ service cloud.firestore {
       return isSignedIn() && !isGuestSession();
     }
 
-    function isVerifiedOwnerEmail() {
-      return isFullUser() &&
-             ('email_verified' in request.auth.token) &&
-             request.auth.token.email_verified == true &&
-             ('email' in request.auth.token) &&
-             request.auth.token.email in [
-               'achaleshramana@gmail.com',
-               'agnidevaraja7@gmail.com'
-             ];
+    function hasConfirmedEmail() {
+      return isFullUser() && request.auth.token.get('email_verified', false) == true;
+    }
+
+    function mainAdminEmail() {
+      return 'agnidevaraja7@gmail.com';
+    }
+
+    function isMainAdmin() {
+      return hasConfirmedEmail() && request.auth.token.get('email', '') == mainAdminEmail();
     }
 
     function isAdminRole() {
-      return isFullUser() && (
-        isVerifiedOwnerEmail() ||
+      return hasConfirmedEmail() && (
+        isMainAdmin() ||
         (exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
-         ('role' in get(/databases/$(database)/documents/users/$(request.auth.uid)).data) &&
-         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin') ||
-        ('role' in request.auth.token && request.auth.token.role == 'admin')
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('role', '') == 'admin')
       );
+    }
+
+    function isMainAdminProfile(data) {
+      return data.get('email', '') == mainAdminEmail();
     }
 
     function hasNoUnauthorizedCreateAuditFields(data) {
@@ -297,7 +310,8 @@ service cloud.firestore {
              (!('explorerId' in data) || data.explorerId == request.auth.uid) &&
              (!('userId' in data) || data.userId == request.auth.uid) &&
              (((!('featured' in data) || data.featured == false) &&
-               isAllowedInitialTributeStatus(data.status) &&
+               isOpenForPosts('tribute') &&
+               isAllowedMemberStatus('tribute', data.status) &&
                hasNoUnauthorizedCreateAuditFields(data)) ||
               isAdminRole());
     }
@@ -310,15 +324,15 @@ service cloud.firestore {
              (!('featured' in request.resource.data) ||
               ('featured' in resource.data && request.resource.data.featured == resource.data.featured) ||
               (!('featured' in resource.data) && request.resource.data.featured == false)) &&
-             (request.resource.data.status == resource.data.status ||
-              isAllowedInitialTributeStatus(request.resource.data.status));
+             isMemberStatusChange('tribute', request.resource.data.status, resource.data.status);
     }
 
     function isNamedPerspectiveCreateValid(data) {
       return isFullUser() &&
              data.userId == request.auth.uid &&
              (!('authorId' in data) || data.authorId == request.auth.uid) &&
-             ((data.status in ['published', 'draft', 'pending'] &&
+             ((isOpenForPosts('perspective') &&
+               isAllowedMemberStatus('perspective', data.status) &&
                (!('featured' in data) || data.featured == false) &&
                hasNoUnauthorizedCreateAuditFields(data)) ||
               isAdminRole());
@@ -328,7 +342,7 @@ service cloud.firestore {
       return isFullUser() &&
              resource.data.userId == request.auth.uid &&
              isLivingPerspectiveUpdateValid() &&
-             request.resource.data.status in ['published', 'draft', 'pending'] &&
+             isMemberStatusChange('perspective', request.resource.data.status, resource.data.status) &&
              hasNoUnauthorizedAdminAuditFields(request.resource.data, resource.data) &&
              (!('featured' in request.resource.data) ||
               ('featured' in resource.data && request.resource.data.featured == resource.data.featured) ||
@@ -345,15 +359,36 @@ service cloud.firestore {
              data.get('updatedBy', null) == prevData.get('updatedBy', null);
     }
 
-    // Missing setting means guest posts publish instantly.
-    function guestApprovalRequired() {
-      return exists(/databases/$(database)/documents/app_settings/global) &&
-             get(/databases/$(database)/documents/app_settings/global).data.get('requireGuestApproval', false) == true;
+    // A missing setting means: open for posts, and posts publish instantly.
+    function setting(name, fallback) {
+      return exists(/databases/$(database)/documents/app_settings/global)
+        ? get(/databases/$(database)/documents/app_settings/global).data.get(name, fallback)
+        : fallback;
+    }
+
+    function isOpenForPosts(kind) {
+      return setting(kind == 'tribute' ? 'submissionsEnabled' : 'storySubmissionsEnabled', true) == true;
+    }
+
+    function needsApproval(kind) {
+      return setting(kind == 'tribute' ? 'requireTributeApproval' : 'requirePerspectiveApproval', false) == true;
+    }
+
+    function isAllowedMemberStatus(kind, status) {
+      return status in ['draft', 'pending'] ||
+             ((status == 'published' || (kind == 'tribute' && status == 'approved')) && !needsApproval(kind));
+    }
+
+    // An author cannot bring back a post that a curator turned down, and while approval
+    // is on every edit of a public post goes back to the queue.
+    function isMemberStatusChange(kind, status, prevStatus) {
+      return prevStatus != 'archived' &&
+             isAllowedMemberStatus(kind, status) &&
+             (status == prevStatus || status == 'draft' || isOpenForPosts(kind));
     }
 
     function canGuestPublish(kind) {
-      return !guestApprovalRequired() &&
-             (kind != 'tribute' || isAllowedInitialTributeStatus('published'));
+      return setting('requireGuestApproval', false) != true && !needsApproval(kind);
     }
 
     function isGuestCreateStatus(kind, status) {
@@ -417,6 +452,8 @@ service cloud.firestore {
         'autoApprove',
         'requireTributeApproval',
         'requireGuestApproval',
+        'requirePerspectiveApproval',
+        'storySubmissionsEnabled',
         'spotlightTradition',
         'announcementBanner',
         'appCacheVersion',
@@ -436,6 +473,8 @@ service cloud.firestore {
       validOptionalBool(data, 'autoApprove') &&
       validOptionalBool(data, 'requireTributeApproval') &&
       validOptionalBool(data, 'requireGuestApproval') &&
+      validOptionalBool(data, 'requirePerspectiveApproval') &&
+      validOptionalBool(data, 'storySubmissionsEnabled') &&
       validOptionalBool(data, 'pauseTributeSubmissions') &&
       validOptionalBool(data, 'directArchivePublication') &&
       validOptionalBool(data, 'announcementEnabled') &&
@@ -480,7 +519,7 @@ service cloud.firestore {
       validOptionalString(data, 'description', 0, 2000) &&
       validOptionalString(data, 'statement', 0, 3000) &&
       validOptionalString(data, 'mediumUsed', 0, 500) &&
-      (!('imageUrl' in data) || isValidSafeImageUrl(data.imageUrl, 500000)) &&
+      (!('imageUrl' in data) || isValidSafeImageUrl(data.imageUrl, 400000)) &&
       validTimestampOrString(data, 'createdAt') &&
       validTimestampOrString(data, 'updatedAt') &&
       validOptionalString(data, 'adminId', 1, 128) &&
@@ -516,16 +555,6 @@ service cloud.firestore {
         ('explorerId' in data && data.explorerId == request.auth.uid) ||
         ('authorId' in data && data.authorId == request.auth.uid) ||
         ('userId' in data && data.userId == request.auth.uid)
-      );
-    }
-
-    function isAllowedInitialTributeStatus(status) {
-      return status == 'draft' || status == 'pending' || (
-        status in ['published', 'approved'] && (
-          !exists(/databases/$(database)/documents/app_settings/global) ||
-          !('requireTributeApproval' in get(/databases/$(database)/documents/app_settings/global).data) ||
-          get(/databases/$(database)/documents/app_settings/global).data.requireTributeApproval == false
-        )
       );
     }
 
@@ -614,11 +643,11 @@ service cloud.firestore {
       validTimestampOrString(data, 'createdAt') &&
       validTimestampOrString(data, 'lastActive') &&
       validOptionalList(data, 'motifsExplored', 200) &&
-      validOptionalMap(data, 'quizzes') &&
+      validOptionalMap(data, 'quizzes', 10) &&
       validOptionalList(data, 'sealsEarned', 50) &&
-      validOptionalMap(data, 'certificatesGenerated') &&
-      validOptionalList(data, 'rasayanaExperiments', 100) &&
-      validOptionalList(data, 'parallelComparisons', 100) &&
+      validOptionalMap(data, 'certificatesGenerated', 10) &&
+      validOptionalList(data, 'rasayanaExperiments', 500) &&
+      validOptionalList(data, 'parallelComparisons', 200) &&
       (!('feedbackSubmitted' in data) || data.feedbackSubmitted is bool || data.feedbackSubmitted is number) &&
       validOptionalString(data, 'adminId', 1, 128) &&
       validOptionalString(data, 'updatedBy', 1, 128);
@@ -659,7 +688,7 @@ service cloud.firestore {
       validOptionalNumber(data, 'navigationUsabilityRating', 0, 5) &&
       validOptionalNumber(data, 'interactiveLearningRating', 0, 5) &&
       validOptionalString(data, 'tradition', 0, 100) &&
-      validOptionalString(data, 'observations', 0, 5000) &&
+      validOptionalString(data, 'observations', 0, 20000) &&
       validOptionalString(data, 'additional', 0, 5000) &&
       validTimestampOrString(data, 'savedAt') &&
       validTimestampOrString(data, 'updatedAt');
@@ -686,7 +715,7 @@ service cloud.firestore {
       validOptionalString(data, 'description', 0, 2000) &&
       validOptionalString(data, 'statement', 0, 3000) &&
       validOptionalString(data, 'mediumUsed', 0, 500) &&
-      (!('imageUrl' in data) || isValidSafeImageUrl(data.imageUrl, 500000)) &&
+      (!('imageUrl' in data) || isValidSafeImageUrl(data.imageUrl, 400000)) &&
       validTimestampOrString(data, 'createdAt') &&
       validTimestampOrString(data, 'updatedAt');
     }
@@ -735,7 +764,7 @@ service cloud.firestore {
       (!('categoryOther' in data) || data.categoryOther == null ||
        (data.categoryOther is string && data.categoryOther.size() <= 200)) &&
       validOptionalString(data, 'traditionFocus', 0, 100) &&
-      validOptionalString(data, 'primaryObservations', 0, 5000) &&
+      validOptionalString(data, 'primaryObservations', 0, 20000) &&
       validOptionalString(data, 'additionalNotes', 0, 5000);
     }
 
@@ -752,7 +781,8 @@ service cloud.firestore {
         'actor', 'deletedExplorerId', 'deletedName',
         'motifId', 'category', 'rating', 'status', 'userId', 'userName',
         'perspectiveId', 'contributorName', 'location',
-        'culturalAestheticRating', 'navigationUsabilityRating', 'interactiveLearningRating'
+        'culturalAestheticRating', 'navigationUsabilityRating', 'interactiveLearningRating',
+        'attempt', 'missed'
       ]) &&
       validRequiredString(data, 'event', 1, 100) &&
       (('timestamp' in data && (data.timestamp is timestamp || (data.timestamp is string && data.timestamp.size() <= 100))) ||
@@ -793,7 +823,113 @@ service cloud.firestore {
       validOptionalString(data, 'location', 1, 150) &&
       validOptionalNumber(data, 'culturalAestheticRating', 1, 5) &&
       validOptionalNumber(data, 'navigationUsabilityRating', 1, 5) &&
-      validOptionalNumber(data, 'interactiveLearningRating', 1, 5);
+      validOptionalNumber(data, 'interactiveLearningRating', 1, 5) &&
+      validOptionalNumber(data, 'attempt', 1, 100000) &&
+      validOptionalString(data, 'missed', 0, 50);
+    }
+
+    // Members can only log their own learning and posts, never a curator's action.
+    function isMemberEvent(data) {
+      return data.timestamp == request.time &&
+             !data.keys().hasAny(['moderatorId', 'moderatorName', 'targetExplorerId', 'targetName',
+                                  'newRole', 'actor', 'deletedExplorerId', 'deletedName']) &&
+             (('actorId' in data &&
+               data.actorId == request.auth.uid &&
+               data.get('userId', request.auth.uid) == request.auth.uid &&
+               data.event in ['user_registered', 'user_login', 'motif_explored', 'quiz_completed',
+                              'seal_unlocked', 'certificate_generated', 'rasayana_experiment',
+                              'parallel_comparison', 'feedback_submitted',
+                              'tribute_submitted_pending', 'tribute_published', 'tribute_edited', 'tribute_deleted',
+                              'perspective_submitted_pending', 'perspective_published', 'perspective_edited',
+                              'perspective_deleted']) ||
+              (!data.keys().hasAny(['actorId', 'userId', 'authorId']) &&
+               data.event in ['tribute_submitted_pending', 'tribute_published',
+                              'perspective_submitted_pending', 'perspective_published', 'account_deleted']));
+    }
+
+    // ===============================================================
+    // Domain Validator: totals, failed saves and unanswered questions
+    // ===============================================================
+    // Visitors without an account write these too, so every field is checked and nobody
+    // but an admin can read or delete them.
+
+    // A total may only grow, by a small step.
+    function grows(data, prev, field, maxStep) {
+      return !(field in data) ||
+             (data[field] is int &&
+              data[field] - prev.get(field, 0) >= 0 &&
+              data[field] - prev.get(field, 0) <= maxStep);
+    }
+
+    function isCurrentUsageDay(key) {
+      return key.matches('^20[0-9]{2}-[0-9]{2}-[0-9]{2}_(web|android)$') &&
+             timestamp.date(int(key[0:4]), int(key[5:7]), int(key[8:10])) >= request.time - duration.value(3, 'd') &&
+             timestamp.date(int(key[0:4]), int(key[5:7]), int(key[8:10])) <= request.time + duration.value(1, 'd');
+    }
+
+    function isValidUsage(data, prev) {
+      return data.keys().hasAll(prev.keys()) &&
+             data.keys().hasOnly([
+               'updatedAt', 'visits',
+               'view_home', 'view_warli', 'view_kalamkari', 'view_phad', 'view_gond', 'view_madhubani',
+               'view_lineage', 'view_perspectives', 'view_rasayana', 'view_parallel', 'view_magazines',
+               'view_archives', 'view_share_artwork', 'view_share_story',
+               'guest_motifs', 'guest_quizzes', 'guest_seals', 'guest_certificates',
+               'guest_mixes', 'guest_comparisons'
+             ]) &&
+             data.updatedAt == request.time &&
+             grows(data, prev, 'visits', 5) &&
+             grows(data, prev, 'view_home', 50) &&
+             grows(data, prev, 'view_warli', 50) &&
+             grows(data, prev, 'view_kalamkari', 50) &&
+             grows(data, prev, 'view_phad', 50) &&
+             grows(data, prev, 'view_gond', 50) &&
+             grows(data, prev, 'view_madhubani', 50) &&
+             grows(data, prev, 'view_lineage', 50) &&
+             grows(data, prev, 'view_perspectives', 50) &&
+             grows(data, prev, 'view_rasayana', 50) &&
+             grows(data, prev, 'view_parallel', 50) &&
+             grows(data, prev, 'view_magazines', 50) &&
+             grows(data, prev, 'view_archives', 50) &&
+             grows(data, prev, 'view_share_artwork', 50) &&
+             grows(data, prev, 'view_share_story', 50) &&
+             grows(data, prev, 'guest_motifs', 50) &&
+             grows(data, prev, 'guest_quizzes', 50) &&
+             grows(data, prev, 'guest_seals', 50) &&
+             grows(data, prev, 'guest_certificates', 50) &&
+             grows(data, prev, 'guest_mixes', 50) &&
+             grows(data, prev, 'guest_comparisons', 50);
+    }
+
+    function isValidQuizTotals(data, prev) {
+      return data.keys().hasAll(prev.keys()) &&
+             data.keys().hasOnly(['updatedAt', 'taken', 'points', 'miss_1', 'miss_2', 'miss_3', 'miss_4', 'miss_5']) &&
+             data.updatedAt == request.time &&
+             data.taken is int && data.taken == prev.get('taken', 0) + 1 &&
+             grows(data, prev, 'points', 5) &&
+             grows(data, prev, 'miss_1', 1) &&
+             grows(data, prev, 'miss_2', 1) &&
+             grows(data, prev, 'miss_3', 1) &&
+             grows(data, prev, 'miss_4', 1) &&
+             grows(data, prev, 'miss_5', 1);
+    }
+
+    function isValidAppError(data) {
+      return data.keys().hasOnly(['area', 'code', 'platform', 'who', 'createdAt']) &&
+             data.keys().hasAll(['area', 'code', 'platform', 'who', 'createdAt']) &&
+             data.area in ['profile', 'motif', 'quiz', 'seal', 'certificate', 'mix', 'comparison', 'artwork',
+                           'story', 'draft', 'feedback', 'activity', 'chat', 'picture', 'account', 'page'] &&
+             data.code is string && data.code.matches('^[a-z0-9/_-]{1,60}$') &&
+             data.platform in ['web', 'android'] &&
+             data.who in ['guest', 'member'] &&
+             data.createdAt == request.time;
+    }
+
+    function isValidUnansweredQuestion(data) {
+      return data.keys().hasOnly(['question', 'reason', 'createdAt']) &&
+             validRequiredString(data, 'question', 1, 500) &&
+             data.reason in ['ai_unavailable', 'no_answer'] &&
+             data.createdAt == request.time;
     }
 
     // ===============================================================
@@ -809,11 +945,12 @@ service cloud.firestore {
     }
 
     function isValidChatMessage(data) {
-      return data.keys().hasOnly(['sessionId', 'userId', 'userQuery', 'botResponse', 'timestamp']) &&
+      return data.keys().hasOnly(['sessionId', 'userId', 'userQuery', 'botResponse', 'answeredBy', 'timestamp']) &&
              validRequiredString(data, 'sessionId', 1, 100) &&
              validRequiredString(data, 'userQuery', 1, 2000) &&
              validRequiredString(data, 'botResponse', 1, 5000) &&
              validOptionalString(data, 'userId', 1, 128) &&
+             data.get('answeredBy', 'site') in ['site', 'ai', 'none'] &&
              validTimestampOrString(data, 'timestamp');
     }
 
@@ -838,9 +975,10 @@ service cloud.firestore {
       allow create: if isSignedIn() &&
                        (isPrivateOwnerPost(request.resource.data)
                          ? (isPrivateCreateValid('tribute', tributeId, request.resource.data) &&
+                            isOpenForPosts('tribute') &&
                             (isGuestSession()
                               ? isGuestCreateStatus('tribute', request.resource.data.status)
-                              : isAllowedInitialTributeStatus(request.resource.data.status)))
+                              : isAllowedMemberStatus('tribute', request.resource.data.status)))
                          : isNamedTributeCreateValid(request.resource.data)) &&
                        isValidTribute(request.resource.data);
       allow update: if isSignedIn() &&
@@ -850,15 +988,15 @@ service cloud.firestore {
                              isPrivateUpdateValid(request.resource.data, resource.data) &&
                              (isGuestSession()
                                ? isGuestUpdateStatus('tribute', request.resource.data.status, resource.data.status)
-                               : (request.resource.data.status == resource.data.status ||
-                                  isAllowedInitialTributeStatus(request.resource.data.status))))
+                               : isMemberStatusChange('tribute', request.resource.data.status, resource.data.status)))
                           : isNamedTributeUpdateValid()) ||
                         isAdminRole()) &&
                        isValidTribute(request.resource.data);
+      // Admins first: an admin's bulk delete may not look up every owner record
       allow delete: if isSignedIn() &&
-                       (isTributeOwner(resource.data) ||
-                        (isPrivateOwnerPost(resource.data) && ownsPrivately('tribute', tributeId)) ||
-                        isAdminRole());
+                       (isAdminRole() ||
+                        isTributeOwner(resource.data) ||
+                        (isPrivateOwnerPost(resource.data) && ownsPrivately('tribute', tributeId)));
     }
 
     // 3. Living Perspectives — Voices & Reflections From Around the World
@@ -872,9 +1010,10 @@ service cloud.firestore {
       allow create: if isSignedIn() &&
                        (isPrivateOwnerPost(request.resource.data)
                          ? (isPrivateCreateValid('perspective', perspectiveId, request.resource.data) &&
+                            isOpenForPosts('perspective') &&
                             (isGuestSession()
                               ? isGuestCreateStatus('perspective', request.resource.data.status)
-                              : request.resource.data.status in ['published', 'pending']))
+                              : isAllowedMemberStatus('perspective', request.resource.data.status)))
                          : isNamedPerspectiveCreateValid(request.resource.data)) &&
                        isValidLivingPerspective(request.resource.data);
       allow update: if isSignedIn() &&
@@ -884,14 +1023,14 @@ service cloud.firestore {
                              isPrivateUpdateValid(request.resource.data, resource.data) &&
                              (isGuestSession()
                                ? isGuestUpdateStatus('perspective', request.resource.data.status, resource.data.status)
-                               : request.resource.data.status in ['published', 'draft', 'pending']))
+                               : isMemberStatusChange('perspective', request.resource.data.status, resource.data.status)))
                           : isNamedPerspectiveUpdateValid()) ||
                         isAdminRole()) &&
                        isValidLivingPerspective(request.resource.data);
       allow delete: if isSignedIn() &&
-                       ((isFullUser() && resource.data.get('userId', null) == request.auth.uid) ||
-                        (isPrivateOwnerPost(resource.data) && ownsPrivately('perspective', perspectiveId)) ||
-                        isAdminRole());
+                       (isAdminRole() ||
+                        (isFullUser() && resource.data.get('userId', null) == request.auth.uid) ||
+                        (isPrivateOwnerPost(resource.data) && ownsPrivately('perspective', perspectiveId)));
     }
 
     // 3B. Private owner records for guest and anonymous Hall posts
@@ -914,21 +1053,26 @@ service cloud.firestore {
                        request.auth.uid == uid &&
                        isValidUser(request.resource.data) &&
                        request.resource.data.uid == uid &&
+                       request.resource.data.email == request.auth.token.get('email', '') &&
                        (!('explorerId' in request.resource.data) || request.resource.data.explorerId == uid) &&
-                       (hasNoUnauthorizedCreateAuditFields(request.resource.data) || isAdminRole()) &&
-                       (!('role' in request.resource.data) ||
-                        request.resource.data.role == 'explorer' ||
-                        (request.resource.data.role == 'admin' && isVerifiedOwnerEmail()));
+                       hasNoUnauthorizedCreateAuditFields(request.resource.data) &&
+                       (request.resource.data.get('role', 'explorer') == 'explorer' || isMainAdmin());
       allow update: if isFullUser() &&
                        isValidUser(request.resource.data) &&
                        isUserUpdateValid() &&
                        ((request.auth.uid == uid &&
                          hasNoUnauthorizedAdminAuditFields(request.resource.data, resource.data) &&
-                         ((!('role' in request.resource.data) && !('role' in resource.data)) ||
-                          ('role' in resource.data && 'role' in request.resource.data && request.resource.data.role == resource.data.role) ||
-                          (!('role' in resource.data) && request.resource.data.role == 'explorer'))) ||
-                        isAdminRole());
-      allow delete: if isAdminRole();
+                         (request.resource.data.get('role', 'explorer') == resource.data.get('role', 'explorer') ||
+                          (isMainAdmin() && request.resource.data.role == 'admin'))) ||
+                        (isAdminRole() &&
+                         !isMainAdminProfile(resource.data) &&
+                         request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                           'role', 'quizzes', 'sealsEarned', 'certificatesGenerated', 'adminId', 'updatedBy'
+                         ])));
+      // The main admin's profile can never be deleted.
+      allow delete: if isFullUser() &&
+                       !isMainAdminProfile(resource.data) &&
+                       (request.auth.uid == uid || isAdminRole());
 
       // User feedback drafts
       match /feedback_drafts/{draftId} {
@@ -961,9 +1105,11 @@ service cloud.firestore {
                      (isSignedIn() && resource.data.explorerId == request.auth.uid);
       allow create: if isSignedIn() &&
                        isValidFeedback(request.resource.data) &&
-                       request.resource.data.explorerId == request.auth.uid;
+                       request.resource.data.explorerId == request.auth.uid &&
+                       request.resource.data.submittedAt == request.time;
       allow update: if false;
-      allow delete: if isAdminRole();
+      allow delete: if isAdminRole() ||
+                       (isSignedIn() && resource.data.explorerId == request.auth.uid);
     }
 
     // 6. Audit & activity event telemetry stream
@@ -974,11 +1120,15 @@ service cloud.firestore {
                        ('userId' in resource.data && resource.data.userId == request.auth.uid)));
       allow create: if isFullUser() &&
                        isValidTelemetry(request.resource.data) &&
-                       (((!('actorId' in request.resource.data) || request.resource.data.actorId == request.auth.uid) &&
-                         (!('userId' in request.resource.data) || request.resource.data.userId == request.auth.uid)) ||
-                        isAdminRole());
+                       (isMemberEvent(request.resource.data) ||
+                        (isAdminRole() &&
+                         request.resource.data.timestamp == request.time &&
+                         request.resource.data.get('actorId', request.auth.uid) == request.auth.uid));
       allow update: if false;
-      allow delete: if isAdminRole();
+      allow delete: if isAdminRole() ||
+                       (isFullUser() &&
+                        (resource.data.get('actorId', '') == request.auth.uid ||
+                         resource.data.get('userId', '') == request.auth.uid));
     }
 
     // 7. AI Curatorial Assistant chatbot sessions and message history
@@ -995,21 +1145,63 @@ service cloud.firestore {
                        resource.data.userId == request.auth.uid &&
                        'userId' in request.resource.data &&
                        request.resource.data.userId == request.auth.uid;
-      allow delete: if isAdminRole();
+      allow delete: if isAdminRole() ||
+                       (isFullUser() && resource.data.get('userId', '') == request.auth.uid);
 
+      // A message is saved together with its session, which has to belong to the same person.
       match /messages/{messageId} {
-        allow read: if isAdminRole() ||
-                       (isFullUser() && 'userId' in resource.data && resource.data.userId == request.auth.uid);
         allow create: if isFullUser() &&
                          isValidChatMessage(request.resource.data) &&
-                         'userId' in request.resource.data &&
-                         request.resource.data.userId == request.auth.uid;
+                         request.resource.data.get('userId', '') == request.auth.uid &&
+                         request.resource.data.sessionId == sessionId &&
+                         request.resource.data.timestamp == request.time &&
+                         getAfter(/databases/$(database)/documents/chatbot_sessions/$(sessionId)).data.userId == request.auth.uid;
         allow update: if false;
-        allow delete: if isAdminRole();
       }
     }
 
-    // 8. Default Deny: all other paths are locked down
+    // Also covers reading the messages of all sessions at once (admin portal, account deletion)
+    match /{path=**}/messages/{messageId} {
+      allow read, delete: if isAdminRole() ||
+                             (isFullUser() && 'userId' in resource.data && resource.data.userId == request.auth.uid);
+    }
+
+    // Draft copies of all members at once (admin portal)
+    match /{path=**}/lineage_drafts/{draftId} {
+      allow read, delete: if isAdminRole();
+    }
+    match /{path=**}/perspective_drafts/{draftId} {
+      allow read, delete: if isAdminRole();
+    }
+
+    // 8. Daily totals and quiz totals: anyone may add to them, only admins read them
+    match /usage_daily/{dayKey} {
+      allow read, delete: if isAdminRole();
+      allow create: if isCurrentUsageDay(dayKey) && isValidUsage(request.resource.data, {});
+      allow update: if isCurrentUsageDay(dayKey) && isValidUsage(request.resource.data, resource.data);
+    }
+
+    match /quiz_totals/{art} {
+      allow read, delete: if isAdminRole();
+      allow create: if art in ['warli', 'kalamkari', 'phad', 'gond', 'madhubani'] &&
+                       isValidQuizTotals(request.resource.data, {});
+      allow update: if isValidQuizTotals(request.resource.data, resource.data);
+    }
+
+    // 9. Failed saves and questions Ask AI could not answer
+    match /app_errors/{errorId} {
+      allow read, delete: if isAdminRole();
+      allow create: if isValidAppError(request.resource.data);
+      allow update: if false;
+    }
+
+    match /unanswered_questions/{questionId} {
+      allow read, delete: if isAdminRole();
+      allow create: if isValidUnansweredQuestion(request.resource.data);
+      allow update: if false;
+    }
+
+    // 10. Default Deny: all other paths are locked down
     match /{document=**} {
       allow read, write: if false;
     }

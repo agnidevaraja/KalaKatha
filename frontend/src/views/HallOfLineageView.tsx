@@ -42,6 +42,9 @@ interface HallOfLineageViewProps {
   onEditDraft?: (draft: CommunityTribute) => void;
   onUpdateTribute?: (updated: CommunityTribute) => void;
   onDeleteTribute?: (id: string) => void;
+  hasMore?: boolean;
+  isLoadingMore?: boolean;
+  onLoadMore?: () => void;
 }
 
 type FilterKey = 'all' | 'my' | TributeTraditionId;
@@ -120,6 +123,9 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
   onEditDraft,
   onUpdateTribute,
   onDeleteTribute,
+  hasMore = false,
+  isLoadingMore = false,
+  onLoadMore,
 }) => {
   const [filter, setFilter] = useState<FilterKey>('all');
   const [selected, setSelected] = useState<CommunityTribute | null>(null);
@@ -546,6 +552,13 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
             </div>
           ) : (
             <ul className={cardGrid}>{visibleTributes.map(renderTributeCard)}</ul>
+          )}
+          {hasMore && filter !== 'my' && (
+            <div className="mt-8 text-center">
+              <button type="button" onClick={onLoadMore} disabled={isLoadingMore} className={quietButton(isDark)}>
+                {isLoadingMore ? 'Loading…' : 'Show more artworks'}
+              </button>
+            </div>
           )}
         </div>
 

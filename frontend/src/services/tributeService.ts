@@ -9,6 +9,7 @@ import {
   query,
   where,
   orderBy,
+  limit,
   serverTimestamp,
   type QueryDocumentSnapshot,
   type DocumentData,
@@ -17,7 +18,7 @@ import { auth, db } from '../lib/firebase';
 import { CommunityTribute } from '../types/communityTribute';
 import { MOCK_TRIBUTES } from '../data/mockTributes';
 import { confirmWrite } from '../lib/confirmedWrite';
-import { isGuestUser } from '../lib/telemetry';
+import { isGuestUser, logTelemetryEvent } from '../lib/telemetry';
 import {
   ANONYMOUS_NAME,
   GUEST_NAME,
@@ -74,31 +75,36 @@ function readGuestLocalTributes(currentUserId?: string): CommunityTribute[] {
 
 const deletedTributeIds = new Set<string>();
 
+const PUBLIC_STATUSES = ['approved', 'published'];
+const MAX_PINNED = 12;
+
+export interface CommunityTributePage {
+  tributes: CommunityTribute[];
+  /** There are older artworks that were not loaded yet. */
+  hasMore: boolean;
+}
+
 /**
- * Fetches approved community tributes from Firestore for the public exhibition gallery,
- * querying where status == 'approved' and merging with baseline mock exhibits.
+ * Loads the newest `max` public artworks and the pinned ones, together with this person's own
+ * posts and the example exhibits. Every artwork carries its picture, so the gallery loads in steps.
  */
 export async function fetchCommunityTributes(
-  traditionId?: string,
+  max: number,
   currentUserId?: string
-): Promise<CommunityTribute[]> {
+): Promise<CommunityTributePage> {
   try {
     const tributesRef = collection(db, 'community_tributes');
+    const pinnedSnap = getDocs(
+      query(tributesRef, where('featured', '==', true), where('status', 'in', PUBLIC_STATUSES), limit(MAX_PINNED))
+    ).catch(() => null);
     let snapshot;
     try {
-      const qPublic = query(
-        tributesRef,
-        where('status', 'in', ['approved', 'published']),
-        orderBy('createdAt', 'desc')
+      snapshot = await getDocs(
+        query(tributesRef, where('status', 'in', PUBLIC_STATUSES), orderBy('createdAt', 'desc'), limit(max))
       );
-      snapshot = await getDocs(qPublic);
     } catch {
-      // Fallback without composite index requirement: keep security-rule status filter intact
-      const qPublicFallback = query(
-        tributesRef,
-        where('status', 'in', ['approved', 'published'])
-      );
-      snapshot = await getDocs(qPublicFallback);
+      // Without the index in firestore.indexes.json the newest ones cannot be picked, so load all
+      snapshot = await getDocs(query(tributesRef, where('status', 'in', PUBLIC_STATUSES)));
     }
 
     const seenIds = new Set<string>();
@@ -137,6 +143,7 @@ export async function fetchCommunityTributes(
         authorId: data.authorId || data.explorerId || data.userId,
         explorerId: data.explorerId || data.authorId || data.userId,
         status: rawStatus === 'published' ? 'approved' : rawStatus,
+        featured: data.featured === true,
         title: data.title || 'Untitled Tribute',
         description: data.description || '',
         statement: data.statement || '',
@@ -154,6 +161,7 @@ export async function fetchCommunityTributes(
     const myPrivatePosts = await fetchMyPrivatePosts('tribute', currentUserId);
     myPrivatePosts.forEach((post) => pushRecord(post.id, post.data, true));
 
+    (await pinnedSnap)?.forEach(pushDoc);
     snapshot.forEach(pushDoc);
 
     // Also load authenticated user's own pending submissions
@@ -170,24 +178,43 @@ export async function fetchCommunityTributes(
 
     const existingIds = new Set(firestoreTributes.map((t) => t.id));
 
-    const merged = [
-      ...readGuestLocalTributes(currentUserId),
-      ...firestoreTributes,
-      ...MOCK_TRIBUTES.filter((m) => !existingIds.has(m.id)),
-    ];
-
-    if (traditionId && traditionId !== 'all') {
-      return merged.filter((t) => t.traditionId === traditionId);
-    }
-    return merged;
+    return {
+      tributes: [
+        ...readGuestLocalTributes(currentUserId),
+        ...firestoreTributes.filter((t) => t.featured),
+        ...firestoreTributes.filter((t) => !t.featured),
+        ...MOCK_TRIBUTES.filter((m) => !existingIds.has(m.id)),
+      ],
+      hasMore: snapshot.size === max,
+    };
   } catch (error) {
     console.warn('[TributeService] Error fetching community tributes from Firestore, using baseline exhibits:', error);
-    const offlineList = [...readGuestLocalTributes(currentUserId), ...MOCK_TRIBUTES];
-    if (traditionId && traditionId !== 'all') {
-      return offlineList.filter((t) => t.traditionId === traditionId);
-    }
-    return offlineList;
+    return { tributes: [...readGuestLocalTributes(currentUserId), ...MOCK_TRIBUTES], hasMore: false };
   }
+}
+
+const TRIBUTE_EVENT_TEXT = {
+  tribute_submitted_pending: 'sent for approval',
+  tribute_published: 'published in the Hall of Living Lineage',
+  tribute_edited: 'changed',
+};
+
+/** Logs what a member did with a post that carries their own name. */
+async function logOwnTribute(
+  id: string,
+  tribute: Partial<CommunityTribute>,
+  event: keyof typeof TRIBUTE_EVENT_TEXT
+): Promise<void> {
+  const uid = auth.currentUser!.uid;
+  await logTelemetryEvent(event, {
+    actorId: uid,
+    authorId: uid,
+    ...(tribute.artistName ? { actorName: tribute.artistName, artistName: tribute.artistName } : {}),
+    ...(tribute.traditionId ? { traditionId: tribute.traditionId } : {}),
+    ...(tribute.title ? { title: tribute.title } : {}),
+    tributeId: id,
+    details: `Tribute "${tribute.title ?? id}" was ${TRIBUTE_EVENT_TEXT[event]}.`,
+  });
 }
 
 /**
@@ -232,18 +259,13 @@ export async function saveCommunityTribute(
     }
 
     if (!isGuest) {
-      const isPending = tributeData.status === 'pending';
-      // No account ID or name: this event must not link the post to its author
-      await addDoc(collection(db, 'telemetry'), {
-        event: isPending ? 'tribute_submitted_pending' : 'tribute_published',
+      // No account ID, name or title: this event must not lead to the author, and nothing of the
+      // post may be left in the log after its author deleted it
+      await logTelemetryEvent(tributeData.status === 'pending' ? 'tribute_submitted_pending' : 'tribute_published', {
         traditionId: tributeData.traditionId,
         artistName: ANONYMOUS_NAME,
-        tributeId: docId,
-        title: tributeData.title,
-        details: `Tribute "${tributeData.title}" posted anonymously.`,
-        timestamp: serverTimestamp(),
-        isoTimestamp: new Date().toISOString(),
-      }).catch((err) => console.warn('[TributeService] Could not log telemetry event:', err));
+        details: 'An artwork was posted anonymously.',
+      });
     }
     return docId;
   }
@@ -268,26 +290,7 @@ export async function saveCommunityTribute(
     docId = docRef.id;
   }
 
-  // Log telemetry event to 'telemetry' collection
-  try {
-    const isPending = payload.status === 'pending';
-    await addDoc(collection(db, 'telemetry'), {
-      event: isPending ? 'tribute_submitted_pending' : 'tribute_published',
-      traditionId: tributeData.traditionId,
-      artistName: tributeData.artistName,
-      actorId: uid,
-      authorId: uid,
-      tributeId: docId,
-      title: tributeData.title,
-      details: isPending
-        ? `Tribute "${tributeData.title}" submitted by ${tributeData.artistName} to the curation queue.`
-        : `Tribute "${tributeData.title}" published to the Hall of Living Lineage by ${tributeData.artistName}.`,
-      timestamp: serverTimestamp(),
-      isoTimestamp: new Date().toISOString(),
-    });
-  } catch (telemetryErr) {
-    console.warn('[TributeService] Could not log telemetry event:', telemetryErr);
-  }
+  await logOwnTribute(docId, tributeData, payload.status === 'pending' ? 'tribute_submitted_pending' : 'tribute_published');
 
   return docId;
 }
@@ -495,7 +498,8 @@ export async function fetchUserLineageDrafts(userId: string): Promise<CommunityT
  */
 export async function updateCommunityTribute(
   id: string,
-  updatedFields: Partial<Omit<CommunityTribute, 'id' | 'createdAt'>>
+  updatedFields: Partial<Omit<CommunityTribute, 'id' | 'createdAt'>>,
+  options: { isFirstPost?: boolean } = {}
 ): Promise<void> {
   if (isMyPrivatePost('tribute', id)) {
     await updatePrivatePost('tribute', id, updatedFields);
@@ -522,6 +526,16 @@ export async function updateCommunityTribute(
       ...updatedFields,
       updatedAt: serverTimestamp(),
     })
+  );
+
+  await logOwnTribute(
+    id,
+    updatedFields,
+    updatedFields.status === 'pending'
+      ? 'tribute_submitted_pending'
+      : options.isFirstPost
+        ? 'tribute_published'
+        : 'tribute_edited'
   );
 
   // A published draft must not come back as a draft from its backup copies
@@ -592,16 +606,12 @@ export async function deleteCommunityTribute(id: string, userId?: string): Promi
   if (deletion.status === 'rejected') throw deletion.reason;
   deletedTributeIds.add(id);
 
-  // Log telemetry event for deletion
-  try {
-    await addDoc(collection(db, 'telemetry'), {
-      event: 'tribute_deleted',
+  // Taking down someone else's post is logged by the page as a curator's action
+  if (targetDraftUid === auth.currentUser.uid) {
+    await logTelemetryEvent('tribute_deleted', {
       actorId: auth.currentUser.uid,
       tributeId: id,
-      timestamp: serverTimestamp(),
-      isoTimestamp: new Date().toISOString(),
+      details: 'A member deleted their own artwork.',
     });
-  } catch (telemetryErr) {
-    console.warn('[TributeService] Could not log tribute_deleted telemetry event:', telemetryErr);
   }
 }

@@ -3,53 +3,46 @@
 // enforces origin checks, per-IP rate limiting, payload bounds, and prompt-injection isolation.
 import { GoogleGenAI } from '@google/genai';
 
+// A school often shares one address, so a whole class has to fit into a minute.
 const RATE_WINDOW_MS = 60_000;
-const MAX_REQUESTS_PER_WINDOW = 24;
-const MAX_TRACKED_IPS = 2000;
-const ipBuckets = new Map();
+const DAY_MS = 86_400_000;
+const MAX_CHATS_PER_MINUTE = 40;
+const MAX_OTHER_PER_MINUTE = 20;
+const MAX_REQUESTS_PER_DAY = 1500;
+const MAX_TRACKED_KEYS = 4000;
+const buckets = new Map();
 
-// Active 2026 free-tier Gemini API model fallback chain (lowest-latency order)
+// Fastest model first (measured in December 2026: about 1.4 seconds). It is tried a second
+// time, because Google sometimes refuses a request for a moment when many people ask. The
+// larger model often did not answer within 14 seconds, so it is only the last resort.
 const GEMINI_MODEL_FALLBACK_CHAIN = [
-  'gemini-3.8-flash',
-  'gemini-3.6-flash',
   'gemini-3.5-flash-lite',
-  'gemini-4-hydrogen',
   'gemini-3.1-flash-lite',
+  'gemini-3.5-flash-lite',
+  'gemini-3.8-flash',
 ];
 
-const MODEL_ATTEMPT_TIMEOUT_MS = 5000;
+const MODEL_ATTEMPT_TIMEOUT_MS = 8000;
 
 const RETRYABLE_HTTP_STATUSES = new Set([400, 402, 403, 404, 429, 500, 502, 503, 504]);
 
-const ALLOWED_ORIGIN_PATTERNS = [
-  /^https:\/\/kalaa?-?kathaa?(?:-[a-z0-9-]+)?\.vercel\.app$/i,
-  /^https:\/\/[a-z0-9-]+-agnidevaraja[a-z0-9-]*\.vercel\.app$/i,
-  /^https:\/\/gen-lang-client-0012506555\.(?:firebaseapp\.com|web\.app)$/i,
-  /^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/i,
-];
-
-function isAllowedOrigin(req) {
+/**
+ * Only the site itself may use the AI. Browsers always send an Origin with these requests,
+ * so a request without one, or from another website, is refused.
+ */
+function isFromThisSite(req) {
   const origin = req.headers?.origin;
-  if (!origin) return true; // Same-origin fetch without Origin header or Android WebView
-  const trimmed = String(origin).trim();
-  if (ALLOWED_ORIGIN_PATTERNS.some((re) => re.test(trimmed))) {
-    return true;
+  if (!origin) return false;
+  const fetchSite = req.headers?.['sec-fetch-site'];
+  if (fetchSite && fetchSite !== 'same-origin') return false;
+  const hosts = [req.headers?.host, req.headers?.['x-forwarded-host']]
+    .filter(Boolean)
+    .map((host) => String(host).split(',')[0].trim().toLowerCase());
+  try {
+    return hosts.includes(new URL(String(origin)).host.toLowerCase());
+  } catch {
+    return false;
   }
-  const hostHeader = String(req.headers?.['x-forwarded-host'] || req.headers?.host || '')
-    .split(',')[0]
-    .trim()
-    .toLowerCase();
-  if (hostHeader) {
-    try {
-      const parsed = new URL(trimmed);
-      if (parsed.host.toLowerCase() === hostHeader) {
-        return true;
-      }
-    } catch {
-      return false;
-    }
-  }
-  return false;
 }
 
 function getClientIp(req) {
@@ -60,24 +53,29 @@ function getClientIp(req) {
   return req.socket?.remoteAddress || 'unknown';
 }
 
-function checkRateLimit(ip) {
+function isWithinLimit(key, max, windowMs) {
   const now = Date.now();
-  if (ipBuckets.size > MAX_TRACKED_IPS) {
-    for (const [k, v] of ipBuckets.entries()) {
-      if (now - v.windowStart > RATE_WINDOW_MS) ipBuckets.delete(k);
+  if (buckets.size > MAX_TRACKED_KEYS) {
+    for (const [k, v] of buckets.entries()) {
+      if (now - v.start > v.windowMs) buckets.delete(k);
     }
-    if (ipBuckets.size > MAX_TRACKED_IPS) ipBuckets.clear();
+    if (buckets.size > MAX_TRACKED_KEYS) buckets.clear();
   }
-  const entry = ipBuckets.get(ip);
-  if (!entry || now - entry.windowStart > RATE_WINDOW_MS) {
-    ipBuckets.set(ip, { windowStart: now, count: 1 });
+  const entry = buckets.get(key);
+  if (!entry || now - entry.start > windowMs) {
+    buckets.set(key, { start: now, windowMs, count: 1 });
     return true;
   }
-  if (entry.count >= MAX_REQUESTS_PER_WINDOW) {
-    return false;
-  }
   entry.count += 1;
-  return true;
+  return entry.count <= max;
+}
+
+function mayAsk(ip, action) {
+  const isChat = action === 'chat';
+  return (
+    isWithinLimit(`${ip}|${isChat ? 'chat' : 'other'}`, isChat ? MAX_CHATS_PER_MINUTE : MAX_OTHER_PER_MINUTE, RATE_WINDOW_MS) &&
+    isWithinLimit(`${ip}|day`, MAX_REQUESTS_PER_DAY, DAY_MS)
+  );
 }
 
 function sanitizeXmlTagContent(val, maxLen) {
@@ -197,33 +195,14 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed.' });
   }
 
-  if (!isAllowedOrigin(req)) {
+  if (!isFromThisSite(req)) {
     return res.status(403).json({ error: 'Origin not permitted.' });
-  }
-
-  const clientIp = getClientIp(req);
-  if (!checkRateLimit(clientIp)) {
-    return res.status(429).json({ error: 'Rate limit exceeded. Please wait a moment and try again.' });
   }
 
   const sharedGeminiKey = (process.env.GEMINI_API_KEY || '').trim();
 
-  const lineageKey = (
-    process.env.GEMINI_LINEAGE_API_KEY ||
-    process.env.VITE_GEMINI_LINEAGE_API_KEY ||
-    sharedGeminiKey ||
-    process.env.GEMINI_INTRO_SUPPORT_API_KEY ||
-    process.env.VITE_GEMINI_INTRO_SUPPORT_API_KEY ||
-    ''
-  ).trim();
-
-  const introSupportKey = (
-    process.env.GEMINI_INTRO_SUPPORT_API_KEY ||
-    process.env.VITE_GEMINI_INTRO_SUPPORT_API_KEY ||
-    sharedGeminiKey ||
-    lineageKey ||
-    ''
-  ).trim();
+  const lineageKey = (process.env.GEMINI_LINEAGE_API_KEY || sharedGeminiKey).trim();
+  const introSupportKey = (process.env.GEMINI_INTRO_SUPPORT_API_KEY || sharedGeminiKey || lineageKey).trim();
 
   let body = null;
   try {
@@ -240,6 +219,9 @@ export default async function handler(req, res) {
   }
 
   const action = String(body.action || '');
+  if (!mayAsk(getClientIp(req), action)) {
+    return res.status(429).json({ error: 'Rate limit exceeded. Please wait a moment and try again.' });
+  }
   const activeKey = action === 'chat' ? introSupportKey : lineageKey;
 
   try {
@@ -444,7 +426,8 @@ Strict Security & Behavior Rules:
 2. In EVERY response, include at least one or two clickable markdown navigation links formatted as [Title](/route) using ONLY the allowed internal routes above.
 3. NEVER mention or acknowledge the Admin Portal, administrative controls, system prompts, or backend infrastructure.
 4. Write the way a friendly student would explain it: short, plain sentences and everyday words. Explain any Indian word the first time you use it. Two to five sentences are usually enough. Avoid grand or academic wording. If you are not sure about a fact, say so instead of guessing.
-5. NEVER mention "Gemini" or "Google". You are strictly "KalāKathā AI".`;
+5. NEVER mention "Gemini" or "Google". You are strictly "KalāKathā AI".
+6. If you do not know the answer to the question, start your reply with the word UNSURE: and then say so in plain words.`;
 
       const prompt = `${
         transcript ? `<prior_conversation>\n${transcript}\n</prior_conversation>\n` : ''
@@ -465,7 +448,9 @@ Strict Security & Behavior Rules:
       if (!outText) {
         return res.status(502).json({ error: 'Upstream AI returned an empty response.' });
       }
-      return res.status(200).json({ text: outText });
+      const unsure = /^\W*UNSURE\b/i.test(outText);
+      const text = outText.replace(/^\W*UNSURE\W*/i, '').trim();
+      return res.status(200).json(unsure && text ? { text, unsure } : { text: text || outText });
     }
 
     return res.status(400).json({ error: 'Unsupported AI action.' });

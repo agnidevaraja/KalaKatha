@@ -5,13 +5,13 @@ import {
   collection,
   arrayUnion,
   serverTimestamp,
-  getDocs,
-  writeBatch,
 } from 'firebase/firestore';
 import { auth, db } from './firebase';
 import { confirmWrite } from './confirmedWrite';
 import { ensureGuestSession } from './guestSession';
-import { UserProfile } from '../types';
+import { reportProblem } from './insights';
+import { artName, comparisonInWords, mixInWords, motifTitle } from './plainNames';
+import { QuizProgress, UserProfile } from '../types';
 
 export interface FeedbackObservationItem {
   category: string;
@@ -105,6 +105,7 @@ export async function logTelemetryEvent(
     return docRef.id;
   } catch (err) {
     console.warn('[Telemetry] Error recording telemetry event:', event, err);
+    reportProblem('activity', err);
     return null;
   }
 }
@@ -132,24 +133,26 @@ export async function logMotifExplored(motifId: string, actorName?: string): Pro
       actorId: explorerId,
       actorName: actorName || explorerId,
       motifId,
-      details: `${actorName || explorerId} decoded motif "${motifId}".`,
+      details: `${actorName || explorerId} opened the motif "${motifTitle(motifId)}".`,
     });
 
     return true;
   } catch (error) {
     console.warn('[Telemetry] Error logging motif explored:', error);
+    reportProblem('motif', error);
     return false;
   }
 }
 
 /**
- * Logs a tradition quiz attempt with score, total questions, and tier.
+ * Saves the quiz record of the active member and logs this attempt.
+ * `record` keeps the best result; `score` and `missed` belong to this attempt only.
  */
 export async function logQuizAttempt(
   traditionKey: string,
+  record: QuizProgress,
   score: number,
-  totalQuestions: number = 5,
-  tier: string = 'Explorer',
+  missed: number[],
   actorName?: string
 ): Promise<boolean> {
   if (isGuestUser()) {
@@ -163,12 +166,7 @@ export async function logQuizAttempt(
   try {
     const userRef = doc(db, 'users', explorerId);
     await updateDoc(userRef, {
-      [`quizzes.${traditionKey}`]: {
-        score,
-        total: totalQuestions,
-        tier,
-        completedAt: serverTimestamp(),
-      },
+      [`quizzes.${traditionKey}`]: { ...record, completedAt: serverTimestamp() },
       lastActive: serverTimestamp(),
     });
 
@@ -177,14 +175,16 @@ export async function logQuizAttempt(
       actorName: actorName || explorerId,
       traditionKey,
       score,
-      total: totalQuestions,
-      tier,
-      details: `${actorName || explorerId} completed ${traditionKey.toUpperCase()} quiz (${tier} • ${score}/${totalQuestions}).`,
+      total: record.total,
+      attempt: record.attempts ?? 1,
+      missed: missed.join(','),
+      details: `${actorName || explorerId} finished the ${artName(traditionKey)} quiz: ${score} of ${record.total}, attempt ${record.attempts ?? 1}.`,
     });
 
     return true;
   } catch (error) {
     console.warn('[Telemetry] Error logging quiz attempt:', error);
+    reportProblem('quiz', error);
     return false;
   }
 }
@@ -201,7 +201,7 @@ export async function logSealUnlocked(
     actorId: explorerId,
     actorName: name,
     traditionKey,
-    details: `${name} unlocked the sacred ${traditionKey.toUpperCase()} Lineage Seal.`,
+    details: `${name} earned the ${artName(traditionKey)} seal.`,
   });
 }
 
@@ -221,7 +221,7 @@ export async function logCertificateGenerated(
     traditionKey,
     score,
     tier,
-    details: `${name} earned the ${traditionKey.toUpperCase()} Certificate of Knowledge (${tier} • ${score}/5).`,
+    details: `${name} made the ${artName(traditionKey)} certificate (${score} of 5, ${tier}).`,
   });
 }
 
@@ -239,7 +239,7 @@ export async function logRasayanaMilestone(
     actorName: name,
     traditionKey,
     experimentKey,
-    details: `${name} synthesized authentic ${traditionKey} medium (${experimentKey}) in Rasāyana Studio.`,
+    details: `${name} mixed paint in Rasāyana Studio: ${mixInWords(experimentKey)}.`,
   });
 }
 
@@ -259,25 +259,7 @@ export async function logParallelComparison(
     schoolA,
     schoolB,
     lensKey,
-    details: `${name} compared ${schoolA} vs ${schoolB} through the ${lensKey} lens.`,
-  });
-}
-
-/**
- * Logs dynamic tribute submission to moderation queue.
- */
-export async function logTributePending(
-  tributeId: string,
-  title: string,
-  artistName: string,
-  authorId: string
-): Promise<void> {
-  await logTelemetryEvent('tribute_submitted_pending', {
-    tributeId,
-    title,
-    actorId: authorId,
-    actorName: artistName,
-    details: `Tribute "${title}" submitted by ${artistName} to the curatorial moderation queue.`,
+    details: `${name} compared two arts in Parallel Canvases: ${comparisonInWords(schoolA, schoolB, lensKey)}.`,
   });
 }
 
@@ -297,58 +279,6 @@ export async function logTributeModeratorDeleted(
     actorName: moderatorName,
     details: `Artwork "${title}" was permanently removed by moderator ${moderatorName}.`,
   });
-}
-
-/**
- * Logs role promotion / update.
- */
-export async function logRoleUpdated(
-  targetExplorerId: string,
-  targetName: string,
-  newRole: string,
-  actor: string = 'Curator'
-): Promise<void> {
-  await logTelemetryEvent('role_updated', {
-    actorId: targetExplorerId,
-    actorName: targetName,
-    newRole,
-    details: `Role for ${targetName} (${targetExplorerId}) updated to ${newRole} by ${actor}.`,
-  });
-}
-
-/**
- * Logs explorer account deletion.
- */
-export async function logExplorerDeleted(
-  deletedExplorerId: string,
-  deletedName: string,
-  actor: string = 'Curator'
-): Promise<void> {
-  await logTelemetryEvent('explorer_deleted', {
-    actorId: deletedExplorerId,
-    actorName: deletedName,
-    details: `Explorer account ${deletedName} (${deletedExplorerId}) was deleted by ${actor}.`,
-  });
-}
-
-/**
- * Clears old telemetry logs from Firestore (destructively / housekeeping).
- */
-export async function clearTelemetryLogs(): Promise<number> {
-  try {
-    const snap = await getDocs(collection(db, 'telemetry'));
-    if (snap.empty) return 0;
-    const docs = snap.docs;
-    for (let i = 0; i < docs.length; i += 400) {
-      const batch = writeBatch(db);
-      docs.slice(i, i + 400).forEach((d) => batch.delete(d.ref));
-      await batch.commit();
-    }
-    return snap.size;
-  } catch (err) {
-    console.error('[Telemetry] Error clearing telemetry logs:', err);
-    throw err;
-  }
 }
 
 /**
@@ -396,7 +326,7 @@ export async function submitFeedbackEntry(
       navigationUsabilityRating: navigation,
       interactiveLearningRating: learning,
       traditionFocus,
-      primaryObservations: formattedObservations,
+      primaryObservations: formattedObservations.slice(0, 20000),
       additionalNotes,
       submittedAt: serverTimestamp(),
     };
@@ -426,12 +356,13 @@ export async function submitFeedbackEntry(
       interactiveLearningRating: feedbackData.interactiveLearningRating,
       category: primaryCategory,
       traditionKey: traditionFocus,
-      details: `${name} submitted curatorial feedback (Aesthetics: ${aesthetic}/5, Usability: ${navigation}/5, Learning: ${learning}/5).`,
+      details: `${name} sent feedback (looks ${aesthetic} of 5, easy to use ${navigation} of 5, learning ${learning} of 5).`,
     });
 
     return true;
   } catch (error) {
     console.warn('[Telemetry] Error submitting feedback entry:', error);
+    reportProblem('feedback', error);
     return false;
   }
 }
@@ -447,7 +378,7 @@ export async function logUserRegistered(
   await logTelemetryEvent('user_registered', {
     actorId: explorerId,
     actorName: name,
-    details: `New explorer registered: ${name} (${grade}) [${explorerId}].`,
+    details: `${name} made an account (${grade}).`,
   });
 }
 
@@ -462,7 +393,7 @@ export async function logUserLogin(
   await logTelemetryEvent('user_login', {
     actorId: explorerId,
     actorName: name,
-    details: `Explorer logged in: ${name} (${grade}).`,
+    details: `${name} logged in.`,
   });
 }
 

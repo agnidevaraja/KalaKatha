@@ -1,6 +1,9 @@
 import {
   GoogleAuthProvider,
+  reauthenticateWithCredential,
   signInWithCredential,
+  type OAuthCredential,
+  type User,
   type UserCredential,
 } from 'firebase/auth';
 import {
@@ -161,9 +164,14 @@ function createAuthError(code: string, message: string): Error & { code: string 
   return err;
 }
 
+type CredentialUse = (credential: OAuthCredential) => Promise<UserCredential>;
+
+const signInWithIt: CredentialUse = (credential) => signInWithCredential(auth, credential);
+
 async function completeSignInFromParsedCallback(
   parsed: ParsedAndroidOAuthCallback,
   expectedState: string | null,
+  use: CredentialUse = signInWithIt,
 ): Promise<UserCredential> {
   if (parsed.cancelled) {
     throw createAuthError('auth/popup-closed-by-user', 'Google sign-in was cancelled.');
@@ -192,7 +200,7 @@ async function completeSignInFromParsedCallback(
     parsed.idToken || null,
     parsed.accessToken || undefined,
   );
-  return signInWithCredential(auth, credential);
+  return use(credential);
 }
 
 export async function consumePendingAndroidOAuthCallbackOnBoot(): Promise<{
@@ -213,9 +221,17 @@ export async function consumePendingAndroidOAuthCallbackOnBoot(): Promise<{
   };
 }
 
+/** Asks Google who the person is, before their account is deleted. Another account is refused. */
+export async function confirmGoogleAccountViaAndroidBridge(user: User, isDark: boolean): Promise<void> {
+  await signInWithGoogleViaAndroidBridge('login', isDark, (credential) =>
+    reauthenticateWithCredential(user, credential),
+  );
+}
+
 export async function signInWithGoogleViaAndroidBridge(
   source: PendingOAuthRedirectSource,
   isDark: boolean,
+  use: CredentialUse = signInWithIt,
 ): Promise<UserCredential> {
   const bridge = getAndroidBridge();
   if (!bridge?.launchGoogleAuth) {
@@ -267,7 +283,7 @@ export async function signInWithGoogleViaAndroidBridge(
       clearAndroidOAuthState();
 
       const parsed = parseAndroidOAuthCallbackUri(rawUri);
-      void completeSignInFromParsedCallback(parsed, stateToken).then(resolve, reject);
+      void completeSignInFromParsedCallback(parsed, stateToken, use).then(resolve, reject);
     };
 
     const scheduleCancelCheck = () => {

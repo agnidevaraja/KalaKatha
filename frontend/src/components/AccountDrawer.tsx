@@ -7,6 +7,7 @@ import { useModalBackdropLock } from '../utils/adminSettings';
 import { FeedbackDraft } from './FeedbackModal';
 import { LineageSeals } from './LineageSeals';
 import { sanitizeImageSrc } from '../utils/urlSafety';
+import { isMainAdminEmail } from '../context/UserContext';
 
 const TOTAL_POINTS = Object.values(TRADITIONS).reduce((sum, art) => sum + art.hotspots.length, 0);
 const TOTAL_ARTS = Object.keys(TRADITIONS).length;
@@ -17,6 +18,7 @@ interface AccountDrawerProps {
   user: UserProfile | null;
   onClose: () => void;
   onSignOut: () => void;
+  onDeleteAccount: () => void;
   onOpenFeedback: () => void;
   feedbackDrafts?: FeedbackDraft[];
   onResumeFeedbackDraft?: (draft: FeedbackDraft) => void;
@@ -29,6 +31,7 @@ export const AccountDrawer: React.FC<AccountDrawerProps> = ({
   user,
   onClose,
   onSignOut,
+  onDeleteAccount,
   onOpenFeedback,
   feedbackDrafts = [],
   onResumeFeedbackDraft,
@@ -177,6 +180,16 @@ export const AccountDrawer: React.FC<AccountDrawerProps> = ({
               {isGuest ? 'Leave guest mode' : 'Log out'}
             </button>
           </div>
+
+          {user && !isGuest && !isMainAdminEmail(user.email) && (
+            <button
+              type="button"
+              onClick={onDeleteAccount}
+              className="min-h-11 font-semibold underline underline-offset-4 cursor-pointer"
+            >
+              Delete my account
+            </button>
+          )}
         </div>
       </aside>
     </div>

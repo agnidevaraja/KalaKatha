@@ -3,11 +3,13 @@ import {
   doc,
   addDoc,
   setDoc,
+  getDoc,
   getDocs,
   deleteDoc,
   query,
   where,
   orderBy,
+  limit,
   serverTimestamp,
   Timestamp,
 } from 'firebase/firestore';
@@ -19,7 +21,8 @@ import {
 } from '../types/livingPerspective';
 import { MOCK_PERSPECTIVES } from '../data/mockPerspectives';
 import { confirmWrite } from '../lib/confirmedWrite';
-import { isGuestUser } from '../lib/telemetry';
+import { isGuestUser, logTelemetryEvent } from '../lib/telemetry';
+import { reportProblem } from '../lib/insights';
 import {
   ANONYMOUS_NAME,
   GUEST_NAME,
@@ -72,6 +75,8 @@ export function toPerspectiveStatus(status: unknown): LivingPerspectiveStatus {
   return NON_PUBLIC_STATUSES.find((candidate) => candidate === status) ?? 'published';
 }
 
+const MAX_PUBLIC_STORIES = 200;
+
 const deletedPerspectiveIds = new Set<string>();
 
 function docToPerspective(docId: string, data: Record<string, unknown>, isMine = false): LivingPerspective {
@@ -117,7 +122,7 @@ export async function fetchLivingPerspectives(currentUserId?: string): Promise<L
 
     // 1. Fetch all published stories
     try {
-      const qPublished = query(colRef, where('status', '==', 'published'), orderBy('createdAt', 'desc'));
+      const qPublished = query(colRef, where('status', '==', 'published'), orderBy('createdAt', 'desc'), limit(MAX_PUBLIC_STORIES));
       const pubSnap = await getDocs(qPublished);
       pubSnap.forEach((d) => {
         perspectiveMap.set(d.id, docToPerspective(d.id, d.data()));
@@ -205,8 +210,11 @@ export async function fetchLivingPerspectives(currentUserId?: string): Promise<L
     perspectiveMap.set(seed.id, seed);
   });
 
-  return Array.from(perspectiveMap.values()).sort((a, b) =>
-    (b.createdAt || '').localeCompare(a.createdAt || '')
+  // Pinned stories come first
+  return Array.from(perspectiveMap.values()).sort(
+    (a, b) =>
+      Number(Boolean(b.featured)) - Number(Boolean(a.featured)) ||
+      (b.createdAt || '').localeCompare(a.createdAt || '')
   );
 }
 
@@ -276,7 +284,7 @@ export async function saveLivingPerspective(
     status: LivingPerspectiveStatus;
     createdAt?: string;
   },
-  options: { anonymous?: boolean } = {}
+  options: { anonymous?: boolean; isEdit?: boolean } = {}
 ): Promise<LivingPerspective> {
   const nowIso = new Date().toISOString();
   const effectiveUserId = auth.currentUser?.uid || input.userId || 'guest_explorer';
@@ -325,16 +333,13 @@ export async function saveLivingPerspective(
 
       if (!isGuest) {
         // No account ID or name: this event must not link the story to its author
-        await addDoc(collection(db, 'telemetry'), {
-          event: 'perspective_published',
+        await logTelemetryEvent(story.status === 'pending' ? 'perspective_submitted_pending' : 'perspective_published', {
           userName: ANONYMOUS_NAME,
           category: story.category,
           traditionKey: story.tradition,
           status: story.status,
           details: `A story was posted anonymously in Hall of Living Perspectives [${story.category} • ${story.tradition}].`,
-          timestamp: serverTimestamp(),
-          isoTimestamp: nowIso,
-        }).catch((err) => console.warn('[PerspectiveService] Could not log perspective telemetry:', err));
+        });
       }
     }
 
@@ -413,19 +418,14 @@ export async function saveLivingPerspective(
     docId.startsWith('guest-');
 
   const saveToFirestore = async (): Promise<string> => {
+    // Only a story that does not exist yet is created. A refused change stays refused: posting
+    // it again as a new story would bring back what a curator turned down.
     if (!isLocalOrTempId && docId) {
-      try {
-        await setDoc(
-          doc(db, 'living_perspectives', docId),
-          {
-            ...firestorePayload,
-            id: docId,
-          },
-          { merge: true }
-        );
+      const storyRef = doc(db, 'living_perspectives', docId);
+      const existing = await getDoc(storyRef).catch(() => null);
+      if (existing?.exists()) {
+        await setDoc(storyRef, { ...firestorePayload, id: docId }, { merge: true });
         return docId;
-      } catch {
-        // Document may not exist yet or update rules differed; create as a fresh Firestore document
       }
     }
     const addedRef = await addDoc(collection(db, 'living_perspectives'), {
@@ -440,6 +440,7 @@ export async function saveLivingPerspective(
   } catch (firestoreErr) {
     // Only drafts may fall back to this device: a published story must really be public
     if (input.status !== 'draft') throw firestoreErr;
+    reportProblem('draft', firestoreErr);
     console.warn(
       '[PerspectiveService] Firestore write encountered an issue, falling back to local persistence:',
       firestoreErr
@@ -533,24 +534,25 @@ export async function saveLivingPerspective(
       // ignore
     }
 
-    // Log telemetry event for published story
-    try {
-      await addDoc(collection(db, 'telemetry'), {
-        event: 'perspective_published',
-        actorId: effectiveUserId,
-        actorName: savedRecord.contributorName,
-        userId: effectiveUserId,
-        userName: savedRecord.contributorName,
-        category: savedRecord.category,
-        traditionKey: savedRecord.tradition,
-        status: 'published',
-        details: `${savedRecord.contributorName} (${savedRecord.location}) shared a story in Hall of Living Perspectives [${savedRecord.category} • ${savedRecord.tradition}].`,
-        timestamp: serverTimestamp(),
-        isoTimestamp: nowIso,
-      });
-    } catch (telemErr) {
-      console.warn('[PerspectiveService] Could not log perspective telemetry:', telemErr);
-    }
+    const event =
+      savedRecord.status === 'pending'
+        ? 'perspective_submitted_pending'
+        : options.isEdit
+          ? 'perspective_edited'
+          : 'perspective_published';
+    await logTelemetryEvent(event, {
+      actorId: effectiveUserId,
+      actorName: savedRecord.contributorName,
+      userId: effectiveUserId,
+      userName: savedRecord.contributorName,
+      perspectiveId: finalDocId,
+      category: savedRecord.category,
+      traditionKey: savedRecord.tradition,
+      status: savedRecord.status,
+      details: `${savedRecord.contributorName} (${savedRecord.location}) ${
+        options.isEdit ? 'changed' : 'shared'
+      } a story in Hall of Living Perspectives [${savedRecord.category} • ${savedRecord.tradition}].`,
+    });
   }
 
   return savedRecord;
@@ -620,4 +622,13 @@ export async function deleteLivingPerspective(id: string, userId?: string): Prom
   ]);
   if (deletion.status === 'rejected') throw deletion.reason;
   deletedPerspectiveIds.add(id);
+
+  // Taking down someone else's story is logged by the page as a curator's action
+  if (targetDraftUid === auth.currentUser.uid) {
+    await logTelemetryEvent('perspective_deleted', {
+      actorId: auth.currentUser.uid,
+      perspectiveId: id,
+      details: 'A member deleted their own story.',
+    });
+  }
 }

@@ -9,7 +9,6 @@ import {
   type Auth,
 } from 'firebase/auth';
 import { connectFirestoreEmulator, getFirestore, type Firestore } from 'firebase/firestore';
-import { getAnalytics, isSupported, type Analytics } from 'firebase/analytics';
 
 const cleanEnv = (val?: string) => (typeof val === 'string' ? val.trim() : val);
 
@@ -175,20 +174,5 @@ export function connectToEmulators(targetAuth: Auth, targetDb: Firestore): void 
 }
 
 connectToEmulators(auth, db);
-
-// Conditionally initialize Analytics (browser only, when supported)
-export let analytics: Analytics | null = null;
-
-if (typeof window !== 'undefined') {
-  isSupported()
-    .then((supported) => {
-      if (supported) {
-        analytics = getAnalytics(app);
-      }
-    })
-    .catch((err) => {
-      console.debug('Firebase Analytics is not supported in this environment:', err);
-    });
-}
 
 export default app;

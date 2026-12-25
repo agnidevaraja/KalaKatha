@@ -177,7 +177,8 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
     setShowResults(true);
     if (quizResultRecordedRef.current) return;
     quizResultRecordedRef.current = true;
-    void completeQuiz(tradition.key, correctCount, totalQuestions);
+    const missed = tradition.quiz.flatMap((q, idx) => (quizAnswers[idx] === q.correctIndex ? [] : [idx + 1]));
+    void completeQuiz(tradition.key, correctCount, totalQuestions, missed);
   };
 
   const handleCopyMilestone = async () => {

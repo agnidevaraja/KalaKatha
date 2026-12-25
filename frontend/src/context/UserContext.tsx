@@ -36,7 +36,9 @@ import {
   UserRole,
 } from '../types';
 import { TRADITIONS } from '../data/traditionsData';
-import { TRADITION_SEALS } from '../data/certificateData';
+import { TRADITION_SEALS, getScoreTier } from '../data/certificateData';
+import { countQuiz, countUsage, reportProblem } from '../lib/insights';
+import { deleteMyAccount, type AccountDeletion } from '../services/accountService';
 import {
   logMotifExplored,
   logQuizAttempt,
@@ -47,26 +49,49 @@ import {
   logUserLogin,
 } from '../lib/telemetry';
 
-export const ADMIN_BOOTSTRAP_EMAILS = new Set([
-  'achaleshramana@gmail.com',
-  'agnidevaraja7@gmail.com',
-]);
+/** The one permanent admin. firestore.rules has the same address and is what really decides. */
+export const MAIN_ADMIN_EMAIL = 'agnidevaraja7@gmail.com';
 
-function isVerifiedBootstrapOwner(fbUser: FirebaseUser | null, emailOverride?: string): boolean {
-  if (!fbUser || fbUser.emailVerified !== true) return false;
-  const normalized = (fbUser.email || emailOverride || '').trim().toLowerCase();
-  return ADMIN_BOOTSTRAP_EMAILS.has(normalized);
+export const isMainAdminEmail = (email: string | null | undefined): boolean =>
+  (email || '').trim().toLowerCase() === MAIN_ADMIN_EMAIL;
+
+/** Admins need a confirmed email address, so that nobody can sign up with someone else's. */
+function resolveEffectiveUserRole(fbUser: FirebaseUser | null, dataRole: unknown): UserRole {
+  const isAdmin =
+    fbUser?.emailVerified === true && (dataRole === 'admin' || isMainAdminEmail(fbUser.email));
+  return isAdmin ? 'admin' : 'explorer';
 }
 
-function resolveEffectiveUserRole(
-  fbUser: FirebaseUser | null,
-  dataRole: unknown,
-  emailOverride?: string
-): UserRole {
-  if (dataRole === 'admin' || isVerifiedBootstrapOwner(fbUser, emailOverride)) {
-    return 'admin';
-  }
-  return 'explorer';
+// The most that firestore.rules lets one profile keep
+const MAX_MOTIFS = 200;
+const MAX_MIXES = 500;
+const MAX_COMPARISONS = 200;
+
+const joinLists = (saved: unknown, added: string[], max: number): string[] =>
+  Array.from(new Set([...(Array.isArray(saved) ? (saved as string[]) : []), ...added])).slice(0, max);
+
+/** Keeps the better result of each quiz and adds up the attempts. */
+function joinQuizzes(
+  saved: Record<string, QuizProgress>,
+  added: Record<string, QuizProgress>
+): Record<string, QuizProgress> {
+  const joined = { ...saved };
+  Object.entries(added).forEach(([art, quiz]) => {
+    const earlier = joined[art];
+    if (!earlier) {
+      joined[art] = quiz;
+      return;
+    }
+    const best = quiz.score > earlier.score ? quiz : earlier;
+    joined[art] = {
+      ...earlier,
+      score: best.score,
+      ...(best.tier ? { tier: best.tier } : {}),
+      attempts: (earlier.attempts ?? 1) + (quiz.attempts ?? 1),
+      lastScore: quiz.lastScore ?? quiz.score,
+    };
+  });
+  return joined;
 }
 
 export interface CompleteRegistrationInput {
@@ -94,8 +119,8 @@ interface UserContextValue {
   completeQuiz: (
     traditionKey: string,
     score: number,
-    total?: number,
-    tier?: string
+    total: number,
+    missed: number[]
   ) => Promise<void>;
   recordCertificate: (
     traditionKey: string,
@@ -115,6 +140,7 @@ interface UserContextValue {
   completeUserRegistration: (input: CompleteRegistrationInput) => Promise<UserProfile>;
   enterGuestMode: () => UserProfile;
   logoutUser: (reason?: string) => Promise<void>;
+  removeAccount: (kind: AccountDeletion) => Promise<void>;
   refreshUser: () => Promise<void>;
 }
 
@@ -266,6 +292,10 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
   userRef.current = user;
   const hasLoadedDocForUidRef = useRef<string | null>(null);
   const exploredMotifIdsRef = useRef<Set<string>>(new Set());
+  const isRemovingAccountRef = useRef(false);
+  // The account that a guest's progress is being moved into. Every save sends the profile back
+  // here, so without this the same progress would be added again and again until it is confirmed.
+  const movingProgressToRef = useRef<string | null>(null);
 
   const clearAuthError = useCallback(() => {
     setAuthError(null);
@@ -314,6 +344,25 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     [showToast]
   );
 
+  // The person deletes their own account. They have just confirmed who they are.
+  const removeAccount = useCallback(
+    async (kind: AccountDeletion) => {
+      const current = auth.currentUser;
+      if (!current) throw new Error('Please log in again.');
+      isRemovingAccountRef.current = true;
+      try {
+        await deleteMyAccount(current, kind);
+        await logoutUser('Your account is deleted.');
+      } catch (err) {
+        reportProblem('account', err);
+        throw err;
+      } finally {
+        isRemovingAccountRef.current = false;
+      }
+    },
+    [logoutUser]
+  );
+
   // Auto-check and unlock seals for a given profile
   const checkAndUnlockSealsForProfile = useCallback(
     async (profile: UserProfile): Promise<string[]> => {
@@ -340,6 +389,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (newSeals.length > 0) {
         if (profile.isGuest) {
           safeWriteJson(GUEST_SEALS_KEY, mergedSeals);
+          countUsage('guest_seals', newSeals.length);
           showToast(`Sacred Lineage Seal Unlocked: ${newSeals.join(', ').toUpperCase()}!`);
           return mergedSeals;
         }
@@ -355,6 +405,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
           showToast(`Sacred Lineage Seal Unlocked: ${newSeals.join(', ').toUpperCase()}!`);
         } catch (err) {
           console.warn('[UserContext] Could not sync unlocked seals to Firestore:', err);
+          reportProblem('seal', err);
         }
       }
 
@@ -383,29 +434,20 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return existingCloudData;
       }
 
+      if (movingProgressToRef.current === uid) {
+        return existingCloudData;
+      }
+      movingProgressToRef.current = uid;
+
       const base = existingCloudData || {};
-      const mergedMotifs = Array.from(
-        new Set([...(Array.isArray(base.motifsExplored) ? base.motifsExplored : []), ...guestSnap.motifsExplored])
+      const mergedMotifs = joinLists(base.motifsExplored, guestSnap.motifsExplored, MAX_MOTIFS);
+      const mergedRasayana = joinLists(base.rasayanaExperiments, guestSnap.rasayanaExperiments, MAX_MIXES);
+      const mergedParallel = joinLists(base.parallelComparisons, guestSnap.parallelComparisons, MAX_COMPARISONS);
+      const mergedSeals = joinLists(base.sealsEarned, guestSnap.sealsEarned, TRADITION_SEALS.length);
+      const mergedQuizzes = joinQuizzes(
+        base.quizzes && typeof base.quizzes === 'object' ? base.quizzes : {},
+        guestSnap.quizzes
       );
-      const mergedRasayana = Array.from(
-        new Set([
-          ...(Array.isArray(base.rasayanaExperiments) ? base.rasayanaExperiments : []),
-          ...guestSnap.rasayanaExperiments,
-        ])
-      );
-      const mergedParallel = Array.from(
-        new Set([
-          ...(Array.isArray(base.parallelComparisons) ? base.parallelComparisons : []),
-          ...guestSnap.parallelComparisons,
-        ])
-      );
-      const mergedSeals = Array.from(
-        new Set([...(Array.isArray(base.sealsEarned) ? base.sealsEarned : []), ...guestSnap.sealsEarned])
-      );
-      const mergedQuizzes = {
-        ...guestSnap.quizzes,
-        ...(base.quizzes && typeof base.quizzes === 'object' ? base.quizzes : {}),
-      };
       const mergedCerts = {
         ...guestSnap.certificatesGenerated,
         ...(base.certificatesGenerated && typeof base.certificatesGenerated === 'object'
@@ -424,8 +466,12 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
           lastActive: serverTimestamp(),
         });
         clearLegacyAndSessionStorage(false);
+        movingProgressToRef.current = null;
       } catch (err) {
+        // The mark stays, because what was refused once would be refused again on every update
         console.warn('[UserContext] Could not merge guest progress:', err);
+        reportProblem('profile', err);
+        return existingCloudData;
       }
 
       return {
@@ -566,6 +612,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       unsubDoc = onSnapshot(
         docRef,
         async (snapshot) => {
+          if (isRemovingAccountRef.current) return;
           if (!snapshot.exists()) {
             // If doc previously existed for this uid in this session, an Admin deleted it
             if (hasLoadedDocForUidRef.current === uid) {
@@ -599,11 +646,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
             (data.authProvider as AuthProviderType) ||
             (providerId === 'google.com' ? 'google' : 'email');
 
-          const resolvedRole = resolveEffectiveUserRole(
-            fbUser,
-            data.role,
-            typeof data.email === 'string' ? data.email : undefined
-          );
+          const resolvedRole = resolveEffectiveUserRole(fbUser, data.role);
 
           if (resolvedRole === 'admin' && data.role !== 'admin') {
             updateDoc(docRef, {
@@ -704,9 +747,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const cleanLast = lastName.trim();
       const fullName = `${cleanFirst} ${cleanLast}`.trim();
       const email = (fbUser.email || '').trim().toLowerCase();
-      const isBootstrapAdmin =
-        fbUser.emailVerified === true && ADMIN_BOOTSTRAP_EMAILS.has(email);
-      const role: UserRole = isBootstrapAdmin ? 'admin' : 'explorer';
+      const role = resolveEffectiveUserRole(fbUser, 'explorer');
 
       const guestSnap = readLocalGuestSnapshot();
 
@@ -721,21 +762,25 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         authProvider,
         grade,
         role,
-        motifsExplored: guestSnap.motifsExplored,
+        motifsExplored: joinLists([], guestSnap.motifsExplored, MAX_MOTIFS),
         quizzes: guestSnap.quizzes,
         sealsEarned: guestSnap.sealsEarned,
         certificatesGenerated: guestSnap.certificatesGenerated,
-        rasayanaExperiments: guestSnap.rasayanaExperiments,
-        parallelComparisons: guestSnap.parallelComparisons,
+        rasayanaExperiments: joinLists([], guestSnap.rasayanaExperiments, MAX_MIXES),
+        parallelComparisons: joinLists([], guestSnap.parallelComparisons, MAX_COMPARISONS),
         feedbackSubmitted: false,
         createdAt: serverTimestamp(),
         lastActive: serverTimestamp(),
       };
 
       const docRef = doc(db, 'users', uid);
-      await setDoc(docRef, docPayload);
-
-      clearLegacyAndSessionStorage(false);
+      movingProgressToRef.current = uid;
+      try {
+        await setDoc(docRef, docPayload);
+        clearLegacyAndSessionStorage(false);
+      } finally {
+        movingProgressToRef.current = null;
+      }
       try {
         localStorage.setItem(LOCAL_STORAGE_USER_KEY, uid);
       } catch {
@@ -788,11 +833,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const uid = profile.uid || profile.explorerId;
       if (!uid) return;
 
-      const resolvedRole = resolveEffectiveUserRole(
-        auth.currentUser,
-        profile.role,
-        profile.email
-      );
+      const resolvedRole = resolveEffectiveUserRole(auth.currentUser, profile.role);
       const effectiveProfile: UserProfile =
         resolvedRole !== profile.role ? { ...profile, role: resolvedRole } : profile;
 
@@ -838,8 +879,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
           cloudData = (await mergeGuestProgressIfPresent(uid, cloudData)) || cloudData;
           const syncedRole = resolveEffectiveUserRole(
             auth.currentUser,
-            cloudData.role ?? effectiveProfile.role,
-            typeof cloudData.email === 'string' ? cloudData.email : effectiveProfile.email
+            cloudData.role ?? effectiveProfile.role
           );
 
           const activeProfile: UserProfile = {
@@ -905,7 +945,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 ...d,
                 uid,
                 explorerId: uid,
-                role: (d.role as UserRole) || 'explorer',
+                role: resolveEffectiveUserRole(auth.currentUser, d.role),
               }
             : null
         );
@@ -928,10 +968,13 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const currentExplored = activeUser.motifsExplored || [];
       const nextExplored = Array.from(new Set([...currentExplored, motifId]));
       const updated = { ...activeUser, motifsExplored: nextExplored };
+      // Two motifs opened right after each other must not overwrite each other
+      userRef.current = updated;
       setUser(updated);
 
       if (activeUser.isGuest) {
         safeWriteJson(GUEST_MOTIFS_KEY, nextExplored);
+        countUsage('guest_motifs');
         const mergedSeals = await checkAndUnlockSealsForProfile(updated);
         if (mergedSeals.length > (updated.sealsEarned || []).length) {
           setUser((prev) => (prev ? { ...prev, sealsEarned: mergedSeals } : prev));
@@ -957,28 +1000,35 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     async (
       traditionKey: string,
       score: number,
-      total: number = 5,
-      tier: string = 'Explorer'
+      total: number,
+      missed: number[]
     ) => {
       const activeUser = userRef.current;
       const uid = activeUser?.uid || activeUser?.explorerId;
       if (!traditionKey || !uid || !activeUser) return;
 
-      const nextQuizzes = {
-        ...(activeUser.quizzes || {}),
-        [traditionKey]: {
-          score,
-          total,
-          tier,
-          completedAt: new Date().toISOString(),
-        },
+      // The best result counts. Every single attempt is in the activity log.
+      const earlier = activeUser.quizzes?.[traditionKey];
+      const bestScore = Math.max(score, earlier?.score ?? 0);
+      const tier = getScoreTier(bestScore, total);
+      const record: QuizProgress = {
+        score: bestScore,
+        total,
+        tier: tier ? `${tier.sanskrit} (${tier.english})` : 'Explorer',
+        completedAt: new Date().toISOString(),
+        attempts: earlier ? (earlier.attempts ?? 1) + 1 : 1,
+        firstScore: earlier?.firstScore ?? earlier?.score ?? score,
+        lastScore: score,
       };
+      const nextQuizzes = { ...(activeUser.quizzes || {}), [traditionKey]: record };
+      countQuiz(traditionKey, score, missed);
 
       const updated = { ...activeUser, quizzes: nextQuizzes };
       setUser(updated);
 
       if (activeUser.isGuest) {
         safeWriteJson(GUEST_QUIZZES_KEY, nextQuizzes);
+        countUsage('guest_quizzes');
         const mergedSeals = await checkAndUnlockSealsForProfile(updated);
         if (mergedSeals.length > (updated.sealsEarned || []).length) {
           setUser((prev) => (prev ? { ...prev, sealsEarned: mergedSeals } : prev));
@@ -987,7 +1037,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
 
       try {
-        await logQuizAttempt(traditionKey, score, total, tier, activeUser.name);
+        await logQuizAttempt(traditionKey, record, score, missed, activeUser.name);
         const mergedSeals = await checkAndUnlockSealsForProfile(updated);
         if (mergedSeals.length > (updated.sealsEarned || []).length) {
           setUser((prev) => (prev ? { ...prev, sealsEarned: mergedSeals } : prev));
@@ -1020,6 +1070,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       if (activeUser.isGuest) {
         safeWriteJson(GUEST_CERTS_KEY, nextCertificates);
+        countUsage('guest_certificates');
         return;
       }
 
@@ -1036,6 +1087,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         await logCertificateGenerated(uid, activeUser.name, traditionKey, score, tier);
       } catch (err) {
         console.warn('[UserContext] recordCertificate error:', err);
+        reportProblem('certificate', err);
       }
     },
     []
@@ -1049,13 +1101,14 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (!experimentKey || !uid || !activeUser) return;
 
       const currentList = activeUser.rasayanaExperiments || [];
-      if (currentList.includes(experimentKey)) return;
+      if (currentList.includes(experimentKey) || currentList.length >= MAX_MIXES) return;
 
       const nextList = Array.from(new Set([...currentList, experimentKey]));
       setUser({ ...activeUser, rasayanaExperiments: nextList });
 
       if (activeUser.isGuest) {
         safeWriteJson(GUEST_RASAYANA_KEY, nextList);
+        countUsage('guest_mixes');
         return;
       }
 
@@ -1068,6 +1121,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         await logRasayanaMilestone(uid, activeUser.name, traditionSlug, experimentKey);
       } catch (err) {
         console.warn('[UserContext] recordRasayanaExperiment error:', err);
+        reportProblem('mix', err);
       }
     },
     []
@@ -1082,13 +1136,14 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const pairKey = `${schoolA}_vs_${schoolB}:${lensKey}`;
 
       const currentList = activeUser.parallelComparisons || [];
-      if (currentList.includes(pairKey)) return;
+      if (currentList.includes(pairKey) || currentList.length >= MAX_COMPARISONS) return;
 
       const nextList = Array.from(new Set([...currentList, pairKey]));
       setUser({ ...activeUser, parallelComparisons: nextList });
 
       if (activeUser.isGuest) {
         safeWriteJson(GUEST_PARALLEL_KEY, nextList);
+        countUsage('guest_comparisons');
         return;
       }
 
@@ -1101,6 +1156,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         await logParallelComparison(uid, activeUser.name, schoolA, schoolB, lensKey);
       } catch (err) {
         console.warn('[UserContext] recordParallelComparison error:', err);
+        reportProblem('comparison', err);
       }
     },
     []
@@ -1129,6 +1185,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       completeUserRegistration,
       enterGuestMode,
       logoutUser,
+      removeAccount,
       refreshUser,
     }),
     [
@@ -1150,6 +1207,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       completeUserRegistration,
       enterGuestMode,
       logoutUser,
+      removeAccount,
       refreshUser,
     ]
   );

@@ -3,10 +3,14 @@ export type TraditionKey = 'kalamkari' | 'warli' | 'madhubani' | 'gond' | 'phad'
 export type UserRole = 'explorer' | 'admin';
 
 export interface QuizProgress {
+  /** The best result so far. */
   score: number;
   total: number;
   tier?: string;
   completedAt?: unknown;
+  attempts?: number;
+  firstScore?: number;
+  lastScore?: number;
 }
 
 export interface CertificateRecord {

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useUser } from '../context/UserContext';
 import { ArrowLeftRight, SpotlightRosette } from '../components/ArchivalIcons';
 import { CustomSelect } from '../components/CustomSelect';
@@ -82,7 +82,11 @@ export const ParallelCanvasesView: React.FC<ParallelCanvasesViewProps> = ({
   const [topicIndex, setTopicIndex] = useState<number>(0);
   const { recordParallelComparison } = useUser();
 
+  // The pair that is there when the page opens is not a comparison the visitor chose
+  const openingChoiceRef = useRef(`${selectedSchoolA}|${selectedSchoolB}|${topicIndex}`);
   useEffect(() => {
+    if (openingChoiceRef.current === `${selectedSchoolA}|${selectedSchoolB}|${topicIndex}`) return;
+    openingChoiceRef.current = '';
     recordParallelComparison(selectedSchoolA, selectedSchoolB, COMPARISON_TOPICS[topicIndex].id);
   }, [selectedSchoolA, selectedSchoolB, topicIndex, recordParallelComparison]);
 

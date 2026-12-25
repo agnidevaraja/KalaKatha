@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  sendEmailVerification,
   signInWithEmailAndPassword,
   signInWithPopup,
   type User as FirebaseUser,
@@ -17,7 +18,7 @@ import {
   hasNativeAndroidGoogleAuth,
   signInWithGoogleViaAndroidBridge,
 } from '../lib/androidBridge';
-import { ADMIN_BOOTSTRAP_EMAILS, useUser } from '../context/UserContext';
+import { isMainAdminEmail, useUser } from '../context/UserContext';
 import { AuthProviderType, UserProfile } from '../types';
 import { useModalBackdropLock } from '../utils/adminSettings';
 import { logUserLogin, logUserRegistered } from '../lib/telemetry';
@@ -146,21 +147,28 @@ export const AdminAccessModal: React.FC<AdminAccessModalProps> = ({
     fbUser: FirebaseUser,
     providerType: 'google' | 'email'
   ) => {
-    const normalizedEmail = (fbUser.email || '').trim().toLowerCase();
-    const isVerifiedBootstrapOwner =
-      fbUser.emailVerified === true && ADMIN_BOOTSTRAP_EMAILS.has(normalizedEmail);
+    const isMainAdmin = isMainAdminEmail(fbUser.email);
+
+    // The database refuses every admin whose email address is not confirmed
+    const askToConfirmEmail = async () => {
+      await sendEmailVerification(fbUser);
+      setError(
+        `Admins need a confirmed email address. We have sent a link to ${fbUser.email}. Open it, then log in here again.`
+      );
+    };
 
     const userRef = doc(db, 'users', fbUser.uid);
     const snap = await getDoc(userRef);
 
     if (snap.exists()) {
       const data = snap.data();
-      const isAdmin = data.role === 'admin' || isVerifiedBootstrapOwner;
 
-      if (!isAdmin) {
-        setError(
-          `Signed in as ${fbUser.email || fbUser.uid}, which does not hold Curator Admin privileges in Cloud Firestore.`
-        );
+      if (data.role !== 'admin' && !isMainAdmin) {
+        setError('This account is not an admin account.');
+        return;
+      }
+      if (!fbUser.emailVerified) {
+        await askToConfirmEmail();
         return;
       }
 
@@ -169,7 +177,6 @@ export const AdminAccessModal: React.FC<AdminAccessModalProps> = ({
       };
       if (data.role !== 'admin') {
         updateFields.role = 'admin';
-        updateFields.updatedBy = fbUser.uid;
       }
       await updateDoc(userRef, updateFields).catch(() => {});
 
@@ -218,7 +225,12 @@ export const AdminAccessModal: React.FC<AdminAccessModalProps> = ({
       return;
     }
 
-    if (isVerifiedBootstrapOwner) {
+    if (isMainAdmin && !fbUser.emailVerified) {
+      await askToConfirmEmail();
+      return;
+    }
+
+    if (isMainAdmin) {
       const { firstName, lastName } = splitName(fbUser.displayName, fbUser.email);
       const profile = await completeUserRegistration({
         firebaseUser: fbUser,

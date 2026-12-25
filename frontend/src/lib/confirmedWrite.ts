@@ -1,4 +1,5 @@
-const CONFIRM_TIMEOUT_MS = 20000;
+/** Long enough for a picture on a slow phone connection. */
+const CONFIRM_TIMEOUT_MS = 45000;
 
 /**
  * Runs a Firestore write and rejects unless the server confirms it. Without this, a write

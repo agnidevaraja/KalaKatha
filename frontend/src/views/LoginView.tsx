@@ -8,6 +8,7 @@ import {
   signInWithPopup,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
+  sendPasswordResetEmail,
   updateProfile,
   signOut,
   type User as FirebaseUser,
@@ -29,6 +30,7 @@ import { UserProfile } from '../types';
 import { GRADE_ROLE_OPTIONS } from '../data/formOptions';
 import { logUserRegistered, logUserLogin } from '../lib/telemetry';
 import { useUser } from '../context/UserContext';
+import { usesPassword } from '../services/accountService';
 
 interface LoginViewProps {
   onEnter: (user: UserProfile) => void;
@@ -79,6 +81,8 @@ function splitDisplayName(displayName: string | null | undefined, email: string 
   };
 }
 
+const MIN_PASSWORD_LENGTH = 8;
+
 const GOOGLE_LOGIN_FAILED =
   'Google login did not work this time. Please tap "Log in with Google" again, use your email and password, or tap "Log in as Guest" below.';
 
@@ -100,7 +104,7 @@ function mapFirebaseAuthError(err: unknown): string {
     case 'auth/email-already-in-use':
       return 'There is already an account with this email. Please log in instead.';
     case 'auth/weak-password':
-      return 'The password needs at least 6 characters.';
+      return `The password needs at least ${MIN_PASSWORD_LENGTH} characters.`;
     case 'auth/popup-closed-by-user':
     case 'auth/cancelled-popup-request':
       return 'The Google window was closed too early. Please try again.';
@@ -141,6 +145,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
   const [createStep, setCreateStep] = useState<CreateStep>('choose');
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [resetSentTo, setResetSentTo] = useState<string | null>(null);
 
   // Surface any OAuth redirect error recovered on boot by UserContext
   useEffect(() => {
@@ -331,7 +336,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
         firstName: cleanFirst,
         lastName: googleLastName.trim(),
         grade: googleGrade,
-        authProvider: 'google',
+        authProvider: usesPassword(targetFbUser) ? 'email' : 'google',
       });
       logUserRegistered(profile.explorerId, profile.name, profile.grade).catch(() => {});
       hasEnteredPortalRef.current = true;
@@ -419,6 +424,27 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
     }
   };
 
+  // Never says whether an account with this email exists
+  const handleForgotPassword = async () => {
+    const cleanEmail = loginEmail.trim();
+    if (!cleanEmail) {
+      setErrorMsg('Please enter your email address first. Then we can send you a link.');
+      return;
+    }
+    setErrorMsg(null);
+    setIsLoading(true);
+    try {
+      await sendPasswordResetEmail(auth, cleanEmail);
+      setResetSentTo(cleanEmail);
+    } catch (err: unknown) {
+      const code = (err as { code?: string }).code;
+      if (code === 'auth/user-not-found') setResetSentTo(cleanEmail);
+      else setErrorMsg(mapFirebaseAuthError(err));
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   // Create Account with Email & Password
   const handleEmailCreate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -442,8 +468,8 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
       setErrorMsg('Please enter a valid email address.');
       return;
     }
-    if (regPassword.length < 6) {
-      setErrorMsg('The password needs at least 6 characters.');
+    if (regPassword.length < MIN_PASSWORD_LENGTH) {
+      setErrorMsg(`The password needs at least ${MIN_PASSWORD_LENGTH} characters.`);
       return;
     }
 
@@ -535,6 +561,14 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
             </div>
           )}
 
+          {resetSentTo && (
+            <div className="mt-6">
+              <Notice isDark={isDark} tone="done" onDismiss={() => setResetSentTo(null)}>
+                If there is an account for {resetSentTo}, we have sent an email with a link to choose a new password. Please look in the spam folder too.
+              </Notice>
+            </div>
+          )}
+
           {!isFinishing && !(mode === 'create' && createStep === 'email_form') && (
             <button
               type="button"
@@ -580,14 +614,24 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
                   className={input}
                   required
                 />
-                <button
-                  type="button"
-                  aria-pressed={showLoginPassword}
-                  onClick={() => setShowLoginPassword((s) => !s)}
-                  className={linkButton}
-                >
-                  {showLoginPassword ? 'Hide password' : 'Show password'}
-                </button>
+                <div className="flex flex-wrap gap-x-6">
+                  <button
+                    type="button"
+                    aria-pressed={showLoginPassword}
+                    onClick={() => setShowLoginPassword((s) => !s)}
+                    className={linkButton}
+                  >
+                    {showLoginPassword ? 'Hide password' : 'Show password'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleForgotPassword}
+                    disabled={isLoading}
+                    className={linkButton}
+                  >
+                    Forgot your password?
+                  </button>
+                </div>
               </div>
               <button type="submit" disabled={isLoading} className={wide}>
                 {isLoading ? 'Logging in…' : 'Log In'}
@@ -626,7 +670,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
           {isFinishing && pendingGoogleUser && (
             <form onSubmit={handleCompleteGoogleRegistration} className="mt-7 space-y-5">
               <p className={`p-4 rounded-xl break-words ${isDark ? 'bg-night-card' : 'bg-mist'}`}>
-                Signed in with Google as {pendingGoogleUser.email}
+                Signed in{usesPassword(pendingGoogleUser) ? '' : ' with Google'} as {pendingGoogleUser.email}
               </p>
               <div className="grid sm:grid-cols-2 gap-5">
                 <div>
@@ -736,7 +780,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
                 />
               </div>
               <div>
-                <FieldLabel htmlFor="reg-password" hint="At least 6 characters">
+                <FieldLabel htmlFor="reg-password" hint={`At least ${MIN_PASSWORD_LENGTH} characters`}>
                   Password
                 </FieldLabel>
                 <input
@@ -749,7 +793,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
                     clearError();
                   }}
                   className={input}
-                  minLength={6}
+                  minLength={MIN_PASSWORD_LENGTH}
                   required
                 />
                 <button

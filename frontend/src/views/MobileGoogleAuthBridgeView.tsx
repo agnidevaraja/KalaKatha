@@ -123,7 +123,8 @@ export const MobileGoogleAuthBridgeView: React.FC = () => {
         fragment.set('state', stateToken);
         fragment.set('source', source);
         if (idToken) fragment.set('idToken', idToken);
-        if (accessToken) fragment.set('accessToken', accessToken);
+        // The ID token is enough to sign in. The access token only goes along when there is none.
+        else if (accessToken) fragment.set('accessToken', accessToken);
 
         const nextIntentUrl = buildAndroidReturnIntentUrl(fragment);
         const nextCustomSchemeUrl = buildCustomSchemeReturnUrl(fragment);
