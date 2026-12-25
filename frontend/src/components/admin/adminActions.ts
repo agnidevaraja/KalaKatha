@@ -16,7 +16,7 @@ import {
 } from 'firebase/firestore';
 import { auth, db } from '../../lib/firebase';
 import { logTelemetryEvent } from '../../lib/telemetry';
-import { MAIN_ADMIN_EMAIL, isMainAdminEmail } from '../../context/UserContext';
+import { isPermanentAdminEmail } from '../../lib/permanentAdmins';
 import { DRAFT_COLLECTIONS, deletePersonalData, type AccountDeletion } from '../../services/accountService';
 import { deletePostAsAdmin } from '../../services/privatePostService';
 import type { CommunityTribute } from '../../types/communityTribute';
@@ -162,7 +162,7 @@ const resetQuizzes: Step[] = [
     name: 'quiz results of members',
     run: async () => {
       const people = await getDocs(collection(db, 'users'));
-      const others = people.docs.filter((d) => !isMainAdminEmail(d.data().email) || d.id === auth.currentUser?.uid);
+      const others = people.docs.filter((d) => !isPermanentAdminEmail(d.data().email) || d.id === auth.currentUser?.uid);
       for (let i = 0; i < others.length; i += 200) {
         const batch = writeBatch(db);
         others
@@ -176,7 +176,7 @@ const resetQuizzes: Step[] = [
   { name: 'quiz totals', run: () => deleteAll(collection(db, 'quiz_totals')) },
 ];
 
-/** Keeps this admin and the main admin, but sets their progress back to nothing. */
+/** Keeps this admin and the permanent admins, but sets this admin's progress back to nothing. */
 const deletePeople: Step = {
   name: 'members',
   run: async () => {
@@ -196,7 +196,7 @@ const deletePeople: Step = {
           feedbackSubmitted: false,
           lastActive: serverTimestamp(),
         });
-      } else if (!isMainAdminEmail(person.data().email)) {
+      } else if (!isPermanentAdminEmail(person.data().email)) {
         await deleteDoc(person.ref);
         deleted += 1;
       }
@@ -271,7 +271,7 @@ export const DANGER_ACTIONS: DangerAction[] = [
   {
     id: 'everything',
     title: 'Delete everything',
-    text: `Deletes all members, artworks, stories, drafts, feedback, chats, questions, totals, error reports and the activity log, and sets the settings back. Your own profile and the one of ${MAIN_ADMIN_EMAIL} stay. Logins stay too, until you delete them in Firebase.`,
+    text: 'Deletes all members, artworks, stories, drafts, feedback, chats, questions, totals, error reports and the activity log, and sets the settings back. Your own profile and the profiles of the permanent admins stay. Logins stay too, until you delete them in Firebase.',
     button: 'Delete everything',
     steps: [
       ...deletePosts('tribute'),

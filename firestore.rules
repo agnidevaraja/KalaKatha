@@ -13,9 +13,9 @@ service cloud.firestore {
     //   - User profiles are stored at `users/{uid}` keyed by Firebase Auth UID.
     //   - User roles are stored at `users/{uid}.role` with values 'explorer' | 'admin'.
     //   - Admins are people with a confirmed email address who are either
-    //       1. the one permanent main admin (`isMainAdmin()`), or
+    //       1. one of the permanent admins (`isPermanentAdmin()`), or
     //       2. given `users/{uid}.role == 'admin'` by another admin.
-    //     Nobody but the main admin can change or delete the main admin's profile.
+    //     Nobody can take the role from a permanent admin or delete their profile.
     //
     // Collections:
     // 1. app_settings/{document} (Primary: app_settings/global)
@@ -231,24 +231,25 @@ service cloud.firestore {
       return isFullUser() && request.auth.token.get('email_verified', false) == true;
     }
 
-    function mainAdminEmail() {
-      return 'agnidevaraja7@gmail.com';
+    // After a change here, also change the fingerprints in frontend/src/lib/permanentAdmins.ts
+    function permanentAdminEmails() {
+      return ['agnidevaraja7@gmail.com', 'e.facilitator@gmail.com', 'achaleshramana@gmail.com'];
     }
 
-    function isMainAdmin() {
-      return hasConfirmedEmail() && request.auth.token.get('email', '') == mainAdminEmail();
+    function isPermanentAdmin() {
+      return hasConfirmedEmail() && request.auth.token.get('email', '') in permanentAdminEmails();
     }
 
     function isAdminRole() {
       return hasConfirmedEmail() && (
-        isMainAdmin() ||
+        isPermanentAdmin() ||
         (exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('role', '') == 'admin')
       );
     }
 
-    function isMainAdminProfile(data) {
-      return data.get('email', '') == mainAdminEmail();
+    function isPermanentAdminProfile(data) {
+      return data.get('email', '') in permanentAdminEmails();
     }
 
     function hasNoUnauthorizedCreateAuditFields(data) {
@@ -1056,22 +1057,22 @@ service cloud.firestore {
                        request.resource.data.email == request.auth.token.get('email', '') &&
                        (!('explorerId' in request.resource.data) || request.resource.data.explorerId == uid) &&
                        hasNoUnauthorizedCreateAuditFields(request.resource.data) &&
-                       (request.resource.data.get('role', 'explorer') == 'explorer' || isMainAdmin());
+                       (request.resource.data.get('role', 'explorer') == 'explorer' || isPermanentAdmin());
       allow update: if isFullUser() &&
                        isValidUser(request.resource.data) &&
                        isUserUpdateValid() &&
                        ((request.auth.uid == uid &&
                          hasNoUnauthorizedAdminAuditFields(request.resource.data, resource.data) &&
                          (request.resource.data.get('role', 'explorer') == resource.data.get('role', 'explorer') ||
-                          (isMainAdmin() && request.resource.data.role == 'admin'))) ||
+                          (isPermanentAdmin() && request.resource.data.role == 'admin'))) ||
                         (isAdminRole() &&
-                         !isMainAdminProfile(resource.data) &&
+                         !isPermanentAdminProfile(resource.data) &&
                          request.resource.data.diff(resource.data).affectedKeys().hasOnly([
                            'role', 'quizzes', 'sealsEarned', 'certificatesGenerated', 'adminId', 'updatedBy'
                          ])));
-      // The main admin's profile can never be deleted.
+      // The profile of a permanent admin can never be deleted.
       allow delete: if isFullUser() &&
-                       !isMainAdminProfile(resource.data) &&
+                       !isPermanentAdminProfile(resource.data) &&
                        (request.auth.uid == uid || isAdminRole());
 
       // User feedback drafts

@@ -31,6 +31,8 @@ const guest = person('guest1', { provider: 'anonymous' });
 const guest2 = person('guest2', { provider: 'anonymous' });
 const main = person('mainadmin', { email: 'agnidevaraja7@gmail.com' });
 const fakeMain = person('fakemain', { email: 'agnidevaraja7@gmail.com', verified: false, provider: 'password' });
+const facilitator = person('facilitator', { email: 'e.facilitator@gmail.com' });
+const third = person('third', { email: 'achaleshramana@gmail.com' });
 const curator = person('curator', { email: 'curator@example.test' });
 const unconfirmedCurator = person('curator2', { email: 'curator2@example.test', verified: false, provider: 'password' });
 
@@ -162,6 +164,14 @@ await no('an admin changes a member’s email', commit(curator, write('users/rav
 await no('an admin takes the role from the main admin', commit(curator, write('users/mainadmin', { role: 'explorer' }, { merge: true })));
 await no('an admin deletes the main admin', commit(curator, remove('users/mainadmin')));
 await no('the main admin deletes their own profile', commit(main, remove('users/mainadmin')));
+for (const [name, p] of [['e.facilitator', facilitator], ['achaleshramana', third]]) {
+  await yes(`${name} makes their profile as admin`, commit(p, write(`users/${p.uid}`, profile(p, { role: 'admin' }))));
+  await yes(`${name} reads all profiles`, list(p, 'users'));
+  await no(`an admin takes the role from ${name}`, commit(curator, write(`users/${p.uid}`, { role: 'explorer' }, { merge: true })));
+  await no(`another permanent admin takes the role from ${name}`, commit(main, write(`users/${p.uid}`, { role: 'explorer' }, { merge: true })));
+  await no(`an admin deletes ${name}`, commit(curator, remove(`users/${p.uid}`)));
+}
+await no('a lookalike of a permanent admin makes itself admin', commit(person('fake2', { email: 'efacilitator@gmail.com' }), write('users/fake2', profile({ uid: 'fake2', email: 'efacilitator@gmail.com' }, { role: 'admin' }))));
 await yes('the main admin updates their own profile', commit(main, write('users/mainadmin', { lastActive: NOW }, { merge: true })));
 
 // ---------------------------------------------------------------- settings

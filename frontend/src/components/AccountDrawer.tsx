@@ -7,7 +7,7 @@ import { useModalBackdropLock } from '../utils/adminSettings';
 import { FeedbackDraft } from './FeedbackModal';
 import { LineageSeals } from './LineageSeals';
 import { sanitizeImageSrc } from '../utils/urlSafety';
-import { isMainAdminEmail } from '../context/UserContext';
+import { isPermanentAdminEmail } from '../lib/permanentAdmins';
 
 const TOTAL_POINTS = Object.values(TRADITIONS).reduce((sum, art) => sum + art.hotspots.length, 0);
 const TOTAL_ARTS = Object.keys(TRADITIONS).length;
@@ -181,7 +181,7 @@ export const AccountDrawer: React.FC<AccountDrawerProps> = ({
             </button>
           </div>
 
-          {user && !isGuest && !isMainAdminEmail(user.email) && (
+          {user && !isGuest && !isPermanentAdminEmail(user.email) && (
             <button
               type="button"
               onClick={onDeleteAccount}

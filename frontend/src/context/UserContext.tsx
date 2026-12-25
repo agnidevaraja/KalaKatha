@@ -37,6 +37,7 @@ import {
 } from '../types';
 import { TRADITIONS } from '../data/traditionsData';
 import { TRADITION_SEALS, getScoreTier } from '../data/certificateData';
+import { isPermanentAdminEmail } from '../lib/permanentAdmins';
 import { countQuiz, countUsage, reportProblem } from '../lib/insights';
 import { deleteMyAccount, type AccountDeletion } from '../services/accountService';
 import {
@@ -49,16 +50,10 @@ import {
   logUserLogin,
 } from '../lib/telemetry';
 
-/** The one permanent admin. firestore.rules has the same address and is what really decides. */
-export const MAIN_ADMIN_EMAIL = 'agnidevaraja7@gmail.com';
-
-export const isMainAdminEmail = (email: string | null | undefined): boolean =>
-  (email || '').trim().toLowerCase() === MAIN_ADMIN_EMAIL;
-
 /** Admins need a confirmed email address, so that nobody can sign up with someone else's. */
 function resolveEffectiveUserRole(fbUser: FirebaseUser | null, dataRole: unknown): UserRole {
   const isAdmin =
-    fbUser?.emailVerified === true && (dataRole === 'admin' || isMainAdminEmail(fbUser.email));
+    fbUser?.emailVerified === true && (dataRole === 'admin' || isPermanentAdminEmail(fbUser.email));
   return isAdmin ? 'admin' : 'explorer';
 }
 

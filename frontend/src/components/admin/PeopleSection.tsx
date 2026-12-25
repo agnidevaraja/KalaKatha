@@ -3,7 +3,7 @@ import { collection, orderBy, query, where } from 'firebase/firestore';
 import { db } from '../../lib/firebase';
 import { GRADE_ROLE_OPTIONS } from '../../data/formOptions';
 import { TRADITIONS } from '../../data/traditionsData';
-import { isMainAdminEmail } from '../../context/UserContext';
+import { isPermanentAdminEmail } from '../../lib/permanentAdmins';
 import type { AccountDeletion } from '../../services/accountService';
 import { CustomSelect } from '../CustomSelect';
 import { FieldLabel } from '../FormParts';
@@ -53,7 +53,7 @@ const PersonDialog: React.FC<SectionProps & { person: Person; onDelete: () => vo
   onClose,
 }) => {
   const [isChangingRole, setIsChangingRole] = useState(false);
-  const isMain = isMainAdminEmail(person.email);
+  const isPermanent = isPermanentAdminEmail(person.email);
   const activity = useLive(
     `activity of ${person.id}`,
     500,
@@ -140,8 +140,8 @@ const PersonDialog: React.FC<SectionProps & { person: Person; onDelete: () => vo
       </ListState>
 
       <div className={`mt-7 pt-5 border-t flex flex-wrap items-center gap-3 ${divider(isDark)}`}>
-        {isMain ? (
-          <p>This is the main admin. The account always stays admin and cannot be deleted.</p>
+        {isPermanent ? (
+          <p>This is a permanent admin. The account always stays admin and cannot be deleted.</p>
         ) : (
           <>
             <button type="button" onClick={changeRole} disabled={isChangingRole} className={quietButton(isDark)}>
@@ -153,7 +153,7 @@ const PersonDialog: React.FC<SectionProps & { person: Person; onDelete: () => vo
           </>
         )}
       </div>
-      {!isMain && person.role !== 'admin' && (
+      {!isPermanent && person.role !== 'admin' && (
         <p className={`mt-3 ${muted(isDark)}`}>
           An admin can read everything here, change posts and settings, and delete data. Only choose people you trust.
         </p>
@@ -277,7 +277,7 @@ export const PeopleSection: React.FC<SectionProps> = ({ isDark, say }) => {
                     <p className="flex flex-wrap items-center gap-x-3">
                       <span className="font-semibold break-words">{p.name}</span>
                       {p.role === 'admin' && (
-                        <span className={tag(isDark)}>{isMainAdminEmail(p.email) ? 'Main admin' : 'Admin'}</span>
+                        <span className={tag(isDark)}>{isPermanentAdminEmail(p.email) ? 'Permanent admin' : 'Admin'}</span>
                       )}
                     </p>
                     <p className={`break-words ${muted(isDark)}`}>{[p.email, p.grade].filter(Boolean).join(', ')}</p>

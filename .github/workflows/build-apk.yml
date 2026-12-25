@@ -7,7 +7,7 @@ permissions:
   contents: read
 
 jobs:
-  build-debug-apk:
+  build-apk:
     runs-on: ubuntu-latest
 
     steps:
@@ -37,7 +37,7 @@ jobs:
           test -n "$KALAKATHA_KEYSTORE_PASSWORD"
           test -n "$KALAKATHA_KEY_PASSWORD"
 
-      - name: Build debug APK
+      - name: Build the app
         working-directory: android
         env:
           KALAKATHA_KEYSTORE_PASSWORD: ${{ secrets.KALAKATHA_KEYSTORE_PASSWORD }}
@@ -45,7 +45,23 @@ jobs:
           KALAKATHA_KEY_ALIAS: ${{ secrets.KALAKATHA_KEY_ALIAS }}
         run: ./gradlew assembleDebug
 
-      - name: Upload debug APK
+      # Phones only accept an update that is signed with the same key as the installed app
+      - name: Check the finished app
+        run: |
+          tools="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)"
+          new=android/app/build/outputs/apk/debug/kala-katha.apk
+          old=frontend/public/kala-katha.apk
+          signer() { "$tools/apksigner" verify --print-certs "$1" | grep -m1 'SHA-256 digest'; }
+          version() { "$tools/aapt2" dump badging "$1" | grep -m1 -o "versionCode='[0-9]*'" | tr -dc '0-9'; }
+          echo "Signed by: $(signer "$new")"
+          test "$(signer "$new")" = "$(signer "$old")"
+          echo "Version: $(version "$old") -> $(version "$new")"
+          test "$(version "$new")" -ge "$(version "$old")"
+          if "$tools/aapt2" dump badging "$new" | grep -q application-debuggable; then
+            echo "This is a debug build, which must not be published." && exit 1
+          fi
+
+      - name: Upload the app
         uses: actions/upload-artifact@v4
         with:
           name: kala-katha.apk

@@ -18,7 +18,8 @@ import {
   hasNativeAndroidGoogleAuth,
   signInWithGoogleViaAndroidBridge,
 } from '../lib/androidBridge';
-import { isMainAdminEmail, useUser } from '../context/UserContext';
+import { useUser } from '../context/UserContext';
+import { isPermanentAdminEmail } from '../lib/permanentAdmins';
 import { AuthProviderType, UserProfile } from '../types';
 import { useModalBackdropLock } from '../utils/adminSettings';
 import { logUserLogin, logUserRegistered } from '../lib/telemetry';
@@ -147,7 +148,7 @@ export const AdminAccessModal: React.FC<AdminAccessModalProps> = ({
     fbUser: FirebaseUser,
     providerType: 'google' | 'email'
   ) => {
-    const isMainAdmin = isMainAdminEmail(fbUser.email);
+    const isPermanentAdmin = isPermanentAdminEmail(fbUser.email);
 
     // The database refuses every admin whose email address is not confirmed
     const askToConfirmEmail = async () => {
@@ -163,7 +164,7 @@ export const AdminAccessModal: React.FC<AdminAccessModalProps> = ({
     if (snap.exists()) {
       const data = snap.data();
 
-      if (data.role !== 'admin' && !isMainAdmin) {
+      if (data.role !== 'admin' && !isPermanentAdmin) {
         setError('This account is not an admin account.');
         return;
       }
@@ -225,12 +226,12 @@ export const AdminAccessModal: React.FC<AdminAccessModalProps> = ({
       return;
     }
 
-    if (isMainAdmin && !fbUser.emailVerified) {
+    if (isPermanentAdmin && !fbUser.emailVerified) {
       await askToConfirmEmail();
       return;
     }
 
-    if (isMainAdmin) {
+    if (isPermanentAdmin) {
       const { firstName, lastName } = splitName(fbUser.displayName, fbUser.email);
       const profile = await completeUserRegistration({
         firebaseUser: fbUser,
