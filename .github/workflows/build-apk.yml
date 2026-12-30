@@ -7,6 +7,12 @@ on:
     paths:
       - 'android/**'
   workflow_dispatch:
+    inputs:
+      allow_key_rotation:
+        description: 'Allow one-time signing key rotation (skips old signer check)'
+        required: false
+        type: boolean
+        default: false
 
 concurrency:
   group: build-apk
@@ -59,6 +65,8 @@ jobs:
 
       # Phones only accept an update that is signed with the same key and has a higher versionCode
       - name: Check the finished app
+        env:
+          ALLOW_KEY_ROTATION: ${{ github.event_name == 'workflow_dispatch' && inputs.allow_key_rotation == true }}
         run: |
           tools="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)"
           new=android/app/build/outputs/apk/release/kala-katha.apk
@@ -72,7 +80,11 @@ jobs:
           test -n "$new_signer"
           test -n "$old_signer"
           echo "Signed by: $new_signer"
-          test "$new_signer" = "$old_signer"
+          if [ "$ALLOW_KEY_ROTATION" = "true" ]; then
+            echo "WARNING: One-time key rotation allowed (old signer: $old_signer)"
+          else
+            test "$new_signer" = "$old_signer"
+          fi
           old_ver="$(version "$old")"
           new_ver="$(version "$new")"
           new_ver_name="$(version_name "$new")"
