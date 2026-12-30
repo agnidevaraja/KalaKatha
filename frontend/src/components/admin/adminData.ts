@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   collection,
   doc,
@@ -142,7 +142,7 @@ export const toArtwork = (id: string, data: DocumentData): CommunityTribute => (
   traditionId: data.traditionId || 'warli',
   artistName: text(data.artistName, 'Explorer'),
   artistRole: data.artistRole,
-  authorId: data.authorId || data.userId,
+  authorId: data.authorId || data.explorerId || data.userId,
   privateOwner: Boolean(data.privateOwner),
   status: data.status === 'approved' ? 'published' : text(data.status, 'published'),
   featured: data.featured === true,
@@ -225,9 +225,16 @@ export function useLive<T>(
   convert: (id: string, data: DocumentData, path: string) => T
 ): LiveList<T> {
   const [state, setState] = useState<LiveList<T>>({ items: [], isLoading: true, error: '', isFull: false });
+  const prevKeyRef = useRef(key);
 
   useEffect(() => {
-    setState((current) => ({ ...current, isLoading: true, error: '' }));
+    const keyChanged = prevKeyRef.current !== key;
+    prevKeyRef.current = key;
+    setState((current) =>
+      keyChanged
+        ? { items: [], isLoading: true, error: '', isFull: false }
+        : { ...current, isLoading: true, error: '' }
+    );
     return onSnapshot(
       query(build(), limit(max)),
       (snap) =>

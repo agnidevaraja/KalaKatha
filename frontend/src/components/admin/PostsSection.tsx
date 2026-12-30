@@ -3,7 +3,7 @@ import { collection, orderBy, query, where, type Query } from 'firebase/firestor
 import { db } from '../../lib/firebase';
 import { choice } from '../../lib/ui';
 import { formatTributeDate } from '../lineage/TributeDossierModal';
-import { POST_COLLECTION, artName, readAll, toArtwork, toStory, useLive, type PostKind } from './adminData';
+import { POST_COLLECTION, artName, readAll, toArtwork, toMillis, toStory, useLive, type PostKind } from './adminData';
 import type { Post } from './adminActions';
 import { ExportMenu, ListState, Panel, divider, type SectionProps } from './AdminParts';
 import { tableExports, textExports } from './adminExports';
@@ -31,6 +31,7 @@ function buildQuery(kind: PostKind, filter: Filter): Query {
   const posts = collection(db, POST_COLLECTION[kind]);
   if (filter === 'all') return query(posts, orderBy('createdAt', 'desc'));
   if (filter === 'featured') return query(posts, where('featured', '==', true));
+  if (filter === 'published') return query(posts, where('status', 'in', ['published', 'approved']), orderBy('createdAt', 'desc'));
   return query(posts, where('status', '==', filter), orderBy('createdAt', 'desc'));
 }
 
@@ -66,8 +67,8 @@ export const PostsSection: React.FC<SectionProps> = ({ isDark, say }) => {
             'KalāKathā: Hall of Living Lineage',
             'What people wrote about their artworks',
             () => readAll('community_tributes', toArtwork, 40),
-            (t, i) => ({
-              heading: `${i + 1}. ${t.title}`,
+            (t) => ({
+              heading: t.title,
               metadata: [
                 { label: 'Artist', value: t.artistName },
                 { label: 'Art', value: artName(t.traditionId) },
@@ -97,8 +98,8 @@ export const PostsSection: React.FC<SectionProps> = ({ isDark, say }) => {
             'KalāKathā: Hall of Living Perspectives',
             'The stories people shared',
             () => readAll('living_perspectives', toStory),
-            (p, i) => ({
-              heading: `${i + 1}. ${p.contributorName} (${p.location})`,
+            (p) => ({
+              heading: `${p.contributorName} (${p.location})`,
               metadata: [
                 { label: 'Kind', value: p.category },
                 { label: 'Art', value: p.tradition },
@@ -140,7 +141,10 @@ export const PostsSection: React.FC<SectionProps> = ({ isDark, say }) => {
           onMore={() => setMax(max + STEP)}
         >
           <ul className={`list-none p-0 divide-y ${divider(isDark)}`}>
-            {posts.items.map((post) => (
+            {(filter === 'featured'
+              ? [...posts.items].sort((a, b) => toMillis(b.createdAt) - toMillis(a.createdAt))
+              : posts.items
+            ).map((post) => (
               <PostRow key={post.id} kind={kind} post={post} isDark={isDark} say={say} />
             ))}
           </ul>

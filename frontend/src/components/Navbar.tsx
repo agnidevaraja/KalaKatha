@@ -148,14 +148,14 @@ export const Navbar: React.FC<NavbarProps> = ({
     active
       ? isDark
         ? 'bg-[#EBB146]/15 text-[#EBB146]'
-        : 'bg-[#B33925]/10 text-[#B33925]'
+        : 'bg-[#B33925]/10 text-[#8F2C1B]'
       : isDark
       ? 'hover:bg-[#EDE5D8]/8 hover:text-[#EBB146]'
-      : 'hover:bg-[#181513]/5 hover:text-[#B33925]';
+      : 'hover:bg-[#181513]/5 hover:text-[#8F2C1B]';
   const roundButton = `w-11 h-11 rounded-full flex items-center justify-center border transition-colors shrink-0 cursor-pointer ${
     isDark
       ? 'bg-[#181614] border-[#2C2621] text-[#EBB146] hover:bg-[#221F1C] hover:border-[#EBB146]/50'
-      : 'bg-[#F2ECE1] border-[#E0D7C7] text-[#B33925] hover:bg-[#EAE2D4]'
+      : 'bg-[#F2ECE1] border-[#E0D7C7] text-[#8F2C1B] hover:bg-[#EAE2D4]'
   }`;
   const panel = isDark
     ? 'bg-[#181614] border-[#2C2621] text-[#EDE5D8]'

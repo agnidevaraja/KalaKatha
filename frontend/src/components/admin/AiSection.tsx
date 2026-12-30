@@ -25,8 +25,17 @@ export function useNames(uids: string[]): Map<string, string> {
     if (missing.length === 0) return;
     void Promise.all(
       missing.map(async (uid) => {
-        const profile = (await getDoc(doc(db, 'users', uid)).catch(() => null))?.data();
-        nameCache.set(uid, profile?.name ?? 'Someone whose account no longer exists');
+        try {
+          const snap = await getDoc(doc(db, 'users', uid));
+          nameCache.set(
+            uid,
+            snap.exists()
+              ? (snap.data()?.name as string) || 'No name'
+              : 'Someone whose account no longer exists'
+          );
+        } catch (err) {
+          console.warn('[Admin] Could not look up chat author name:', err);
+        }
       })
     ).then(() => {
       if (isCurrent) setNames(new Map(nameCache));
@@ -97,7 +106,10 @@ export const AiSection: React.FC<SectionProps> = ({ isDark, say }) => {
                 <button
                   type="button"
                   onClick={() =>
-                    void deleteDoc(doc(db, 'unanswered_questions', q.id)).catch(() => say('That did not work. Try again.'))
+                    void deleteDoc(doc(db, 'unanswered_questions', q.id)).catch((err) => {
+                      console.warn('[Admin] Could not remove unanswered question:', err);
+                      say('That did not work. Try again.');
+                    })
                   }
                   className={textLink}
                 >
@@ -114,6 +126,9 @@ export const AiSection: React.FC<SectionProps> = ({ isDark, say }) => {
         title="Chats of members"
         text="What logged-in people asked, and what they were told. Chats of guests are never saved."
       >
+        {messages.isFull && (
+          <p className={`mb-3 ${muted(isDark)}`}>Showing the newest {maxMessages} messages. Older turns in a thread appear after choosing Show more.</p>
+        )}
         <ListState isDark={isDark} data={messages} empty="No member has used Ask AI yet." onMore={() => setMaxMessages(maxMessages + STEP)}>
           <ul className={`list-none p-0 divide-y ${divider(isDark)}`}>
             {chats.map(([chatKey, chat]) => (

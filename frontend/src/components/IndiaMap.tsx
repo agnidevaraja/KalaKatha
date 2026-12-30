@@ -225,9 +225,9 @@ export const IndiaMap: React.FC<IndiaMapProps> = ({ onSelectTradition, isDark })
   const zonesList: TraditionKey[] = ['phad', 'warli', 'gond', 'madhubani', 'kalamkari'];
 
   return (
-    <div className="relative w-full max-w-full overflow-x-hidden flex flex-col items-center select-none">
+    <div className="relative w-full max-w-full overflow-x-hidden flex flex-col sm:flex-row sm:items-end justify-center select-none">
       {/* SVG Vector Canvas */}
-      <div className="relative w-full aspect-[612/696] max-h-[660px]">
+      <div className="relative w-full sm:flex-1 sm:min-w-0 aspect-[612/696] max-h-[660px]">
         <svg
           viewBox={IndiaMapData.viewBox}
           className="w-full h-full filter drop-shadow-sm select-none transition-all duration-300"
@@ -520,7 +520,7 @@ export const IndiaMap: React.FC<IndiaMapProps> = ({ onSelectTradition, isDark })
 
         {activeZone && activeArt && (
           <div
-            className={`pointer-events-none absolute right-0 bottom-0 w-52 sm:w-64 rounded-xl overflow-hidden shadow-xl ${
+            className={`mt-4 sm:mt-0 sm:ml-4 sm:w-56 md:w-64 shrink-0 self-end rounded-xl overflow-hidden shadow-lg ${
               isDark ? 'bg-[#181614] text-[#EDE5D8]' : 'bg-[#FDFAF4] text-[#181513]'
             }`}
           >

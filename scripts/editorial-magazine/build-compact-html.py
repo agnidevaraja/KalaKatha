@@ -45,7 +45,7 @@ def art_page(art: dict, page: int) -> str:
     where = f'<p class="small" style="margin-top:1mm">{esc(art["place"])}</p>'
     intro = f'<p class="intro" style="font-size:16pt">{esc(art["intro"])}</p>'
     caption = f'<p class="tiny" style="margin-top:1.2mm">{esc(art.get("caption2") or art["caption"])}</p>'
-    hero, pos = art.get("hero2") or art["hero"], art.get("hero2_pos") or art["hero_pos"]
+    hero = art.get("hero2") or art["hero"]
     text, motifs = essay(art), motif_list(art, alt=True)
     if key == "warli":
         shade = (
@@ -84,7 +84,7 @@ def hands_on() -> str:
     title, prompt = C.COMPACT_STORY
     return f"""<section class="page left art warli" id="p{page}" style="--ground:#fff;--ink:#1E1B18">
 <div class="bleed" style="background:var(--deep);color:#FFF6E8;height:41mm;padding:9mm 17mm 0 15mm;display:grid;grid-template-columns:92mm 1fr;gap:8mm">
-<div><div class="place">Your turn</div><h2>{esc(art['canvas_title'])}</h2></div><p style="font-size:9.3pt;line-height:13.4pt;margin-top:1mm">{esc(art['canvas_text'])}</p></div>
+<div><div class="place">Your turn</div><h2>{esc(art['canvas_title'])}</h2></div><p style="font-size:9.5pt;line-height:13.6pt;margin-top:1mm">{esc(art['canvas_text'])}</p></div>
 <img src="{drawing(art['canvas'])}" alt="Drawing to finish: {esc(art['canvas_title'])}" style="position:absolute;top:44mm;left:9mm;width:192mm;height:140mm;object-fit:contain">
 <div style="position:absolute;left:0;right:0;top:188mm;bottom:0;background:var(--wash);padding:6mm 17mm 0 15mm">
 <div style="display:grid;grid-template-columns:66mm 1fr;gap:11mm">

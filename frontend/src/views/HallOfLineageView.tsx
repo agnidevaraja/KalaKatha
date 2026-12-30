@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArtisanBrush, CloseX, ImageOff, Plus, Search, Trash } from '../components/ArchivalIcons';
+import { Notice } from '../components/FormParts';
 import { PageHeader } from '../components/PageHeader';
 import {
   card,
@@ -45,6 +46,8 @@ interface HallOfLineageViewProps {
   hasMore?: boolean;
   isLoadingMore?: boolean;
   onLoadMore?: () => void;
+  error?: string;
+  onRetry?: () => void;
 }
 
 type FilterKey = 'all' | 'my' | TributeTraditionId;
@@ -126,6 +129,8 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
   hasMore = false,
   isLoadingMore = false,
   onLoadMore,
+  error = '',
+  onRetry,
 }) => {
   const [filter, setFilter] = useState<FilterKey>('all');
   const [selected, setSelected] = useState<CommunityTribute | null>(null);
@@ -297,9 +302,7 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
     setIsDeleting(true);
     try {
       const isModeratorAction = isAdmin && !isOwner(deletingTribute);
-      if (!deletingTribute.id.startsWith('draft-')) {
-        await deleteCommunityTribute(deletingTribute.id, deletingTribute.authorId || deletingTribute.userId);
-      }
+      await deleteCommunityTribute(deletingTribute.id, deletingTribute.authorId || deletingTribute.userId);
       if (isModeratorAction && currentUser) {
         await logTributeModeratorDeleted(
           deletingTribute.id,
@@ -492,6 +495,20 @@ export const HallOfLineageView: React.FC<HallOfLineageViewProps> = ({
         </div>
 
         <div className="mt-10">
+          {error && (
+            <div className="mb-6">
+              <Notice isDark={isDark} tone="problem">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <span>{error}</span>
+                  {onRetry && (
+                    <button type="button" onClick={onRetry} className={quietButton(isDark)}>
+                      Try again
+                    </button>
+                  )}
+                </div>
+              </Notice>
+            </div>
+          )}
           {isLoading ? (
             <div role="status">
               <span className="sr-only">Loading the artworks</span>

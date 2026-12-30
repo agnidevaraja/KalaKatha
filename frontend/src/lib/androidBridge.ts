@@ -15,6 +15,10 @@ import {
 
 export interface KalaKathaAndroidBridge {
   getBridgeVersion?: () => number;
+  getAppVersionCode?: () => number;
+  getAppVersionName?: () => string;
+  notifyAuthListenerReady?: () => void;
+  setSystemBarsAppearance?: (isDark: boolean) => void;
   launchGoogleAuth?: (bridgeUrl: string) => void;
   openExternalUrl?: (url: string) => void;
   downloadFile?: (url: string, suggestedFileName: string, mimeType: string) => void;
@@ -64,13 +68,50 @@ export function hasNativeAndroidGoogleAuth(): boolean {
   return Boolean(bridge && typeof bridge.launchGoogleAuth === 'function');
 }
 
+export function getAndroidAppVersion(): { versionCode: number; versionName: string } | null {
+  const bridge = getAndroidBridge();
+  if (!bridge || typeof bridge.getAppVersionCode !== 'function') return null;
+  try {
+    const code = Number(bridge.getAppVersionCode());
+    if (!Number.isFinite(code) || code <= 0) return null;
+    const name =
+      typeof bridge.getAppVersionName === 'function'
+        ? String(bridge.getAppVersionName() || `1.0.${code}`)
+        : `1.0.${code}`;
+    return { versionCode: Math.floor(code), versionName: name };
+  } catch {
+    return null;
+  }
+}
+
+export function notifyAndroidAuthListenerReady(): void {
+  const bridge = getAndroidBridge();
+  try {
+    bridge?.notifyAuthListenerReady?.();
+  } catch {
+    // Ignore on older WebViews
+  }
+}
+
+export function syncAndroidSystemBarsAppearance(isDark: boolean): void {
+  const bridge = getAndroidBridge();
+  try {
+    bridge?.setSystemBarsAppearance?.(isDark);
+  } catch {
+    // Ignore on older WebViews
+  }
+}
+
 function generateOAuthStateToken(): string {
   if (typeof window !== 'undefined' && window.crypto?.getRandomValues) {
     const bytes = new Uint8Array(24);
     window.crypto.getRandomValues(bytes);
     return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
   }
-  return `${Date.now().toString(36)}_${Math.random().toString(36).slice(2)}_${Math.random().toString(36).slice(2)}`;
+  throw createAuthError(
+    'auth/operation-not-supported-in-this-environment',
+    'Secure random generator is not available in this browser.'
+  );
 }
 
 function persistAndroidOAuthState(payload: StoredAndroidOAuthState): void {
@@ -143,6 +184,7 @@ export function parseAndroidOAuthCallbackUri(rawUri: string): ParsedAndroidOAuth
   const hashParams = new URLSearchParams(hashPart);
 
   const getParam = (key: string): string => hashParams.get(key) || queryParams.get(key) || '';
+  const getTokenParam = (key: string): string => hashParams.get(key) || '';
   const rawSource = getParam('source');
   const source: PendingOAuthRedirectSource = rawSource === 'admin' ? 'admin' : 'login';
   const error = getParam('error');
@@ -150,8 +192,8 @@ export function parseAndroidOAuthCallbackUri(rawUri: string): ParsedAndroidOAuth
   return {
     state: getParam('state'),
     source,
-    idToken: getParam('idToken'),
-    accessToken: getParam('accessToken'),
+    idToken: getTokenParam('idToken'),
+    accessToken: getTokenParam('accessToken'),
     error,
     errorDescription: getParam('errorDescription'),
     cancelled: getParam('cancelled') === '1' || error === 'cancelled',
@@ -303,7 +345,7 @@ export async function signInWithGoogleViaAndroidBridge(
         }
         settled = true;
         cleanup();
-        clearAndroidOAuthState();
+        // Keep stored state until its TTL expires so a late OAuth return after a transient app switch still validates.
         reject(
           createAuthError(
             'auth/popup-closed-by-user',

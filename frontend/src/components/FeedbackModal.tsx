@@ -46,7 +46,9 @@ interface FeedbackModalProps {
   initialDraft?: FeedbackDraft | null;
   onClose: () => void;
   onSuccess?: (submittedDraftId?: string) => void;
-  onSaveDraft?: (draft: FeedbackDraft) => void;
+  onSaveDraft?: (
+    draft: FeedbackDraft
+  ) => Promise<{ savedLocally: boolean; savedRemotely: boolean } | void> | void;
   onSubmitFeedback?: (payload: FeedbackSubmissionPayload) => Promise<void> | void;
 }
 
@@ -195,7 +197,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
     }
   };
 
-  const handleSaveDraft = () => {
+  const handleSaveDraft = async () => {
     const id = draftId || `fb-draft-${Date.now()}`;
     setDraftId(id);
     const draft: FeedbackDraft = {
@@ -214,8 +216,23 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
       category: observations[0]?.category.trim() || 'General Impression',
       rating: Math.round(((aestheticRating + navigationRating + learningRating) / 15) * 10) || 5,
     };
-    onSaveDraft?.(draft);
-    setDraftSavedNotice('Your draft is saved. You can find it in your profile.');
+    if (!onSaveDraft) return;
+    try {
+      const result = await onSaveDraft(draft);
+      if (result && typeof result === 'object') {
+        if (!result.savedLocally && !result.savedRemotely) {
+          setDraftSavedNotice('Your draft could not be saved. Please check storage and connection.');
+        } else if (!isGuest && !result.savedRemotely) {
+          setDraftSavedNotice('Saved on this device only. Could not sync to your account right now.');
+        } else {
+          setDraftSavedNotice('Your draft is saved. You can find it in your profile.');
+        }
+      } else {
+        setDraftSavedNotice('Your draft is saved. You can find it in your profile.');
+      }
+    } catch {
+      setDraftSavedNotice('Your draft could not be saved. Please try again.');
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -538,7 +555,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
             <p>
               {isGuest
                 ? 'Leave your name empty to stay anonymous. We use your feedback only to look after KalāKathā and make it better. We do not share it with anyone else.'
-                : 'Your feedback is saved with your name and Explorer ID. We use it only to look after KalāKathā and make it better. We do not share it with anyone else.'}
+                : 'Your feedback is saved with your name and account ID. We use it only to look after KalāKathā and make it better. We do not share it with anyone else.'}
             </p>
 
             {errors.submit && (

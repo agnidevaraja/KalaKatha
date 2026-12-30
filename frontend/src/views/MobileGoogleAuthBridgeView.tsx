@@ -38,9 +38,7 @@ function buildAndroidReturnIntentUrl(fragmentParams: URLSearchParams): string {
   return `intent://oauth-callback#${hash}#Intent;scheme=kalakatha;package=com.kalakatha.app;end`;
 }
 
-function buildCustomSchemeReturnUrl(fragmentParams: URLSearchParams): string {
-  return `kalakatha://oauth-callback#${fragmentParams.toString()}`;
-}
+const VALID_STATE_REGEX = /^[a-f0-9]{48}$/i;
 
 function mapBridgeAuthError(err: unknown): string {
   const errObj =
@@ -70,23 +68,23 @@ export const MobileGoogleAuthBridgeView: React.FC = () => {
   }, []);
 
   const stateToken = (searchParams.get('state') || '').trim();
+  const isValidState = VALID_STATE_REGEX.test(stateToken);
   const source = searchParams.get('source') === 'admin' ? 'admin' : 'login';
   const isDark = searchParams.get('theme') === 'dark';
 
-  const [phase, setPhase] = useState<BridgePhase>(stateToken ? 'ready' : 'invalid');
+  const [phase, setPhase] = useState<BridgePhase>(isValidState ? 'ready' : 'invalid');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [verifiedEmail, setVerifiedEmail] = useState<string>('');
   const [returnHref, setReturnHref] = useState<string>('');
-  const [customSchemeHref, setCustomSchemeHref] = useState<string>('');
   const returnAnchorRef = useRef<HTMLAnchorElement | null>(null);
 
   const cancelReturnHref = useMemo(() => {
     const params = new URLSearchParams();
     params.set('error', 'cancelled');
-    if (stateToken) params.set('state', stateToken);
+    if (isValidState) params.set('state', stateToken);
     params.set('source', source);
-    return `kalakatha://oauth-callback?${params.toString()}`;
-  }, [stateToken, source]);
+    return `intent://oauth-callback#${params.toString()}#Intent;scheme=kalakatha;package=com.kalakatha.app;end`;
+  }, [isValidState, stateToken, source]);
 
   useEffect(() => {
     if (isDark) {
@@ -127,10 +125,8 @@ export const MobileGoogleAuthBridgeView: React.FC = () => {
         else if (accessToken) fragment.set('accessToken', accessToken);
 
         const nextIntentUrl = buildAndroidReturnIntentUrl(fragment);
-        const nextCustomSchemeUrl = buildCustomSchemeReturnUrl(fragment);
         setVerifiedEmail(result.user.email || result.user.displayName || '');
         setReturnHref(nextIntentUrl);
-        setCustomSchemeHref(nextCustomSchemeUrl);
         setPhase('completed');
 
         void signOut(auth).catch(() => {});
@@ -205,11 +201,6 @@ export const MobileGoogleAuthBridgeView: React.FC = () => {
               <a ref={returnAnchorRef} href={returnHref} className={wide}>
                 Go back to the app
               </a>
-              {customSchemeHref && (
-                <a href={customSchemeHref} className={wideQuiet}>
-                  Nothing happened? Try this
-                </a>
-              )}
             </>
           )}
         </div>

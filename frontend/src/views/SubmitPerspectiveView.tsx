@@ -147,7 +147,11 @@ export const SubmitPerspectiveView: React.FC<SubmitPerspectiveViewProps> = ({
 
       setActiveDraftId(saved.id);
       onSaveDraft?.(saved);
-      setToastMessage('Your draft is saved. You can go on with it at any time, under My Submissions.');
+      setToastMessage(
+        saved.savedLocalOnly
+          ? 'Saved on this device only. It could not sync to your account right now.'
+          : 'Your draft is saved. You can go on with it at any time, under My Submissions.'
+      );
     } catch (err) {
       console.error('[SubmitPerspectiveView] Failed to save draft:', err);
       setErrors({ form: 'Your draft could not be saved. Please try again.' });
@@ -187,10 +191,10 @@ export const SubmitPerspectiveView: React.FC<SubmitPerspectiveViewProps> = ({
       const validCat = (PERSPECTIVE_CATEGORIES.find((c) => c.key === category)?.key ||
         'Perspective Shifts') as LivingPerspectiveCategory;
 
-      // A guest's story that is not public yet stays in the approval queue when edited
+      // A post that is not public yet stays in the approval queue when edited (for both members and guests)
       const isAwaitingApproval = Boolean(isEditingPosted && initialDraft?.status !== 'published');
       const needsApproval =
-        requirePerspectiveApproval || (isGuest && (requireGuestApproval || isAwaitingApproval));
+        requirePerspectiveApproval || isAwaitingApproval || (isGuest && requireGuestApproval);
 
       const saved = await saveLivingPerspective(
         {
@@ -256,7 +260,10 @@ export const SubmitPerspectiveView: React.FC<SubmitPerspectiveViewProps> = ({
           role="dialog"
           aria-modal="true"
           aria-labelledby={`${formId}-pending-title`}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/80"
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') onPublish(pendingStory);
+          }}
+          className="fixed inset-0 z-[80] flex items-center justify-center p-4 bg-ink/80"
         >
           <div
             className={`w-full max-w-lg max-h-[88vh] overflow-y-auto p-6 sm:p-9 text-base rounded-2xl ${
@@ -428,6 +435,7 @@ export const SubmitPerspectiveView: React.FC<SubmitPerspectiveViewProps> = ({
           <textarea
             id={`${formId}-story`}
             rows={10}
+            maxLength={50000}
             value={story}
             aria-invalid={!!errors.story || undefined}
             onChange={(e) => {

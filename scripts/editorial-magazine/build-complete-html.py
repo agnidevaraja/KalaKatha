@@ -118,7 +118,7 @@ def art_right(art: dict, page: int) -> str:
     )
     return f"""<section class="page right art {art['key']}" id="p{page}" style="--ground:#fff;--ink:#1E1B18">
 <div class="bleed" style="background:var(--deep);color:#FFF6E8;height:43mm;padding:10mm 15mm 0 17mm;display:grid;grid-template-columns:98mm 1fr;gap:8mm">
-<h2>{esc(art['canvas_title'])}</h2><p style="font-size:9.3pt;line-height:13.4pt;margin-top:1mm">{esc(art['canvas_text'])}</p></div>
+<h2>{esc(art['canvas_title'])}</h2><p style="font-size:9.5pt;line-height:13.6pt;margin-top:1mm">{esc(art['canvas_text'])}</p></div>
 <img src="{drawing(art['canvas'])}" alt="Drawing to finish: {esc(art['canvas_title'])}" style="position:absolute;top:46mm;left:9mm;width:192mm;height:138mm;object-fit:contain">
 <div style="position:absolute;left:0;right:0;top:187mm;bottom:0;background:var(--wash)">
 <div class="swatches" style="height:19mm">{tests}</div>
@@ -211,8 +211,8 @@ def archives() -> str:
         f'<div><h3 style="font-size:15.5pt;margin-bottom:.8mm" class="accent">{esc(n)}</h3><b class="small" style="display:block">{esc(p)} · {esc(f)}</b><p class="small">{esc(t)}</p>' + (f'<p class="small"><b>{links(l)}</b></p>' if l else '') + '</div>'
         for n, p, f, t, l in C.ARCHIVES
     )
-    used = ["images/warli/tarpa.jpg", "images/warli/celestial.jpg", "images/gond/baradev.jpg", "images/gond/mahua.jpg", "images/gond/mayur.jpg", "images/gond/songbirds.jpg", "map"]
-    credits = ". ".join(C.CREDITS[u] for u in used if u != "images/warli/tarpa.jpg")
+    used = ["images/warli/celestial.jpg", "images/gond/baradev.jpg", "images/gond/mahua.jpg", "images/gond/mayur.jpg", "images/gond/songbirds.jpg", "map"]
+    credits = ". ".join(C.CREDITS[u] for u in used)
     answers = " ".join(f'<b>{i}. {"ABCD"[a]}</b> {esc(why)}' for i, (_, _, _, a, why) in enumerate(C.QUIZ, 1))
     riddles = " ".join(f"<b>{esc(t)}:</b> {esc(a)}" for t, _, a in C.RIDDLES)
     return f"""<section class="page right warli" id="p19" style="--ground:#F5EEDB">

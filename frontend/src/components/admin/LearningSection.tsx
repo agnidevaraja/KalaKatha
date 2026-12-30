@@ -93,7 +93,7 @@ export const LearningSection: React.FC<SectionProps> = ({ isDark }) => {
         <ListState isDark={isDark} data={people} empty="Nobody has an account yet.">
           <div className={figureGrid}>
             <Figure isDark={isDark} value={everyone.length} label="members" />
-            <Figure isDark={isDark} value={allQuizzes.length} label="quizzes finished" note={`average of best scores: ${averageScore(allQuizzes)}%`} />
+            <Figure isDark={isDark} value={allQuizzes.length} label="unique art quizzes finished" note={`average of best scores: ${averageScore(allQuizzes)}%`} />
             <Figure isDark={isDark} value={everyone.reduce((sum, p) => sum + p.sealsEarned.length, 0)} label="seals earned" />
             <Figure
               isDark={isDark}
@@ -119,7 +119,11 @@ export const LearningSection: React.FC<SectionProps> = ({ isDark }) => {
       <Panel
         isDark={isDark}
         title="Guests"
-        text="Only counted together, without names. The counting started in December 2026."
+        text={
+          usage.isFull
+            ? `Only counted together, without names. Showing the ${MAX_DAYS} most recent daily totals.`
+            : 'Only counted together, without names. The counting started in December 2026.'
+        }
       >
         <ListState isDark={isDark} data={usage} empty="No guest activity was counted yet.">
           <div className="grid grid-cols-2 md:grid-cols-3 gap-3">

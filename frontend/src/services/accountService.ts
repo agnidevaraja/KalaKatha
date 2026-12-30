@@ -3,6 +3,7 @@ import {
   collectionGroup,
   deleteDoc,
   doc,
+  getDoc,
   getDocs,
   query,
   serverTimestamp,
@@ -19,8 +20,12 @@ import {
   reauthenticateWithPopup,
   type User as FirebaseUser,
 } from 'firebase/auth';
-import { db, googleProvider } from '../lib/firebase';
-import { confirmGoogleAccountViaAndroidBridge, hasNativeAndroidGoogleAuth } from '../lib/androidBridge';
+import { db, googleProvider, isAndroidWebView } from '../lib/firebase';
+import {
+  confirmGoogleAccountViaAndroidBridge,
+  hasNativeAndroidGoogleAuth,
+} from '../lib/androidBridge';
+import { isPermanentAdminEmail } from '../lib/permanentAdmins';
 
 /**
  * Lets a person delete their own account from the site, with their own login. No admin key
@@ -45,6 +50,8 @@ export async function confirmIdentity(user: FirebaseUser, password: string, isDa
     await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email || '', password));
   } else if (hasNativeAndroidGoogleAuth()) {
     await confirmGoogleAccountViaAndroidBridge(user, isDark);
+  } else if (isAndroidWebView()) {
+    throw new Error('Please update the KalāKathā app to confirm your Google account before deleting it.');
   } else {
     await reauthenticateWithPopup(user, googleProvider);
   }
@@ -63,7 +70,7 @@ const deleteFound = async (found: Query): Promise<number> =>
   deleteRefs((await getDocs(found)).docs.map((d) => d.ref));
 
 /** Drafts are private, so nobody could ever open them again without the account. */
-async function deleteDrafts(uid: string): Promise<void> {
+export async function deleteDrafts(uid: string): Promise<void> {
   await Promise.all([
     ...DRAFT_COLLECTIONS.map((name) => deleteFound(collection(db, 'users', uid, name))),
     deleteFound(
@@ -81,11 +88,16 @@ async function deletePrivatePosts(uid: string): Promise<void> {
   for (const record of owned.docs) {
     const { kind, postId } = record.data() as { kind: string; postId: string };
     const post = doc(db, kind === 'tribute' ? 'community_tributes' : 'living_perspectives', postId);
+    const postSnap = await getDoc(post);
+    if (!postSnap.exists()) {
+      // Only the owner link remains because a curator already deleted the post.
+      await deleteDoc(record.ref);
+      continue;
+    }
     const batch = writeBatch(db);
     batch.delete(post);
     batch.delete(record.ref);
-    // When a curator already removed the post, only its owner record is left
-    await batch.commit().catch(() => deleteDoc(record.ref));
+    await batch.commit();
   }
 }
 
@@ -99,7 +111,10 @@ export async function deletePersonalData(uid: string): Promise<void> {
   await deletePrivatePosts(uid);
   await Promise.all([
     deleteFound(query(collection(db, 'community_tributes'), where('authorId', '==', uid))),
+    deleteFound(query(collection(db, 'community_tributes'), where('explorerId', '==', uid))),
+    deleteFound(query(collection(db, 'community_tributes'), where('userId', '==', uid))),
     deleteFound(query(collection(db, 'living_perspectives'), where('userId', '==', uid))),
+    deleteFound(query(collection(db, 'living_perspectives'), where('authorId', '==', uid))),
     deleteFound(query(collection(db, 'feedback'), where('explorerId', '==', uid))),
     deleteChats(uid),
   ]);
@@ -112,6 +127,9 @@ export async function deletePersonalData(uid: string): Promise<void> {
  * exists, so the person can simply try again.
  */
 export async function deleteMyAccount(user: FirebaseUser, kind: AccountDeletion): Promise<void> {
+  if (isPermanentAdminEmail(user.email)) {
+    throw new Error('Permanent admin accounts cannot be deleted.');
+  }
   const uid = user.uid;
   await deleteDrafts(uid);
   if (kind === 'everything') await deletePersonalData(uid);
@@ -127,6 +145,11 @@ export async function deleteMyAccount(user: FirebaseUser, kind: AccountDeletion)
     isoTimestamp: new Date().toISOString(),
   }).catch((err) => console.warn('[AccountService] The deletion was not logged:', err));
 
-  await deleteDoc(doc(db, 'users', uid));
+  // If a previous attempt removed the profile before deleteUser failed, do not hit rules on a missing doc.
+  const profileRef = doc(db, 'users', uid);
+  const profileSnap = await getDoc(profileRef);
+  if (profileSnap.exists()) {
+    await deleteDoc(profileRef);
+  }
   await deleteUser(user);
 }

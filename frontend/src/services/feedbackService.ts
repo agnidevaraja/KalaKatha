@@ -32,7 +32,9 @@ function safeSetLocalStorage(key: string, value: string): boolean {
 export async function saveUserFeedbackDraft(
   userId: string,
   draft: FeedbackDraft
-): Promise<void> {
+): Promise<{ savedLocally: boolean; savedRemotely: boolean }> {
+  let savedLocally = false;
+  let savedRemotely = false;
   // Always update local cache
   try {
     const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
@@ -40,7 +42,7 @@ export async function saveUserFeedbackDraft(
     const exists = list.some((d) => d.id === draft.id);
     const entry: FeedbackDraft = { ...draft, userId };
     const updated = exists ? list.map((d) => (d.id === draft.id ? entry : d)) : [entry, ...list];
-    safeSetLocalStorage(LOCAL_STORAGE_KEY, JSON.stringify(updated));
+    savedLocally = safeSetLocalStorage(LOCAL_STORAGE_KEY, JSON.stringify(updated));
   } catch (err) {
     console.warn('[FeedbackService] Error updating local feedback draft cache:', err);
   }
@@ -80,11 +82,13 @@ export async function saveUserFeedbackDraft(
         },
         { merge: true }
       );
+      savedRemotely = true;
     } catch (err) {
       console.warn('[FeedbackService] Error writing feedback draft to Firestore:', err);
       reportProblem('draft', err);
     }
   }
+  return { savedLocally, savedRemotely };
 }
 
 /**
@@ -102,7 +106,9 @@ export async function fetchUserFeedbackDrafts(userId?: string): Promise<Feedback
   // Guest drafts stay in this browser, so keep them out of an account's list
   const guestDrafts = storedList.filter((d) => d.userId === 'guest_explorer');
   const localList =
-    userId === 'guest_explorer' ? storedList : storedList.filter((d) => d.userId !== 'guest_explorer');
+    userId === 'guest_explorer'
+      ? guestDrafts
+      : storedList.filter((d) => d.userId === userId);
 
   if (!userId || userId === 'anonymous' || userId === 'guest_explorer' || auth.currentUser?.uid !== userId) {
     return localList;
@@ -117,6 +123,7 @@ export async function fetchUserFeedbackDrafts(userId?: string): Promise<Feedback
       const data = docSnap.data();
       remoteList.push({
         id: docSnap.id,
+        userId,
         category: data.category || 'General Impression',
         otherCategory: data.otherCategory || '',
         rating: typeof data.rating === 'number' ? data.rating : 10,

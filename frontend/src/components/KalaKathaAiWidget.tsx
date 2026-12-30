@@ -569,6 +569,19 @@ export const KalaKathaAiWidget: React.FC<KalaKathaAiWidgetProps> = ({
     return nodes;
   };
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const prevFocus = document.activeElement as HTMLElement | null;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      prevFocus?.focus?.();
+    };
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const chip = `min-h-11 px-3.5 py-2 rounded-lg text-left text-[15px] font-semibold leading-tight transition-colors cursor-pointer disabled:opacity-60 ${
@@ -584,7 +597,7 @@ export const KalaKathaAiWidget: React.FC<KalaKathaAiWidgetProps> = ({
       onKeyDown={(e) => {
         if (e.key === 'Escape') onClose();
       }}
-      className={`fixed z-40 inset-x-0 top-20 bottom-0 sm:left-auto sm:bottom-auto sm:right-4 sm:top-24 sm:w-[26rem] sm:h-[min(38rem,calc(100dvh-7rem))] sm:rounded-2xl sm:border sm:shadow-2xl flex flex-col overflow-hidden text-base ${
+      className={`fixed z-[70] inset-x-0 top-20 bottom-0 sm:left-auto sm:bottom-auto sm:right-4 sm:top-24 sm:w-[26rem] sm:h-[min(38rem,calc(100dvh-7rem))] sm:rounded-2xl sm:border sm:shadow-2xl flex flex-col overflow-hidden text-base ${
         isDark
           ? 'bg-[#181614] border-[#2C2621] text-[#EDE5D8]'
           : 'bg-[#FDFAF4] border-[#E0D7C7] text-[#181513]'

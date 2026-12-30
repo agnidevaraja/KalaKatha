@@ -17,7 +17,7 @@ import {
 import { auth, db } from '../../lib/firebase';
 import { logTelemetryEvent } from '../../lib/telemetry';
 import { isPermanentAdminEmail } from '../../lib/permanentAdmins';
-import { DRAFT_COLLECTIONS, deletePersonalData, type AccountDeletion } from '../../services/accountService';
+import { DRAFT_COLLECTIONS, deleteDrafts, deletePersonalData, type AccountDeletion } from '../../services/accountService';
 import { deletePostAsAdmin } from '../../services/privatePostService';
 import type { CommunityTribute } from '../../types/communityTribute';
 import type { LivingPerspective } from '../../types/livingPerspective';
@@ -28,15 +28,29 @@ import { POST_COLLECTION, type Person, type PostKind } from './adminData';
 export async function logAdminAction(
   event: string,
   details: string,
-  extra: Record<string, unknown> = {}
+  extra: Record<string, unknown> = {},
+  actorName?: string
 ): Promise<void> {
   const admin = auth.currentUser;
   await logTelemetryEvent(event, {
     actorId: admin?.uid,
-    actorName: (admin?.displayName || 'Admin').slice(0, 100),
+    actorName: (actorName || admin?.displayName || 'Admin').slice(0, 100),
     details: details.slice(0, 2000),
     ...extra,
   });
+}
+
+async function logAdminActionSafe(
+  event: string,
+  details: string,
+  extra: Record<string, unknown> = {},
+  actorName?: string
+): Promise<void> {
+  try {
+    await logAdminAction(event, details, extra, actorName);
+  } catch (err) {
+    console.warn(`[Admin] Could not log ${event}:`, err);
+  }
 }
 
 export type Post = CommunityTribute | LivingPerspective;
@@ -64,7 +78,7 @@ export async function decidePost(kind: PostKind, post: Post, decision: PostDecis
     updatedBy: deleteField(),
     updatedAt: serverTimestamp(),
   });
-  await logAdminAction(`${kind}_${event}`, `"${postTitle(post)}" was ${words}.`, postIdField(kind, post.id));
+  await logAdminActionSafe(`${kind}_${event}`, `"${postTitle(post)}" was ${words}.`, postIdField(kind, post.id));
 }
 
 export async function editPost(kind: PostKind, post: Post, changes: Record<string, string>): Promise<void> {
@@ -74,7 +88,7 @@ export async function editPost(kind: PostKind, post: Post, changes: Record<strin
     updatedBy: deleteField(),
     updatedAt: serverTimestamp(),
   });
-  await logAdminAction(
+  await logAdminActionSafe(
     `${kind}_edited_by_curator`,
     `"${postTitle(post)}" was changed by an admin (${Object.keys(changes).join(', ')}).`,
     postIdField(kind, post.id)
@@ -90,10 +104,10 @@ export async function removePost(kind: PostKind, post: Post): Promise<void> {
     if (author) {
       await deleteDoc(
         doc(db, 'users', author, kind === 'tribute' ? 'lineage_drafts' : 'perspective_drafts', post.id)
-      ).catch(() => undefined);
+      ).catch((err) => console.warn('[Admin] Could not delete draft copy:', err));
     }
   }
-  await logAdminAction(
+  await logAdminActionSafe(
     `${kind}_deleted_by_curator`,
     `"${postTitle(post)}" was deleted by an admin.`,
     postIdField(kind, post.id)
@@ -101,8 +115,11 @@ export async function removePost(kind: PostKind, post: Post): Promise<void> {
 }
 
 export async function setRole(person: Person, role: Person['role']): Promise<void> {
+  if (isPermanentAdminEmail(person.email)) {
+    throw new Error('Permanent admins cannot be changed.');
+  }
   await updateDoc(doc(db, 'users', person.id), { role });
-  await logAdminAction(
+  await logAdminActionSafe(
     'role_updated',
     role === 'admin' ? `${person.name} is now an admin.` : `${person.name} is no longer an admin.`,
     { targetExplorerId: person.id, targetName: person.name.slice(0, 100), newRole: role }
@@ -113,10 +130,13 @@ export async function setRole(person: Person, role: Person['role']): Promise<voi
 export const LOGINS_PAGE = `https://console.firebase.google.com/project/${db.app.options.projectId}/authentication/users`;
 
 export async function removePerson(person: Person, kind: AccountDeletion): Promise<void> {
-  await Promise.all(DRAFT_COLLECTIONS.map((name) => deleteAll(collection(db, 'users', person.id, name))));
+  if (isPermanentAdminEmail(person.email)) {
+    throw new Error('Permanent admins cannot be deleted.');
+  }
+  await deleteDrafts(person.id);
   if (kind === 'everything') await deletePersonalData(person.id);
   await deleteDoc(doc(db, 'users', person.id));
-  await logAdminAction(
+  await logAdminActionSafe(
     'explorer_deleted',
     kind === 'everything'
       ? 'An admin deleted a member’s profile and everything they made.'
@@ -127,7 +147,11 @@ export async function removePerson(person: Person, kind: AccountDeletion): Promi
 // ---------------------------------------------------------------- deleting whole parts
 
 /** Deletes in steps until nothing is left. Artworks are large, so fewer of them go at a time. */
-export async function deleteAll(source: Query, step = 200): Promise<number> {
+export async function deleteAll(
+  source: Query,
+  step = 200,
+  onBatchDeleted?: (count: number) => void
+): Promise<number> {
   let deleted = 0;
   for (;;) {
     const found = await getDocs(query(source, limit(step)));
@@ -136,56 +160,68 @@ export async function deleteAll(source: Query, step = 200): Promise<number> {
     found.forEach((d) => batch.delete(d.ref));
     await batch.commit();
     deleted += found.size;
+    onBatchDeleted?.(found.size);
     if (found.size < step) return deleted;
   }
 }
 
 interface Step {
   name: string;
-  run: () => Promise<number>;
+  run: (onBatchDeleted?: (count: number) => void) => Promise<number>;
 }
 
 const deletePosts = (kind: PostKind): Step[] => [
-  { name: kind === 'tribute' ? 'artworks' : 'stories', run: () => deleteAll(collection(db, POST_COLLECTION[kind]), 40) },
-  { name: 'owner records', run: () => deleteAll(query(collection(db, 'post_owners'), where('kind', '==', kind))) },
+  {
+    name: kind === 'tribute' ? 'artworks' : 'stories',
+    run: (cb) => deleteAll(collection(db, POST_COLLECTION[kind]), 40, cb),
+  },
+  {
+    name: 'owner records',
+    run: (cb) => deleteAll(query(collection(db, 'post_owners'), where('kind', '==', kind)), 200, cb),
+  },
   {
     name: 'draft copies',
-    run: () => deleteAll(collectionGroup(db, kind === 'tribute' ? 'lineage_drafts' : 'perspective_drafts'), 40),
+    run: (cb) => deleteAll(collectionGroup(db, kind === 'tribute' ? 'lineage_drafts' : 'perspective_drafts'), 40, cb),
   },
 ];
 
-const clearLog: Step = { name: 'activity log', run: () => deleteAll(collection(db, 'telemetry')) };
+const clearLog: Step = {
+  name: 'activity log',
+  run: (cb) => deleteAll(collection(db, 'telemetry'), 200, cb),
+};
 
 /** Quiz results in the profiles. The activity log is not touched. */
 const resetQuizzes: Step[] = [
   {
     name: 'quiz results of members',
-    run: async () => {
+    run: async (cb) => {
       const people = await getDocs(collection(db, 'users'));
       const others = people.docs.filter((d) => !isPermanentAdminEmail(d.data().email) || d.id === auth.currentUser?.uid);
+      let updated = 0;
       for (let i = 0; i < others.length; i += 200) {
+        const chunk = others.slice(i, i + 200);
         const batch = writeBatch(db);
-        others
-          .slice(i, i + 200)
-          .forEach((d) => batch.update(d.ref, { quizzes: {}, sealsEarned: [], certificatesGenerated: {} }));
+        chunk.forEach((d) => batch.update(d.ref, { quizzes: {}, sealsEarned: [], certificatesGenerated: {} }));
         await batch.commit();
+        updated += chunk.length;
+        cb?.(chunk.length);
       }
-      return others.length;
+      return updated;
     },
   },
-  { name: 'quiz totals', run: () => deleteAll(collection(db, 'quiz_totals')) },
+  { name: 'quiz totals', run: (cb) => deleteAll(collection(db, 'quiz_totals'), 200, cb) },
 ];
 
 /** Keeps this admin and the permanent admins, but sets this admin's progress back to nothing. */
 const deletePeople: Step = {
   name: 'members',
-  run: async () => {
+  run: async (cb) => {
     const people = await getDocs(collection(db, 'users'));
     let deleted = 0;
     for (const person of people.docs) {
-      for (const name of DRAFT_COLLECTIONS) deleted += await deleteAll(collection(person.ref, name), 40);
       const isSelf = person.id === auth.currentUser?.uid;
       if (isSelf) {
+        for (const name of DRAFT_COLLECTIONS) deleted += await deleteAll(collection(person.ref, name), 40, cb);
         await updateDoc(person.ref, {
           motifsExplored: [],
           quizzes: {},
@@ -197,8 +233,10 @@ const deletePeople: Step = {
           lastActive: serverTimestamp(),
         });
       } else if (!isPermanentAdminEmail(person.data().email)) {
+        for (const name of DRAFT_COLLECTIONS) deleted += await deleteAll(collection(person.ref, name), 40, cb);
         await deleteDoc(person.ref);
         deleted += 1;
+        cb?.(1);
       }
     }
     return deleted;
@@ -221,6 +259,8 @@ const resetSettings: Step = {
         spotlightTradition: 'NONE',
         featuredTradition: 'NONE',
         announcementBanner: { enabled: false, message: '' },
+        adminId: deleteField(),
+        updatedBy: deleteField(),
         updatedAt: serverTimestamp(),
       },
       { merge: true }
@@ -276,14 +316,14 @@ export const DANGER_ACTIONS: DangerAction[] = [
     steps: [
       ...deletePosts('tribute'),
       ...deletePosts('perspective'),
-      { name: 'other owner records', run: () => deleteAll(collection(db, 'post_owners')) },
-      { name: 'feedback', run: () => deleteAll(collection(db, 'feedback')) },
-      { name: 'chat messages', run: () => deleteAll(collectionGroup(db, 'messages')) },
-      { name: 'chats', run: () => deleteAll(collection(db, 'chatbot_sessions')) },
-      { name: 'unanswered questions', run: () => deleteAll(collection(db, 'unanswered_questions')) },
-      { name: 'error reports', run: () => deleteAll(collection(db, 'app_errors')) },
-      { name: 'daily totals', run: () => deleteAll(collection(db, 'usage_daily')) },
-      { name: 'quiz totals', run: () => deleteAll(collection(db, 'quiz_totals')) },
+      { name: 'other owner records', run: (cb) => deleteAll(collection(db, 'post_owners'), 200, cb) },
+      { name: 'feedback', run: (cb) => deleteAll(collection(db, 'feedback'), 200, cb) },
+      { name: 'chat messages', run: (cb) => deleteAll(collectionGroup(db, 'messages'), 200, cb) },
+      { name: 'chats', run: (cb) => deleteAll(collection(db, 'chatbot_sessions'), 200, cb) },
+      { name: 'unanswered questions', run: (cb) => deleteAll(collection(db, 'unanswered_questions'), 200, cb) },
+      { name: 'error reports', run: (cb) => deleteAll(collection(db, 'app_errors'), 200, cb) },
+      { name: 'daily totals', run: (cb) => deleteAll(collection(db, 'usage_daily'), 200, cb) },
+      { name: 'quiz totals', run: (cb) => deleteAll(collection(db, 'quiz_totals'), 200, cb) },
       deletePeople,
       clearLog,
       resetSettings,
@@ -300,14 +340,18 @@ export interface DangerResult {
 export async function runDangerAction(action: DangerAction): Promise<DangerResult> {
   const result: DangerResult = { deleted: 0, failed: [] };
   for (const step of action.steps) {
+    let stepDeleted = 0;
     try {
-      result.deleted += await step.run();
+      await step.run((n) => {
+        stepDeleted += n;
+        result.deleted += n;
+      });
     } catch (err) {
-      console.error(`[Admin] ${action.id}: ${step.name} failed:`, err);
+      console.error(`[Admin] ${action.id}: ${step.name} failed after ${stepDeleted}:`, err);
       result.failed.push(step.name);
     }
   }
-  await logAdminAction(
+  await logAdminActionSafe(
     'admin_bulk_delete',
     `${action.title}: ${result.deleted} records deleted${result.failed.length ? `, not finished: ${result.failed.join(', ')}` : ''}.`
   );

@@ -82,6 +82,8 @@ export interface CommunityTributePage {
   tributes: CommunityTribute[];
   /** There are older artworks that were not loaded yet. */
   hasMore: boolean;
+  /** Non-empty when live Firestore data could not be loaded. */
+  error?: string;
 }
 
 /**
@@ -96,7 +98,10 @@ export async function fetchCommunityTributes(
     const tributesRef = collection(db, 'community_tributes');
     const pinnedSnap = getDocs(
       query(tributesRef, where('featured', '==', true), where('status', 'in', PUBLIC_STATUSES), limit(MAX_PINNED))
-    ).catch(() => null);
+    ).catch((err) => {
+      console.warn('[TributeService] Could not load pinned artworks:', err);
+      return null;
+    });
     let snapshot;
     try {
       snapshot = await getDocs(
@@ -189,7 +194,11 @@ export async function fetchCommunityTributes(
     };
   } catch (error) {
     console.warn('[TributeService] Error fetching community tributes from Firestore, using baseline exhibits:', error);
-    return { tributes: [...readGuestLocalTributes(currentUserId), ...MOCK_TRIBUTES], hasMore: false };
+    return {
+      tributes: [...readGuestLocalTributes(currentUserId), ...MOCK_TRIBUTES],
+      hasMore: false,
+      error: 'Live community artworks could not be loaded right now. Check your connection and try again.',
+    };
   }
 }
 

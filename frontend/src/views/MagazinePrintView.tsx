@@ -187,7 +187,7 @@ export const MagazinePrintView: React.FC<MagazinePrintViewProps> = ({
           <a
             href={edition.pdfUrl}
             target="_blank"
-            rel="noopener"
+            rel="noopener noreferrer"
             onClick={(e) => download(e, edition.pdfUrl, edition.pdfFileName)}
             className={`${quietButton(isDark)} mt-5 max-sm:w-full`}
           >

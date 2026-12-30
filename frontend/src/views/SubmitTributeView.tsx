@@ -444,12 +444,34 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
     setPins((prev) => [...prev, { key: pinKeyRef.current, title: '', x, y }]);
   };
 
+  const addPinAtCenter = () => {
+    if (pins.length >= MAX_TRIBUTE_MOTIFS) return;
+    pinKeyRef.current += 1;
+    const offset = (pins.length % 5) * 6;
+    setPins((prev) => [
+      ...prev,
+      { key: pinKeyRef.current, title: '', x: clampPct(38 + offset), y: clampPct(38 + offset) },
+    ]);
+  };
+
+  const nudgePin = (key: number, dx: number, dy: number) => {
+    setPins((prev) =>
+      prev.map((p) =>
+        p.key === key ? { ...p, x: round1(clampPct(p.x + dx)), y: round1(clampPct(p.y + dy)) } : p
+      )
+    );
+  };
+
   const updatePinTitle = (key: number, value: string) =>
     setPins((prev) => prev.map((p) => (p.key === key ? { ...p, title: value } : p)));
 
   const removePin = (key: number) => setPins((prev) => prev.filter((p) => p.key !== key));
 
   const handleAddSwatch = () => {
+    if (swatches.length >= 20) {
+      setSwatchError('You can add up to 20 colours.');
+      return;
+    }
     const hex = swatchHex.trim();
     const label = swatchLabel.trim();
     if (!HEX_PATTERN.test(hex)) {
@@ -1060,19 +1082,30 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                 </div>
               </div>
               <div>
-                <div className="flex items-baseline justify-between gap-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
                   <h3 className="text-xl">Your pins</h3>
-                  <span>
-                    {pins.length} / {MAX_TRIBUTE_MOTIFS}
-                  </span>
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={addPinAtCenter}
+                      disabled={pins.length >= MAX_TRIBUTE_MOTIFS}
+                      className={`${quietButton(isDark)} text-[15px]! min-h-10! px-3!`}
+                    >
+                      Add pin
+                    </button>
+                    <span>
+                      {pins.length} / {MAX_TRIBUTE_MOTIFS}
+                    </span>
+                  </div>
                 </div>
                 {pins.length === 0 ? (
-                  <p className="mt-2 text-base">No pins yet. Click on the artwork to add one.</p>
+                  <p className="mt-2 text-base">No pins yet. Click on the artwork or use Add pin.</p>
                 ) : (
-                  <ul className="list-none p-0 mt-3 space-y-3">
+                  <ul className="list-none p-0 mt-3 space-y-3" aria-live="polite">
                     {pins.map((p, i) => (
-                      <li key={p.key} className="flex items-center gap-3">
-                        <span className="w-6 shrink-0 font-serif text-xl text-right">{i + 1}</span>
+                      <li key={p.key} className="space-y-1.5">
+                        <div className="flex items-center gap-3">
+                          <span className="w-6 shrink-0 font-serif text-xl text-right">{i + 1}</span>
                         <input
                           type="text"
                           value={p.title}
@@ -1090,6 +1123,16 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
                         >
                           <Trash size={18} monochrome />
                         </button>
+                        </div>
+                        <div className="pl-9 flex flex-wrap items-center gap-1.5 text-sm">
+                          <span className="opacity-75">
+                            {Math.round(p.x)}%, {Math.round(p.y)}%
+                          </span>
+                          <button type="button" onClick={() => nudgePin(p.key, -3, 0)} aria-label={`Move motif ${i + 1} left`} className="px-2 py-0.5 rounded border border-current/25 cursor-pointer">←</button>
+                          <button type="button" onClick={() => nudgePin(p.key, 3, 0)} aria-label={`Move motif ${i + 1} right`} className="px-2 py-0.5 rounded border border-current/25 cursor-pointer">→</button>
+                          <button type="button" onClick={() => nudgePin(p.key, 0, -3)} aria-label={`Move motif ${i + 1} up`} className="px-2 py-0.5 rounded border border-current/25 cursor-pointer">↑</button>
+                          <button type="button" onClick={() => nudgePin(p.key, 0, 3)} aria-label={`Move motif ${i + 1} down`} className="px-2 py-0.5 rounded border border-current/25 cursor-pointer">↓</button>
+                        </div>
                       </li>
                     ))}
                   </ul>
@@ -1167,10 +1210,10 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
           ) : (
             <ul className="list-none p-0 mt-5 flex flex-wrap gap-3">
               {swatches.map((s, i) => (
-                <li key={`${s.hex}-${i}`} className={`flex items-center gap-3 ${panel}`}>
+                <li key={`${s.hex}-${i}`} className={`flex items-center gap-3 max-w-full min-w-0 ${panel}`}>
                   <span className="w-11 h-11 rounded-l-xl shrink-0" style={{ backgroundColor: s.hex }} />
-                  <span className="font-semibold">{s.label}</span>
-                  <span>{s.hex}</span>
+                  <span className="font-semibold min-w-0 break-words">{s.label}</span>
+                  <span className="shrink-0">{s.hex}</span>
                   <button
                     type="button"
                     onClick={() => removeSwatch(i)}
@@ -1242,7 +1285,7 @@ export const SubmitTributeView: React.FC<SubmitTributeViewProps> = ({
           role="dialog"
           aria-modal="true"
           aria-labelledby={`${formId}-verify-title`}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/80"
+          className="fixed inset-0 z-[80] flex items-center justify-center p-4 bg-ink/80"
         >
           <div
             className={`w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 sm:p-9 text-base rounded-2xl ${

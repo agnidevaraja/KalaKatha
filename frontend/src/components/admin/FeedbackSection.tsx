@@ -80,8 +80,8 @@ export const FeedbackSection: React.FC<SectionProps> = ({ isDark, say }) => {
               'KalāKathā: Feedback',
               'What visitors told us',
               readEverything,
-              (f, i) => ({
-                heading: `${i + 1}. ${f.name} (${f.grade})`,
+              (f) => ({
+                heading: `${f.name} (${f.grade})`,
                 metadata: [
                   ...RATINGS.filter((r) => typeof f[r.key] === 'number').map((r) => ({
                     label: r.label,
@@ -125,7 +125,9 @@ export const FeedbackSection: React.FC<SectionProps> = ({ isDark, say }) => {
           onClose={() => setToDelete(null)}
           onConfirm={async () => {
             await deleteDoc(doc(db, 'feedback', toDelete.id));
-            await logAdminAction('feedback_deleted_by_curator', 'An admin deleted one feedback entry.');
+            await logAdminAction('feedback_deleted_by_curator', 'An admin deleted one feedback entry.').catch((err) =>
+              console.warn('[Admin] Feedback deletion log failed:', err)
+            );
             say('The feedback is deleted.');
             setToDelete(null);
           }}

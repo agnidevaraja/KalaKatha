@@ -174,16 +174,16 @@ export const COMPARISON_ENTRIES: Record<string, Record<string, ComparisonEntry>>
     'lens-5': {
       headline: 'Simple Shapes, Balance and the Spiral',
       narrative:
-        'Warli painting uses three shapes that come from nature and from people. The circle is the sun and the moon. The triangle is the mountain and the pointed tree. The square is the sacred space that people make. Bodies of people and animals are two triangles that touch at their points. The Tarpa dance is an anti-clockwise spiral that grows outwards and shows time coming round again.',
+        'Warli painting uses three shapes that come from nature and from people. The circle is the sun and the moon. The triangle is the mountain and the pointed tree. The square is the sacred space that people make. Bodies of people and animals are two triangles that touch at their points. The Tarpa dance is a spiral, often described as moving anti-clockwise (though another source says the player can lead it both ways), showing time coming round again.',
       visualDiagram: {
         badge: 'Idea behind it: balance in movement',
-        caption: 'Two triangles that touch • An anti-clockwise spiral',
+        caption: 'Two triangles that touch • A spiral dance',
         metricLabel: 'Basic shapes',
         keyMetric: '3: circle, triangle and sacred square',
       },
       specs: [
         'Two triangles: the upper one is the chest and the lower one is the hips. They balance on a single point, which stands for the balance of the universe, and of the couple.',
-        'The spiral of the Tarpa dance: the dancers move anti-clockwise, hold hands and face inwards. It says that people must never turn their backs on nature.',
+        'The spiral of the Tarpa dance: the dancers hold hands and face inwards (often described as moving anti-clockwise, though another source says the player can lead them both ways). It says that people must never turn their backs on nature.',
         'The Lagnachauk: a sacred square with borders like bamboo lattice around the goddess Palghat. A guardian god, shown with five heads or with none, often stands near her.',
       ],
     },
@@ -496,7 +496,7 @@ export const COMPARISON_ENTRIES: Record<string, Record<string, ComparisonEntry>>
       specs: [
         'Who keeps it alive: Brahmin, Kayastha and Dalit women, each in their own family line.',
         'Where it happens: in the wedding room (Kohbar Ghar), and on courtyard floors at festivals (Aripan).',
-        'What it is for: it protects the newly married couple, asks for children and a long life, and keeps bad spirits away.',
+        'What it is for: it blesses the newly married couple and asks for children and a long life.',
       ],
     },
     'lens-5': {

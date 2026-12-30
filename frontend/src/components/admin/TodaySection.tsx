@@ -11,8 +11,8 @@ import {
   isRecent,
   plural,
   toArtwork,
-  toEvent,
   toFeedback,
+  toPerson,
   toProblem,
   toQuestion,
   toStory,
@@ -75,31 +75,31 @@ export const TodaySection: React.FC<SectionProps & { onOpen: (section: SectionId
 }) => {
   const artworksWaiting = useLive(
     'artworks waiting',
-    30,
+    50,
     () => query(collection(db, 'community_tributes'), where('status', '==', 'pending')),
     toArtwork
   );
   const storiesWaiting = useLive(
     'stories waiting',
-    30,
+    50,
     () => query(collection(db, 'living_perspectives'), where('status', '==', 'pending')),
     toStory
   );
   const artworks = useLive(
     'newest artworks',
-    20,
+    30,
     () => query(collection(db, 'community_tributes'), orderBy('createdAt', 'desc')),
     toArtwork
   );
   const stories = useLive(
     'newest stories',
-    20,
+    30,
     () => query(collection(db, 'living_perspectives'), orderBy('createdAt', 'desc')),
     toStory
   );
   const feedback = useLive(
     'newest feedback',
-    20,
+    30,
     () => query(collection(db, 'feedback'), orderBy('submittedAt', 'desc')),
     toFeedback
   );
@@ -117,23 +117,24 @@ export const TodaySection: React.FC<SectionProps & { onOpen: (section: SectionId
   );
   const newMembers = useLive(
     'newest members',
-    50,
-    () => query(collection(db, 'telemetry'), where('event', '==', 'user_registered'), orderBy('timestamp', 'desc')),
-    toEvent
+    100,
+    () => query(collection(db, 'users'), orderBy('lastActive', 'desc')),
+    toPerson
   );
   const usage = useLive(
     'usage',
-    60,
+    70,
     () => query(collection(db, 'usage_daily'), where('updatedAt', '>', new Date(Date.now() - 31 * 86_400_000)), orderBy('updatedAt', 'desc')),
     toUsageDay
   );
   const [isClearing, setIsClearing] = useState(false);
 
   const waitingCount = artworksWaiting.items.length + storiesWaiting.items.length;
+  const waitingHasMore = artworksWaiting.isFull || storiesWaiting.isFull;
   const newArtworks = artworks.items.filter((a) => a.status === 'published' && isRecent(a.createdAt));
   const newStories = stories.items.filter((s) => s.status === 'published' && isRecent(s.createdAt));
   const newFeedback = feedback.items.filter((f) => isRecent(f.submittedAt));
-  const recentMembers = newMembers.items.filter((m) => isRecent(m.timestamp));
+  const recentMembers = newMembers.items.filter((m) => isRecent(m.createdAt));
 
   const groupedProblems = useMemo(() => {
     const groups = new Map<string, Problem[]>();
@@ -178,38 +179,69 @@ export const TodaySection: React.FC<SectionProps & { onOpen: (section: SectionId
   const clearProblems = async () => {
     setIsClearing(true);
     try {
-      await Promise.all(problems.items.map((p) => deleteDoc(doc(db, 'app_errors', p.id))));
-      say('The list of problems is empty again.');
-    } catch {
+      const hadMore = problems.isFull;
+      const results = await Promise.allSettled(problems.items.map((p) => deleteDoc(doc(db, 'app_errors', p.id))));
+      const failed = results.filter((r) => r.status === 'rejected').length;
+      const deleted = results.length - failed;
+      if (failed > 0) {
+        console.error('[Admin] Some problem reports could not be cleared:', failed);
+        say(`Cleared ${deleted} reports, but ${failed} could not be cleared. Try again.`);
+      } else if (hadMore) {
+        say(`Cleared ${deleted} reports shown here. Older reports remain in the list.`);
+      } else {
+        say('The list of problems is empty again.');
+      }
+    } catch (err) {
+      console.error('[Admin] The list of problems could not be cleared:', err);
       say('The list could not be cleared. Try again.');
     } finally {
       setIsClearing(false);
     }
   };
 
-  const news: { count: number; label: string; section: SectionId }[] = [
-    { count: newArtworks.length, label: 'new artworks', section: 'posts' },
-    { count: newStories.length, label: 'new stories', section: 'posts' },
-    { count: newFeedback.length, label: 'new feedback', section: 'feedback' },
-    { count: recentMembers.length, label: 'new members', section: 'people' },
+  const fmtTileCount = (count: number, loading: boolean, error: string, full: boolean): string => {
+    if (error) return '—';
+    if (loading && count === 0) return '…';
+    return full ? `${count}+` : String(count);
+  };
+
+  const news: { value: string; label: string; section: SectionId }[] = [
+    { value: fmtTileCount(newArtworks.length, artworks.isLoading, artworks.error, artworks.isFull), label: 'new artworks', section: 'posts' },
+    { value: fmtTileCount(newStories.length, stories.isLoading, stories.error, stories.isFull), label: 'new stories', section: 'posts' },
+    { value: fmtTileCount(newFeedback.length, feedback.isLoading, feedback.error, feedback.isFull), label: 'new feedback', section: 'feedback' },
+    { value: fmtTileCount(recentMembers.length, newMembers.isLoading, newMembers.error, newMembers.isFull), label: 'new members', section: 'people' },
   ];
 
   return (
     <div className="space-y-6">
       <Panel
         isDark={isDark}
-        title={waitingCount ? `Waiting for you: ${plural(waitingCount, 'post', 'posts')}` : 'Waiting for you'}
+        title={
+          waitingCount
+            ? `Waiting for you: ${plural(waitingCount, 'post', 'posts')}${waitingHasMore ? '+' : ''}`
+            : 'Waiting for you'
+        }
         text="Posts that visitors only see after you approve them."
       >
-        {artworksWaiting.error || storiesWaiting.error ? (
-          <Notice isDark={isDark} tone="problem">
-            {artworksWaiting.error || storiesWaiting.error}
-          </Notice>
-        ) : waitingCount === 0 ? (
+        {artworksWaiting.error && (
+          <div className="mb-3">
+            <Notice isDark={isDark} tone="problem">
+              Artworks: {artworksWaiting.error}
+            </Notice>
+          </div>
+        )}
+        {storiesWaiting.error && (
+          <div className="mb-3">
+            <Notice isDark={isDark} tone="problem">
+              Stories: {storiesWaiting.error}
+            </Notice>
+          </div>
+        )}
+        {waitingCount === 0 && !(artworksWaiting.error && storiesWaiting.error) ? (
           <p className={muted(isDark)}>
             {artworksWaiting.isLoading || storiesWaiting.isLoading ? 'Loading…' : 'No post is waiting for approval.'}
           </p>
-        ) : (
+        ) : waitingCount > 0 ? (
           <ul className={`list-none p-0 divide-y ${divider(isDark)}`}>
             {artworksWaiting.items.map((post) => (
               <PostRow key={post.id} kind="tribute" post={post} isDark={isDark} say={say} />
@@ -218,7 +250,7 @@ export const TodaySection: React.FC<SectionProps & { onOpen: (section: SectionId
               <PostRow key={post.id} kind="perspective" post={post} isDark={isDark} say={say} />
             ))}
           </ul>
-        )}
+        ) : null}
       </Panel>
 
       <div className="grid lg:grid-cols-2 gap-6 items-start">
@@ -284,7 +316,7 @@ export const TodaySection: React.FC<SectionProps & { onOpen: (section: SectionId
               onClick={() => onOpen(item.section)}
               className="text-left cursor-pointer rounded-xl"
             >
-              <Figure isDark={isDark} value={item.count} label={item.label} />
+              <Figure isDark={isDark} value={item.value} label={item.label} />
             </button>
           ))}
         </div>

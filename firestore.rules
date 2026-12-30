@@ -237,7 +237,7 @@ service cloud.firestore {
     }
 
     function isPermanentAdmin() {
-      return hasConfirmedEmail() && request.auth.token.get('email', '') in permanentAdminEmails();
+      return hasConfirmedEmail() && request.auth.token.get('email', '').lower() in permanentAdminEmails();
     }
 
     function isAdminRole() {
@@ -249,7 +249,7 @@ service cloud.firestore {
     }
 
     function isPermanentAdminProfile(data) {
-      return data.get('email', '') in permanentAdminEmails();
+      return data.get('email', '').lower() in permanentAdminEmails();
     }
 
     function hasNoUnauthorizedCreateAuditFields(data) {
@@ -380,12 +380,13 @@ service cloud.firestore {
              ((status == 'published' || (kind == 'tribute' && status == 'approved')) && !needsApproval(kind));
     }
 
-    // An author cannot bring back a post that a curator turned down, and while approval
-    // is on every edit of a public post goes back to the queue.
+    // An author cannot bring back a post that a curator turned down, or self-approve a post
+    // already waiting in the review queue. Normal new posts still publish immediately while
+    // approval is turned off.
     function isMemberStatusChange(kind, status, prevStatus) {
       return prevStatus != 'archived' &&
              isAllowedMemberStatus(kind, status) &&
-             (status == prevStatus || status == 'draft' || isOpenForPosts(kind));
+             (status == prevStatus || status == 'draft' || (prevStatus != 'pending' && isOpenForPosts(kind)));
     }
 
     function canGuestPublish(kind) {
@@ -798,8 +799,8 @@ service cloud.firestore {
       validOptionalString(data, 'artistName', 1, 100) &&
       validOptionalString(data, 'tributeId', 1, 100) &&
       validOptionalString(data, 'title', 1, 200) &&
-      (!('score' in data) || data.score is number) &&
-      (!('total' in data) || data.total is number) &&
+      (!('score' in data) || (data.score is number && data.score >= 0 && data.score <= 100)) &&
+      (!('total' in data) || (data.total is number && data.total >= 0 && data.total <= 100)) &&
       validOptionalString(data, 'tier', 1, 100) &&
       validOptionalString(data, 'schoolA', 1, 100) &&
       validOptionalString(data, 'schoolB', 1, 100) &&
@@ -837,6 +838,7 @@ service cloud.firestore {
              (('actorId' in data &&
                data.actorId == request.auth.uid &&
                data.get('userId', request.auth.uid) == request.auth.uid &&
+               (!('authorId' in data) || data.authorId == null || data.authorId == request.auth.uid) &&
                data.event in ['user_registered', 'user_login', 'motif_explored', 'quiz_completed',
                               'seal_unlocked', 'certificate_generated', 'rasayana_experiment',
                               'parallel_comparison', 'feedback_submitted',
@@ -1145,7 +1147,10 @@ service cloud.firestore {
                        'userId' in resource.data &&
                        resource.data.userId == request.auth.uid &&
                        'userId' in request.resource.data &&
-                       request.resource.data.userId == request.auth.uid;
+                       request.resource.data.userId == request.auth.uid &&
+                       (!('createdAt' in resource.data) ||
+                        ('createdAt' in request.resource.data &&
+                         request.resource.data.createdAt == resource.data.createdAt));
       allow delete: if isAdminRole() ||
                        (isFullUser() && resource.data.get('userId', '') == request.auth.uid);
 

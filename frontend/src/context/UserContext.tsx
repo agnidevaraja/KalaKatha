@@ -27,6 +27,7 @@ import {
 import {
   clearAndroidOAuthState,
   consumePendingAndroidOAuthCallbackOnBoot,
+  notifyAndroidAuthListenerReady,
 } from '../lib/androidBridge';
 import {
   AuthProviderType,
@@ -36,6 +37,7 @@ import {
   UserRole,
 } from '../types';
 import { TRADITIONS } from '../data/traditionsData';
+import { artName } from '../lib/plainNames';
 import { TRADITION_SEALS, getScoreTier } from '../data/certificateData';
 import { isPermanentAdminEmail } from '../lib/permanentAdmins';
 import { countQuiz, countUsage, reportProblem } from '../lib/insights';
@@ -382,10 +384,11 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       const mergedSeals = Array.from(new Set([...currentSeals, ...newSeals]));
       if (newSeals.length > 0) {
+        const sealNames = newSeals.map((k) => artName(k)).join(', ');
         if (profile.isGuest) {
           safeWriteJson(GUEST_SEALS_KEY, mergedSeals);
           countUsage('guest_seals', newSeals.length);
-          showToast(`Sacred Lineage Seal Unlocked: ${newSeals.join(', ').toUpperCase()}!`);
+          showToast(`You earned a seal: ${sealNames}!`);
           return mergedSeals;
         }
         try {
@@ -397,7 +400,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
           for (const sKey of newSeals) {
             await logSealUnlocked(targetUid, profile.name, sKey);
           }
-          showToast(`Sacred Lineage Seal Unlocked: ${newSeals.join(', ').toUpperCase()}!`);
+          showToast(`You earned a seal: ${sealNames}!`);
         } catch (err) {
           console.warn('[UserContext] Could not sync unlocked seals to Firestore:', err);
           reportProblem('seal', err);
@@ -506,6 +509,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     // Ensure localStorage persistence and resolve any native Android or Web OAuth redirect on boot
     void ensureAuthPersistence()
       .then(async () => {
+        notifyAndroidAuthListenerReady();
         const nativeResult = await consumePendingAndroidOAuthCallbackOnBoot();
         if (nativeResult) {
           return nativeResult;

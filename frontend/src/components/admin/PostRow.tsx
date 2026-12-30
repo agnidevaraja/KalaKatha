@@ -66,8 +66,8 @@ const EditPostDialog: React.FC<SectionProps & { kind: PostKind; post: Post; onCl
       onClose();
       return;
     }
-    if (fields.some((f) => f.rows === 1 && !values[f.key].trim())) {
-      setError('The short fields cannot be empty.');
+    if (fields.some((f) => (f.rows === 1 || (f.key === 'story' && post.status !== 'draft')) && !values[f.key].trim())) {
+      setError(kind === 'perspective' && post.status !== 'draft' ? 'The name, place and story cannot be empty.' : 'The short fields cannot be empty.');
       return;
     }
     setIsSaving(true);
@@ -136,7 +136,7 @@ export const PostRow: React.FC<SectionProps & { kind: PostKind; post: Post }> = 
     return () => {
       isCurrent = false;
     };
-  }, [kind, post.id, post.privateOwner]);
+  }, [kind, post.id, post.privateOwner, 'authorId' in post ? post.authorId : '', 'userId' in post ? post.userId : '']);
 
   const decide = async (decision: PostDecision) => {
     setIsBusy(true);

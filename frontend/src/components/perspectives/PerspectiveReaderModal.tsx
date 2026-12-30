@@ -47,7 +47,7 @@ export const PerspectiveReaderModal: React.FC<PerspectiveReaderModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-ink/80"
+      className="fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-6 bg-ink/80"
       onClick={() => {
         if (!isBackdropLocked) onClose();
       }}

@@ -59,7 +59,7 @@ export const TributeDossierModal: React.FC<TributeDossierModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-ink/80"
+      className="fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-6 bg-ink/80"
       onClick={() => {
         if (!isBackdropLocked) onClose();
       }}
@@ -68,7 +68,7 @@ export const TributeDossierModal: React.FC<TributeDossierModalProps> = ({
       aria-labelledby="tribute-dossier-title"
     >
       <div
-        className={`w-full max-w-6xl max-h-[92vh] overflow-y-auto lg:overflow-hidden lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] rounded-2xl ${
+        className={`relative w-full max-w-6xl max-h-[92vh] overflow-y-auto lg:overflow-hidden lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] rounded-2xl ${
           isDark ? 'bg-night-card text-moon border border-night-line' : 'bg-paper-card text-ink'
         }`}
         onClick={(e) => e.stopPropagation()}
@@ -121,8 +121,8 @@ export const TributeDossierModal: React.FC<TributeDossierModalProps> = ({
                 ref={closeBtnRef}
                 onClick={onClose}
                 type="button"
-                className={`${iconButton(isDark)} shrink-0 -mt-1 -mr-2 max-lg:fixed max-lg:top-9 max-lg:right-7 max-lg:z-10 ${
-                  isDark ? 'max-lg:bg-night-card' : 'max-lg:bg-paper'
+                className={`${iconButton(isDark)} shrink-0 -mt-1 -mr-2 max-lg:absolute max-lg:top-3 max-lg:right-3 max-lg:z-10 ${
+                  isDark ? 'max-lg:bg-night-card/95' : 'max-lg:bg-paper/95'
                 }`}
                 aria-label="Close"
               >

@@ -2,6 +2,8 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 import { ChevronDown, CloseX } from '../ArchivalIcons';
 import { Notice } from '../FormParts';
 import { card, dangerButton, field, headingText, iconButton, quietButton } from '../../lib/ui';
+import { whySaveFailed } from '../../lib/saveError';
+import { useSettings } from '../../context/SettingsContext';
 import type { LiveList } from './adminData';
 
 /** Small building blocks that every part of the admin portal uses. */
@@ -71,11 +73,11 @@ export const Figure: React.FC<{ isDark: boolean; value: React.ReactNode; label: 
   label,
   note,
 }) => (
-  <div className={`min-w-0 rounded-xl p-4 ${isDark ? 'bg-night-raised' : 'bg-mist'}`}>
-    <p className={`text-3xl font-semibold ${headingText(isDark)}`}>{value}</p>
-    <p className="mt-1 leading-snug">{label}</p>
-    {note && <p className={`text-[15px] leading-snug ${muted(isDark)}`}>{note}</p>}
-  </div>
+  <span className={`block min-w-0 rounded-xl p-4 ${isDark ? 'bg-night-raised' : 'bg-mist'}`}>
+    <span className={`block text-3xl font-semibold ${headingText(isDark)}`}>{value}</span>
+    <span className="block mt-1 leading-snug">{label}</span>
+    {note && <span className={`block text-[15px] leading-snug ${muted(isDark)}`}>{note}</span>}
+  </span>
 );
 
 export const figureGrid = 'grid grid-cols-2 lg:grid-cols-4 gap-3';
@@ -266,13 +268,35 @@ export const Dialog: React.FC<{
     };
   }, []);
 
+  const { preventModalBackdropClose } = useSettings();
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !isBusy) closeRef.current();
+      if (e.key === 'Escape' && !isBusy && !preventModalBackdropClose) {
+        closeRef.current();
+        return;
+      }
+      if (e.key === 'Tab' && boxRef.current) {
+        const focusable = Array.from(
+          boxRef.current.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])'
+          )
+        );
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [isBusy]);
+  }, [isBusy, preventModalBackdropClose]);
 
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-6 bg-ink/80">
@@ -332,7 +356,7 @@ export const ConfirmDialog: React.FC<{
       await onConfirm();
     } catch (err) {
       console.error('[Admin] The action failed:', err);
-      setError('That did not work. Check your connection and try again.');
+      setError(`That did not work. ${whySaveFailed(err)}`);
       setIsBusy(false);
     }
   };

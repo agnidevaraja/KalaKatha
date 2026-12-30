@@ -78,6 +78,7 @@ interface SettingsContextValue {
   announcementText: string;
   featuredTradition: string;
   isLoading: boolean;
+  loadError: string;
   updateSetting: <Key extends EditableSettingKey>(key: Key, value: AppSettings[Key]) => Promise<void>;
   updateSettings: (partial: Partial<AppSettings>) => Promise<void>;
 }
@@ -96,6 +97,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   // Pure cloud-first initial state: no localStorage fallbacks
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_APP_SETTINGS);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
 
   useEffect(() => {
     const settingsRef = doc(db, 'app_settings', 'global');
@@ -181,13 +183,16 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           }
 
           setSettings(updated);
+          setLoadError('');
         } else {
           setSettings(DEFAULT_APP_SETTINGS);
+          setLoadError('');
         }
         setIsLoading(false);
       },
       (error) => {
         console.error('[Firestore Sync Error] onSnapshot listener failed:', error);
+        setLoadError('Could not load live settings. Showing default values for now.');
         setIsLoading(false);
       }
     );
@@ -261,6 +266,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             : settings.spotlightTradition.charAt(0) +
               settings.spotlightTradition.slice(1).toLowerCase(),
         isLoading,
+        loadError,
         updateSetting,
         updateSettings,
       }}

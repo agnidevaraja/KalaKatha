@@ -244,7 +244,7 @@ const RASAYANA_RAW_LIST: RasayanaRawRecord[] = [
     classification: 'Dye from a root',
     hexCode: '#DDA022',
     traditionKeys: ['madhubani'],
-    description: 'Fresh turmeric (Curcuma longa) is peeled, boiled and ground into a fragrant paste. It gives a bright, warm yellow that is a sign of good luck.',
+    description: 'Fresh turmeric (Curcuma longa) is peeled, boiled and ground into a fragrant paste. It gives a bright, warm yellow.',
     prepDetail: 'Madhubani painters mix it with tree gum or goat milk. It turns from golden yellow to deep red when slaked lime (chuna) is added.',
   },
   {
@@ -406,7 +406,7 @@ const EXTRA_PIGMENTS: Array<{
     traditionKeys: ['phad'],
     colorTone: 'orange',
     source: 'An orange stone, ground with gum.',
-    details: 'In a phad orange stands for courage.',
+    details: 'In a phad orange is used for skin.',
   },
   {
     id: 'pomegranate-rind',
@@ -490,7 +490,7 @@ const RASAYANA_SUBSTRATES: Array<{
 
 const RASAYANA_COMBINATION_NAMES: Record<string, { name: string; hex: string }> = {
   'raw-geru_binder-babool': { name: 'Geru Red Ochre Tempera', hex: '#A33D26' },
-  'raw-geru_binder-tamarind': { name: 'Gond Red Ochre Paste', hex: '#94351F' },
+  'raw-geru_binder-tamarind': { name: 'Red Ochre Tamarind Paste (Experiment)', hex: '#94351F' },
   'raw-hartal_binder-kalp': { name: 'Phad Orpiment Gold Tempera', hex: '#E5B82C' },
   'raw-hartal_binder-babool': { name: 'Phad Orpiment Gum Paint', hex: '#E5B82C' },
   'raw-kasim_binder-milk': { name: 'Kalamkari Ferric-Tannate Black', hex: '#1C1917' },
@@ -504,7 +504,7 @@ const RASAYANA_COMBINATION_NAMES: Record<string, { name: string; hex: string }> 
   'raw-haldi_binder-babool': { name: 'Mithila Turmeric Tempera', hex: '#D99B1D' },
   'raw-manjistha_binder-alum': { name: 'Srikalahasti Madder Red Lake', hex: '#872020' },
   'raw-manjistha_binder-milk': { name: 'Kalamkari Madder Wash', hex: '#872020' },
-  'raw-chui_binder-tamarind': { name: 'Pardhan Kaolinite White Mural Tempera', hex: '#F0EBE1' },
+  'raw-chui_binder-tamarind': { name: 'White Clay Tamarind Paste (Experiment)', hex: '#F0EBE1' },
 };
 
 function getRasayanaPairStatus(rawId: string, binderId: string): {
@@ -1483,7 +1483,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       id: 'lore-entity-archer-1934-1966',
       triggers: ['william g archer', '1934 bihar earthquake madhubani', '1966 drought madhubani paper', 'how was madhubani rediscovered'],
       answer:
-        'In **1934** an earthquake broke open houses in Bihar, and a British officer, **William Archer**, saw the paintings on the inside walls and photographed them. After a drought in the **1960s**, women were encouraged to paint on paper and sell their work.',
+        'In **1934** an earthquake broke open houses in Bihar, and a British officer, **William Archer**, saw the paintings on the inside walls and photographed them. After a drought in **1966**, women were encouraged to paint on paper and sell their work.',
       route: '/tradition/madhubani',
       actionLabel: 'Madhubani',
     },
@@ -1523,7 +1523,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       id: 'lore-entity-gond-contemporary-masters',
       triggers: ['durgabai vyam', 'bhajju shyam', 'ram singh urveti', 'venkat raman singh shyam', 'night life of trees book'],
       answer:
-        'Some well-known Gond painters after Jangarh are **Durgabai Vyam** and **Bhajju Shyam**, who both worked on the book *The Night Life of Trees*, and also **Ram Singh Urveti** and **Venkat Raman Singh Shyam**.',
+        'Some well-known Gond painters after Jangarh are **Durgabai Vyam** and **Bhajju Shyam**, who both worked on the book *The Night Life of Trees*, and also **Ram Singh Urveti** and **Venkat Raman Singh Shyam** (a nephew of Jangarh Singh Shyam).',
       route: '/tradition/gond',
       actionLabel: 'Gond',
     },
@@ -1706,7 +1706,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       tradition: 'warli',
       form: 'Two triangles that touch at the waist, a circle for the head and lines for the arms and legs.',
       meaning:
-        'People often read the two triangles as two halves in balance, such as sky and earth or man and woman.',
+        'The upper triangle is the chest and the lower one is the hips. Where their points meet stands for the balance of the universe and of a couple.',
     },
     {
       id: 'tarpa-spiral',
@@ -1824,7 +1824,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
       id: 'devnarayan-serpent-canopy',
       name: 'Devnarayan and the snake',
       tradition: 'phad',
-      form: 'Devnarayan sits under a snake with five heads, with cows and his brothers around him.',
+      form: 'Devnarayan sits under a snake with many heads, with cows and his brothers around him.',
       meaning:
         'He is worshipped as a form of Vishnu who protects cattle herders.',
     },
@@ -3124,8 +3124,7 @@ function buildLocalCuratorMatrix(): LocalCuratorEntry[] {
     {
       term: 'Dhaora gum',
       aliases: ['anogeissus latifolia binder'],
-      tradition: 'gond',
-      def: 'Gum from the forest tree Anogeissus latifolia, also called gum ghatti. It melts in water like babool gum.',
+      def: 'Gum from the forest tree Anogeissus latifolia, also called gum ghatti. It melts in water like babool gum. No source confirms it specifically as a Gond binder.',
       route: '/prayoga/rasayana',
       actionLabel: 'Rasāyana Studio',
     },

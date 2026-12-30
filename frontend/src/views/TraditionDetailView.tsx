@@ -263,7 +263,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                 onClick={() => handleSelectArtwork(artwork)}
                 className={`${card(isDark)} ${cardHover(isDark)} p-4 text-left cursor-pointer group flex flex-col`}
               >
-                <span className="block w-full h-60 rounded-xl overflow-hidden bg-black/5">
+                <span className={`block w-full h-60 rounded-xl overflow-hidden ${isDark ? 'bg-night-well' : 'bg-black/5'}`}>
                   <img
                     src={smallArt(artwork.imageUrl)}
                     alt=""
@@ -547,7 +547,7 @@ export const TraditionDetailView: React.FC<TraditionDetailViewProps> = ({
                         onClick={() => setCurrentQuestionIdx(dotIdx)}
                         aria-label={`Go to question ${dotIdx + 1}`}
                         aria-current={currentQuestionIdx === dotIdx ? 'step' : undefined}
-                        className="w-7 h-11 flex items-center justify-center cursor-pointer"
+                        className="w-9 sm:w-10 h-11 flex items-center justify-center cursor-pointer"
                       >
                         <span
                           className={`block rounded-full transition-all ${

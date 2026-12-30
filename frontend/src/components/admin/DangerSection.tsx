@@ -8,6 +8,7 @@ import { ConfirmDialog, Panel, divider, muted, type SectionProps } from './Admin
 export const DangerSection: React.FC<SectionProps> = ({ isDark, say }) => {
   const [action, setAction] = useState<DangerAction | null>(null);
   const [failed, setFailed] = useState<string[]>([]);
+  const [partialDeleted, setPartialDeleted] = useState(0);
 
   return (
     <Panel
@@ -18,7 +19,10 @@ export const DangerSection: React.FC<SectionProps> = ({ isDark, say }) => {
       {failed.length > 0 && (
         <div className="mb-5">
           <Notice isDark={isDark} tone="problem" onDismiss={() => setFailed([])}>
-            Not everything was deleted. These parts are still there: {failed.join(', ')}. Check your connection and try again.
+            {partialDeleted > 0
+              ? `${partialDeleted} records were deleted, but not everything finished. `
+              : 'Not everything was deleted. '}
+            These parts are still there: {failed.join(', ')}. Check your connection and try again.
           </Notice>
         </div>
       )}
@@ -54,9 +58,10 @@ export const DangerSection: React.FC<SectionProps> = ({ isDark, say }) => {
           onConfirm={async () => {
             const result = await runDangerAction(action);
             setFailed(result.failed);
+            setPartialDeleted(result.deleted);
             say(
               result.failed.length
-                ? 'Not everything was deleted. Please read the message at the top.'
+                ? `${result.deleted} records deleted, but not everything finished. Please read the message at the top.`
                 : `Done. ${result.deleted} records were deleted.`
             );
             setAction(null);

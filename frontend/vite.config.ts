@@ -14,9 +14,8 @@ function localAiFunction(): Plugin {
     configureServer(server) {
       const env = loadEnv(server.config.mode, server.config.root, '');
       process.env.GEMINI_API_KEY ||= env.GEMINI_API_KEY || '';
-      process.env.GEMINI_LINEAGE_API_KEY ||= env.GEMINI_LINEAGE_API_KEY || env.VITE_GEMINI_LINEAGE_API_KEY || '';
-      process.env.GEMINI_INTRO_SUPPORT_API_KEY ||=
-        env.GEMINI_INTRO_SUPPORT_API_KEY || env.VITE_GEMINI_INTRO_SUPPORT_API_KEY || '';
+      process.env.GEMINI_LINEAGE_API_KEY ||= env.GEMINI_LINEAGE_API_KEY || '';
+      process.env.GEMINI_INTRO_SUPPORT_API_KEY ||= env.GEMINI_INTRO_SUPPORT_API_KEY || '';
 
       server.middlewares.use('/api/ai', async (req: IncomingMessage, res: ServerResponse) => {
         // @ts-expect-error A plain JavaScript file without types

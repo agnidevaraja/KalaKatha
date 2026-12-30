@@ -46,8 +46,8 @@ export function getReadableExportDate(): string {
 /**
  * Triggers a browser file download from a Blob, routing through the native Android download bridge when running inside the APK.
  */
-function downloadBlob(blob: Blob, filename: string): void {
-  void triggerNativeBlobOrDataDownload(blob, filename, blob.type || 'application/octet-stream').then(
+function downloadBlob(blob: Blob, filename: string): Promise<void> {
+  return triggerNativeBlobOrDataDownload(blob, filename, blob.type || 'application/octet-stream').then(
     (handledNatively) => {
       if (handledNatively) return;
       const url = URL.createObjectURL(blob);
@@ -58,19 +58,19 @@ function downloadBlob(blob: Blob, filename: string): void {
       anchor.click();
       anchor.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-    },
+    }
   );
 }
 
 /**
- * Neutralizes spreadsheet formula injection (CSV/TSV injection via `=`, `+`, `-`, `@`, `\t`, `\r`)
- * while preserving genuine numeric values.
+ * Neutralizes spreadsheet formula injection (CSV/TSV injection via `=`, `+`, `-`, `@`, `\t`, `\r`, `\n`,
+ * including after leading whitespace) while preserving genuine numeric values.
  */
 function neutralizeSpreadsheetFormula(val: unknown): string {
   if (val === null || val === undefined) return '';
   if (typeof val === 'number') return String(val);
   const str = String(val);
-  if (/^[=+\-@\t\r]/.test(str) && !/^[-+]?\d+(?:\.\d+)?$/.test(str.trim())) {
+  if (/^[\s\u00A0]*[=+\-@]|^[\t\r\n]/.test(str) && !/^[-+]?\d+(?:\.\d+)?$/.test(str.trim())) {
     return `'${str}`;
   }
   return str;
@@ -101,8 +101,21 @@ export function exportTabularCSV(
   // Prepend UTF-8 BOM so Microsoft Excel & Google Sheets preserve diacritics (KalāKathā)
   const csvContent = '\uFEFF' + csvLines.join('\r\n');
   const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-  downloadBlob(blob, filename);
+  void downloadBlob(blob, filename).catch((err) => console.warn('[Export] Download failed:', err));
   return filename;
+}
+
+function serializeExportValue(_key: string, value: unknown): unknown {
+  if (value && typeof value === 'object') {
+    const maybeTs = value as { toDate?: () => Date; seconds?: number };
+    if (typeof maybeTs.toDate === 'function') {
+      return maybeTs.toDate().toISOString();
+    }
+    if (typeof maybeTs.seconds === 'number' && Object.keys(value).length <= 2) {
+      return new Date(maybeTs.seconds * 1000).toISOString();
+    }
+  }
+  return value;
 }
 
 /**
@@ -131,10 +144,10 @@ export function exportTabularJSON(
     recordCount: records.length,
     records,
   };
-  const blob = new Blob([JSON.stringify(payload, null, 2)], {
+  const blob = new Blob([JSON.stringify(payload, serializeExportValue, 2)], {
     type: 'application/json;charset=utf-8;',
   });
-  downloadBlob(blob, filename);
+  void downloadBlob(blob, filename).catch((err) => console.warn('[Export] Download failed:', err));
   return filename;
 }
 
@@ -150,12 +163,14 @@ export async function exportTabularGoogleSheets(
 ): Promise<string> {
   const filename = exportTabularCSV(filenamePrefix, headers, rows);
 
-  // Also copy TSV to clipboard so user can press Ctrl+V / Cmd+V directly in cell A1
+  // Sanitize newlines/tabs BEFORE formula neutralization so "\n=CMD()" cannot turn into " =CMD()".
+  const cleanCell = (cell: unknown): string => {
+    const raw = cell === null || cell === undefined ? '' : String(cell);
+    return neutralizeSpreadsheetFormula(raw.replace(/[\t\r\n]+/g, ' '));
+  };
   const tsvLines = [
-    headers.map(neutralizeSpreadsheetFormula).join('\t'),
-    ...rows.map((r) =>
-      r.map((cell) => neutralizeSpreadsheetFormula(cell).replace(/[\t\r\n]+/g, ' ')).join('\t')
-    ),
+    headers.map(cleanCell).join('\t'),
+    ...rows.map((r) => r.map(cleanCell).join('\t')),
   ];
   try {
     await navigator.clipboard.writeText(tsvLines.join('\n'));
@@ -163,7 +178,10 @@ export async function exportTabularGoogleSheets(
     // clipboard may be restricted in some contexts
   }
 
-  window.open('https://docs.google.com/spreadsheets/create', '_blank', 'noopener,noreferrer');
+  const popup = window.open('https://docs.google.com/spreadsheets/create', '_blank', 'noopener,noreferrer');
+  if (!popup) {
+    return `${filename} (saved; pop-up was blocked, paste into a new Sheet)`;
+  }
   return filename;
 }
 
@@ -327,7 +345,7 @@ function buildWrittenHTMLDocument(
 }
 
 /**
- * DOCUMENT EXPORTER 1: Download Word Document (`.doc` / `.docx` native Word format)
+ * DOCUMENT EXPORTER 1: Download Word Document (HTML-formatted `.doc` readable by Word & Google Docs)
  */
 export function exportWrittenWordDoc(
   filenamePrefix: string,
@@ -341,7 +359,7 @@ export function exportWrittenWordDoc(
   const blob = new Blob(['\uFEFF', htmlDoc], {
     type: 'application/msword;charset=utf-8;',
   });
-  downloadBlob(blob, filename);
+  void downloadBlob(blob, filename).catch((err) => console.warn('[Export] Download failed:', err));
   return filename;
 }
 
@@ -358,7 +376,7 @@ export function exportWrittenMarkdown(
   const filename = `${filenamePrefix}_${ts}.md`;
   const md = buildWrittenMarkdown(documentTitle, documentSubtitle, sections);
   const blob = new Blob([md], { type: 'text/markdown;charset=utf-8;' });
-  downloadBlob(blob, filename);
+  void downloadBlob(blob, filename).catch((err) => console.warn('[Export] Download failed:', err));
   return filename;
 }
 
@@ -404,7 +422,10 @@ export async function exportWrittenGoogleDocs(
     sections
   );
 
-  window.open('https://docs.google.com/document/create', '_blank', 'noopener,noreferrer');
+  const popup = window.open('https://docs.google.com/document/create', '_blank', 'noopener,noreferrer');
+  if (!popup) {
+    return `${filename} (saved; pop-up was blocked, paste into a new Doc)`;
+  }
   return filename;
 }
 

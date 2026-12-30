@@ -38,9 +38,10 @@ export const EditTributeModal: React.FC<EditTributeModalProps> = ({
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState('');
   const [isBackdropLocked] = useModalBackdropLock();
-  const { requireGuestApproval, requireTributeApproval } = useSettings();
+  const { requireGuestApproval, requireTributeApproval, submissionsEnabled } = useSettings();
   const { currentUser } = useUser();
   const returnsToQueue = requireTributeApproval || Boolean(currentUser?.isGuest && requireGuestApproval);
+  const blockedWhilePaused = !currentUser?.isGuest && !submissionsEnabled && returnsToQueue;
 
   useEffect(() => {
     if (!isOpen) return;
@@ -57,6 +58,10 @@ export const EditTributeModal: React.FC<EditTributeModalProps> = ({
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (blockedWhilePaused) {
+      setError('Sharing artworks is paused right now, so this edit cannot be sent for approval yet.');
+      return;
+    }
     if (!title.trim()) {
       setError('Give your artwork a title.');
       return;
@@ -96,7 +101,7 @@ export const EditTributeModal: React.FC<EditTributeModalProps> = ({
       onClick={() => {
         if (!isBackdropLocked && !isSaving) onClose();
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-ink/80"
+      className="fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-6 bg-ink/80"
     >
       <div
         onClick={(e) => e.stopPropagation()}
@@ -174,13 +179,18 @@ export const EditTributeModal: React.FC<EditTributeModalProps> = ({
             <p className="text-right">{statement.length} of 1200</p>
           </div>
 
+          {blockedWhilePaused && (
+            <Notice isDark={isDark} tone="problem">
+              Sharing artworks is paused right now. Edits that need approval cannot be saved until sharing reopens.
+            </Notice>
+          )}
           {error && (
             <Notice isDark={isDark} tone="problem">
               {error}
             </Notice>
           )}
           <div className="flex flex-wrap gap-3">
-            <button type="submit" disabled={isSaving} className={primaryButton(isDark)}>
+            <button type="submit" disabled={isSaving || blockedWhilePaused} className={primaryButton(isDark)}>
               {isSaving ? 'Saving' : 'Save the changes'}
             </button>
             <button

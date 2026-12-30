@@ -19,6 +19,7 @@ interface CustomSelectProps {
   ariaLabelledBy?: string;
   /** Only for a dropdown without a visible label. */
   ariaLabel?: string;
+  disabled?: boolean;
 }
 
 const GAP = 8;
@@ -41,6 +42,7 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
   invalid = false,
   ariaLabelledBy,
   ariaLabel,
+  disabled = false,
 }) => {
   const options = givenOptions.map((opt) => (typeof opt === 'string' ? { value: opt, label: opt } : opt));
   const selectedIndex = options.findIndex((opt) => opt.value === value);
@@ -198,9 +200,10 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
         aria-label={ariaLabel}
         aria-invalid={invalid || undefined}
         aria-activedescendant={isOpen ? `${baseId}-opt-${activeIndex}` : undefined}
-        onClick={() => (isOpen ? setIsOpen(false) : openMenu())}
-        onKeyDown={handleKeyDown}
-        className={`w-full flex items-center justify-between gap-3 min-h-11 pl-3.5 pr-3 py-2.5 rounded-lg border text-base leading-normal text-left transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 ${triggerClass} ${
+        disabled={disabled}
+        onClick={() => (!disabled && isOpen ? setIsOpen(false) : !disabled && openMenu())}
+        onKeyDown={disabled ? undefined : handleKeyDown}
+        className={`w-full flex items-center justify-between gap-3 min-h-11 pl-3.5 pr-3 py-2.5 rounded-lg border text-base leading-normal text-left transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 ${triggerClass} ${
           isOpen ? (isDark ? 'ring-2 ring-[#EBB146]/20' : 'ring-2 ring-[#B33925]/15') : ''
         }`}
       >
@@ -210,7 +213,7 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
         <ChevronDown
           size={16}
           className={`shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''} ${
-            isDark ? 'text-[#EBB146]/80' : 'text-[#B33925]/70'
+            isDark ? 'text-[#EBB146]/80' : 'text-[#B33925]'
           }`}
         />
       </button>

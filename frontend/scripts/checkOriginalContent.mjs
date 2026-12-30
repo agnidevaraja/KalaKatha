@@ -47,9 +47,15 @@ const compare = (before, after, where) => {
   compared += 1;
   if (before === after) return;
   // The colours were measured in the pictures, and two Phad pictures without a known source were replaced
-  if (/\.gallery\.\d\.palette\.\d+$/.test(where) && /^#[0-9A-F]{6}$/.test(after ?? '#000000')) return;
+  if (/\.gallery\.\d\.palette\.\d+$/.test(where) && typeof after === 'string' && /^#[0-9A-F]{6}$/.test(after)) return;
   if (/^TRADITIONS\.phad\.gallery\.[03]\.imageUrl$/.test(where)) return;
-  if ((MAY_CHANGE.test(where) || where === 'TRADITIONS.warli.quiz.0.explanation') && typeof after === 'string' && after.trim()) {
+  if (
+    (MAY_CHANGE.test(where) ||
+      where === 'TRADITIONS.warli.quiz.0.explanation' ||
+      where === 'TRADITIONS.gond.quiz.1.explanation') &&
+    typeof after === 'string' &&
+    after.trim()
+  ) {
     reworded += 1;
     return;
   }
@@ -58,12 +64,18 @@ const compare = (before, after, where) => {
 compare(original, current, 'TRADITIONS');
 
 const letters = {};
+const TYPO_FIXED_ANSWERS = {
+  'gond 2': (text) => text.replace('artists’ signature', 'artists signature'),
+};
 for (const [art, { quiz }] of Object.entries(current)) {
   quiz.forEach((question, i) => {
     const before = original[art].quiz[i];
+    const normalizedAnswer = (TYPO_FIXED_ANSWERS[`${art} ${question.id}`] ?? ((t) => t))(
+      question.options[question.correctIndex]
+    );
     if (
       `${art} ${question.id}` !== CORRECTED_QUESTION &&
-      question.options[question.correctIndex] !== before.options[before.correctIndex]
+      normalizedAnswer !== before.options[before.correctIndex]
     ) {
       problems.push(`${art} question ${question.id}: the right answer has other words than in the original`);
     }

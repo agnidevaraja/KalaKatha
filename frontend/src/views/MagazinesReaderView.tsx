@@ -11,6 +11,7 @@ import {
 import { COMPACT_PAGES, COMPLETE_PAGES } from '../data/magazineText';
 import { backLink, choice, iconButton, primaryButton, quietButton } from '../lib/ui';
 import { triggerNativeDownloadIfAvailable } from '../lib/androidBridge';
+import { useModalBehavior } from '../lib/useModalBehavior';
 import './magazinesReader.css';
 
 export type EditionId = 'Complete_Edition' | 'Compact_Version';
@@ -91,6 +92,7 @@ export const MagazinesReaderView: React.FC<MagazinesReaderViewProps> = ({
 }) => {
   const [selectedEditionId, setSelectedEditionId] = useState<EditionId>(initialEdition);
   const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(false);
+  const drawerRef = useModalBehavior(isDrawerOpen, () => setIsDrawerOpen(false));
   const [viewMode, setViewMode] = useState<'single' | 'spread'>('single');
   const [currentIndex, setCurrentIndex] = useState<number>(0);
   const [containerWidth, setContainerWidth] = useState<number>(() =>
@@ -363,10 +365,11 @@ export const MagazinesReaderView: React.FC<MagazinesReaderViewProps> = ({
 
         {isDrawerOpen && (
           <div
-            className="fixed inset-0 z-50 bg-ink/70"
+            className="fixed inset-0 z-[80] bg-ink/70"
             onClick={() => setIsDrawerOpen(false)}
           >
             <aside
+              ref={drawerRef}
               role="dialog"
               aria-modal="true"
               aria-label="All pages"

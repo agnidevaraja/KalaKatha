@@ -2,7 +2,6 @@ import { collection, doc, serverTimestamp, writeBatch } from 'firebase/firestore
 import { auth, db } from '../lib/firebase';
 import { keepUnansweredQuestion, reportProblem } from '../lib/insights';
 import { CommunityTribute } from '../types/communityTribute';
-import { isSafeExternalImageUrl } from '../utils/urlSafety';
 import { queryLocalCuratorEngine } from './localCuratorEngine';
 import { isGuestUser } from '../lib/telemetry';
 
@@ -139,30 +138,9 @@ async function extractBase64Data(
         return null;
       }
 
-      if (/^https:\/\//i.test(imageInput) && isSafeExternalImageUrl(imageInput)) {
-        try {
-          const res = await fetch(imageInput);
-          const blob = await res.blob();
-          const mime = blob.type || 'image/jpeg';
-          if (!/^image\/(?:jpeg|jpg|png|webp|gif)$/i.test(mime)) return null;
-          return new Promise((resolve) => {
-            const reader = new FileReader();
-            reader.onloadend = () => {
-              const str = reader.result as string;
-              const base64Index = str.indexOf(';base64,');
-              if (base64Index !== -1) {
-                const rawBase64 = str.substring(base64Index + 8);
-                resolve({ mimeType: mime, data: rawBase64 });
-              } else {
-                resolve(null);
-              }
-            };
-            reader.onerror = () => resolve(null);
-            reader.readAsDataURL(blob);
-          });
-        } catch {
-          return null;
-        }
+      if (/^https:\/\//i.test(imageInput)) {
+        // External HTTPS image fetches are blocked by CSP connect-src; users should upload the file directly.
+        return null;
       }
 
       const cleanData = imageInput.replace(/\s+/g, '');
@@ -303,13 +281,33 @@ export async function verifyTributeSubmission(
   } catch {
     throw new CheckUnavailableError();
   }
+  const allowedTraditions = new Set([
+    'WARLI',
+    'KALAMKARI',
+    'PHAD',
+    'GOND',
+    'MADHUBANI',
+    'NOT_FOLK_ART',
+  ]);
+  const detected =
+    typeof parsed?.detectedTradition === 'string'
+      ? parsed.detectedTradition.trim().toUpperCase()
+      : '';
+  // Fail closed to manual curator review if required fields are missing or malformed.
+  if (
+    !parsed ||
+    typeof parsed.isAppropriate !== 'boolean' ||
+    typeof parsed.traditionMatchesSelected !== 'boolean' ||
+    !allowedTraditions.has(detected)
+  ) {
+    throw new CheckUnavailableError();
+  }
   return {
-    isAppropriate: typeof parsed.isAppropriate === 'boolean' ? parsed.isAppropriate : true,
-    flagReason: parsed.flagReason || null,
-    detectedTradition: parsed.detectedTradition || 'NOT_FOLK_ART',
-    traditionMatchesSelected:
-      typeof parsed.traditionMatchesSelected === 'boolean' ? parsed.traditionMatchesSelected : true,
-    advisoryNote: parsed.advisoryNote || null,
+    isAppropriate: parsed.isAppropriate,
+    flagReason: typeof parsed.flagReason === 'string' ? parsed.flagReason : null,
+    detectedTradition: detected as TributeVerificationResult['detectedTradition'],
+    traditionMatchesSelected: parsed.traditionMatchesSelected,
+    advisoryNote: typeof parsed.advisoryNote === 'string' ? parsed.advisoryNote : null,
   };
 }
 

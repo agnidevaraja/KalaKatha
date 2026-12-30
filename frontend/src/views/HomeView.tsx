@@ -1,6 +1,7 @@
 import React from 'react';
 import { IndiaMap } from '../components/IndiaMap';
 import { TRADITIONS } from '../data/traditionsData';
+import { PictureCreditLine } from '../components/PictureCreditLine';
 import { ART_ORDER, ART_THEME } from '../data/artTheme';
 import { ArrowRight, KalamNib, KharalMortar, Layers, ParchmentFolio, TalapatraScroll } from '../components/ArchivalIcons';
 import { useSettings } from '../context/SettingsContext';
@@ -9,7 +10,6 @@ import { LivingPerspective } from '../types/livingPerspective';
 import { CommunityShowcaseSection } from '../components/home/CommunityShowcaseSection';
 import { accentText, card, headingText, iconCircle } from '../lib/ui';
 import { smallArt } from '../lib/smallArt';
-import { PictureCreditLine } from '../components/PictureCreditLine';
 
 interface HomeViewProps {
   onNavigate: (path: string) => void;
@@ -99,11 +99,11 @@ export const HomeView: React.FC<HomeViewProps> = ({
                     backgroundPosition: art.doorPosition,
                   }}
                 />
-                <span className="block px-5 lg:px-4 xl:px-5 py-5 self-center lg:self-auto lg:min-h-[170px] lg:w-[160px] xl:w-[206px]">
+                <span className="block px-5 lg:px-4 xl:px-5 py-5 self-center lg:self-auto lg:min-h-[170px] w-full min-w-0">
                   <span lang={art.lang} className="block font-serif text-lg leading-snug">
                     {art.nativeName}
                   </span>
-                  <span className="block font-serif text-3xl lg:text-2xl xl:text-3xl leading-tight">{art.shortName}</span>
+                  <span className="block font-serif text-3xl lg:text-[22px] xl:text-3xl leading-tight">{art.shortName}</span>
                   <span className="block mt-2 text-[15px] leading-snug">{art.line}</span>
                   {isFeatured && (
                     <span className="block mt-2 text-[15px] font-semibold">Art in focus</span>
@@ -113,6 +113,11 @@ export const HomeView: React.FC<HomeViewProps> = ({
             );
           })}
         </nav>
+        <div className={`mt-2 flex flex-wrap gap-x-4 gap-y-1 ${isDark ? 'text-moon/70' : 'text-ink/70'}`}>
+          {ART_ORDER.map((key) => (
+            <PictureCreditLine key={key} image={ART_THEME[key].doorImage} className="text-xs!" />
+          ))}
+        </div>
       </section>
 
       <section className={`${gutter} pt-14 md:pt-20`}>
@@ -174,6 +179,11 @@ export const HomeView: React.FC<HomeViewProps> = ({
               </button>
             ))}
           </div>
+        </div>
+        <div className={`mt-2 flex flex-wrap gap-x-4 gap-y-1 ${isDark ? 'text-moon/70' : 'text-ink/70'}`}>
+          {ART_ORDER.map((key) => (
+            <PictureCreditLine key={key} image={TRADITIONS[key].gallery[0].imageUrl} className="text-xs!" />
+          ))}
         </div>
       </section>
 

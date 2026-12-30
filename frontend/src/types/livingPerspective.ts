@@ -21,6 +21,8 @@ export interface LivingPerspective {
   /** Set on load: this private-owner post belongs to the active person. */
   isMine?: boolean;
   featured?: boolean;
+  /** True only when a draft fell back to device-only storage after a sync failure. */
+  savedLocalOnly?: boolean;
   createdAt: string;
   updatedAt: string;
 }

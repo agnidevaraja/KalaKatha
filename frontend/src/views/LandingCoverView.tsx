@@ -1,5 +1,6 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Download, ParchmentFolio } from '../components/ArchivalIcons';
+import { isAndroidWebView } from '../lib/firebase';
 import { triggerNativeDownloadIfAvailable } from '../lib/androidBridge';
 
 interface LandingCoverViewProps {
@@ -20,6 +21,26 @@ export const LandingCoverView: React.FC<LandingCoverViewProps> = ({
   const spotlightScrimRef = useRef<HTMLDivElement>(null);
   const glowRef = useRef<HTMLDivElement>(null);
   const isHoveringRef = useRef(false);
+  const [apkUrl, setApkUrl] = useState('/kala-katha.apk');
+  const insideApp = isAndroidWebView();
+
+  useEffect(() => {
+    if (insideApp) return;
+    let active = true;
+    fetch(`/app-version.json?t=${Date.now()}`, { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { apkUrl?: unknown } | null) => {
+        if (active && data && typeof data.apkUrl === 'string' && data.apkUrl.startsWith('/')) {
+          setApkUrl(data.apkUrl);
+        }
+      })
+      .catch(() => {
+        // Fallback to /kala-katha.apk
+      });
+    return () => {
+      active = false;
+    };
+  }, [insideApp]);
 
   // High-performance pointer tracking without triggering React re-renders
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -144,7 +165,7 @@ export const LandingCoverView: React.FC<LandingCoverViewProps> = ({
           className={`group relative px-8 py-3.5 sm:px-10 sm:py-4 rounded-xl text-base sm:text-lg font-semibold transition-all duration-500 bg-[#B33925] text-[#FAF6EE] border border-[#EBB146]/40 flex items-center gap-3 ${
             isOpening
               ? 'opacity-85 scale-95 pointer-events-none shadow-[0_0_30px_rgba(235,177,70,0.45)]'
-              : 'hover:bg-[#C9422D] shadow-[0_4px_24px_rgba(179,57,37,0.5)] hover:shadow-[0_8px_32px_rgba(179,57,37,0.7)] hover:scale-105 cursor-pointer'
+              : 'hover:bg-[#8F2C1B] shadow-[0_4px_24px_rgba(179,57,37,0.5)] hover:shadow-[0_8px_32px_rgba(179,57,37,0.7)] hover:scale-105 cursor-pointer'
           }`}
         >
           <span>{isOpening ? 'Opening KalāKathā…' : 'Open KalāKathā'}</span>
@@ -174,25 +195,27 @@ export const LandingCoverView: React.FC<LandingCoverViewProps> = ({
           <span className="hidden sm:block" />
         )}
 
-        <a
-          href="/kala-katha.apk"
-          download
-          onClick={(e) => {
-            if (
-              triggerNativeDownloadIfAvailable(
-                '/kala-katha.apk',
-                'kala-katha.apk',
-                'application/vnd.android.package-archive',
-              )
-            ) {
-              e.preventDefault();
-            }
-          }}
-          className="inline-flex min-h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-[#EBB146]/50 bg-[#0D0C0B]/85 px-4 py-2.5 text-[15px] font-semibold text-[#EBB146] shadow-lg backdrop-blur-sm transition-colors hover:bg-[#1E1B18] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EBB146] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D0C0B]"
-        >
-          <Download size={16} aria-hidden="true" monochrome />
-          <span>Download Android App</span>
-        </a>
+        {!insideApp && (
+          <a
+            href={apkUrl}
+            download
+            onClick={(e) => {
+              if (
+                triggerNativeDownloadIfAvailable(
+                  apkUrl,
+                  'kala-katha.apk',
+                  'application/vnd.android.package-archive',
+                )
+              ) {
+                e.preventDefault();
+              }
+            }}
+            className="inline-flex min-h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-[#EBB146]/50 bg-[#0D0C0B]/85 px-4 py-2.5 text-[15px] font-semibold text-[#EBB146] shadow-lg backdrop-blur-sm transition-colors hover:bg-[#1E1B18] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EBB146] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D0C0B]"
+          >
+            <Download size={16} aria-hidden="true" monochrome />
+            <span>Download Android App</span>
+          </a>
+        )}
       </div>
     </div>
   );

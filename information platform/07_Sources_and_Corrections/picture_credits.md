@@ -46,6 +46,7 @@ These have no outside photographer. They are **not** photos of real, old artwork
 - **Kalamkari:** birds, chariot, decoder, floral, kalpavriksha, ramayana, srikalahasti
 - **Madhubani:** decoder, kalpavriksha, kohbar, krishna, matsya, mayur, surya
 - **Phad:** battle, decoder, devnarayan, mare
+- **Home / Cover banner:** `frontend/public/panorama.jpg` (five-panel composite illustration made for this project)
 
 In the school report you have to say how these pictures were made and with which tools. Ask your supervisor how the school wants it written.
 

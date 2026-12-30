@@ -1,0 +1,21 @@
+{
+  "name": "KalāKathā",
+  "short_name": "KalāKathā",
+  "description": "Indigenous Indian Art as Living Identity — Warli, Kalamkari, Madhubani, Gond and Phad.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF6EE",
+  "theme_color": "#FAF6EE",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "200x200",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon.png",
+      "sizes": "200x200",
+      "type": "image/png"
+    }
+  ]
+}

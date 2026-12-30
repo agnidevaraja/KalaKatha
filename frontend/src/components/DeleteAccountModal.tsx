@@ -38,9 +38,14 @@ function explain(err: unknown): string {
       return 'The Google window was closed too early. Nothing was deleted.';
     case 'auth/popup-blocked':
       return 'Your browser blocked the Google window. Please allow pop-ups for this website and try again.';
+    case 'auth/requires-recent-login':
+      return 'For your safety, please confirm who you are again before deleting your account. Nothing new was deleted.';
     case 'auth/too-many-requests':
       return 'That was tried too many times. Please wait a little and try again.';
     default:
+      if (err instanceof Error && err.message.includes('update the KalāKathā app')) {
+        return err.message;
+      }
       return 'Your account could not be deleted completely. You still have your login, so please check your connection and try again.';
   }
 }

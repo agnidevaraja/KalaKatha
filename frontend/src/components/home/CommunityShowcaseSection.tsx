@@ -39,7 +39,7 @@ interface AutoScrollShelfProps {
 /** Rows with fewer posts than this are filled up with studio artworks or prompts. */
 const MIN_CARDS = 6;
 
-const STUDIO_ARTIST = 'KalaKatha Studio Artist';
+const STUDIO_ARTIST = 'KalāKathā Studio Artist';
 
 /** The gallery artwork of each art that is shown while there are few posts. */
 const STUDIO_ARTWORKS: Record<(typeof ART_ORDER)[number], string> = {
@@ -240,17 +240,23 @@ const AutoScrollShelf: React.FC<AutoScrollShelfProps> = ({
         style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
         className="mt-4 flex items-stretch overflow-x-auto py-3 [&::-webkit-scrollbar]:hidden"
       >
-        {Array.from({ length: copies }, (_, copy) =>
-          cards.map((item) => (
-            <div
-              key={`${item.id}-${copy}`}
-              aria-hidden={copy !== 1}
-              className="shrink-0 flex pr-5"
-            >
-              {item.render(copy !== 1)}
-            </div>
-          ))
-        )}
+        {prefersReducedMotion
+          ? cards.map((item) => (
+              <div key={`${item.id}-single`} className="shrink-0 flex pr-5">
+                {item.render(false)}
+              </div>
+            ))
+          : Array.from({ length: copies }, (_, copy) =>
+              cards.map((item) => (
+                <div
+                  key={`${item.id}-${copy}`}
+                  aria-hidden={copy !== 1}
+                  className="shrink-0 flex pr-5"
+                >
+                  {item.render(copy !== 1)}
+                </div>
+              ))
+            )}
       </div>
     </section>
   );
@@ -396,8 +402,11 @@ export const CommunityShowcaseSection: React.FC<CommunityShowcaseSectionProps> =
   const studioCards: ShelfCard[] = ART_ORDER.flatMap((key) => {
     const item = TRADITIONS[key].gallery.find((artwork) => artwork.id === STUDIO_ARTWORKS[key]);
     if (!item) return [];
-    // A painting by a known artist keeps the name of that artist
-    const artist = findPictureCredit(item.imageUrl)?.photographer ?? STUDIO_ARTIST;
+    // A painting by a known artist keeps the name of that artist and licence
+    const credit = findPictureCredit(item.imageUrl);
+    const artist = credit
+      ? [credit.photographer || 'Artist not known', credit.licence].filter(Boolean).join(', ')
+      : STUDIO_ARTIST;
     return {
       id: item.id,
       render: (isCopy: boolean) =>

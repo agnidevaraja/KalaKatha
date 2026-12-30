@@ -13,7 +13,7 @@
       "motifs": [
         {
           "name": "Tarpa Dance Spiral",
-          "text": "Dancers hold hands around the player of the Tarpa, a horn made of a gourd and bamboo. They move anti-clockwise and never turn their backs on the player. The ring stands for the harvest that comes round every year, and for a village that lives in harmony."
+          "text": "Dancers hold hands around the player of the Tarpa, a horn made of a gourd and bamboo. They never turn their backs on the player (one source describes them moving anti-clockwise; another says the player can lead them both ways). The ring stands for the harvest that comes round every year, and for a village that lives in harmony."
         },
         {
           "name": "Dual-Triangle Human Form",
@@ -31,7 +31,7 @@
         },
         {
           "title": "What holds it",
-          "text": "Dink, the gum of the babool tree (Acacia nilotica). It keeps the rice paste flexible, so it does not harden and flake off the wall."
+          "text": "Tree gum (such as babool, dink). It keeps the rice paste flexible, so it does not harden and flake off the wall."
         },
         {
           "title": "Surface and tools",
@@ -66,7 +66,7 @@
       "steps": [
         "Draw a triangle that points down. Draw a second one that points up, so that their tips touch. This is the body.",
         "Draw a small filled circle above it for the head, with a short line for the neck. Add a small bun at the side for a woman.",
-        "Add straight arms that reach out to the next dancer, and bent legs that step anti-clockwise."
+        "Add straight arms that reach out to the next dancer, and bent legs that step round the ring."
       ]
     },
     {
@@ -230,7 +230,7 @@
       "intro": "The Pardhan Gonds were singers. When their songs moved on to paper, trees grew out of tigers, and every shape was filled with rhythm.",
       "text": [
         "The Pardhans are the singers and musicians of the Gond people. They played the Bana, a fiddle with three strings, and sang the histories of the families and the old stories. With these songs they called Bara Dev, the creator, who lives in the sacred saja tree. The women painted Digna, patterns in raised mud, on the walls of their homes.",
-        "In 1981, the artist J. Swaminathan met the young painter Jangarh Singh Shyam (1962 to 2001) in Patangarh and invited him to Bharat Bhavan in Bhopal. Jangarh brought the songs of the Bana and the Digna patterns on to paper and canvas, and filled his figures with dots and dashes. This style is called Jangarh Kalam. Durgabai Vyam, who received the Padma Shri, Bhajju Shyam, Ram Singh Urveti and Venkat Raman Singh Shyam carry it on."
+        "In 1981, the artist J. Swaminathan met the young painter Jangarh Singh Shyam (1962 to 2001) in Patangarh and invited him to Bharat Bhavan in Bhopal. Jangarh brought the songs of the Bana and the Digna patterns on to paper and canvas, and filled his figures with dots and dashes. This style is called Jangarh Kalam. Durgabai Vyam, who received the Padma Shri, Bhajju Shyam, Ram Singh Urveti and Venkat Raman Singh Shyam (a nephew of Jangarh Singh Shyam) carry it on."
       ],
       "motifs": [
         {
@@ -319,7 +319,7 @@
       "colours": [
         {
           "title": "The colours",
-          "text": "Ground stones and earth: red hinglu (cinnabar), yellow hartal (orpiment), green jangal and ramraj, brown geru, orange kesariya, and black soot. Hinglu and hartal are poisonous."
+          "text": "Ground stones and earth: red hinglu (cinnabar), yellow hartal (orpiment), green jangal (verdigris), brown geru, orange kesariya, and black soot. Hartal slowly fades in light, hinglu can darken over time, and both are poisonous."
         },
         {
           "title": "What holds them",
@@ -341,13 +341,13 @@
           "hex": "#B23C22"
         },
         {
-          "label": "Hartal, peori",
-          "colour": "golden yellow",
+          "label": "Hartal",
+          "colour": "orpiment yellow",
           "hex": "#DD9A2F"
         },
         {
-          "label": "Ramraj",
-          "colour": "green earth",
+          "label": "Jangal",
+          "colour": "verdigris green",
           "hex": "#656235"
         },
         {
@@ -423,10 +423,10 @@
       "title": "The colours",
       "texts": {
         "warli": "Only white, from ground rice (Tandulache peeth), on red geru. Sometimes a little orange from palash flowers.",
-        "kalamkari": "Black from iron and jaggery (Kasimi), red from chay and madder root, blue from indigo, yellow from pomegranate peel.",
+        "kalamkari": "Black from iron and jaggery (Kasim Kaaram), red from chay and madder root, blue from indigo, yellow from pomegranate peel.",
         "madhubani": "Black from lamp soot (kajal), red from sindoor and safflower (kusum), yellow from turmeric (haldi), bilva green, indigo, and palash orange.",
         "gond": "White clay (chui mitti), yellow earth (ramraj), red earth (geru), charcoal, and juice of leaves.",
-        "phad": "Ground stones: red cinnabar (hinglu), yellow orpiment (hartal), green earth (ramraj), geru, kesariya and black soot."
+        "phad": "Ground stones: red cinnabar (hinglu), yellow orpiment (hartal), green verdigris (jangal), geru, kesariya and black soot."
       }
     },
     {
@@ -452,7 +452,7 @@
     {
       "title": "What it is for",
       "texts": {
-        "warli": "The wedding square (Lagnachauk), painted by married women under a Dhavaleri. The Tarpa dance thanks Mother Earth for the harvest.",
+        "warli": "The wedding square (Lagna Chawk), painted by married women under a Dhavaleri. The Tarpa dance thanks Mother Earth for the harvest.",
         "kalamkari": "Large cloths behind the gods and on temple chariots (Ther Seelai), with the stories that Harikatha singers tell.",
         "madhubani": "The great days of life: weddings in the Kohbar Ghar, and Aripana for Chhath, with Maithili songs.",
         "gond": "The Pardhans turn the songs of the Bana into pictures that bless the home and honour Bara Dev, the creator.",

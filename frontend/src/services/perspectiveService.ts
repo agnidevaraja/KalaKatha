@@ -114,22 +114,30 @@ function docToPerspective(docId: string, data: Record<string, unknown>, isMine =
  * Fetches published perspectives from Firestore `living_perspectives` plus
  * all submissions (published & drafts) belonging to `currentUserId` (`userId == auth.uid / explorerId`).
  */
-export async function fetchLivingPerspectives(currentUserId?: string): Promise<LivingPerspective[]> {
+export async function fetchLivingPerspectives(
+  currentUserId?: string,
+  onError?: (message: string) => void
+): Promise<LivingPerspective[]> {
   const perspectiveMap = new Map<string, LivingPerspective>();
 
   try {
     const colRef = collection(db, 'living_perspectives');
 
-    // 1. Fetch all published stories
+    // 1. Fetch all published stories (include legacy 'approved' status)
     try {
-      const qPublished = query(colRef, where('status', '==', 'published'), orderBy('createdAt', 'desc'), limit(MAX_PUBLIC_STORIES));
+      const qPublished = query(
+        colRef,
+        where('status', 'in', ['published', 'approved']),
+        orderBy('createdAt', 'desc'),
+        limit(MAX_PUBLIC_STORIES)
+      );
       const pubSnap = await getDocs(qPublished);
       pubSnap.forEach((d) => {
         perspectiveMap.set(d.id, docToPerspective(d.id, d.data()));
       });
     } catch {
       // Fallback if composite index is still building
-      const qAll = query(colRef, where('status', '==', 'published'));
+      const qAll = query(colRef, where('status', 'in', ['published', 'approved']));
       const pubSnap = await getDocs(qAll);
       pubSnap.forEach((d) => {
         perspectiveMap.set(d.id, docToPerspective(d.id, d.data()));
@@ -162,6 +170,7 @@ export async function fetchLivingPerspectives(currentUserId?: string): Promise<L
     }
   } catch (err) {
     console.warn('[PerspectiveService] Error fetching living_perspectives from Firestore, using baseline stories:', err);
+    onError?.('Stories could not be loaded right now. Check your connection and try again.');
   }
 
   // Own guest and anonymous stories, including ones waiting for approval
@@ -419,11 +428,12 @@ export async function saveLivingPerspective(
 
   const saveToFirestore = async (): Promise<string> => {
     // Only a story that does not exist yet is created. A refused change stays refused: posting
-    // it again as a new story would bring back what a curator turned down.
+    // it again as a new story would bring back what a curator turned down. Never swallow getDoc
+    // errors here or a transient glitch could create a duplicate story.
     if (!isLocalOrTempId && docId) {
       const storyRef = doc(db, 'living_perspectives', docId);
-      const existing = await getDoc(storyRef).catch(() => null);
-      if (existing?.exists()) {
+      const existing = await getDoc(storyRef);
+      if (existing.exists()) {
         await setDoc(storyRef, { ...firestorePayload, id: docId }, { merge: true });
         return docId;
       }
@@ -435,11 +445,13 @@ export async function saveLivingPerspective(
     return addedRef.id;
   };
 
+  let savedLocalOnly = false;
   try {
     docId = await confirmWrite(saveToFirestore);
   } catch (firestoreErr) {
     // Only drafts may fall back to this device: a published story must really be public
     if (input.status !== 'draft') throw firestoreErr;
+    savedLocalOnly = true;
     reportProblem('draft', firestoreErr);
     console.warn(
       '[PerspectiveService] Firestore write encountered an issue, falling back to local persistence:',
@@ -461,6 +473,7 @@ export async function saveLivingPerspective(
     tradition: firestorePayload.tradition,
     story: firestorePayload.story,
     status: firestorePayload.status,
+    savedLocalOnly,
     createdAt: input.createdAt || nowIso,
     updatedAt: nowIso,
   };

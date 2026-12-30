@@ -8,9 +8,6 @@ on:
       - 'android/**'
   workflow_dispatch:
 
-permissions:
-  contents: write
-
 concurrency:
   group: build-apk
   cancel-in-progress: false
@@ -18,6 +15,8 @@ concurrency:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Check out repository
@@ -38,59 +37,88 @@ jobs:
         working-directory: android
         run: gradle wrapper --gradle-version 8.10.2
 
-      - name: Validate stable signing configuration
+      - name: Decode signing keystore and validate secrets
         env:
+          KALAKATHA_KEYSTORE_BASE64: ${{ secrets.KALAKATHA_KEYSTORE_BASE64 }}
           KALAKATHA_KEYSTORE_PASSWORD: ${{ secrets.KALAKATHA_KEYSTORE_PASSWORD }}
           KALAKATHA_KEY_PASSWORD: ${{ secrets.KALAKATHA_KEY_PASSWORD }}
         run: |
+          test -n "$KALAKATHA_KEYSTORE_BASE64"
           test -n "$KALAKATHA_KEYSTORE_PASSWORD"
           test -n "$KALAKATHA_KEY_PASSWORD"
+          printf '%s' "$KALAKATHA_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/kala-katha.keystore"
+          echo "KALAKATHA_KEYSTORE_PATH=$RUNNER_TEMP/kala-katha.keystore" >> "$GITHUB_ENV"
 
-      - name: Build the app
+      - name: Build the release app
         working-directory: android
         env:
           KALAKATHA_KEYSTORE_PASSWORD: ${{ secrets.KALAKATHA_KEYSTORE_PASSWORD }}
           KALAKATHA_KEY_PASSWORD: ${{ secrets.KALAKATHA_KEY_PASSWORD }}
           KALAKATHA_KEY_ALIAS: ${{ secrets.KALAKATHA_KEY_ALIAS }}
-        run: ./gradlew assembleDebug
+        run: ./gradlew assembleRelease
 
-      # Phones only accept an update that is signed with the same key as the installed app
+      # Phones only accept an update that is signed with the same key and has a higher versionCode
       - name: Check the finished app
         run: |
           tools="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)"
-          new=android/app/build/outputs/apk/debug/kala-katha.apk
+          new=android/app/build/outputs/apk/release/kala-katha.apk
           old=frontend/public/kala-katha.apk
           signer() { "$tools/apksigner" verify --print-certs "$1" | grep -m1 'SHA-256 digest'; }
           version() { "$tools/aapt2" dump badging "$1" | grep -m1 -o "versionCode='[0-9]*'" | tr -dc '0-9'; }
-          echo "Signed by: $(signer "$new")"
-          test "$(signer "$new")" = "$(signer "$old")"
+          version_name() { "$tools/aapt2" dump badging "$1" | grep -m1 -o "versionName='[^']*'" | cut -d"'" -f2; }
+          "$tools/apksigner" verify "$new"
+          new_signer="$(signer "$new")"
+          old_signer="$(signer "$old")"
+          test -n "$new_signer"
+          test -n "$old_signer"
+          echo "Signed by: $new_signer"
+          test "$new_signer" = "$old_signer"
           old_ver="$(version "$old")"
           new_ver="$(version "$new")"
-          echo "Version: $old_ver -> $new_ver"
-          test "$new_ver" -ge "$old_ver"
+          new_ver_name="$(version_name "$new")"
+          test -n "$old_ver"
+          test -n "$new_ver"
+          echo "Version: $old_ver -> $new_ver ($new_ver_name)"
+          test "$new_ver" -gt "$old_ver"
           if "$tools/aapt2" dump badging "$new" | grep -q application-debuggable; then
             echo "This is a debug build, which must not be published." && exit 1
           fi
           echo "APP_VERSION=$new_ver" >> "$GITHUB_ENV"
+          echo "APP_VERSION_NAME=${new_ver_name:-1.0.$new_ver}" >> "$GITHUB_ENV"
 
       - name: Upload the app
         uses: actions/upload-artifact@v4
         with:
           name: kala-katha.apk
-          path: android/app/build/outputs/apk/debug/kala-katha.apk
+          path: android/app/build/outputs/apk/release/kala-katha.apk
           if-no-files-found: error
 
-      - name: Update frontend download APK
+      - name: Publish APK and version manifest to frontend/public
         if: github.ref == 'refs/heads/main'
         run: |
-          cp android/app/build/outputs/apk/debug/kala-katha.apk frontend/public/kala-katha.apk
-          if git diff --quiet frontend/public/kala-katha.apk; then
-            echo "frontend/public/kala-katha.apk is already up to date."
-            exit 0
-          fi
+          cp android/app/build/outputs/apk/release/kala-katha.apk frontend/public/kala-katha.apk
+          node -e "
+            const fs = require('node:fs');
+            const versionCode = Number(process.env.APP_VERSION);
+            const versionName = process.env.APP_VERSION_NAME;
+            fs.writeFileSync('frontend/public/app-version.json', JSON.stringify({
+              versionCode,
+              versionName,
+              apkUrl: '/kala-katha.apk?v=' + versionCode,
+              updatedAt: new Date().toISOString()
+            }, null, 2) + '\n');
+          "
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add frontend/public/kala-katha.apk
+          git add frontend/public/kala-katha.apk frontend/public/app-version.json
+          if git diff --cached --quiet; then
+            echo "frontend/public APK and app-version.json are already up to date."
+            exit 0
+          fi
           git commit -m "Publish the new Android app (version ${APP_VERSION})"
           git pull --rebase origin main
           git push origin HEAD:main
+
+      - name: Remove temporary signing keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/kala-katha.keystore"

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { CloseX } from './ArchivalIcons';
+import { useModalBehavior } from '../lib/useModalBehavior';
 import { UserProfile } from '../types';
 import { TRADITIONS } from '../data/traditionsData';
 import { TRADITION_SEALS, TraditionSeal } from '../data/certificateData';
@@ -26,6 +27,7 @@ export const isSealUnlocked = (user: UserProfile | null, seal: TraditionSeal): b
 
 export const LineageSeals: React.FC<LineageSealsProps> = ({ user, isDark }) => {
   const [preview, setPreview] = useState<TraditionSeal | null>(null);
+  const modalRef = useModalBehavior(Boolean(preview), () => setPreview(null));
   const unlockedCount = TRADITION_SEALS.filter((s) => isSealUnlocked(user, s)).length;
 
   return (
@@ -81,6 +83,7 @@ export const LineageSeals: React.FC<LineageSealsProps> = ({ user, isDark }) => {
           aria-label={`${preview.sanskrit} seal`}
         >
           <div
+            ref={modalRef}
             className={`w-full max-w-sm max-h-[92vh] overflow-y-auto p-6 text-center rounded-2xl ${
               isDark ? 'bg-night-card text-moon border border-night-line' : 'bg-paper-card text-ink'
             }`}

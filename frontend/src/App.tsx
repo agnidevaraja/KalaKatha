@@ -12,6 +12,7 @@ import { AccountDrawer } from './components/AccountDrawer';
 import { DeleteAccountModal } from './components/DeleteAccountModal';
 import { FeedbackModal, FeedbackDraft } from './components/FeedbackModal';
 import { AdminAccessModal } from './components/AdminAccessModal';
+import { AppUpdateModal } from './components/AppUpdateModal';
 import { AboutModal } from './components/AboutModal';
 import { KalaKathaAiWidget } from './components/KalaKathaAiWidget';
 import { HallOfLineageView } from './views/HallOfLineageView';
@@ -24,6 +25,7 @@ import { EditionId, MagazinesReaderView } from './views/MagazinesReaderView';
 import { MagazinePrintView } from './views/MagazinePrintView';
 import { NotFoundView } from './views/NotFoundView';
 import { readDarkMode, saveDarkMode } from './lib/themeChoice';
+import { syncAndroidSystemBarsAppearance } from './lib/androidBridge';
 import { getPageTitle } from './lib/pageTitle';
 import { countPageView, countVisit, reportProblem, sendWaitingInsights } from './lib/insights';
 import { PRINT_SETTINGS, PrintSetting, printSettingForPath } from './data/printSettings';
@@ -67,14 +69,26 @@ class PortalErrorBoundary extends Component<{ children: ReactNode }, PortalError
 
   render() {
     if (this.state.hasError) {
+      const dark =
+        typeof document !== 'undefined' && document.documentElement.classList.contains('dark');
       return (
-        <div className="min-h-screen bg-[#FAF6EE] text-[#181513] flex items-center justify-center p-6">
-          <div className="max-w-md w-full rounded-2xl border border-[#E0D7C7] bg-[#F4EFE5] p-8 text-center shadow-lg space-y-4">
-            <span className="text-[13px] font-bold text-[#B33925] block">
+        <div
+          className={`min-h-screen flex items-center justify-center p-6 ${
+            dark ? 'bg-[#0D0C0B] text-[#EDE5D8]' : 'bg-[#FAF6EE] text-[#181513]'
+          }`}
+        >
+          <div
+            className={`max-w-md w-full rounded-2xl border p-8 text-center shadow-lg space-y-4 ${
+              dark
+                ? 'border-[#2C2621] bg-[#181614]'
+                : 'border-[#E0D7C7] bg-[#F4EFE5]'
+            }`}
+          >
+            <span className={`text-[13px] font-bold block ${dark ? 'text-[#EBB146]' : 'text-[#B33925]'}`}>
               KalāKathā
             </span>
             <h1 className="font-serif text-2xl font-normal">This page did not open</h1>
-            <p className="text-sm text-[#181513]/75 leading-relaxed">
+            <p className={`text-sm leading-relaxed ${dark ? 'text-[#EDE5D8]/75' : 'text-[#181513]/75'}`}>
               Something went wrong while loading it. Try again, or go back to the home page.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
@@ -84,14 +98,22 @@ class PortalErrorBoundary extends Component<{ children: ReactNode }, PortalError
                   window.history.replaceState({}, '', '/');
                   window.location.reload();
                 }}
-                className="px-5 py-2.5 rounded-lg bg-[#B33925] text-[#FAF6EE] text-sm font-bold hover:bg-[#C9422D] transition-colors cursor-pointer"
+                className={`px-5 py-2.5 rounded-lg text-sm font-bold transition-colors cursor-pointer ${
+                  dark
+                    ? 'bg-[#EBB146] text-[#0D0C0B] hover:bg-[#F2BE5E]'
+                    : 'bg-[#B33925] text-[#FAF6EE] hover:bg-[#8F2C1B]'
+                }`}
               >
                 Go home
               </button>
               <button
                 type="button"
                 onClick={() => this.setState({ hasError: false })}
-                className="px-5 py-2.5 rounded-lg border border-[#181513]/20 text-sm font-semibold hover:bg-black/5 transition-colors cursor-pointer"
+                className={`px-5 py-2.5 rounded-lg border text-sm font-semibold transition-colors cursor-pointer ${
+                  dark
+                    ? 'border-[#EDE5D8]/25 hover:bg-white/10'
+                    : 'border-[#181513]/20 hover:bg-black/5'
+                }`}
               >
                 Try again
               </button>
@@ -149,7 +171,9 @@ export default function App() {
   );
 
   // Local login screen / account drawer / feedback / admin modal state
-  const [isLoginView, setIsLoginView] = useState<boolean>(false);
+  const [isLoginView, setIsLoginView] = useState<boolean>(
+    () => typeof window !== 'undefined' && window.location.pathname === '/login'
+  );
   const [isAccountOpen, setIsAccountOpen] = useState<boolean>(false);
   const [isDeleteAccountOpen, setIsDeleteAccountOpen] = useState<boolean>(false);
   const [isFeedbackOpen, setIsFeedbackOpen] = useState<boolean>(false);
@@ -160,6 +184,8 @@ export default function App() {
   // Hall of Living Lineage: community tributes synced from Firestore + baseline exhibits
   const [tributes, setTributes] = useState<CommunityTribute[]>(MOCK_TRIBUTES);
   const [isTributesLoading, setIsTributesLoading] = useState<boolean>(true);
+  const [tributesError, setTributesError] = useState<string>('');
+  const [tributesRetryTick, setTributesRetryTick] = useState<number>(0);
   const [tributeLimit, setTributeLimit] = useState<number>(HOME_TRIBUTES);
   const [hasMoreTributes, setHasMoreTributes] = useState<boolean>(false);
   const [editingDraftTribute, setEditingDraftTribute] = useState<CommunityTribute | null>(null);
@@ -167,6 +193,8 @@ export default function App() {
   // Hall of Living Perspectives: community stories & drafts synced from Firestore + baseline reflections
   const [perspectives, setPerspectives] = useState<LivingPerspective[]>(MOCK_PERSPECTIVES);
   const [isPerspectivesLoading, setIsPerspectivesLoading] = useState<boolean>(true);
+  const [perspectivesError, setPerspectivesError] = useState<string>('');
+  const [perspectivesRetryTick, setPerspectivesRetryTick] = useState<number>(0);
   const [editingDraftPerspective, setEditingDraftPerspective] = useState<LivingPerspective | null>(null);
 
   // User Feedback Drafts State (synced with Firestore and cached locally)
@@ -222,6 +250,7 @@ export default function App() {
   useEffect(() => {
     let active = true;
     setIsTributesLoading(true);
+    setTributesError('');
     // Loaded together so the gallery cannot overwrite the user's own drafts
     Promise.all([
       fetchCommunityTributes(tributeLimit, currentUser?.explorerId),
@@ -232,6 +261,11 @@ export default function App() {
         const draftIds = new Set(drafts.map((d) => d.id));
         setTributes([...drafts, ...page.tributes.filter((t) => !draftIds.has(t.id))]);
         setHasMoreTributes(page.hasMore);
+        setTributesError(page.error || '');
+      })
+      .catch((err) => {
+        console.warn('[App] Could not load community tributes:', err);
+        if (active) setTributesError('Live community artworks could not be loaded right now. Check your connection and try again.');
       })
       .finally(() => {
         if (active) setIsTributesLoading(false);
@@ -239,18 +273,25 @@ export default function App() {
     return () => {
       active = false;
     };
-  }, [currentUser?.explorerId, tributeLimit]);
+  }, [currentUser?.explorerId, tributeLimit, tributesRetryTick]);
 
   // Load living perspectives (published stories + active user's drafts) from Firestore
   useEffect(() => {
     let active = true;
     setIsPerspectivesLoading(true);
+    setPerspectivesError('');
     const activeId =
       currentUser?.explorerId ||
       (typeof localStorage !== 'undefined' ? localStorage.getItem('kalakatha_explorer_id') || undefined : undefined);
-    fetchLivingPerspectives(activeId)
+    fetchLivingPerspectives(activeId, (msg) => {
+      if (active) setPerspectivesError(msg);
+    })
       .then((loaded) => {
         if (active) setPerspectives(loaded);
+      })
+      .catch((err) => {
+        console.warn('[App] Could not load living perspectives:', err);
+        if (active) setPerspectivesError('Stories could not be loaded right now. Check your connection and try again.');
       })
       .finally(() => {
         if (active) setIsPerspectivesLoading(false);
@@ -258,7 +299,7 @@ export default function App() {
     return () => {
       active = false;
     };
-  }, [currentUser?.explorerId]);
+  }, [currentUser?.explorerId, perspectivesRetryTick]);
 
   // User session & live Firestore onSnapshot listener managed by UserContext
 
@@ -272,6 +313,7 @@ export default function App() {
     document
       .querySelector('meta[name="theme-color"]')
       ?.setAttribute('content', isDark ? '#0D0C0B' : '#FAF6EE');
+    syncAndroidSystemBarsAppearance(isDark);
   }, [isDark]);
 
   // Handle browser back / forward navigation
@@ -282,8 +324,11 @@ export default function App() {
         const normalized = hash.startsWith('/') ? hash : `/${hash}`;
         window.history.replaceState({}, '', normalized);
         setCurrentPath(normalized);
+        setIsLoginView(normalized === '/login');
       } else {
-        setCurrentPath(window.location.pathname || '/');
+        const nextPath = window.location.pathname || '/';
+        setCurrentPath(nextPath);
+        setIsLoginView(nextPath === '/login');
       }
     };
 
@@ -425,6 +470,25 @@ export default function App() {
   const isAdminRoute = currentPath === '/admin';
   const isAdminPending = isAdminRoute && isAuthLoading;
   const isAdminView = hasVerifiedAdminSession && isAdminRoute;
+  const isKnownRoute = Boolean(
+    isHome ||
+      isLoginView ||
+      isAdminRoute ||
+      activeTradition ||
+      isArchives ||
+      isParallelCanvases ||
+      isRasayanaStudio ||
+      isPerspectives ||
+      isPerspectivesSubmit ||
+      isLineage ||
+      isLineageSubmit ||
+      isMagazinesHub ||
+      isMagazineCompleteParchment ||
+      isMagazineCompleteKohl ||
+      isMagazineCompactParchment ||
+      isMagazineCompactKohl ||
+      printSetting
+  );
 
   // The name in the browser tab follows the page
   useEffect(() => {
@@ -574,6 +638,10 @@ export default function App() {
         handleNavigate('/');
       } else {
         setIsLoginView(true);
+        setCurrentPath('/login');
+        if (window.location.pathname !== '/login') {
+          window.history.pushState({}, '', '/login');
+        }
         window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
       }
     });
@@ -691,6 +759,16 @@ export default function App() {
           onTapLogo={() => handleRhythmicTap('logo')}
           onTapName={() => handleRhythmicTap('name')}
         />
+      ) : !isKnownRoute ? (
+        <div
+          className={`min-h-screen transition-colors duration-300 font-sans flex flex-col justify-between ${
+            isDark ? 'bg-[#0D0C0B] text-[#EDE5D8] sanctum-grain' : 'bg-[#FAF6EE] text-[#181513] parchment-grain'
+          }`}
+        >
+          <main className="grow flex items-center justify-center">
+            <NotFoundView isDark={isDark} onNavigate={handleNavigate} />
+          </main>
+        </div>
       ) : !isAdminRoute && isAuthLoading ? (
         <div
           className={`min-h-screen flex items-center justify-center p-6 ${
@@ -733,7 +811,7 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed top-20 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-2xl border animate-fade-in bg-[#181614] text-[#EDE5D8] border-[#EBB146] max-w-md"
+          className="fixed top-20 right-4 left-4 sm:left-auto sm:right-6 sm:max-w-sm z-[90] flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-2xl border animate-fade-in bg-[#181614] text-[#EDE5D8] border-[#EBB146]"
         >
           <span className="text-sm font-medium leading-snug">{userToastMessage}</span>
         </div>
@@ -820,7 +898,7 @@ export default function App() {
               return [draft, ...prev];
             });
             setActiveFeedbackDraft(draft);
-            saveUserFeedbackDraft(currentUser?.explorerId || 'anonymous', draft);
+            return saveUserFeedbackDraft(currentUser?.explorerId || 'anonymous', draft);
           }}
           onSuccess={() => {
             if (activeFeedbackDraft) {
@@ -881,6 +959,8 @@ export default function App() {
             hasMore={hasMoreTributes}
             isLoadingMore={isTributesLoading}
             onLoadMore={() => setTributeLimit((current) => current + GALLERY_STEP)}
+            error={tributesError}
+            onRetry={() => setTributesRetryTick((n) => n + 1)}
             isDark={isDark}
             currentUser={currentUser}
             onNavigateHome={() => handleNavigate('/')}
@@ -938,6 +1018,8 @@ export default function App() {
           <HallOfPerspectivesView
             perspectives={perspectives}
             isLoading={isPerspectivesLoading}
+            error={perspectivesError}
+            onRetry={() => setPerspectivesRetryTick((n) => n + 1)}
             isDark={isDark}
             currentUser={currentUser}
             onNavigateHome={() => handleNavigate('/')}
@@ -1019,7 +1101,7 @@ export default function App() {
                   className={`px-5 py-2.5 rounded-lg text-sm font-bold transition-colors cursor-pointer ${
                     isDark
                       ? 'bg-[#EBB146] text-[#0D0C0B] hover:bg-[#F2BE5E]'
-                      : 'bg-[#B33925] text-[#FAF6EE] hover:bg-[#C9422D]'
+                      : 'bg-[#B33925] text-[#FAF6EE] hover:bg-[#8F2C1B]'
                   }`}
                 >
                   Sign in as admin
@@ -1081,6 +1163,9 @@ export default function App() {
           handleNavigate('/admin');
         }}
       />
+
+      {/* In-app Android APK update prompt (never shown on regular web browsers) */}
+      <AppUpdateModal isDark={isDark} />
 
       {/* Curatorial Time-Dilated Portal Transition Veil */}
       <div

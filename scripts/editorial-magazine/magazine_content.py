@@ -30,19 +30,19 @@ ARTS = [
         "caption2": "The Tarpa dance: dancers hold hands around the player of the dried-gourd horn",
         "motifs": [
             ("Tarpa Dance Spiral", "images/warli/celestial.jpg", "50% 50%", "105%",
-             "Dancers hold hands around the player of the Tarpa, a horn made of a gourd and bamboo. They move anti-clockwise and never turn their backs on the player. The ring stands for the harvest that comes round every year, and for a village that lives in harmony."),
+             "Dancers hold hands around the player of the Tarpa, a horn made of a gourd and bamboo. They never turn their backs on the player (one source describes them moving anti-clockwise; another says the player can lead them both ways). The ring stands for the harvest that comes round every year, and for a village that lives in harmony."),
             ("Dual-Triangle Human Form", "images/warli/harvest.jpg", "38% 20%", "330%",
              "Two triangles meet at one point and make a body. The upper one is the chest, and the lower one is the hips. The point where they touch stands for the balance of the universe, and of the couple."),
         ],
         "motifs_alt": {0: ("images/warli/lagnachawk.jpg", "50% 50%", "210%", "Lagna Chawk",
-                           "The wedding square with the goddess Palghat in the middle. Married women paint it before the wedding, and the village, the fields and the animals stand around it.")},
+                           "The wedding square with the goddess Palghat in the middle. Her guardian god Panch Sirya, shown with five heads or no head, stands beside her. Married women paint it before the wedding, and the village, the fields and the animals stand around it.")},
         "colours": [
             ("The colour", "Tandulache peeth: rice, soaked in water and ground on a stone mill (pata-varvanta) into a smooth white paste."),
             ("The background", "Geru, a red earth rich in iron, mixed with fresh cow dung (shend). Palash flowers give a rare touch of orange."),
-            ("What holds it", "Dink, the gum of the babool tree (Acacia nilotica). It keeps the rice paste flexible, so it does not harden and flake off the wall."),
+            ("What holds it", "Tree gum (such as babool, dink). It keeps the rice paste flexible, so it does not harden and flake off the wall."),
             ("Surface and tools", "Walls of woven karvi reeds with clay and cow dung, which keeps mould away. The brush is a kamthi, a green bamboo twig with a chewed tip."),
         ],
-        "colours_short": "Rice is soaked in water and ground into white Tandulache peeth. Babool gum (dink) keeps it from flaking. It is painted with a chewed bamboo twig (kamthi) on walls of clay and cow dung, washed with red geru.",
+        "colours_short": "Rice is soaked in water and ground into white Tandulache peeth. Tree gum (such as babool, dink) keeps it from flaking. It is painted with a chewed bamboo twig (kamthi) on walls of clay and cow dung, washed with red geru.",
         "swatches": [("Tandulache peeth", "rice white", "#F7F5EF"), ("Geru", "red earth", "#8C3E24"), ("Shend and clay", "mud wall", "#593F32"), ("Palash", "forest orange", "#C96A2B")],
         "canvas": "warli",
         "canvas_title": "The Eternal Tarpa Dance Spiral",
@@ -51,7 +51,7 @@ ARTS = [
         "steps": [
             "Draw a triangle that points down. Draw a second one that points up, so that their tips touch. This is the body.",
             "Draw a small filled circle above it for the head, with a short line for the neck. Add a small bun at the side for a woman.",
-            "Add straight arms that reach out to the next dancer, and bent legs that step anti-clockwise.",
+            "Add straight arms that reach out to the next dancer, and bent legs that step round the ring.",
         ],
     },
     {
@@ -142,7 +142,7 @@ ARTS = [
         "intro": "The Pardhan Gonds were singers. When their songs moved on to paper, trees grew out of tigers, and every shape was filled with rhythm.",
         "text": [
             "The Pardhans are the singers and musicians of the Gond people. They played the Bana, a fiddle with three strings, and sang the histories of the families and the old stories. With these songs they called Bara Dev, the creator, who lives in the sacred saja tree. The women painted Digna, patterns in raised mud, on the walls of their homes.",
-            "In 1981, the artist J. Swaminathan met the young painter Jangarh Singh Shyam (1962 to 2001) in Patangarh and invited him to Bharat Bhavan in Bhopal. Jangarh brought the songs of the Bana and the Digna patterns on to paper and canvas, and filled his figures with dots and dashes. This style is called Jangarh Kalam. Durgabai Vyam, who received the Padma Shri, Bhajju Shyam, Ram Singh Urveti and Venkat Raman Singh Shyam carry it on.",
+            "In 1981, the artist J. Swaminathan met the young painter Jangarh Singh Shyam (1962 to 2001) in Patangarh and invited him to Bharat Bhavan in Bhopal. Jangarh brought the songs of the Bana and the Digna patterns on to paper and canvas, and filled his figures with dots and dashes. This style is called Jangarh Kalam. Durgabai Vyam, who received the Padma Shri, Bhajju Shyam, Ram Singh Urveti and Venkat Raman Singh Shyam (a nephew of Jangarh Singh Shyam) carry it on.",
         ],
         "hero": "images/gond/baradev.jpg",
         "hero_pos": "center",
@@ -195,13 +195,13 @@ ARTS = [
              "The figures face each other. They do not look at the people who watch. The scenes are placed like on a map, by where they happen and not by when."),
         ],
         "colours": [
-            ("The colours", "Ground stones and earth: red hinglu (cinnabar), yellow hartal (orpiment), green jangal and ramraj, brown geru, orange kesariya, and black soot. Hinglu and hartal are poisonous."),
+            ("The colours", "Ground stones and earth: red hinglu (cinnabar), yellow hartal (orpiment), green jangal (verdigris), brown geru, orange kesariya, and black soot. Hartal slowly fades in light, hinglu can darken over time, and both are poisonous."),
             ("What holds them", "Kheriya or babool gum (Acacia nilotica), ground together with the stones in a granite mortar (kharal)."),
             ("How it works", "The khadi is soaked in boiled wheat paste (Kalp) and rubbed smooth with a heavy stone, the mohra (Ghutai). So the paint does not crack when the scroll is rolled up."),
             ("Surface and tools", "Handwoven khadi cotton (khaddar). Fine brushes of squirrel hair (Gilhari ki baal)."),
         ],
-        "colours_short": "Khadi is soaked in boiled wheat paste (Kalp) and rubbed smooth with a heavy stone (mohra). Red hinglu, yellow hartal and green ramraj are ground and mixed with babool gum. Hinglu and hartal are poisonous stones. The fine brushes are of squirrel hair.",
-        "swatches": [("Hinglu", "cinnabar red", "#B23C22"), ("Hartal, peori", "golden yellow", "#DD9A2F"), ("Ramraj", "green earth", "#656235"), ("Kesariya", "saffron orange", "#D4741A"), ("Geru", "earth brown", "#84503A"), ("Syahi", "soot black", "#0C0C0C")],
+        "colours_short": "Khadi is soaked in boiled wheat paste (Kalp) and rubbed smooth with a heavy stone (mohra). Red hinglu, yellow hartal and green jangal are ground and mixed with babool gum. Hartal slowly fades in light, hinglu can darken, and both are poisonous. The fine brushes are of squirrel hair.",
+        "swatches": [("Hinglu", "cinnabar red", "#B23C22"), ("Hartal", "orpiment yellow", "#DD9A2F"), ("Jangal", "verdigris green", "#656235"), ("Kesariya", "saffron orange", "#D4741A"), ("Geru", "earth brown", "#84503A"), ("Syahi", "soot black", "#0C0C0C")],
         "canvas": "phad",
         "canvas_title": "The Portable Temple: Heroic Scroll Panel",
         "canvas_text": "In a Phad every colour has its task: orange for skin, yellow for ornaments, red for royal clothes, green for plants, brown for buildings and blue for water. Use them to finish this scene.",
@@ -245,10 +245,10 @@ COMPARE_ROWS = [
     ]),
     ("The colours", [
         "Only white, from ground rice (Tandulache peeth), on red geru. Sometimes a little orange from palash flowers.",
-        "Black from iron and jaggery (Kasimi), red from chay and madder root, blue from indigo, yellow from pomegranate peel.",
+        "Black from iron and jaggery (Kasim Kaaram), red from chay and madder root, blue from indigo, yellow from pomegranate peel.",
         "Black from lamp soot (kajal), red from sindoor and safflower (kusum), yellow from turmeric (haldi), bilva green, indigo, and palash orange.",
         "White clay (chui mitti), yellow earth (ramraj), red earth (geru), charcoal, and juice of leaves.",
-        "Ground stones: red cinnabar (hinglu), yellow orpiment (hartal), green earth (ramraj), geru, kesariya and black soot.",
+        "Ground stones: red cinnabar (hinglu), yellow orpiment (hartal), green verdigris (jangal), geru, kesariya and black soot.",
     ]),
     ("What holds the colours", [
         "Gum of the babool tree (dink) keeps the rice paste flexible, so it does not flake off the wall.",
@@ -265,7 +265,7 @@ COMPARE_ROWS = [
         "The most important figure is the largest. Faces from the side, with almond eyes. The figures face each other.",
     ]),
     ("What it is for", [
-        "The wedding square (Lagnachauk), painted by married women under a Dhavaleri. The Tarpa dance thanks Mother Earth for the harvest.",
+        "The wedding square (Lagna Chawk), painted by married women under a Dhavaleri. The Tarpa dance thanks Mother Earth for the harvest.",
         "Large cloths behind the gods and on temple chariots (Ther Seelai), with the stories that Harikatha singers tell.",
         "The great days of life: weddings in the Kohbar Ghar, and Aripana for Chhath, with Maithili songs.",
         "The Pardhans turn the songs of the Bana into pictures that bless the home and honour Bara Dev, the creator.",
@@ -351,7 +351,7 @@ SHORT_COMPARE = [
     ("Handspun cotton soaked in myrobalan and buffalo milk", "Bamboo kalam with a ball of wool; teak blocks", "Iron black, chay red, indigo, pomegranate yellow", "Milk and myrobalan; alum fixes the red"),
     ("Mud walls, and vasli paper with a cow dung wash", "Bamboo tipped with cotton, matchsticks", "Lamp soot, sindoor, turmeric, bilva green", "Goat milk and babool gum"),
     ("Mud walls with white clay; canvas and paper today", "Brushes of bark fibre (koochi), very fine brushes", "White clay, yellow ramraj, red earth, charcoal", "Tree gum and water"),
-    ("Khadi stiffened with wheat paste (Kalp), rubbed smooth", "Fine squirrel hair brushes", "Ground stones: hinglu, hartal, ramraj", "Babool gum; polishing with a stone (mohra) stops cracks"),
+    ("Khadi stiffened with wheat paste (Kalp), rubbed smooth", "Fine squirrel hair brushes", "Ground stones: hinglu, hartal, jangal", "Babool gum; polishing with a stone (mohra) stops cracks"),
 ]
 SHORT_ARCHIVES = [
     ("Paramparik Karigar", "Craftspeople from all over India", ""),

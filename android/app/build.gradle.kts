@@ -7,31 +7,32 @@ plugins {
 }
 
 val ciVersionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull()?.coerceAtLeast(1) ?: 1
+val envKeystorePath = System.getenv("KALAKATHA_KEYSTORE_PATH")
+val resolvedKeystoreFile = if (!envKeystorePath.isNullOrBlank()) {
+    file(envKeystorePath)
+} else {
+    rootProject.file("kala-katha.keystore")
+}
+val storePasswordEnv = System.getenv("KALAKATHA_KEYSTORE_PASSWORD")
+val keyPasswordEnv = System.getenv("KALAKATHA_KEY_PASSWORD")
 
-val resolvedKeyAlias: String = run {
+val resolvedKeyAlias: String? = run {
     val envAlias = System.getenv("KALAKATHA_KEY_ALIAS")
     if (!envAlias.isNullOrBlank()) {
         return@run envAlias
     }
-
-    val ksFile = rootProject.file("kala-katha.keystore")
-    val storePwd = System.getenv("KALAKATHA_KEYSTORE_PASSWORD")
-    if (ksFile.exists() && !storePwd.isNullOrBlank()) {
-        try {
-            val ks = KeyStore.getInstance("PKCS12")
-            ksFile.inputStream().use { stream ->
-                ks.load(stream, storePwd.toCharArray())
-            }
-            val aliases = ks.aliases().asSequence().toList()
-            aliases.firstOrNull { it.equals("kalakatha", ignoreCase = true) }
-                ?: aliases.firstOrNull { it.equals("kala-katha", ignoreCase = true) }
-                ?: aliases.firstOrNull()
-                ?: "kalakatha"
-        } catch (_: Exception) {
-            "kalakatha"
+    if (resolvedKeystoreFile.exists() && !storePasswordEnv.isNullOrBlank()) {
+        val ks = KeyStore.getInstance("PKCS12")
+        resolvedKeystoreFile.inputStream().use { stream ->
+            ks.load(stream, storePasswordEnv.toCharArray())
         }
+        val aliases = ks.aliases().asSequence().toList()
+        aliases.firstOrNull { it.equals("kalakatha", ignoreCase = true) }
+            ?: aliases.firstOrNull { it.equals("kala-katha", ignoreCase = true) }
+            ?: aliases.firstOrNull()
+            ?: error("No signing key alias found in keystore.")
     } else {
-        "kalakatha"
+        null
     }
 }
 
@@ -44,18 +45,16 @@ android {
         minSdk = 24
         targetSdk = 35
         versionCode = ciVersionCode
-        versionName = "1.0"
+        versionName = "1.0.$ciVersionCode"
     }
 
     signingConfigs {
-        create("stableDebug") {
-            val ksFile = rootProject.file("kala-katha.keystore")
-            val storePwd = System.getenv("KALAKATHA_KEYSTORE_PASSWORD")
-            if (ksFile.exists() && !storePwd.isNullOrBlank()) {
-                storeFile = ksFile
-                storePassword = storePwd
+        create("releaseSigning") {
+            if (resolvedKeystoreFile.exists() && !storePasswordEnv.isNullOrBlank() && !resolvedKeyAlias.isNullOrBlank()) {
+                storeFile = resolvedKeystoreFile
+                storePassword = storePasswordEnv
                 keyAlias = resolvedKeyAlias
-                keyPassword = System.getenv("KALAKATHA_KEY_PASSWORD") ?: storePwd
+                keyPassword = keyPasswordEnv?.takeIf { it.isNotBlank() } ?: storePasswordEnv
                 storeType = "PKCS12"
             }
         }
@@ -63,16 +62,21 @@ android {
 
     buildTypes {
         getByName("debug") {
-            // This is the file that visitors download, so nobody may attach a debugger to it
-            isDebuggable = false
-            val stableSigning = signingConfigs.getByName("stableDebug")
-            if (stableSigning.storeFile != null) {
-                signingConfig = stableSigning
-            }
+            isDebuggable = true
         }
 
         release {
-            isMinifyEnabled = false
+            isDebuggable = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
+            val releaseSigning = signingConfigs.getByName("releaseSigning")
+            if (releaseSigning.storeFile != null) {
+                signingConfig = releaseSigning
+            }
         }
     }
 

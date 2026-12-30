@@ -534,7 +534,7 @@ export const RasayanaLabModule: React.FC<RasayanaLabModuleProps> = ({ isDark }) 
               </g>
             </svg>
           ) : (
-            <p className="absolute inset-0 flex items-center justify-center p-8 text-center font-serif text-xl text-ink">
+            <p className="absolute inset-0 flex items-center justify-center p-8 text-center font-serif text-xl text-[#181513] bg-[#E8DCC7]/65">
               Choose one colour and one thing to hold it above, and see your paint here.
             </p>
           )}

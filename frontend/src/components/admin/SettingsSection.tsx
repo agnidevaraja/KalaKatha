@@ -48,7 +48,7 @@ const MAX_ANNOUNCEMENT = 300;
 
 export const SettingsSection: React.FC<SectionProps> = ({ isDark, say }) => {
   const settings = useSettings();
-  const { announcementBanner, spotlightTradition, appCacheVersion, updateSetting, isLoading } = settings;
+  const { announcementBanner, spotlightTradition, appCacheVersion, updateSetting, isLoading, loadError } = settings;
   const [message, setMessage] = useState(announcementBanner.message);
   const [saving, setSaving] = useState<string | null>(null);
   const [isReloadOpen, setIsReloadOpen] = useState(false);
@@ -61,7 +61,8 @@ export const SettingsSection: React.FC<SectionProps> = ({ isDark, say }) => {
       await updateSetting(key, value);
       say('Saved.');
       void logAdminAction('settings_changed', what);
-    } catch {
+    } catch (err) {
+      console.error('[Admin] Setting save failed:', err);
       say('The setting could not be saved. Check your connection and try again.');
     } finally {
       setSaving(null);
@@ -132,6 +133,7 @@ export const SettingsSection: React.FC<SectionProps> = ({ isDark, say }) => {
           <CustomSelect
             id="admin-spotlight"
             value={spotlightTradition}
+            disabled={isLoading || saving !== null}
             onChange={(art) => void save('spotlightTradition', art, `Art in the spotlight: ${art}.`)}
             options={[
               { value: 'NONE', label: 'None' },
@@ -168,8 +170,13 @@ export const SettingsSection: React.FC<SectionProps> = ({ isDark, say }) => {
           button="Load again"
           onClose={() => setIsReloadOpen(false)}
           onConfirm={async () => {
-            await logAdminAction('settings_changed', 'The site was loaded again for everybody.');
+            if (appCacheVersion >= 100000) {
+              throw new Error('Maximum reload count reached.');
+            }
             await updateSetting('appCacheVersion', appCacheVersion + 1);
+            await logAdminAction('settings_changed', 'The site was loaded again for everybody.').catch((err) =>
+              console.warn('[Admin] Reload log failed:', err)
+            );
             setIsReloadOpen(false);
           }}
         />

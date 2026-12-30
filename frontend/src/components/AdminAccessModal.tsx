@@ -3,6 +3,7 @@ import {
   sendEmailVerification,
   signInWithEmailAndPassword,
   signInWithPopup,
+  signOut,
   type User as FirebaseUser,
 } from 'firebase/auth';
 import { doc, getDoc, serverTimestamp, updateDoc } from 'firebase/firestore';
@@ -165,6 +166,7 @@ export const AdminAccessModal: React.FC<AdminAccessModalProps> = ({
       const data = snap.data();
 
       if (data.role !== 'admin' && !isPermanentAdmin) {
+        await signOut(auth).catch(() => {});
         setError('This account is not an admin account.');
         return;
       }
@@ -179,7 +181,9 @@ export const AdminAccessModal: React.FC<AdminAccessModalProps> = ({
       if (data.role !== 'admin') {
         updateFields.role = 'admin';
       }
-      await updateDoc(userRef, updateFields).catch(() => {});
+      await updateDoc(userRef, updateFields).catch((err) =>
+        console.warn('[AdminAccessModal] Could not update lastActive/role:', err)
+      );
 
       const { firstName: fallbackFirst, lastName: fallbackLast } = splitName(
         fbUser.displayName,

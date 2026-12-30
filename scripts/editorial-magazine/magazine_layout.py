@@ -8,8 +8,6 @@ from pathlib import Path
 
 from PIL import Image, ImageFilter, ImageOps
 
-import magazine_content as C
-
 SCRIPT_DIR = Path(__file__).resolve().parent
 ROOT = SCRIPT_DIR.parents[1]
 PUBLIC = ROOT / "frontend" / "public"
@@ -26,7 +24,11 @@ def local_fonts() -> str:
     """Keeps the two font families in dist/fonts, so that a slow connection can never change the look of a PDF."""
     folder = DIST / "fonts"
     sheet = folder / "fonts.css"
-    if not sheet.exists():
+    cached_ok = False
+    if sheet.exists():
+        refs = re.findall(r"url\((font-\d+\.woff2)\)", sheet.read_text(encoding="utf8"))
+        cached_ok = bool(refs) and all((folder / name).exists() for name in refs)
+    if not cached_ok:
         folder.mkdir(parents=True, exist_ok=True)
 
         def load(url: str) -> bytes:

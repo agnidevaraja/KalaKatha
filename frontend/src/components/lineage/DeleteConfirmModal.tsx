@@ -43,7 +43,7 @@ export const DeleteConfirmModal: React.FC<DeleteConfirmModalProps> = ({
       onClick={() => {
         if (!isBackdropLocked && !isDeleting) onCancel();
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/80"
+      className="fixed inset-0 z-[80] flex items-center justify-center p-4 bg-ink/80"
     >
       <div
         onClick={(e) => e.stopPropagation()}

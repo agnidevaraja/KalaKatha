@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { VERIFIED_COLLECTIONS } from '../data/traditionsData';
 import { CloseX } from '../components/ArchivalIcons';
 import { PageHeader } from '../components/PageHeader';
+import { useModalBehavior } from '../lib/useModalBehavior';
 import { accentText, backLink, card, headingText, iconButton, primaryButton } from '../lib/ui';
 
 interface ArchivesViewProps {
@@ -11,15 +12,7 @@ interface ArchivesViewProps {
 
 export const ArchivesView: React.FC<ArchivesViewProps> = ({ onNavigate, isDark }) => {
   const [preview, setPreview] = useState<{ url: string; title: string } | null>(null);
-
-  useEffect(() => {
-    if (!preview) return;
-    const closeOnEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setPreview(null);
-    };
-    window.addEventListener('keydown', closeOnEscape);
-    return () => window.removeEventListener('keydown', closeOnEscape);
-  }, [preview]);
+  const modalRef = useModalBehavior(Boolean(preview), () => setPreview(null));
 
   return (
     <div className="w-full">
@@ -37,7 +30,7 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({ onNavigate, isDark }
               type="button"
               onClick={() => setPreview({ url: col.bannerImage, title: col.name })}
               aria-label={`See the picture for ${col.name} larger`}
-              className="h-52 w-full rounded-xl bg-white p-4 flex items-center justify-center cursor-zoom-in"
+              className={`h-52 w-full rounded-xl p-4 flex items-center justify-center cursor-zoom-in ${isDark ? 'bg-[#EDE5D8]' : 'bg-white'}`}
             >
               <img
                 src={col.bannerImage}
@@ -105,11 +98,12 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({ onNavigate, isDark }
           onClick={() => setPreview(null)}
         >
           <div
+            ref={modalRef}
             role="dialog"
             aria-modal="true"
             aria-label={preview.title}
             onClick={(e) => e.stopPropagation()}
-            className={`max-w-4xl max-h-[92vh] rounded-2xl overflow-hidden flex flex-col ${
+            className={`max-w-4xl max-h-[92vh] overflow-y-auto rounded-2xl flex flex-col ${
               isDark ? 'bg-night-card text-moon border border-night-line' : 'bg-paper-card text-ink'
             }`}
           >
@@ -125,7 +119,7 @@ export const ArchivesView: React.FC<ArchivesViewProps> = ({ onNavigate, isDark }
                 <CloseX size={22} monochrome />
               </button>
             </div>
-            <div className="bg-white p-4 min-h-0 flex items-center justify-center">
+            <div className={`${isDark ? 'bg-[#EDE5D8]' : 'bg-white'} p-4 min-h-0 flex items-center justify-center`}>
               <img
                 src={preview.url}
                 alt={`Picture for ${preview.title}`}

@@ -692,6 +692,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onEnter, onBack, isDark = 
                   <input
                     id="google-last-name"
                     type="text"
+                    maxLength={50}
                     value={googleLastName}
                     onChange={(e) => setGoogleLastName(e.target.value)}
                     placeholder="Optional"

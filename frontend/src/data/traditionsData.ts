@@ -797,10 +797,10 @@ export const TRADITIONS: Record<TraditionKey, TraditionData> = {
           'A type of woven bamboo hat worn by farmers; the criss-cross weave of its brim is copied by the artists as the grid that fills every animal (bands, squares, knots)',
           'A natural red berry used for coloring lips; its juice is pressed onto the paper by the artists to make the round stamps in each picture (rings, spots, seeds)',
           'A stone mortar used for grinding spices; the circular marks left by its pestle are repeated by the artists as background patterns (spirals, wheels, ripples)',
-          'A 3-string bowed fiddle played by Pardhan bards; the rhythmic cadences of its songs directly inspire the artists signature infill patterns (dots, dashes, curves)'
+          'A 3-string bowed fiddle played by Pardhan bards; the rhythmic cadences of its songs directly inspire the artists’ signature infill patterns (dots, dashes, curves)'
         ],
         correctIndex: 3,
-        explanation: 'The Bana is the sacred sacred instrument of Pardhan bards; artists describe their stippling and dotting as visually playing the music of the Bana onto paper.'
+        explanation: 'The Bana is the sacred instrument of Pardhan bards; artists describe their stippling and dotting as visually playing the music of the Bana onto paper.'
       },
       {
         id: 3,

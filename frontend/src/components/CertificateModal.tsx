@@ -101,7 +101,7 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
         const ctx = canvas.getContext('2d');
         if (!ctx) throw new Error('Canvas unavailable');
 
-        const serif = `'Playfair Display', 'Cinzel', Georgia, 'Times New Roman', serif`;
+        const serif = `'Rozha One', Georgia, 'Times New Roman', serif`;
 
         // 1. Base template
         ctx.drawImage(template, 0, 0, canvas.width, canvas.height);
@@ -256,6 +256,8 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
         <div className="relative mt-5 max-w-[calc(60vh*1.14)] mx-auto">
           <canvas
             ref={canvasRef}
+            role="img"
+            aria-label={`Certificate for ${recipientName || 'Heritage Explorer'} in ${traditionName}: ${correctCount} of ${totalQuestions}`}
             className={`block w-full h-auto rounded-lg border ${isDark ? 'border-night-line' : 'border-line'} ${
               status === 'ready' ? 'opacity-100' : 'opacity-0'
             }`}

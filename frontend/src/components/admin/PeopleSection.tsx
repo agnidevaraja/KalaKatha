@@ -121,16 +121,15 @@ const PersonDialog: React.FC<SectionProps & { person: Person; onDelete: () => vo
         })}
       </ul>
 
-      {feedback.items.length > 0 && (
-        <>
-          <h3 className="mt-7 text-xl">Feedback</h3>
-          <ul className={`mt-2 list-none p-0 divide-y ${divider(isDark)}`}>
-            {feedback.items.map((f) => (
-              <FeedbackCard key={f.id} feedback={f} isDark={isDark} />
-            ))}
-          </ul>
-        </>
-      )}
+      <h3 className="mt-7 text-xl">Feedback</h3>
+      <ListState isDark={isDark} data={feedback} empty="No feedback sent by this person.">
+        <ul className={`mt-2 list-none p-0 divide-y ${divider(isDark)}`}>
+          {feedback.items.map((f) => (
+            <FeedbackCard key={f.id} feedback={f} isDark={isDark} />
+          ))}
+        </ul>
+      </ListState>
+      {feedback.isFull && <p className={`mt-2 ${muted(isDark)}`}>Showing the first 50 feedback entries.</p>}
 
       <h3 className="mt-7 mb-2 text-xl">Activity</h3>
       <ListState isDark={isDark} data={activity} empty="Nothing in the activity log.">
@@ -138,6 +137,7 @@ const PersonDialog: React.FC<SectionProps & { person: Person; onDelete: () => vo
           <ActivityList events={events} isDark={isDark} />
         </div>
       </ListState>
+      {activity.isFull && <p className={`mt-2 ${muted(isDark)}`}>Showing the latest 500 loaded events.</p>}
 
       <div className={`mt-7 pt-5 border-t flex flex-wrap items-center gap-3 ${divider(isDark)}`}>
         {isPermanent ? (
@@ -221,8 +221,8 @@ export const PeopleSection: React.FC<SectionProps> = ({ isDark, say }) => {
               'KalāKathā: People and what they learned',
               'One entry for each account',
               readEverybody,
-              (p, i) => ({
-                heading: `${i + 1}. ${p.name}`,
+              (p) => ({
+                heading: p.name,
                 metadata: [
                   { label: 'Grade or role', value: p.grade },
                   { label: 'Motifs opened', value: `${p.motifsExplored.length} of ${TOTAL_MOTIFS}` },
@@ -267,6 +267,9 @@ export const PeopleSection: React.FC<SectionProps> = ({ isDark, say }) => {
           empty="Nobody has an account yet."
           onMore={isFiltered ? undefined : () => setMax(max + STEP)}
         >
+          {people.isFull && isFiltered && (
+            <p className={`mb-3 ${muted(isDark)}`}>Searching inside the {SEARCH_MAX.toLocaleString('en-IN')} most recently active members.</p>
+          )}
           {shown.length === 0 ? (
             <p className={muted(isDark)}>Nobody fits this search.</p>
           ) : (

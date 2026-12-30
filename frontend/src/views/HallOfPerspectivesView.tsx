@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArtisanBrush, CloseX, Plus, Search, Trash } from '../components/ArchivalIcons';
+import { Notice } from '../components/FormParts';
 import { PageHeader } from '../components/PageHeader';
+import { useModalBehavior } from '../lib/useModalBehavior';
 import {
   accentText,
   card,
@@ -42,6 +44,8 @@ interface HallOfPerspectivesViewProps {
   onEditStory?: (story: LivingPerspective) => void;
   onUpsertPerspective: (saved: LivingPerspective) => void;
   onDeletePerspective: (id: string) => void;
+  error?: string;
+  onRetry?: () => void;
 }
 
 type PrimaryFilterKey = 'all' | 'my' | LivingPerspectiveCategory;
@@ -77,6 +81,8 @@ export const HallOfPerspectivesView: React.FC<HallOfPerspectivesViewProps> = ({
   onEditStory,
   onUpsertPerspective,
   onDeletePerspective,
+  error = '',
+  onRetry,
 }) => {
   const [primaryFilter, setPrimaryFilter] = useState<PrimaryFilterKey>('all');
   const [traditionFilter, setTraditionFilter] = useState<PerspectiveTraditionFilter>('All Traditions');
@@ -98,6 +104,11 @@ export const HallOfPerspectivesView: React.FC<HallOfPerspectivesViewProps> = ({
     };
   }, []);
   const [isBackdropLocked] = useModalBackdropLock();
+  const deleteDialogRef = useModalBehavior(
+    Boolean(deletingStory),
+    () => setDeletingStory(null),
+    { disabled: isDeleting, lockEscape: isBackdropLocked }
+  );
 
   const activeExplorerId =
     currentUser?.explorerId ||
@@ -423,6 +434,20 @@ export const HallOfPerspectivesView: React.FC<HallOfPerspectivesViewProps> = ({
         </div>
 
         <div className="mt-10">
+          {error && (
+            <div className="mb-6">
+              <Notice isDark={isDark} tone="problem">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <span>{error}</span>
+                  {onRetry && (
+                    <button type="button" onClick={onRetry} className={quietButton(isDark)}>
+                      Try again
+                    </button>
+                  )}
+                </div>
+              </Notice>
+            </div>
+          )}
           {isLoading ? (
             <div role="status">
               <span className="sr-only">Loading the stories</span>
@@ -514,11 +539,12 @@ export const HallOfPerspectivesView: React.FC<HallOfPerspectivesViewProps> = ({
           onClick={() => {
             if (!isBackdropLocked && !isDeleting) setDeletingStory(null);
           }}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/80"
+          className="fixed inset-0 z-[80] flex items-center justify-center p-4 bg-ink/80"
         >
           <div
+            ref={deleteDialogRef}
             onClick={(e) => e.stopPropagation()}
-            className={`w-full max-w-md p-6 sm:p-8 rounded-2xl ${
+            className={`w-full max-w-md max-h-[92vh] overflow-y-auto p-6 sm:p-8 rounded-2xl ${
               isDark ? 'bg-night-card text-moon border border-night-line' : 'bg-paper-card text-ink'
             }`}
           >

@@ -82,7 +82,7 @@ export const AnnouncementRibbon: React.FC<AnnouncementRibbonProps> = ({ isDark }
   return (
     <aside
       aria-label="Message from the site"
-      className={`relative z-[60] w-full px-4 sm:px-6 lg:px-12 py-1 text-base font-semibold flex items-center justify-between gap-3 ${
+      className={`relative z-[45] w-full px-4 sm:px-6 lg:px-12 py-1 text-base font-semibold flex items-center justify-between gap-3 ${
         isDark ? 'bg-night-line text-moon' : 'bg-geru text-paper'
       }`}
     >
