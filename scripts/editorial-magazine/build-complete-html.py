@@ -1,12 +1,20 @@
 """Builds the 20 pages of the Complete Edition as one HTML file in dist/."""
 import magazine_content as C
-from magazine_layout import ART_COLOURS, cover_image, drawing, esc, essay, folio, india_map, links, motif_list, pic, qr, text_colour, write
+from magazine_layout import ART_COLOURS, cover_image, drawing, esc, essay, folio, india_map, links, motif_list, pic, pic_shaded, qr, text_colour, write
+
+COVER_SHADE = [
+    (0.0, (20, 12, 6), 0.82),
+    (48 / 297, (20, 12, 6), 0.50),
+    (84 / 297, (20, 12, 6), 0.0),
+    (176 / 297, (20, 12, 6), 0.0),
+    (226 / 297, (20, 12, 6), 0.72),
+    (1.0, (20, 12, 6), 0.93),
+]
 
 
 def cover() -> str:
     return f"""<section class="page cover" id="p1">
-<img src="{cover_image('images/kalamkari/birds.jpg', 'cover-complete', .5)}" alt="Two peacocks in the Kalamkari style">
-<div class="shade"></div>
+<img src="{cover_image('images/kalamkari/birds.jpg', 'cover-complete', .5, COVER_SHADE)}" alt="Two peacocks in the Kalamkari style">
 <div class="edition"><span>Complete Edition</span><span>Five living folk arts of India</span></div>
 <div class="mast">KalāKathā</div>
 <div class="lines"><div class="tag">{C.TAGLINE}</div><div class="cols">
@@ -67,7 +75,7 @@ def contents(qr_web: str) -> str:
 <p class="small" style="margin-top:3mm">Each art belongs to a place. The coloured states are the homes of the five arts.</p>
 <div style="margin-top:8mm;display:grid;grid-template-columns:27mm 1fr;gap:5mm;align-items:center"><a href="{C.SITE}"><img class="qr" src="{qr_web}" alt="QR code for the website"></a>
 <div><h3>See more online</h3><p class="small">Open KalāKathā on your phone to zoom into the pictures and mix the colours.</p><p class="small"><a href="{C.SITE}"><b>{C.SITE_SHORT}</b></a></p></div></div>
-{pic('images/madhubani/kalpavriksha.jpg', 'position:absolute;left:0;right:0;bottom:0;height:111mm', '50% 60%', label='A tree full of birds, in Madhubani style', inner='<div style="position:absolute;left:0;right:0;bottom:0;height:22mm;background:linear-gradient(180deg,rgba(20,12,6,0),rgba(20,12,6,.85))"></div>')}</div>
+{pic_shaded('images/madhubani/kalpavriksha.jpg', (94, 111), [(0.0, (20, 12, 6), 0.0), (89 / 111, (20, 12, 6), 0.0), (1.0, (20, 12, 6), 0.85)], 'complete-p3-tree', pos=(0.5, 0.60), style='position:absolute;left:0;right:0;bottom:0;height:111mm', label='A tree full of birds, in Madhubani style')}</div>
 <div style="color:#fff">{folio(3, 'Contents')}</div></section>"""
 
 
@@ -82,16 +90,14 @@ def art_left(art: dict, page: int) -> str:
     text, motifs = essay(art), motif_list(art)
     if key == "warli":  # picture on top, title on the picture
         shade = (
-            '<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(60,20,8,0) 35%,rgba(60,20,8,.9))"></div>'
             f'<div style="position:absolute;left:15mm;right:17mm;bottom:6mm;color:#FFF6E8">{side}{title}{where}</div>'
         )
-        body = f"""{pic(art['hero'], 'height:136mm', art['hero_pos'], cls='bleed', inner=shade, label=art['caption'])}{caption}
+        body = f"""{pic_shaded(art['hero'], (210, 136), [(0.0, (60, 20, 8), 0.0), (0.35, (60, 20, 8), 0.0), (1.0, (60, 20, 8), 0.90)], 'complete-p4-warli', pos=(0.5, 0.46), style='height:136mm', cls='bleed', inner=shade, label=art['caption'])}{caption}
 <div style="margin-top:4mm">{intro}</div><div style="margin-top:4.5mm">{text}</div><div style="margin-top:6mm">{motifs}</div>{gi}"""
     elif key == "kalamkari":  # colour page, picture at the foot
         body = f"""<div style="padding-top:13mm">{side}{title}{where}</div><div style="margin-top:5mm;color:var(--accent)">{intro}</div>
 <div style="margin-top:5mm">{text}</div><div style="margin-top:6mm">{motifs}</div>{gi}
-{pic(art['hero'], 'position:absolute;left:0;right:0;bottom:0;height:92mm', '50% 14%', cls='', label=art['caption'],
-inner='<div style="position:absolute;left:0;right:0;bottom:0;height:24mm;background:linear-gradient(180deg,rgba(29,53,80,0),rgba(29,53,80,.95))"></div>')}"""
+{pic_shaded(art['hero'], (210, 92), [(0.0, (29, 53, 80), 0.0), (68 / 92, (29, 53, 80), 0.0), (1.0, (29, 53, 80), 0.95)], 'complete-p6-kalamkari', pos=(0.5, 0.14), style='position:absolute;left:0;right:0;bottom:0;height:92mm', label=art['caption'])}"""
     elif key == "madhubani":  # picture in the middle
         body = f"""<div style="padding-top:13mm;display:grid;grid-template-columns:1fr 74mm;gap:8mm;align-items:end"><div>{side}<h1 style="font-size:58pt">{esc(art['name'])}</h1><div class="sub" style="margin-top:2mm">{esc(art['title'])}</div>{where}</div><div>{intro}</div></div>
 {pic(art['hero'], 'height:100mm;margin-top:7mm', art['hero_pos'], cls='bleed', label=art['caption'])}{caption}
@@ -130,10 +136,11 @@ def art_right(art: dict, page: int) -> str:
 
 
 def compare() -> list:
-    heads = {"warli": ("images/warli/homestead.jpg", "50% 60%"), "kalamkari": ("images/kalamkari/floral.jpg", "50% 50%"), "madhubani": ("images/madhubani/mayur.jpg", "38% 45%"), "gond": ("images/gond/mayur.jpg", "50% 88%"), "phad": ("images/phad/battle.jpg", "50% 45%")}
+    heads = {"warli": ("images/warli/homestead.jpg", (0.5, 0.60)), "kalamkari": ("images/kalamkari/floral.jpg", (0.5, 0.5)), "madhubani": ("images/madhubani/mayur.jpg", (0.38, 0.45)), "gond": ("images/gond/mayur.jpg", (0.5, 0.88)), "phad": ("images/phad/battle.jpg", (0.5, 0.45))}
+    cmp_fade = [(0.0, (10, 6, 3), 0.0), (0.40, (10, 6, 3), 0.0), (1.0, (10, 6, 3), 0.82)]
 
     def cells(indexes: list) -> list:
-        rows = [[pic(heads[C.ARTS[i]["key"]][0], "", heads[C.ARTS[i]["key"]][1], inner=f'<span>{C.ARTS[i]["name"]}</span>', label=C.ARTS[i]["name"]) for i in indexes]]
+        rows = [[pic_shaded(heads[C.ARTS[i]["key"]][0], (70, 48), cmp_fade, f"complete-cmp-{C.ARTS[i]['key']}", pos=heads[C.ARTS[i]["key"]][1], inner=f'<span>{C.ARTS[i]["name"]}</span>', label=C.ARTS[i]["name"]) for i in indexes]]
         for name, texts in C.COMPARE_ROWS:
             rows.append([f'<div><b>{esc(name)}</b><p class="small">{esc(texts[i])}</p></div>' for i in indexes])
         return rows
@@ -188,7 +195,7 @@ def story() -> str:
         for t, x in C.STORY_PROMPTS
     )
     return f"""<section class="page right warli" id="p17">
-{pic('images/warli/homestead.jpg', 'height:66mm', '50% 62%', cls='bleed', label='A Warli village', inner='<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(60,20,8,.05),rgba(60,20,8,.88))"></div><div style="position:absolute;left:17mm;bottom:6mm;color:#FFF6E8"><h2 style="font-size:40pt">Hall of Living Perspectives</h2><div class="sub" style="font-size:14pt">Write your story</div></div>')}
+{pic_shaded('images/warli/homestead.jpg', (210, 66), [(0.0, (60, 20, 8), 0.05), (1.0, (60, 20, 8), 0.88)], 'complete-p17-warli', pos=(0.5, 0.62), style='height:66mm', cls='bleed', label='A Warli village', inner='<div style="position:absolute;left:17mm;bottom:6mm;color:#FFF6E8"><h2 style="font-size:40pt">Hall of Living Perspectives</h2><div class="sub" style="font-size:14pt">Write your story</div></div>')}
 <p style="margin-top:6mm">Art lives in the patterns we see every day, in the crafts of our families, and in stories that people share. Write yours here. If you like, share it on KalāKathā too.</p>
 {blocks}
 <p class="small" style="margin-top:6mm"><b>Put it online:</b> open <a href="{C.SITE}/prayoga/perspectives">KalāKathā</a>, go to Community, then Hall of Living Perspectives, and choose Share Your Story. A curator reads it first.</p>

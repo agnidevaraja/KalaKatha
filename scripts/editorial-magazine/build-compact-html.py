@@ -1,12 +1,20 @@
 """Builds the 8 pages of the Compact Version as one HTML file in dist/."""
 import magazine_content as C
-from magazine_layout import ART_COLOURS, cover_image, drawing, esc, essay, folio, links, motif_list, pic, qr, text_colour, write
+from magazine_layout import ART_COLOURS, cover_image, drawing, esc, essay, folio, links, motif_list, pic, pic_shaded, qr, text_colour, write
+
+COVER_SHADE = [
+    (0.0, (20, 12, 6), 0.82),
+    (48 / 297, (20, 12, 6), 0.50),
+    (84 / 297, (20, 12, 6), 0.0),
+    (176 / 297, (20, 12, 6), 0.0),
+    (226 / 297, (20, 12, 6), 0.72),
+    (1.0, (20, 12, 6), 0.93),
+]
 
 
 def cover() -> str:
     return f"""<section class="page cover" id="p1">
-<img src="{cover_image('images/phad/mare.jpg', 'cover-compact', .6)}" alt="Pabuji on his black mare, in the Phad style">
-<div class="shade"></div>
+<img src="{cover_image('images/phad/mare.jpg', 'cover-compact', .6, COVER_SHADE)}" alt="Pabuji on his black mare, in the Phad style">
 <div class="edition"><span>Compact Version</span><span>Five living folk arts of India</span></div>
 <div class="mast">KalāKathā</div>
 <div class="lines"><div class="tag">{C.TAGLINE}</div><div class="cols">
@@ -49,10 +57,9 @@ def art_page(art: dict, page: int) -> str:
     text, motifs = essay(art), motif_list(art, alt=True)
     if key == "warli":
         shade = (
-            '<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(35,18,10,0) 30%,rgba(35,18,10,.92))"></div>'
             f'<div style="position:absolute;left:17mm;right:15mm;bottom:5mm;color:#FFF6E8">{zone}{title}{where}</div>'
         )
-        body = f"""{pic(hero, 'height:119mm', '50% 45%', cls='bleed', inner=shade, label=art['caption2'])}{caption}
+        body = f"""{pic_shaded(hero, (210, 119), [(0.0, (35, 18, 10), 0.0), (0.30, (35, 18, 10), 0.0), (1.0, (35, 18, 10), 0.92)], 'compact-p3-warli', pos=(0.5, 0.45), style='height:119mm', cls='bleed', inner=shade, label=art['caption2'])}{caption}
 <div style="margin-top:3mm">{intro}</div><div class="body">{text}</div><div class="body">{motifs}</div>"""
     elif key == "gond":
         body = f"""<div style="padding-top:11mm;display:grid;grid-template-columns:88mm 1fr;gap:8mm;align-items:end"><div>{zone}{title}{where}</div><div style="color:var(--accent)">{intro}</div></div>

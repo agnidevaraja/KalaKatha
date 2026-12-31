@@ -85,15 +85,93 @@ def pic(path: str, style: str = "", pos: str = "center", size: str = "cover", cl
     )
 
 
-def cover_image(path: str, name: str, centre: float) -> str:
-    """Cut the cover out of a wide picture and enlarge it carefully for an A4 page."""
+def _apply_vertical_gradient(im: Image.Image, stops: list[tuple[float, tuple[int, int, int], float]]) -> Image.Image:
+    """Alpha-composite a vertical linear gradient directly onto an RGB image.
+    Each stop is (position_0_to_1, (r, g, b), alpha_0_to_1), sorted ascending.
+    Baking gradients into the raster avoids PDF ShadingType 1 / FunctionType 4 / SMask
+    objects that PDF.js and some print RIPs mis-render as bright pink.
+    """
+    w, h = im.size
+    col = Image.new("RGBA", (1, h))
+    pixels = []
+    for y in range(h):
+        t = y / max(h - 1, 1)
+        if t <= stops[0][0]:
+            rgb, a = stops[0][1], stops[0][2]
+        elif t >= stops[-1][0]:
+            rgb, a = stops[-1][1], stops[-1][2]
+        else:
+            for (t0, c0, a0), (t1, c1, a1) in zip(stops, stops[1:]):
+                if t0 <= t <= t1:
+                    f = (t - t0) / max(t1 - t0, 1e-9)
+                    rgb = tuple(round(c0[i] + (c1[i] - c0[i]) * f) for i in range(3))
+                    a = a0 + (a1 - a0) * f
+                    break
+        # Straight alpha RGBA (alpha_composite expects unpremultiplied values)
+        pixels.append((rgb[0], rgb[1], rgb[2], round(a * 255)))
+    col.putdata(pixels)
+    overlay = col.resize((w, h), Image.NEAREST)
+    return Image.alpha_composite(im.convert("RGBA"), overlay).convert("RGB")
+
+
+def _cover_crop(im: Image.Image, tw: int, th: int, pos_x: float = 0.5, pos_y: float = 0.5) -> Image.Image:
+    """Crop/resize an image exactly like CSS background-size: cover; background-position."""
+    w, h = im.size
+    scale = max(tw / w, th / h)
+    sw, sh = max(tw, round(w * scale)), max(th, round(h * scale))
+    im = im.resize((sw, sh), Image.LANCZOS)
+    x0 = min(max(round((sw - tw) * pos_x), 0), sw - tw)
+    y0 = min(max(round((sh - th) * pos_y), 0), sh - th)
+    return im.crop((x0, y0, x0 + tw, y0 + th))
+
+
+def pic_shaded(
+    path: str,
+    box_mm: tuple[float, float],
+    stops: list[tuple[float, tuple[int, int, int], float]],
+    name: str,
+    pos: tuple[float, float] = (0.5, 0.5),
+    style: str = "",
+    cls: str = "",
+    inner: str = "",
+    label: str = "",
+) -> str:
+    """A photo box with its vertical gradient fade baked into the image pixels."""
+    IMG_OUT.mkdir(parents=True, exist_ok=True)
+    out = IMG_OUT / f"{name}.jpg"
+    tw, th = round(box_mm[0] / 25.4 * 300), round(box_mm[1] / 25.4 * 300)
+    with Image.open(PUBLIC / path) as im:
+        im = im.convert("RGB")
+        left, top, right, bottom = PAPER_EDGE.get(path, (0, 0, 0, 0))
+        w, h = im.size
+        im = im.crop((round(w * left), round(h * top), round(w * (1 - right)), round(h * (1 - bottom))))
+        im = _cover_crop(im, tw, th, pos[0], pos[1])
+        im = _apply_vertical_gradient(im, stops)
+        im.save(out, quality=88, optimize=True)
+    role = f' role="img" aria-label="{esc(label)}"' if label else ""
+    return (
+        f'<div class="pic {cls}"{role} style="background-image:url(\'{out.as_uri()}\');'
+        f'background-position:center;background-size:cover;{style}">{inner}</div>'
+    )
+
+
+def cover_image(
+    path: str,
+    name: str,
+    centre: float,
+    shade_stops: list[tuple[float, tuple[int, int, int], float]] | None = None,
+) -> str:
+    """Cut the cover out of a wide picture, enlarge it for A4, and bake any dark gradient shade."""
     IMG_OUT.mkdir(parents=True, exist_ok=True)
     out = IMG_OUT / f"{name}.jpg"
     im = Image.open(PUBLIC / path).convert("RGB")
     width = round(im.height * 210 / 297)
     left = min(max(round(im.width * centre - width / 2), 0), im.width - width)
     im = im.crop((left, 0, left + width, im.height)).resize((2126, 3007), Image.LANCZOS)
-    im.filter(ImageFilter.UnsharpMask(radius=3, percent=80, threshold=2)).save(out, quality=84)
+    im = im.filter(ImageFilter.UnsharpMask(radius=3, percent=80, threshold=2))
+    if shade_stops:
+        im = _apply_vertical_gradient(im, shade_stops)
+    im.save(out, quality=88)
     return out.as_uri()
 
 

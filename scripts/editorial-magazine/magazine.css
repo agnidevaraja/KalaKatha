@@ -49,7 +49,7 @@ h3 { font-size: 14pt; line-height: 1.12; }
 /* Cover */
 .cover { background: #17130F; color: #FFF9EC; }
 .cover > img { position: absolute; top: 0; left: -.5mm; width: 211mm; height: 297mm; object-fit: cover; }
-.cover .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20,12,6,.82) 0, rgba(20,12,6,.5) 48mm, rgba(20,12,6,0) 84mm, rgba(20,12,6,0) 176mm, rgba(20,12,6,.72) 226mm, rgba(20,12,6,.93) 297mm); }
+.cover .shade { display: none; }
 .cover .mast { position: absolute; top: 14mm; left: 0; right: 0; text-align: center; font-family: "Cormorant Garamond", serif; font-weight: 600; font-size: 122pt; line-height: .95; letter-spacing: -0.015em; }
 .cover .edition { position: absolute; top: 10mm; left: 15mm; right: 15mm; display: flex; justify-content: space-between; font-size: 10pt; font-weight: 600; }
 .cover .lines { position: absolute; left: 15mm; right: 15mm; bottom: 14mm; }
@@ -80,7 +80,7 @@ h3 { font-size: 14pt; line-height: 1.12; }
 .cmp > div { padding: 2.6mm 5.5mm 0 6.5mm; border-top: .5pt solid rgba(30,27,24,.35); }
 .cmp > .pic { padding: 0; border: 0; }
 .cmp .pic span { position: absolute; left: 6mm; bottom: 2.5mm; color: #fff; font: 600 23pt/1 "Cormorant Garamond", serif; }
-.cmp .pic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(10,6,3,.82)); }
+/* Header fade is baked into the image pixels by pic_shaded in magazine_layout.py */
 .cmp .pic span { z-index: 1; }
 .cmp b { display: block; color: #8C3E24; font-size: 8.4pt; line-height: 11.5pt; margin-bottom: .6mm; }
 
